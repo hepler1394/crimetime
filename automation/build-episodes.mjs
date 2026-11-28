@@ -96,6 +96,9 @@ const durISO = (d) => {
   const s = durSeconds(d);
   return s ? `PT${Math.floor(s / 60)}M${s % 60}S` : undefined;
 };
+// The running time on the <audio> element, in seconds. js/effects.js shows it in the player
+// before any audio is fetched (every player is preload="none") and seeks against it.
+const durAttr = (ep) => (durSeconds(ep.duration) ? ` data-duration="${durSeconds(ep.duration)}"` : "");
 
 function gridCard(p, ep) {
   return `                <article class="episode-card" data-categories="true-crime" data-date="${esc(ep.date || "")}" data-seconds="${durSeconds(ep.duration)}">
@@ -108,7 +111,7 @@ function gridCard(p, ep) {
                         <h3 class="episode-title"><a href="${epUrl(ep)}" style="color:inherit;text-decoration:none;">${esc(ep.title)}</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> ${esc(fmtDate(ep.date))}</p>
                         <p class="episode-description">${esc(trunc(summaryOf(ep.description), 220))}</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls${durAttr(ep)}>
                             <source src="${esc(ep.audio)}" type="${esc(ep.audioType)}">
                         </audio>
                         <div class="episode-actions">
@@ -163,8 +166,8 @@ ${tape()}
 
     <section class="container" style="padding-top:1rem;">
         <div class="episodes-toolbar">
-            <div class="search-container" style="margin:0;max-width:340px;flex:1;">
-                <input type="search" id="episode-search" aria-label="Search episodes" placeholder="Search cases... ( / )">
+            <div class="search-container">
+                <input type="search" id="episode-search" aria-label="Search episodes" placeholder="Search cases">
                 <button aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
             </div>
             <div style="display:flex;align-items:center;gap:0.8rem;">
@@ -265,7 +268,7 @@ function shareRow(url, title) {
 
 function relatedCard(ep) {
   return `                <a class="episode-card" href="${epUrl(ep)}" style="text-decoration:none;color:inherit;">
-                    <img src="${esc(ep.card || ep.image)}" alt="" class="episode-image" loading="lazy" decoding="async" style="height:150px;">
+                    <img src="${esc(ep.card || ep.image)}" alt="" class="episode-image episode-image--strip" loading="lazy" decoding="async" width="640" height="640">
                     <div class="episode-content" style="padding:1rem 1.1rem;">
                         <h3 class="episode-title" style="font-size:1rem;">${esc(ep.title)}</h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> ${esc(fmtDate(ep.date))}</p>
@@ -327,7 +330,7 @@ ${header("episodes")}
 
     <div class="container" style="max-width:820px;margin:2.6rem auto;">
         <img src="${esc(ep.hero || ep.image)}" alt="Cover art: ${esc(ep.title)}" width="960" height="960" decoding="async" style="width:100%;height:auto;max-width:440px;display:block;margin:0 auto 2rem;border-radius:16px;border:1px solid var(--cts-line-strong);box-shadow:var(--shadow-2);">
-        <audio preload="none" controls>
+        <audio preload="none" controls${durAttr(ep)}>
             <source src="${esc(ep.audio)}" type="${esc(ep.audioType)}">
         </audio>
         <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin:1.4rem 0 2rem;">
@@ -338,7 +341,7 @@ ${header("episodes")}
 ${followBand(kase)}
 ${transcriptBlock(transcript)}
 ${shareRow(`${SITE}${epUrl(ep)}`, `${ep.title} — CrimeTimeSnacks`)}
-        <div style="display:flex;justify-content:space-between;gap:0.8rem;flex-wrap:wrap;margin-top:2.6rem;">
+        <div class="episode-nav">
             ${prev ? `<a href="${epUrl(prev)}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left" aria-hidden="true"></i> ${esc(trunc(prev.title, 26))}</a>` : "<span></span>"}
             <a href="/episodes.html" class="btn btn-secondary btn-sm">All Episodes</a>
             ${next ? `<a href="${epUrl(next)}" class="btn btn-secondary btn-sm">${esc(trunc(next.title, 26))} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>` : "<span></span>"}
@@ -410,7 +413,7 @@ function latestBlock({ podcast: p, episodes }) {
                 <h3>${esc(latest.title)}</h3>
                 <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> ${esc(fmtDate(latest.date))}</p>
                 <p class="episode-description">${esc(latest.description)}</p>
-                <audio preload="none" controls>
+                <audio preload="none" controls${durAttr(latest)}>
                     <source src="${esc(latest.audio)}" type="${esc(latest.audioType)}">
                 </audio>
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">

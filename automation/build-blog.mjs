@@ -31,12 +31,17 @@ const liveCases = canonicalCases((await readJson(join(__dirname, "cases-live.jso
 const newestEpisode = (kase) => kase.episodeSlugs.map((e) => epBySlug[e]).filter(Boolean).sort((a, b) => (b.date || "").localeCompare(a.date || ""))[0];
 // The site's logo standing in for a picture is not a share image: those posts take the
 // site's card.
-const shareImage = (p) => (/(^|\/)images\/logo\.png$/.test(p.image) ? DEFAULT_SHARE_IMAGE : img(p));
+const standIn = (p) => /(^|\/)images\/logo\.png$/.test(p.image);
+const shareImage = (p) => (standIn(p) ? DEFAULT_SHARE_IMAGE : img(p));
+// On a card the show cover fills the picture slot, anchored so its wordmark is whole
+// (.is-show-cover in style.css). On the post itself it is left out: it opened nineteen
+// posts with a full-width copy of the logo that says nothing about the post.
+const coverClass = (p) => (standIn(p) ? " is-show-cover" : "");
 
 /* ------------------------------------------------------------------ cards */
 function card(p) {
   return `                <div class="blog-card" data-category="${esc(p.category)}">
-                    <a href="${postUrl(p)}"><img src="${esc(p.card || img(p))}" alt="${esc(p.title)}" class="blog-image" loading="lazy" decoding="async" width="640" height="360"></a>
+                    <a href="${postUrl(p)}"><img src="${esc(p.card || img(p))}" alt="${esc(p.title)}" class="blog-image${coverClass(p)}" loading="lazy" decoding="async" width="640" height="400"></a>
                     <div class="blog-content">
                         <div class="blog-tags"><span class="blog-tag">${esc(p.categoryLabel)}</span><span class="blog-tag">${readingTime(p)} min read</span></div>
                         <h3 class="blog-title"><a href="${postUrl(p)}" style="color:inherit;text-decoration:none;">${esc(p.title)}</a></h3>
@@ -50,7 +55,7 @@ function card(p) {
 function featured(p) {
   return `        <article class="spotlight">
             <div class="spotlight-media">
-                <img src="${esc(p.hero || img(p))}" alt="${esc(p.title)}" loading="lazy" decoding="async">
+                <img src="${esc(p.hero || img(p))}" alt="${esc(p.title)}"${standIn(p) ? ' class="is-show-cover"' : ""} loading="lazy" decoding="async">
             </div>
             <div class="spotlight-body">
                 <div class="blog-tags"><span class="blog-tag">${esc(p.categoryLabel)}</span><span class="blog-tag">${readingTime(p)} min read</span></div>
@@ -280,6 +285,10 @@ function postPage(p, posts) {
     : `        <p style="color:var(--cts-muted);line-height:1.9;font-size:1.03rem;margin-bottom:1.3rem;">${esc(t)}</p>`).join("\n");
   const articleMeta = `\n    <meta property="article:published_time" content="${p.date}">${p.updated ? `\n    <meta property="article:modified_time" content="${p.updated}">` : ""}\n    <meta property="article:author" content="${esc(p.author)}">`;
   const more = relatedPosts(p, posts);
+  // The picture at the top of a post, at its own size (.post-hero): the pictures run from
+  // 300px squares to 2700px photographs, and stretching every one to the column blew the
+  // small ones up two and a half times. No picture of its own, no picture.
+  const hero = standIn(p) ? "" : `        <img class="post-hero" src="${esc(p.hero || img(p))}" alt="${esc(p.title)}" decoding="async">\n`;
   return `${head({
     title: `${p.title} | CrimeTimeSnacks Blog`,
     description: p.excerpt,
@@ -300,8 +309,7 @@ ${header("blog")}
     </section>
 
     <div class="container" style="max-width:780px;margin:3rem auto;">
-        <img src="${esc(p.hero || img(p))}" alt="${esc(p.title)}" decoding="async" style="width:100%;border-radius:16px;margin-bottom:2.2rem;border:1px solid var(--cts-line-strong);box-shadow:var(--shadow-2);">
-${paras}
+${hero}${paras}
 ${caseBlock(p)}
 ${sourcesBlock(p)}
 ${shareRow(`${SITE}${postUrl(p)}`, `${p.title} — CrimeTimeSnacks`)}
@@ -333,7 +341,7 @@ ${scripts(p.caseSlug && liveCases[p.caseSlug] ? ["/js/community.js"] : [])}
 /* ------------------------------------------------------- homepage preview */
 function previewCard(p) {
   return `            <div class="blog-card">
-                <a href="${postUrl(p)}"><img src="${esc(p.card || img(p))}" alt="${esc(p.title)}" class="blog-image" loading="lazy" decoding="async"></a>
+                <a href="${postUrl(p)}"><img src="${esc(p.card || img(p))}" alt="${esc(p.title)}" class="blog-image${coverClass(p)}" loading="lazy" decoding="async"></a>
                 <div class="blog-content">
                     <div class="blog-tags"><span class="blog-tag">${esc(p.categoryLabel)}</span></div>
                     <h3 class="blog-title">${esc(p.title)}</h3>

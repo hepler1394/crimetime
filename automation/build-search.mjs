@@ -86,7 +86,9 @@ const page = `${head({
         .kind--transcript { background: rgba(29,185,84,0.12); color: #6fdf9b; border: 1px solid rgba(29,185,84,0.35); }
         .kind--post { background: rgba(255,255,255,0.06); color: #cfcfd6; border: 1px solid var(--cts-line-strong); }
         .kind--quiz { background: rgba(244,194,13,0.1); color: #ffd75e; border: 1px solid rgba(244,194,13,0.35); }
-        .kind--term { background: rgba(120,120,255,0.1); color: #b9b9ff; border: 1px solid rgba(120,120,255,0.3); }
+        .kind--term { background: transparent; color: var(--cts-muted); border: 1px dashed var(--cts-line-strong); }
+        .search-hint { color: var(--cts-muted); max-width: 60ch; line-height: 1.7; }
+        .search-hint a { color: var(--cts-white); text-underline-offset: 3px; }
         .result h3 { display: inline; font-size: 1.02rem; }
         .result p { color: var(--cts-muted); font-size: 0.88rem; margin-top: 0.5rem; }
         .result mark { background: rgba(229,9,20,0.3); color: #fff; border-radius: 3px; padding: 0 2px; }
@@ -102,7 +104,7 @@ ${header("")}
             <h1 class="page-title">Search the <span class="text-red">Archive</span></h1>
             <p>Episodes, full transcripts, blog posts, quizzes, and the glossary — including what was actually said on the mic, down to the second.</p>
             <div class="search-container" style="margin-top:2rem;">
-                <input type="search" id="site-search" aria-label="Search the site" placeholder="Try a name, a case, a phrase you heard... ( / )" autofocus>
+                <input type="search" id="site-search" aria-label="Search the site" placeholder="A name, a case, a phrase" autofocus>
                 <button aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
             </div>
         </div>
@@ -111,8 +113,8 @@ ${header("")}
 ${tape()}
 
     <section class="container" style="max-width:860px;">
-        <p id="search-stats" class="kbd-hint" style="margin-bottom:1.2rem;"></p>
-        <div id="search-results" aria-live="polite"></div>
+        <p id="search-stats" class="kbd-hint" style="margin-bottom:1.2rem;" role="status"></p>
+        <div id="search-results" aria-live="polite"><p class="search-hint">Results appear as you type. A match in a transcript opens the episode at the moment the words are said. Or start from <a href="/episodes.html">the episodes</a>, <a href="/cases.html">the cases</a> or <a href="/glossary.html">the glossary</a>.</p></div>
     </section>
     </main>
 
@@ -125,6 +127,7 @@ ${scripts()}
         var out = document.getElementById('search-results');
         var stats = document.getElementById('search-stats');
         var docs = null;
+        var hint = out.innerHTML;   // what the page says before anything is typed
         var KINDS = { episode: 'Episode', transcript: 'Said on the show', post: 'Blog', quiz: 'Quiz', term: 'Glossary' };
 
         function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -132,7 +135,7 @@ ${scripts()}
 
         function load() {
             if (docs) return Promise.resolve(docs);
-            return fetch('/automation/search-index.json').then(function (r) { return r.json(); }).then(function (d) { docs = d.docs || []; return docs; });
+            return fetch('/automation/search-index.json').then(function (r) { if (!r.ok) throw new Error('index ' + r.status); return r.json(); }).then(function (d) { docs = d.docs || []; return docs; });
         }
 
         function highlight(text, terms) {
@@ -146,7 +149,9 @@ ${scripts()}
 
         function search(q) {
             var terms = q.toLowerCase().split(/\\s+/).filter(Boolean);
-            if (!terms.length) { out.innerHTML = ''; stats.textContent = ''; return; }
+            if (!terms.length) { out.innerHTML = hint; stats.textContent = ''; return; }
+            // The index is most of a megabyte, so the first search on a phone takes a moment.
+            if (!docs) stats.textContent = 'Loading the index...';
             load().then(function (ds) {
                 var scored = [];
                 ds.forEach(function (d) {
@@ -169,7 +174,11 @@ ${scripts()}
                         '<h3>' + esc(d.title) + '</h3>' +
                         (d.ts !== undefined ? ' <span class="ts"><i class="fas fa-play" aria-hidden="true"></i> ' + fmtTs(d.ts) + '</span>' : '') +
                         '<p>' + highlight(d.text.slice(0, 260), terms) + '&hellip;</p></a>';
-                }).join('') || '<p style="color:var(--cts-muted);text-align:center;padding:2rem 0;">Nothing on file for that. Try fewer words.</p>';
+                }).join('') || '<p class="search-hint">Nothing on file for that. Try fewer words, or one distinctive name.</p>';
+            }).catch(function () {
+                // Offline, or the index did not arrive: say so, and leave a way on.
+                stats.textContent = '';
+                out.innerHTML = '<p class="search-hint">The search index did not load. Check your connection and type again, or browse <a href="/episodes.html">the episodes</a>.</p>';
             });
         }
 

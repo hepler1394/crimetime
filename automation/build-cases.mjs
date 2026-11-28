@@ -42,6 +42,8 @@ const epBySlug = Object.fromEntries(eps.map((e) => [e.slug, e]));
 const fmtDate = (iso) => (iso ? new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) : "");
 const STATUS = { open: "Open", trial: "At trial", convicted: "Convicted", cold: "Cold case", closed: "Closed" };
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch { return "source"; } };
+// The episode's running time in seconds, for the player (js/effects.js reads data-duration).
+const durAttr = (ep) => { const s = String(ep.duration || "").split(":").map(Number).reduce((n, x) => n * 60 + (x || 0), 0); return s ? ` data-duration="${s}"` : ""; };
 // The pages: one per subject. A subject's updates are those of every row in it, with the
 // same article counted once and same-day repeats folded together (mergeUpdates).
 const { subjects } = canonicalCases(live.cases, eps);
@@ -147,6 +149,9 @@ const css = `
 .case-photo{margin:0 0 1.6rem}
 .case-photo img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--cts-line)}
 .case-photo figcaption{margin-top:.5rem;font-size:.8rem;color:var(--cts-faint)}
+/* The summary under a case title runs to sixty words or more. Centred, every line of it
+   started somewhere different; it is a paragraph, so it is set as one. */
+.page-hero .case-summary{text-align:left;max-width:62ch}
 </style>`;
 
 /* ------------------------------------------------------------- index */
@@ -233,7 +238,7 @@ ${header("cases")}
         <div class="container">
             <p class="eyebrow" style="justify-content:center;">${esc(STATUS[c.status] || c.status)}${c.years ? ` &middot; ${esc(c.years)}` : ""}</p>
             <h1 class="page-title">${esc(c.title)}</h1>
-            <p>${esc(summary)}</p>
+            <p class="case-summary">${esc(summary)}</p>
         </div>
     </section>
 ${tape()}
@@ -251,7 +256,7 @@ ${ups.map((u) => `                <li><time datetime="${esc(u.happened_on)}">${e
             <p style="color:var(--cts-muted);font-size:.95rem;margin:0 0 .9rem;">${n ? `${n} ${n === 1 ? "person is" : "people are"} following. ` : ""}We email you when something happens. Confirm once, unsubscribe any time.</p>
             ${followForm(c.slug, c.aliases)}
             ${c.next_date ? `<div class="kv" style="margin-top:1.2rem;"><span>${esc(c.next_label || "Next")}</span><b>${esc(fmtDate(c.next_date))}</b></div>` : ""}
-            ${ep ? `<hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><h3>${episodes.length > 1 ? "The episodes" : "The episode"}</h3><p style="margin:0 0 .6rem;"><a href="/episodes/${esc(ep.slug)}.html" style="color:var(--cts-white);">${esc(ep.title)}</a> <span style="color:var(--cts-faint);">${esc((ep.duration || "").replace(/^00:/, ""))}</span></p><audio controls preload="none" style="width:100%"><source src="${esc(ep.audio)}" type="${esc(ep.audioType || "audio/mpeg")}"></audio>${episodes.slice(1).map((e) => `<p style="margin:.7rem 0 0;"><a href="/episodes/${esc(e.slug)}.html" style="color:var(--cts-white);">${esc(e.title)}</a> <span style="color:var(--cts-faint);">${esc((e.duration || "").replace(/^00:/, ""))}</span></p>`).join("")}` : `<hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><p style="color:var(--cts-faint);font-size:.9rem;margin:0;">No episode on this case yet. Following it is the fastest way to know when one drops.</p>`}
+            ${ep ? `<hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><h3>${episodes.length > 1 ? "The episodes" : "The episode"}</h3><p style="margin:0 0 .6rem;"><a href="/episodes/${esc(ep.slug)}.html" style="color:var(--cts-white);">${esc(ep.title)}</a> <span style="color:var(--cts-faint);">${esc((ep.duration || "").replace(/^00:/, ""))}</span></p><audio controls preload="none"${durAttr(ep)} style="width:100%"><source src="${esc(ep.audio)}" type="${esc(ep.audioType || "audio/mpeg")}"></audio>${episodes.slice(1).map((e) => `<p style="margin:.7rem 0 0;"><a href="/episodes/${esc(e.slug)}.html" style="color:var(--cts-white);">${esc(e.title)}</a> <span style="color:var(--cts-faint);">${esc((e.duration || "").replace(/^00:/, ""))}</span></p>`).join("")}` : `<hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><p style="color:var(--cts-faint);font-size:.9rem;margin:0;">No episode on this case yet. Following it is the fastest way to know when one drops.</p>`}
         </aside>
     </section>
     </main>

@@ -228,6 +228,9 @@ ${longs.slice(0, 3).map(homeVideo).join("\n")}
         </div>`;
   }
 
+  // "Watch More" only when videos.html holds more than this block already shows. Over the
+  // one video the channel has, the button led to a page with that same video and nothing else.
+  const more = shorts.length ? shorts.length > 5 || longs.length > 0 : longs.length > 3;
   const block = `
     <section class="container" style="margin-top: 1rem;">
         <div class="section-head">
@@ -235,10 +238,10 @@ ${longs.slice(0, 3).map(homeVideo).join("\n")}
             <h2>${shorts.length ? "Latest Shorts" : "Watch on YouTube"}</h2>
             <span class="rule" aria-hidden="true"></span>
         </div>
-${inner}
+${inner}${more ? `
         <div style="text-align: center; margin-top: 1.5rem;">
             <a href="/videos.html" class="btn btn-secondary">Watch More</a>
-        </div>
+        </div>` : ""}
     </section>
     `;
   const next = html.slice(0, i + start.length) + block + html.slice(j);
