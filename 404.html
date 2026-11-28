@@ -3,24 +3,24 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>404 — This Page Is a Cold Case | CrimeTimeSnacks</title>
-    <meta name="description" content="The page you're looking for has gone missing.">
+    <title>Page Not Found | CrimeTimeSnacks</title>
+    <meta name="description" content="There is no page at this address.">
     <meta name="author" content="Cory">
     <meta name="robots" content="noindex, nofollow">
     <link rel="canonical" href="https://www.crimetimesnacks.com/404.html">
     <meta name="theme-color" content="#050505">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="CrimeTimeSnacks">
-    <meta property="og:title" content="404 — This Page Is a Cold Case | CrimeTimeSnacks">
-    <meta property="og:description" content="The page you're looking for has gone missing.">
+    <meta property="og:title" content="Page Not Found | CrimeTimeSnacks">
+    <meta property="og:description" content="There is no page at this address.">
     <meta property="og:url" content="https://www.crimetimesnacks.com/404.html">
     <meta property="og:image" content="https://www.crimetimesnacks.com/images/share-card.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="CrimeTimeSnacks — A True Crime Podcast">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="404 — This Page Is a Cold Case | CrimeTimeSnacks">
-    <meta name="twitter:description" content="The page you're looking for has gone missing.">
+    <meta name="twitter:title" content="Page Not Found | CrimeTimeSnacks">
+    <meta name="twitter:description" content="There is no page at this address.">
     <meta name="twitter:image" content="https://www.crimetimesnacks.com/images/share-card.jpg">
     <meta name="twitter:image:alt" content="CrimeTimeSnacks: a true crime podcast built from the public record">
     <link rel="alternate" type="application/rss+xml" title="CrimeTimeSnacks Podcast" href="/feed.xml">
@@ -35,7 +35,7 @@
     <meta name="format-detection" content="telephone=no">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css?v=2026y">
+    <link rel="stylesheet" href="/css/style.css?v=2026z">
 </head>
 <body>
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -61,22 +61,25 @@
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>
         </div>
     </header>
     <main id="main-content">
-    <section class="page-hero" style="padding-top:6rem;">
+    <!-- Plain on purpose. This page used to be written as a missing-person notice ("gone
+         missing, last seen unknown, if you have any information"), on a site that carries
+         real missing-person cases and the FBI's missing persons board. -->
+    <section class="page-hero">
         <div class="container" style="text-align:center;">
-            <p class="eyebrow" style="justify-content:center;">Case No. 404</p>
-            <h1 class="page-title" style="font-size:clamp(4rem,14vw,9rem);">Cold <span class="text-red">Case</span></h1>
-            <p style="max-width:52ch;margin:0 auto;">This page has gone missing. Last seen: unknown. If you have any information regarding its whereabouts, no need to call it in &mdash; the trail below is still warm.</p>
+            <p class="eyebrow" style="justify-content:center;">Error 404</p>
+            <h1 class="page-title">Not on <span class="text-red">File</span></h1>
+            <p style="max-width:52ch;margin:0 auto;">There is no page at this address. The link may be old or mistyped, or the page may have been merged into another one. The episodes, the case files and the search are all still here.</p>
             <div style="display:flex;gap:0.9rem;justify-content:center;margin-top:2rem;flex-wrap:wrap;">
-                <a href="/index.html" class="btn btn-primary"><i class="fas fa-house" aria-hidden="true"></i> Back to Base</a>
-                <a href="/episodes.html" class="btn btn-secondary"><i class="fas fa-folder-open" aria-hidden="true"></i> Open the Case Files</a>
-                <a href="/live.html" class="btn btn-secondary"><i class="fas fa-satellite-dish" aria-hidden="true"></i> Live Board</a>
+                <a href="/index.html" class="btn btn-primary"><i class="fas fa-house" aria-hidden="true"></i> Home</a>
+                <a href="/episodes.html" class="btn btn-secondary"><i class="fas fa-folder-open" aria-hidden="true"></i> All Episodes</a>
+                <a href="/search.html" class="btn btn-secondary"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Search</a>
             </div>
         </div>
     </section>

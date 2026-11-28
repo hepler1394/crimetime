@@ -73,7 +73,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
 
     <!-- Custom CSS -->
-    <link rel="stylesheet" href="/css/style.css?v=2026y">
+    <link rel="stylesheet" href="/css/style.css?v=2026z">
 
     <!-- Hero renders load first -->
     <link rel="preload" href="/images/phone-center.png?v=4" as="image">
@@ -102,7 +102,7 @@
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>
@@ -113,7 +113,7 @@
     <section class="hero">
         <div class="container hero-flex">
             <div class="hero-content">
-                <p class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span> A True Crime Podcast &middot; Built From the Public Record</p>
+                <p class="hero-eyebrow"><span class="he-part"><span class="live-dot" aria-hidden="true"></span> A True Crime Podcast</span> <span class="he-sep" aria-hidden="true">&middot;</span> <span class="he-part">Built From the Public Record</span></p>
                 <h1>True Crime,<br><span class="rotator" data-rotate='["Snack-Sized.","Examined.","Unfiltered.","Obsessive."]'>Snack-Sized.</span></h1>
                 <p class="hero-sub">The facts, theories, and evidence behind unsolved cases and infamous crimes &mdash; researched from the public record and hosted by Cory. No sensationalism. No filler. Just the case.</p>
                 <div class="hero-buttons">
@@ -181,7 +181,7 @@
                 <h3>Amanda Knox and the Murder of Meredith Kercher</h3>
                 <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 24, 2026</p>
                 <p class="episode-description">Meredith Kercher, a British exchange student, was stabbed to death in November 2007 in the Perugia, Italy apartment she shared with American student Amanda Knox. The episode follows Knox from Seattle to Via della Pergola 7, through the weeks before the killing and the morning Kercher's body was found. It then traces the court rulings that convicted Knox in 2009, overturned that conviction in 2011 and convicted her again in 2014, leading to the final decision in 2015.</p>
-                <audio preload="none" controls>
+                <audio preload="none" controls data-duration="1467">
                     <source src="/audio/amanda-knox-and-the-murder-of-meredith-kercher.mp3" type="audio/mpeg">
                 </audio>
                 <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
@@ -340,9 +340,6 @@
                     <div class="video-content"><h3 class="video-title">Welcome to the Murder Capital of America</h3></div>
                 </div>
         </div>
-        <div style="text-align: center; margin-top: 1.5rem;">
-            <a href="/videos.html" class="btn btn-secondary">Watch More</a>
-        </div>
     </section>
     <!-- HOME-VIDEOS:END -->
 
@@ -380,7 +377,7 @@
         <div class="blog-grid">
             <!-- BLOG-PREVIEW:START (auto-filled by automation/build-blog.mjs) -->
             <div class="blog-card">
-                <a href="/blog-posts/how-podcasts-have-helped-reopen-cold-cases.html"><img src="/images/thumbs/site-logo-640.jpg" alt="How Podcasts Have Helped Reopen Cold Cases" class="blog-image" loading="lazy" decoding="async"></a>
+                <a href="/blog-posts/how-podcasts-have-helped-reopen-cold-cases.html"><img src="/images/thumbs/site-logo-640.jpg" alt="How Podcasts Have Helped Reopen Cold Cases" class="blog-image is-show-cover" loading="lazy" decoding="async"></a>
                 <div class="blog-content">
                     <div class="blog-tags"><span class="blog-tag">Analysis</span></div>
                     <h3 class="blog-title">How Podcasts Have Helped Reopen Cold Cases</h3>
@@ -400,7 +397,7 @@
                 </div>
             </div>
             <div class="blog-card">
-                <a href="/blog-posts/the-evolution-of-crime-scene-photography.html"><img src="/images/thumbs/site-logo-640.jpg" alt="The evolution of crime scene photography" class="blog-image" loading="lazy" decoding="async"></a>
+                <a href="/blog-posts/the-evolution-of-crime-scene-photography.html"><img src="/images/thumbs/site-logo-640.jpg" alt="The evolution of crime scene photography" class="blog-image is-show-cover" loading="lazy" decoding="async"></a>
                 <div class="blog-content">
                     <div class="blog-tags"><span class="blog-tag">Analysis</span></div>
                     <h3 class="blog-title">The evolution of crime scene photography</h3>
@@ -553,16 +550,20 @@
                 fetch('/automation/fbi.json').then(r => r.ok ? r.json() : Promise.reject()).then(data => {
                     const items = (data.items || []).slice(0, 4);
                     if (!items.length) { holder.closest('section').style.display = 'none'; return; }
+                    // The FBI's text goes in as text. A photograph that does not arrive (the
+                    // Bureau's server turns some requests away) is replaced by the show's
+                    // mark rather than left as a broken image with the name written over it.
+                    const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
                     holder.innerHTML = items.map(it => {
                         const chip = it.kind === 'missing'
                             ? '<span class="w-chip w-chip--missing">Missing</span>'
                             : (it.kind === 'victim' ? '<span class="w-chip w-chip--victim">Seeking Info</span>' : '<span class="w-chip w-chip--wanted">Wanted</span>');
-                        return '<a class="wanted-card" href="' + (it.url || '/live.html') + '" target="_blank" rel="noopener">' +
-                            '<img class="wanted-photo" loading="lazy" src="' + (it.image || '/images/logo.png') + '" alt="' + (it.title || 'FBI case') + '">' +
+                        return '<a class="wanted-card" href="' + esc(it.url || '/live.html') + '" target="_blank" rel="noopener">' +
+                            '<img class="wanted-photo" loading="lazy" src="' + esc(it.image || '/images/logo-256.jpg') + '" alt="' + esc(it.title || 'FBI case') + '" onerror="this.onerror=null;this.src=\'/images/logo-256.jpg\'">' +
                             '<div class="wanted-body">' + chip +
-                            '<div class="wanted-name">' + (it.title || '') + '</div>' +
-                            '<div class="wanted-meta">' + (it.office || 'FBI') + '</div>' +
-                            (it.reward ? '<div class="wanted-reward">' + it.reward + '</div>' : '') +
+                            '<div class="wanted-name">' + esc(it.title) + '</div>' +
+                            '<div class="wanted-meta">' + esc(it.office || 'FBI') + '</div>' +
+                            (it.reward ? '<div class="wanted-reward">' + esc(String(it.reward).slice(0, 140)) + '</div>' : '') +
                             '</div></a>';
                     }).join('');
                 }).catch(() => { holder.closest('section').style.display = 'none'; });
