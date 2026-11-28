@@ -559,7 +559,7 @@
                             ? '<span class="w-chip w-chip--missing">Missing</span>'
                             : (it.kind === 'victim' ? '<span class="w-chip w-chip--victim">Seeking Info</span>' : '<span class="w-chip w-chip--wanted">Wanted</span>');
                         return '<a class="wanted-card" href="' + esc(it.url || '/live.html') + '" target="_blank" rel="noopener">' +
-                            '<img class="wanted-photo" loading="lazy" src="' + esc(it.image || '/images/logo-256.jpg') + '" alt="' + esc(it.title || 'FBI case') + '" onerror="this.onerror=null;this.src=\'/images/logo-256.jpg\'">' +
+                            '<img class="wanted-photo" loading="lazy" src="' + esc(it.image || '/images/logo-256.jpg') + '" alt="' + esc(it.title || 'FBI case') + '" onerror="this.onerror=null;this.src=\'/images/logo-256.jpg\';this.classList.add(\'is-fallback\')">' +
                             '<div class="wanted-body">' + chip +
                             '<div class="wanted-name">' + esc(it.title) + '</div>' +
                             '<div class="wanted-meta">' + esc(it.office || 'FBI') + '</div>' +

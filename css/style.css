@@ -1460,6 +1460,10 @@ audio { width: 100%; }
 
 .wanted-photo { width: 100%; aspect-ratio: 3/3.4; object-fit: cover; object-position: top; background: #0d0d0f; filter: grayscale(0.2) contrast(1.05); }
 
+/* No photograph arrived: the show's mark, small and dimmed in the middle of the slot. Cropped
+   to fill it like a photograph, it showed the top third of the logo at four times its size. */
+.wanted-photo.is-fallback { object-fit: contain; object-position: center; padding: 22%; opacity: 0.45; filter: grayscale(1); }
+
 .wanted-body { padding: 1rem 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
 
 .wanted-name { font-weight: 800; font-size: 1.02rem; line-height: 1.25; letter-spacing: 0.01em; }
@@ -2016,6 +2020,10 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
     .page-hero { padding: 2.8rem 0 1.4rem; }
     .crime-scene-tape { margin: 2.2rem -4%; }
     .episode-header { padding: 2.4rem 0 2rem; }
+    /* The date line under a title, when it is long enough to wrap ("Updated ..." on a post):
+       as a flex row the calendar icon stood off to the left of two centred lines. */
+    .episode-header .episode-date { display: block; }
+    .episode-header .episode-date i { margin-right: 0.3rem; }
 
     /* The hero label breaks at its dot: two whole lines, where it used to run to three with
        the separator stranded at the end of the first. */

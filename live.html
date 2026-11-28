@@ -242,7 +242,7 @@
             }
             board.innerHTML = slice.map(function (it) {
                 return '<a class="wanted-card" href="' + esc(it.url || 'https://www.fbi.gov/wanted') + '" target="_blank" rel="noopener">' +
-                    '<img class="wanted-photo" loading="lazy" src="' + esc(it.image || '/images/logo.png') + '" alt="' + esc(it.title) + '" onerror="this.onerror=null;this.src=\'/images/logo-256.jpg\'">' +
+                    '<img class="wanted-photo" loading="lazy" src="' + esc(it.image || '/images/logo.png') + '" alt="' + esc(it.title) + '" onerror="this.onerror=null;this.src=\'/images/logo-256.jpg\';this.classList.add(\'is-fallback\')">' +
                     '<div class="wanted-body">' + chip(it.kind) +
                     '<div class="wanted-name">' + esc(it.title) + '</div>' +
                     '<div class="wanted-meta"><i class="fas fa-location-dot" aria-hidden="true"></i> ' + esc(it.office) + '</div>' +
