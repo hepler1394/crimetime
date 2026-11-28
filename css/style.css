@@ -240,7 +240,7 @@ header {
     border-bottom: 1px solid var(--cts-line);
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
-    transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease), padding 0.3s var(--ease);
+    transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
 }
 
 header.scrolled {
@@ -371,6 +371,21 @@ header::after {
 .mobile-menu-btn:focus-visible { outline: 2px solid var(--cts-red); outline-offset: 2px; border-radius: 4px; }
 
 .utility-nav { display: flex; align-items: center; gap: 0.4rem; }
+
+/* The magnifying glass in the header. A 44px square around a 17px glyph: it was 36px, from
+   padding written in a style attribute on every page. */
+.nav-search {
+    color: var(--cts-muted);
+    font-size: 1.05rem;
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    transition: color 0.25s var(--ease);
+}
+.nav-search:hover { color: var(--cts-white); }
 
 .utility-nav button {
     background: none;
@@ -974,13 +989,26 @@ section[id] { scroll-margin-top: 96px; }
     box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(229, 9, 20, 0.35), 0 8px 44px rgba(229, 9, 20, 0.16);
 }
 
+/* A band of the square cover, by proportion rather than a fixed 210px. The covers carry
+   type (label, title, a three-line hook), and a fixed height showed a different slice at
+   every card width: on a desktop grid the hook's last line was cut through the middle.
+   16:10 from the centre is the label down to the end of the hook at any width. height:auto
+   is load-bearing, because the img carries a height attribute that would otherwise win. */
 .episode-image, .blog-image {
     width: 100%;
-    height: 210px;
+    height: auto;
+    aspect-ratio: 16 / 10;
     object-fit: cover;
     transition: transform 0.6s var(--ease), filter 0.6s var(--ease);
     display: block;
 }
+
+/* Related episodes: a shorter strip that is the label and the title, and stops above the hook
+   rather than through it. */
+.episode-image--strip { aspect-ratio: 5 / 2; object-position: center 39%; }
+
+/* The show cover standing in for a post's picture: keep the wordmark, lose the snacks. */
+.blog-image.is-show-cover { object-position: center 8%; }
 
 .episode-card:hover .episode-image,
 .blog-card:hover .blog-image { transform: scale(1.045); filter: saturate(1.1) contrast(1.04); }
@@ -1032,6 +1060,10 @@ section[id] { scroll-margin-top: 96px; }
 }
 
 .episode-stats { color: var(--cts-faint); font-size: 0.8rem; display: flex; gap: 0.9rem; }
+/* The Spotify and Apple links on a card: mark and word on one line, and tall enough to tap.
+   The mark is a block, so without this it sat on a line of its own above its label. */
+.episode-stats a { display: inline-flex; align-items: center; gap: 0.35rem; min-height: 40px; }
+.episode-stats a:hover { color: var(--cts-white); }
 
 /* featured (latest) episode spotlight */
 .spotlight {
@@ -1046,21 +1078,10 @@ section[id] { scroll-margin-top: 96px; }
     position: relative;
 }
 
-.spotlight::before {
-    content: 'LATEST DROP';
-    position: absolute;
-    top: 18px;
-    left: -44px;
-    transform: rotate(-45deg);
-    background: linear-gradient(135deg, var(--cts-red-hot), var(--cts-red-deep));
-    color: #fff;
-    font-size: 0.62rem;
-    font-weight: 800;
-    letter-spacing: 0.24em;
-    padding: 0.4rem 3.2rem;
-    z-index: 3;
-    box-shadow: var(--shadow-red);
-}
+/* No corner ribbon. Until 2026-11-27 a "LATEST DROP" sash sat across the top-left corner of
+   this card, which is where the cover art keeps the show's name and, on a phone, the first
+   letter of the case title: it covered both. The heading above the card already says what
+   the card is, and blog.html uses the same card for its pinned post, which is not a drop. */
 
 .spotlight-media { position: relative; min-height: 320px; }
 
@@ -1071,6 +1092,10 @@ section[id] { scroll-margin-top: 96px; }
     height: 100%;
     object-fit: cover;
 }
+
+/* A post with no picture of its own borrows the show cover, whose wordmark is in the top
+   left. Cropped from the centre it read "Time Snacks"; anchored to the top it reads whole. */
+.spotlight-media img.is-show-cover { object-position: center top; }
 
 .spotlight-media::after {
     content: '';
@@ -1131,6 +1156,10 @@ section[id] { scroll-margin-top: 96px; }
 
 /* video */
 .video-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.6rem; }
+
+/* One video on its own does not get the full 1200px: the poster is a 480px image, and at
+   that size it was soft and took up the whole first screen of the section. */
+.video-grid > .video-card:only-child { max-width: 640px; }
 
 .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; }
 
@@ -1273,6 +1302,36 @@ section[id] { scroll-margin-top: 96px; }
 
 .player-skip:hover, .player-speed:hover { color: var(--cts-red-hot); border-color: rgba(229,9,20,0.6); }
 
+.player-rail:focus-visible { outline: 2px solid var(--cts-red); outline-offset: 4px; border-radius: 999px; }
+
+/* A player with no room for one row: every card in the episode grid, and everything on a
+   phone. One row needs about 440px before the seek rail has any length. In a 380px card the
+   rail was squeezed to nothing and only its knob was left, so the episode could not be
+   scrubbed; on a phone the row wrapped and the pill radius turned it into a lozenge with
+   the time adrift underneath. effects.js measures each player and sets this class. The play
+   button spans both rows; the rail and the time share the top one; the three small controls
+   sit under them, the two skips at the start and the speed at the end, each with a
+   full-size tap target. */
+.player--stacked {
+    display: grid;
+    grid-template-columns: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "play rail rail rail time"
+        "play back fwd  .    speed";
+    column-gap: 0.5rem;
+    row-gap: 0;
+    border-radius: 18px;
+    padding: 0.55rem 0.8rem 0.4rem 0.6rem;
+}
+.player--stacked .player-play { grid-area: play; margin-right: 0.35rem; }
+.player--stacked .player-rail { grid-area: rail; height: 32px; }
+.player--stacked .player-time { grid-area: time; min-width: 0; text-align: right; white-space: nowrap; }
+.player--stacked .player-skip--back { grid-area: back; margin-left: -0.45rem; }
+.player--stacked .player-skip--fwd { grid-area: fwd; }
+.player--stacked .player-speed { grid-area: speed; justify-self: end; }
+.player--stacked .player-skip { min-width: 44px; min-height: 40px; }
+.player--stacked .player-speed { min-width: 46px; min-height: 32px; }
+
 /* legacy custom player + audio element fallback */
 .custom-audio-player { background: var(--cts-panel-2); border-radius: var(--radius); padding: 1rem; margin-bottom: 1.5rem; border: 1px solid var(--cts-line); }
 .player-controls { display: flex; align-items: center; margin-bottom: 0.5rem; }
@@ -1329,8 +1388,17 @@ audio { width: 100%; }
 .marquee-item .stars { color: var(--cts-tape); letter-spacing: 0.1em; }
 
 /* ------------------------------------------------------- 11 TAPE DIVIDER */
+/* Yellow tape, black type, readable the whole way across. Until 2026-11-27 the yellow was
+   painted by the moving ::before, which is exactly one tape wide and started with its words
+   parked off the right edge: every page loaded with a blank yellow bar, and as that block
+   slid away the words crossed the hazard stripes underneath it, black on black every other
+   inch, until the loop snapped back to blank. The strip carries the colour now, and the
+   words are one phrase repeated an even number of times, so sliding them by half their own
+   length lands on an identical frame and the loop has no seam. white-space: pre keeps the
+   last space, which is what makes the two halves the same length. With reduced motion the
+   words simply sit still. */
 .crime-scene-tape {
-    background: repeating-linear-gradient(45deg, #111 0 26px, var(--cts-tape) 26px 52px);
+    background: var(--cts-tape);
     height: 44px;
     width: 108%;
     margin: 3.2rem -4% 3.2rem;
@@ -1343,26 +1411,28 @@ audio { width: 100%; }
 }
 
 .crime-scene-tape::before {
-    content: 'CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS';
+    content: 'CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • CRIME SCENE • DO NOT CROSS • ';
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: max-content;
     display: flex;
     align-items: center;
-    background: var(--cts-tape);
     color: #0b0b0b;
     font-family: var(--font-display);
     font-size: 1.35rem;
     letter-spacing: 0.22em;
-    white-space: nowrap;
-    animation: scroll-text 26s linear infinite;
-    padding-left: 100%;
-    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+    white-space: pre;
+    animation: tape-run 120s linear infinite;
+    will-change: transform;
 }
 
 .crime-scene-tape--reverse { transform: rotate(1.4deg); }
+.crime-scene-tape--reverse::before { animation-direction: reverse; }
 
-@keyframes scroll-text {
-    to { transform: translateX(-100%); }
+@keyframes tape-run {
+    to { transform: translateX(-50%); }
 }
 
 /* ------------------------------------------- 12 LIVE / QUIZ / DASHBOARD */
@@ -1456,7 +1526,9 @@ audio { width: 100%; }
 
 @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 
-.quiz-explain { margin-top: 1.1rem; padding: 0.9rem 1.1rem; border-left: 3px solid var(--cts-red); background: rgba(229,9,20,0.06); color: var(--cts-muted); font-size: 0.9rem; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+/* The explanation under an answered question: a ruled note, not a card with a red tab down
+   one side. */
+.quiz-explain { margin-top: 1.1rem; padding: 0.9rem 0 0; border-top: 1px solid var(--cts-line-strong); color: var(--cts-muted); font-size: 0.92rem; line-height: 1.6; }
 
 .quiz-score { text-align: center; padding: 1rem 0; }
 .quiz-score .big { font-family: var(--font-display); font-size: 4.6rem; line-height: 1; color: var(--cts-red-hot); text-shadow: 0 0 40px rgba(229,9,20,0.4); }
@@ -1719,6 +1791,36 @@ audio { width: 100%; }
 .page-hero { padding: 4.6rem 0 2.8rem; text-align: center; position: relative; }
 .page-hero .page-title { font-size: clamp(3rem, 7vw, 5.4rem); margin-bottom: 1rem; }
 .page-hero p { color: var(--cts-muted); max-width: 60ch; margin: 0 auto; }
+/* The label above the title is a p too, and 60ch of its small type is about 420px: a label
+   of forty-odd tracked capitals wrapped on a 1440px screen with room to spare either side. */
+.page-hero p.eyebrow { max-width: none; }
+
+/* listen.html: the four ways in. Two by two, so the fourth card is not left alone on a row
+   of its own, and set from the left edge: mark, name, one line, the way in. The brand marks
+   are drawn at the same size as the headphones beside them; they had been left at 16px in
+   the corner of a centred card. */
+.listen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+.listen-card { padding: 1.8rem; text-decoration: none; color: inherit; align-items: flex-start; gap: 0.55rem; height: auto; }
+.listen-card h3 { margin-top: 0.6rem; font-size: 1.25rem; }
+.listen-card p { color: var(--cts-muted); font-size: 0.95rem; }
+.listen-card .btn { margin-top: 0.8rem; }
+.listen-card .mark { width: 36px; height: 36px; }
+.listen-card .mark--applepodcasts { color: #9933CC; }
+.listen-card .mark--spotify { color: #1DB954; }
+.listen-card .mark--rss { color: #F26522; }
+.listen-card .listen-here { font-size: 2.1rem; line-height: 36px; color: var(--cts-red); }
+.listen-card .listen-feed { font-size: 0.82rem; color: var(--cts-faint); }
+.listen-card .listen-feed code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; }
+a.listen-card:hover { border-color: rgba(229, 9, 20, 0.55); transform: translateY(-3px); }
+@media (max-width: 640px) { .listen-grid { grid-template-columns: 1fr; } }
+
+/* The search box in a toolbar. Sized here rather than in a style attribute, and ahead of the
+   responsive rules, so the phone rules below can widen it. */
+.episodes-toolbar .search-container { margin: 0; max-width: 340px; flex: 1; }
+.live-toolbar .search-container { margin: 0; max-width: 280px; }
+
+/* Previous episode, all episodes, next episode, under an episode's show notes. */
+.episode-nav { display: flex; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap; margin-top: 2.6rem; }
 
 /* ---------------------------------------------- 14 MOTION / A11Y / RESPONSIVE */
 .skip-link {
@@ -1802,7 +1904,16 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
         display: block;
         min-width: 44px;
         min-height: 44px;
+        /* Last on the bar, at the edge where a thumb is. With space-between and the empty
+           nav box counted as a fourth item, the button used to float a third of the way
+           along, next to the logo and away from both edges. It stays second in the markup,
+           so the next Tab after opening the menu still lands on the first link in it. */
+        order: 5;
+        margin-right: -0.5rem;
     }
+
+    .nav-container { justify-content: flex-start; gap: 0.35rem; }
+    .utility-nav { margin-left: auto; }
 }
 
 @media (max-width: 992px) {
@@ -1854,6 +1965,15 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
     .stat-num { font-size: 1.6rem; }
 
     .footer-watermark { font-size: 22vw; }
+
+    /* Things a thumb has to hit. Measured on a 393px screen on 2026-11-27: the card buttons
+       were 32px tall, the share row 34px, the header's Listen button 36px and the footer
+       links 38px. Each gets its height here without changing how it looks on a desktop. */
+    .btn-sm { min-height: 40px; }
+    .share-btn { min-height: 40px; }
+    .nav-cta { min-height: 42px; }
+    .footer-links a { min-height: 44px; }
+    .transcript summary { min-height: 48px; }
 }
 
 @media (max-width: 640px) {
@@ -1872,12 +1992,12 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
 @media (max-width: 560px) {
     .logo-sub { display: none; }
     .logo-word { display: none; }
-    .nav-cta { padding: 0.55rem 0.9rem; font-size: 0.68rem; }
+    .nav-cta { padding: 0.55rem 0.95rem; }
     .logo-container img { height: 40px; width: 40px; }
 }
 
 @media (max-width: 576px) {
-    .hero { padding: 3.4rem 0 2.6rem; }
+    .hero { padding: 2.6rem 0 2.6rem; }
     .hero-phones { max-width: 340px; }
     .hero-ipad { display: none; }
     .footer-content { grid-template-columns: 1fr; }
@@ -1885,11 +2005,41 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
     .newsletter-form .btn { width: 100%; }
     form > div[style*="display: flex"] { flex-direction: column; }
     form > div[style*="display: flex"] .btn { width: 100%; }
-    .player { flex-wrap: wrap; padding: 0.7rem; }
-    .player-time { order: 3; }
     .blog-grid { grid-template-columns: 1fr; }
     .quiz-card { padding: 1.4rem; }
     .spotlight-body { padding: 1.5rem; }
+    .newsletter-block { padding: 1.8rem 1.4rem; }
+
+    /* An inner page opened on a phone with a headline and one sentence filling the whole
+       first screen, and the list it is a page of starting below the fold. Less air above
+       and below the hero and around the tape brings the first card up by about 110px. */
+    .page-hero { padding: 2.8rem 0 1.4rem; }
+    .crime-scene-tape { margin: 2.2rem -4%; }
+    .episode-header { padding: 2.4rem 0 2rem; }
+
+    /* The hero label breaks at its dot: two whole lines, where it used to run to three with
+       the separator stranded at the end of the first. */
+    .hero-content > p.hero-eyebrow { font-size: 0.8rem; letter-spacing: 0.2em; margin-bottom: 1.2rem; }
+    .hero-eyebrow .he-part { display: block; }
+    .hero-eyebrow .he-sep { display: none; }
+
+    /* A label too long for one line: the rule used to hang off the left edge, centred
+       between two lines of type it no longer belonged to. It now starts the first line,
+       and the tracking comes in so fewer labels wrap at all. */
+    .eyebrow { display: block; letter-spacing: 0.24em; line-height: 1.7; }
+    .eyebrow::before { display: inline-block; vertical-align: middle; margin: -0.15em 0.6rem 0 0; }
+    .eyebrow .live-dot { margin-right: 0.5rem; vertical-align: 0.08em; }
+
+    /* The episode list's search box takes the row; sort sits under it. Side by side on a
+       phone the box was 145px wide and its placeholder read "Search". */
+    .episodes-toolbar .search-container { flex: 1 1 100%; max-width: none; }
+    .live-toolbar > div { width: 100%; }
+    .live-toolbar .search-container { flex: 1 1 100%; max-width: none; }
+
+    /* Previous, all, next: three full-width rows in place of three ragged pills. */
+    .episode-nav { flex-direction: column; }
+    .episode-nav .btn { width: 100%; }
+    .episode-nav span:empty { display: none; }
 }
 
 .blog-grid {
@@ -1897,6 +2047,21 @@ html.js .animate-on-scroll.animated { opacity: 1; transform: translateY(0); }
     grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
     gap: 1.6rem;
     margin-top: 2rem;
+}
+
+/* The picture at the top of a post: never wider than the file, never taller than about half
+   a screen. A square episode cover sits centred at 520px rather than filling 780; a 300px
+   photograph stays 300px and sharp. */
+.post-hero {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 520px;
+    margin: 0 auto 2.2rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--cts-line-strong);
+    box-shadow: var(--shadow-2);
 }
 
 .blog-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }

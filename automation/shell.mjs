@@ -6,7 +6,7 @@ export const SITE = "https://www.crimetimesnacks.com";
 export const APPLE = "https://podcasts.apple.com/us/podcast/crimetimesnacks-a-true-crime-podcast/id1655384400";
 export const SPOTIFY = "https://open.spotify.com/show/6wbA1mrLHjEegphMPnsAiZ";
 export const EMAIL = "crimetimesnacks@gmail.com";
-export const CSS = "/css/style.css?v=2026y";
+export const CSS = "/css/style.css?v=2026z";
 export const FA = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css";
 // The image a link to the site shows when it is shared: 1200x630, made from the show cover
 // and the homepage headline by make-share-card.mjs. A page with a picture of its own (an
@@ -162,7 +162,7 @@ ${NAV.map(([href, key, label]) => `                    <li><a href="${href}"${ke
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>

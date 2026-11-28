@@ -227,19 +227,32 @@
         if (audio.closest('.custom-audio-player') || audio.dataset.upgraded) return;
         audio.dataset.upgraded = '1';
 
+        // The running time is known before a byte of audio is fetched: the generators write it
+        // on the element (data-duration, in seconds). With preload="none" the player used to
+        // read "0:00 / --:--" on every card until somebody pressed play.
+        var known = parseFloat(audio.getAttribute('data-duration'));
+        if (!isFinite(known) || known <= 0) known = 0;
+
         var wrap = document.createElement('div');
         wrap.className = 'player';
         wrap.innerHTML =
-            '<button class="player-play" aria-label="Play"><i class="fas fa-play" aria-hidden="true"></i></button>' +
-            '<button class="player-skip" aria-label="Back 15 seconds"><i class="fas fa-rotate-left" aria-hidden="true"></i><span>15</span></button>' +
+            '<button type="button" class="player-play" aria-label="Play"><i class="fas fa-play" aria-hidden="true"></i></button>' +
+            '<button type="button" class="player-skip player-skip--back" aria-label="Back 15 seconds"><i class="fas fa-rotate-left" aria-hidden="true"></i><span>15</span></button>' +
             '<div class="player-rail" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="player-fill"></div></div>' +
-            '<span class="player-time">0:00 / --:--</span>' +
-            '<button class="player-skip" aria-label="Forward 30 seconds"><i class="fas fa-rotate-right" aria-hidden="true"></i><span>30</span></button>' +
-            '<button class="player-speed" aria-label="Playback speed">1&times;</button>';
+            '<span class="player-time">0:00 / ' + (known ? fmt(known) : '--:--') + '</span>' +
+            '<button type="button" class="player-skip player-skip--fwd" aria-label="Forward 30 seconds"><i class="fas fa-rotate-right" aria-hidden="true"></i><span>30</span></button>' +
+            '<button type="button" class="player-speed" aria-label="Playback speed">1&times;</button>';
 
         audio.parentNode.insertBefore(wrap, audio);
         audio.removeAttribute('controls');
         audio.style.display = 'none';
+
+        // One row needs about 440px. Narrower than that (a card in the grid, anything on a
+        // phone) the player takes its two-row form: see .player--stacked in style.css.
+        var fit = function () { wrap.classList.toggle('player--stacked', wrap.clientWidth > 0 && wrap.clientWidth < 440); };
+        fit();
+        if (window.ResizeObserver) { new ResizeObserver(fit).observe(wrap); }
+        else { window.addEventListener('resize', fit); }
 
         var playBtn = wrap.querySelector('.player-play');
         var icon = playBtn.querySelector('i');
@@ -262,33 +275,49 @@
             icon.className = 'fas fa-play';
             playBtn.setAttribute('aria-label', 'Play');
         });
-        skips[0].addEventListener('click', function () { audio.currentTime = Math.max(0, audio.currentTime - 15); });
-        skips[1].addEventListener('click', function () { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 30); });
+        // The length to work with: the file's own once it has loaded, the generator's until then.
+        // Before this, a tap on the rail or on +30 ahead of pressing play did nothing or sent
+        // the position back to zero, because audio.duration is NaN until metadata arrives.
+        // Setting currentTime early is allowed: the browser starts from there when it plays.
+        function length() {
+            var d = audio.duration;
+            return (isFinite(d) && d > 0) ? d : known;
+        }
+        function moveTo(t) {
+            var d = length();
+            try { audio.currentTime = Math.max(0, d ? Math.min(d, t) : t); } catch (e) { /* an old engine that refuses before metadata */ }
+            paint();
+        }
+        skips[0].addEventListener('click', function () { moveTo(audio.currentTime - 15); });
+        skips[1].addEventListener('click', function () { moveTo(audio.currentTime + 30); });
         speedBtn.addEventListener('click', function () {
             si = (si + 1) % speeds.length;
             audio.playbackRate = speeds[si];
-            speedBtn.innerHTML = String(speeds[si]).replace('.', '.') + '&times;';
+            speedBtn.innerHTML = String(speeds[si]) + '&times;';
+            speedBtn.setAttribute('aria-label', 'Playback speed, ' + speeds[si] + ' times');
         });
 
         function seekFromEvent(e) {
             var r = rail.getBoundingClientRect();
             var cx = (e.touches ? e.touches[0].clientX : e.clientX);
             var p = Math.min(Math.max((cx - r.left) / r.width, 0), 1);
-            if (isFinite(audio.duration)) audio.currentTime = p * audio.duration;
+            var d = length();
+            if (d) moveTo(p * d);
         }
         rail.addEventListener('click', seekFromEvent);
         rail.addEventListener('keydown', function (e) {
-            if (e.key === 'ArrowRight') { audio.currentTime += 5; e.preventDefault(); }
-            if (e.key === 'ArrowLeft') { audio.currentTime -= 5; e.preventDefault(); }
+            if (e.key === 'ArrowRight') { moveTo(audio.currentTime + 5); e.preventDefault(); }
+            if (e.key === 'ArrowLeft') { moveTo(audio.currentTime - 5); e.preventDefault(); }
             if (e.key === ' ' || e.key === 'Enter') { audio.paused ? audio.play() : audio.pause(); e.preventDefault(); }
         });
 
         function paint() {
-            var d = audio.duration;
-            var p = (isFinite(d) && d > 0) ? (audio.currentTime / d) * 100 : 0;
+            var d = length();
+            var p = d ? Math.min(100, (audio.currentTime / d) * 100) : 0;
             fill.style.width = p.toFixed(2) + '%';
             rail.setAttribute('aria-valuenow', Math.round(p));
-            time.textContent = fmt(audio.currentTime) + ' / ' + (isFinite(d) ? fmt(d) : '--:--');
+            rail.setAttribute('aria-valuetext', fmt(audio.currentTime) + (d ? ' of ' + fmt(d) : ''));
+            time.textContent = fmt(audio.currentTime) + ' / ' + (d ? fmt(d) : '--:--');
         }
         audio.addEventListener('timeupdate', paint);
         audio.addEventListener('loadedmetadata', paint);
@@ -396,8 +425,14 @@
 
     /* ------------------------------------------- "/" focuses the page search */
     function initSlashSearch() {
-        var box = document.getElementById('live-search') || document.getElementById('episode-search') || document.getElementById('search-input');
+        var box = document.getElementById('live-search') || document.getElementById('episode-search') || document.getElementById('site-search') || document.getElementById('search-input');
         if (!box) return;
+        // The shortcut is only worth advertising where there is a keyboard. It used to be
+        // written into every placeholder, where a phone showed it as "( / )" or cut it off.
+        if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches && box.placeholder) {
+            box.placeholder = box.placeholder + '  ( / )';
+        }
+        box.setAttribute('aria-keyshortcuts', '/');
         document.addEventListener('keydown', function (e) {
             if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
                 e.preventDefault();

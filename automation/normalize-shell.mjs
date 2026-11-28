@@ -17,7 +17,9 @@ const PAGES = {
   "index.html": "home",
   "about.html": "about",
   "contact.html": "contact",
-  "listen.html": "home",
+  // Not "home": the Listen page underlined Home in the nav until 2026-11-27. It has no nav
+  // item of its own (the red Listen button is its link), so nothing is marked current.
+  "listen.html": "",
   "live.html": "live",
   "404.html": "",
   // These three kept a pre-"Cases" header and the old footer until 2026-10-06.
