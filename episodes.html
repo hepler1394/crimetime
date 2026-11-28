@@ -35,7 +35,7 @@
     <meta name="format-detection" content="telephone=no">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css?v=2026y">
+    <link rel="stylesheet" href="/css/style.css?v=2026z">
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -332,7 +332,7 @@
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>
@@ -351,8 +351,8 @@
 
     <section class="container" style="padding-top:1rem;">
         <div class="episodes-toolbar">
-            <div class="search-container" style="margin:0;max-width:340px;flex:1;">
-                <input type="search" id="episode-search" aria-label="Search episodes" placeholder="Search cases... ( / )">
+            <div class="search-container">
+                <input type="search" id="episode-search" aria-label="Search episodes" placeholder="Search cases">
                 <button aria-label="Search"><i class="fas fa-search" aria-hidden="true"></i></button>
             </div>
             <div style="display:flex;align-items:center;gap:0.8rem;">
@@ -377,7 +377,7 @@
                         <h3 class="episode-title"><a href="/episodes/amanda-knox-and-the-murder-of-meredith-kercher.html" style="color:inherit;text-decoration:none;">Amanda Knox and the Murder of Meredith Kercher</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 24, 2026</p>
                         <p class="episode-description">Meredith Kercher, a British exchange student, was stabbed to death in November 2007 in the Perugia, Italy apartment she shared with American student Amanda Knox. The episode follows Knox from Seattle to Via della…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1467">
                             <source src="/audio/amanda-knox-and-the-murder-of-meredith-kercher.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -399,7 +399,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-trial-and-appeals-of-adnan-syed.html" style="color:inherit;text-decoration:none;">The Trial and Appeals of Adnan Syed</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 24, 2026</p>
                         <p class="episode-description">In 1999, high school student Hae Min Lee vanished in Baltimore County and was found dead weeks later in Leakin Park. The investigation centered on her ex-boyfriend, Adnan Syed, and the trial that followed went on to…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1412">
                             <source src="/audio/the-trial-and-appeals-of-adnan-syed.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -421,7 +421,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-touch-dna-of-jonbenet.html" style="color:inherit;text-decoration:none;">The Touch DNA of JonBenet</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 24, 2026</p>
                         <p class="episode-description">In 1996, six-year-old JonBenet Ramsey was found dead in the basement of her family's home in Boulder, Colorado. The initial police work was heavily criticized, and early suspicion fell on her parents. Years later, trace…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1530">
                             <source src="/audio/the-touch-dna-of-jonbenet.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -443,7 +443,7 @@
                         <h3 class="episode-title"><a href="/episodes/ted-bundy-and-the-murder-of-kimberly-leach.html" style="color:inherit;text-decoration:none;">Ted Bundy and the Murder of Kimberly Leach</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 6, 2026</p>
                         <p class="episode-description">We are looking at the devastating timeline of Ted Bundy's crimes and his eventual capture in Florida. From his early murders in Washington and Utah to his brazen escape from a Colorado jail, Bundy left a trail of terror…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1693">
                             <source src="/audio/ted-bundy-and-the-murder-of-kimberly-leach-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -465,7 +465,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-zodiac-ciphers.html" style="color:inherit;text-decoration:none;">The Zodiac Ciphers</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 6, 2026</p>
                         <p class="episode-description">Between 1968 and 1969, the Zodiac targeted couples on lonely roads and a cab driver in the San Francisco Bay Area, then taunted police and the public with letters, bomb threats, and cryptograms sent to local newspapers.…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1582">
                             <source src="/audio/the-zodiac-ciphers.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -487,7 +487,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-disappearance-of-laci-peterson.html" style="color:inherit;text-decoration:none;">The Disappearance of Laci Peterson</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 6, 2026</p>
                         <p class="episode-description">Today we are looking at a case that completely took over the news cycle in late 2002. Laci Peterson was twenty-seven years old and eight months pregnant with her first child when she vanished from her home in Modesto,…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1756">
                             <source src="/audio/the-disappearance-of-laci-peterson-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -509,7 +509,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-disappearance-of-maura-murray.html" style="color:inherit;text-decoration:none;">The Disappearance of Maura Murray</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 1, 2026</p>
                         <p class="episode-description">In 2004, nursing student Maura Murray packed up her dorm room, emailed her professors a fake excuse, and drove north into the White Mountains. She crashed her car on Route 112 and refused a passing driver's offer of…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1391">
                             <source src="/audio/the-disappearance-of-maura-murray.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -531,7 +531,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-doomsday-mom.html" style="color:inherit;text-decoration:none;">The Doomsday Mom</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 1, 2026</p>
                         <p class="episode-description">Today on CrimeTimeSnacks we are looking into the deeply disturbing case of Lori Vallow Daybell and Chad Daybell. What began with the disappearance of two children in Rexburg, Idaho, quickly unraveled into a complex web…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1724">
                             <source src="/audio/the-doomsday-mom-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -553,7 +553,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-btk-floppy-disk.html" style="color:inherit;text-decoration:none;">The BTK Floppy Disk</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> October 3, 2026</p>
                         <p class="episode-description">Today we're looking at one of the most infamous cold cases in American history, the BTK killer. For decades, a phantom haunted Wichita, Kansas, binding and suffocating victims while sending taunting letters to the…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1698">
                             <source src="/audio/the-btk-floppy-disk-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -575,7 +575,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-murdaugh-family-murders.html" style="color:inherit;text-decoration:none;">The Murdaugh Family Murders</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 24, 2026</p>
                         <p class="episode-description">Today we are looking at a case that completely consumed the South Carolina Lowcountry. The Murdaugh family was a legal dynasty, but everything started to unravel on a June night in 2021 when Maggie and Paul Murdaugh…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1772">
                             <source src="/audio/the-murdaugh-family-murders-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -597,7 +597,7 @@
                         <h3 class="episode-title"><a href="/episodes/elisa-lam-and-the-cecil-hotel.html" style="color:inherit;text-decoration:none;">Elisa Lam and the Cecil Hotel</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 23, 2026</p>
                         <p class="episode-description">Elisa Lam was a Canadian student traveling alone through California when she vanished from a Los Angeles hotel. The only clue left behind was a security video from an elevator, which left millions of people guessing…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1480">
                             <source src="/audio/elisa-lam-and-the-cecil-hotel-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -619,7 +619,7 @@
                         <h3 class="episode-title"><a href="/episodes/jonbenet-ramsey-thirty-years.html" style="color:inherit;text-decoration:none;">JonBenet Ramsey: Thirty Years</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 21, 2026</p>
                         <p class="episode-description">Thirty years on, two investigations are still running: Boulder police, and a volunteer team working from the spreadsheet a dead detective left behind. What the record in the JonBenet Ramsey case actually shows at thirty…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1243">
                             <source src="/audio/jonbenet-ramsey-thirty-years-r3.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -641,7 +641,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-miami-apartment-stabbing.html" style="color:inherit;text-decoration:none;">The Miami Apartment Stabbing</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 21, 2026</p>
                         <p class="episode-description">Courtney Clenney was arrested on August 10, 2022. She pleaded guilty on August 10, 2026. Four years, to the day, and the case still did not answer its own question. The killing of Christian Obumseli in a Miami…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1283">
                             <source src="/audio/the-miami-apartment-stabbing-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -663,7 +663,7 @@
                         <h3 class="episode-title"><a href="/episodes/gilgo-beach-eight-names.html" style="color:inherit;text-decoration:none;">Gilgo Beach: Eight Names</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 20, 2026</p>
                         <p class="episode-description">In April 2026, Rex Heuermann was asked how he killed eight women. He gave the same one-word answer each time. The Gilgo Beach murders from the 911 call that started the search to the guilty plea that ended it. Who the…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1261">
                             <source src="/audio/gilgo-beach-eight-names-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -685,7 +685,7 @@
                         <h3 class="episode-title"><a href="/episodes/delphi-update-the-richard-allen-appeal.html" style="color:inherit;text-decoration:none;">Delphi: The Appeal</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 19, 2026</p>
                         <p class="episode-description">Three judges, one question. On September 21, 2026, the Indiana Court of Appeals heard Richard Allen's challenge to his conviction for the murders of Abby Williams and Libby German. As of early October 2026, it has not…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1224">
                             <source src="/audio/delphi-update-the-richard-allen-appeal-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -707,7 +707,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-menendez-brothers-parole-years.html" style="color:inherit;text-decoration:none;">The Menendez Brothers: The Parole Years</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 19, 2026</p>
                         <p class="episode-description">What happened to Lyle and Erik Menendez after the verdict: thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1280">
                             <source src="/audio/the-menendez-brothers-parole-years-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -729,7 +729,7 @@
                         <h3 class="episode-title"><a href="/episodes/murders-in-moscow-the-plea.html" style="color:inherit;text-decoration:none;">Murders in Moscow: The Plea</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 19, 2026</p>
                         <p class="episode-description">What happened in the Moscow, Idaho case after the arrest of Bryan Kohberger. The episode covers the pre-trial motions, the battles over DNA and cell-site evidence, and the plea agreement in the summer of 2025. It…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1347">
                             <source src="/audio/murders-in-moscow-the-plea.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -751,7 +751,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-interrogation-of-chris-watts.html" style="color:inherit;text-decoration:none;">The Interrogation of Chris Watts</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 18, 2026</p>
                         <p class="episode-description">The forty-eight hours in which Chris Watts's story came apart on camera, from the welfare check on August 13, 2018 to the oil site at 11 that night two days later. A friend who would not leave a doorstep, a patrol…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1210">
                             <source src="/audio/the-interrogation-of-chris-watts-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -773,7 +773,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-golden-state-killer.html" style="color:inherit;text-decoration:none;">Hunting the Golden State Killer</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 12, 2026</p>
                         <p class="episode-description">For more than forty years, California was haunted by an elusive predator known across decades by different names: the Visalia Ransacker, the East Area Rapist, the Original Night Stalker, and ultimately, the Golden State…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1477">
                             <source src="/audio/the-golden-state-killer-r2.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -795,7 +795,7 @@
                         <h3 class="episode-title"><a href="/episodes/the-disappearance-of-gabby-petito.html" style="color:inherit;text-decoration:none;">The Disappearance of Gabby Petito</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> September 12, 2026</p>
                         <p class="episode-description">In the summer of 2021, Gabby Petito and her fiancé Brian Laundrie set out on a four-month van trip across the United States, documenting it on YouTube and Instagram. Brian returned to his parents' home in Florida…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1221">
                             <source src="/audio/the-disappearance-of-gabby-petito.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -817,7 +817,7 @@
                         <h3 class="episode-title"><a href="/episodes/murders-in-moscow.html" style="color:inherit;text-decoration:none;">Murders in Moscow</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> March 16, 2025</p>
                         <p class="episode-description">The Idaho student murders. On November 13, 2022, four University of Idaho students, Ethan Chapin, Madison Mogen, Xana Kernodle and Kaylee Goncalves, were killed in their off-campus rental home in Moscow, Idaho. This…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="701">
                             <source src="/audio/murders-in-moscow.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -839,7 +839,7 @@
                         <h3 class="episode-title"><a href="/episodes/watts-family-murders.html" style="color:inherit;text-decoration:none;">Watts Family Murders</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 17, 2024</p>
                         <p class="episode-description">The Watts family murders occurred in August 2018 in Frederick, Colorado. Chris Watts, the father, killed his pregnant wife, Shanann, and their two young daughters, Bella and Celeste. The crime gained significant media…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1302">
                             <source src="/audio/watts-family-murders.m4a" type="audio/x-m4a">
                         </audio>
                         <div class="episode-actions">
@@ -861,7 +861,7 @@
                         <h3 class="episode-title"><a href="/episodes/erik-and-lyle-the-menendez-brothers.html" style="color:inherit;text-decoration:none;">ERIK AND LYLE: The Menendez Brothers</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 17, 2024</p>
                         <p class="episode-description">The Menendez brothers, Lyle and Erik, have been in prison for over 35 years. They were convicted in 1996 for the 1989 murders of their parents and sentenced to life in prison without the possibility of parole. This is…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="1178">
                             <source src="/audio/erik-and-lyle-the-menendez-brothers.m4a" type="audio/x-m4a">
                         </audio>
                         <div class="episode-actions">
@@ -883,7 +883,7 @@
                         <h3 class="episode-title"><a href="/episodes/jonbenet-ramsey-the-facts-96-22-part-1.html" style="color:inherit;text-decoration:none;">JonBenét Ramsey | The Facts 96-22 |Part 1</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 20, 2022</p>
                         <p class="episode-description">JonBenét Patricia Ramsey was murdered. That is the only certain thing about this case after 26 years. There is key evidence in this case, as well as more theories than there are people involved. I took weeks of research…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="944">
                             <source src="/audio/jonbenet-ramsey-the-facts-96-22-part-1.m4a" type="audio/x-m4a">
                         </audio>
                         <div class="episode-actions">
@@ -905,7 +905,7 @@
                         <h3 class="episode-title"><a href="/episodes/jonbenet-ramsey-americas-child-beauty-queen.html" style="color:inherit;text-decoration:none;">JonBenét Ramsey Americas Child Beauty Queen</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 18, 2022</p>
                         <p class="episode-description">In Boulder, Colorado, just a day after Christmas in 1996, JonBenét Ramsey, a six-year-old child pageant star, was found dead in her basement. She had been beaten and strangled. That was hours after her parents, John and…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="57">
                             <source src="/audio/jonbenet-ramsey-americas-child-beauty-queen.mp3" type="audio/mpeg">
                         </audio>
                         <div class="episode-actions">
@@ -927,7 +927,7 @@
                         <h3 class="episode-title"><a href="/episodes/crimetimesnacks-the-delphi-murder-case-2017.html" style="color:inherit;text-decoration:none;">CrimeTimeSnacks: The Delphi Murder Case 2017</a></h3>
                         <p class="episode-date"><i class="far fa-calendar-alt" aria-hidden="true"></i> November 18, 2022</p>
                         <p class="episode-description">On February 14, 2017, the bodies of Abigail Williams (June 23, 2003 – February 13, 2017) and Liberty German (December 27, 2002 – February 13, 2017) were discovered near the Monon High Bridge Trail. The case has had no…</p>
-                        <audio preload="none" controls>
+                        <audio preload="none" controls data-duration="565">
                             <source src="/audio/crimetimesnacks-the-delphi-murder-case-2017.m4a" type="audio/x-m4a">
                         </audio>
                         <div class="episode-actions">

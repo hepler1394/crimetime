@@ -32,7 +32,7 @@
     <meta name="format-detection" content="telephone=no">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css?v=2026y">
+    <link rel="stylesheet" href="/css/style.css?v=2026z">
 <style>
 .case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-top:1.4rem}
 .case-card{background:var(--cts-panel);border:1px solid var(--cts-line);border-radius:var(--radius);display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;transition:var(--cts-transition)}
@@ -81,6 +81,9 @@
 .case-photo{margin:0 0 1.6rem}
 .case-photo img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--cts-line)}
 .case-photo figcaption{margin-top:.5rem;font-size:.8rem;color:var(--cts-faint)}
+/* The summary under a case title runs to sixty words or more. Centred, every line of it
+   started somewhere different; it is a paragraph, so it is set as one. */
+.page-hero .case-summary{text-align:left;max-width:62ch}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"The Miami Apartment Stabbing | CrimeTimeSnacks","url":"https://www.crimetimesnacks.com/cases/courtney-clenney-and-the-killing-of-christian-obumseli-in-mi.html","description":"Courtney Clenney was arrested on August 10, 2022. She pleaded guilty on August 10, 2026. Four years, to the day, and the case still did not answer its own question. The killing of Christian Obumseli in a Miami high-rise. The fourteen minutes on April 3, 2022, the elevator video, the medical examiner's finding that broke the self-defense account, the four months before an arrest, the battered spouse defense that never reached a jury, and what a plea leaves unsettled. If any of this sounds like your life, the National Domestic Violence Hotline is 800-799-7233."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crimetimesnacks.com/"},{"@type":"ListItem","position":2,"name":"Cases","item":"https://www.crimetimesnacks.com/cases.html"},{"@type":"ListItem","position":3,"name":"The Miami Apartment Stabbing","item":"https://www.crimetimesnacks.com/cases/courtney-clenney-and-the-killing-of-christian-obumseli-in-mi.html"}]}</script>
@@ -109,7 +112,7 @@
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>
@@ -120,7 +123,7 @@
         <div class="container">
             <p class="eyebrow" style="justify-content:center;">Open &middot; 2026</p>
             <h1 class="page-title">The Miami Apartment Stabbing</h1>
-            <p>Courtney Clenney was arrested on August 10, 2022. She pleaded guilty on August 10, 2026. Four years, to the day, and the case still did not answer its own question. The killing of Christian Obumseli in a Miami high-rise. The fourteen minutes on April 3, 2022, the elevator video, the medical examiner's finding that broke the self-defense account, the four months before an arrest, the battered spouse defense that never reached a jury, and what a plea leaves unsettled. If any of this sounds like your life, the National Domestic Violence Hotline is 800-799-7233.</p>
+            <p class="case-summary">Courtney Clenney was arrested on August 10, 2022. She pleaded guilty on August 10, 2026. Four years, to the day, and the case still did not answer its own question. The killing of Christian Obumseli in a Miami high-rise. The fourteen minutes on April 3, 2022, the elevator video, the medical examiner's finding that broke the self-defense account, the four months before an arrest, the battered spouse defense that never reached a jury, and what a plea leaves unsettled. If any of this sounds like your life, the National Domestic Violence Hotline is 800-799-7233.</p>
         </div>
     </section>
     <div class="crime-scene-tape" aria-hidden="true"></div>
@@ -140,7 +143,7 @@
     <div class="follow-state" role="status"></div>
   </form>
             
-            <hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><h3>The episode</h3><p style="margin:0 0 .6rem;"><a href="/episodes/the-miami-apartment-stabbing.html" style="color:var(--cts-white);">The Miami Apartment Stabbing</a> <span style="color:var(--cts-faint);">21:23</span></p><audio controls preload="none" style="width:100%"><source src="/audio/the-miami-apartment-stabbing-r2.mp3" type="audio/mpeg"></audio>
+            <hr style="border:0;border-top:1px solid var(--cts-line);margin:1.2rem 0;"><h3>The episode</h3><p style="margin:0 0 .6rem;"><a href="/episodes/the-miami-apartment-stabbing.html" style="color:var(--cts-white);">The Miami Apartment Stabbing</a> <span style="color:var(--cts-faint);">21:23</span></p><audio controls preload="none" data-duration="1283" style="width:100%"><source src="/audio/the-miami-apartment-stabbing-r2.mp3" type="audio/mpeg"></audio>
         </aside>
     </section>
     </main>

@@ -34,7 +34,7 @@
     <meta name="format-detection" content="telephone=no">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css?v=2026y">
+    <link rel="stylesheet" href="/css/style.css?v=2026z">
 <style>
 .case-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-top:1.4rem}
 .case-card{background:var(--cts-panel);border:1px solid var(--cts-line);border-radius:var(--radius);display:flex;flex-direction:column;position:relative;isolation:isolate;overflow:hidden;transition:var(--cts-transition)}
@@ -83,6 +83,9 @@
 .case-photo{margin:0 0 1.6rem}
 .case-photo img{display:block;width:100%;height:auto;border-radius:var(--radius);border:1px solid var(--cts-line)}
 .case-photo figcaption{margin-top:.5rem;font-size:.8rem;color:var(--cts-faint)}
+/* The summary under a case title runs to sixty words or more. Centred, every line of it
+   started somewhere different; it is a paragraph, so it is set as one. */
+.page-hero .case-summary{text-align:left;max-width:62ch}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Kendrick Johnson | CrimeTimeSnacks","url":"https://www.crimetimesnacks.com/cases/kendrick-johnson.html","description":"The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again."}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.crimetimesnacks.com/"},{"@type":"ListItem","position":2,"name":"Cases","item":"https://www.crimetimesnacks.com/cases.html"},{"@type":"ListItem","position":3,"name":"Kendrick Johnson","item":"https://www.crimetimesnacks.com/cases/kendrick-johnson.html"}]}</script>
@@ -111,7 +114,7 @@
                 </ul>
             </nav>
             <div class="utility-nav">
-                <a href="/search.html" aria-label="Search the site" style="color:var(--cts-muted);font-size:1.05rem;padding:0.6rem;display:inline-flex;"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
+                <a class="nav-search" href="/search.html" aria-label="Search the site"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></a>
                 <a class="nav-account" href="/signin" data-account="out">Sign in</a>
                 <a class="nav-cta" href="/listen.html"><i class="fas fa-headphones" aria-hidden="true"></i> Listen</a>
             </div>
@@ -122,7 +125,7 @@
         <div class="container">
             <p class="eyebrow" style="justify-content:center;">Open &middot; 2013-present</p>
             <h1 class="page-title">Kendrick Johnson</h1>
-            <p>The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.</p>
+            <p class="case-summary">The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.</p>
         </div>
     </section>
     <div class="crime-scene-tape" aria-hidden="true"></div>
