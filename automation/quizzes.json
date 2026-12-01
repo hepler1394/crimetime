@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-11-27T15:03:14.095Z"
+    "updated": "2026-12-01T15:02:25.625Z"
   },
   "quizzes": [
+    {
+      "slug": "corcoran-and-the-appeals-maze",
+      "title": "Corcoran and the Appeals Maze",
+      "tag": "Legal Process",
+      "description": "A death penalty case, 27 years of court filings. Here's what the case file shows about how appeals actually work.",
+      "created": "2026-12-01",
+      "sourceTopic": "Joseph Corcoran and the criminal appeals process",
+      "questions": [
+        {
+          "q": "Joseph Corcoran was convicted of murders committed in 1997 in which Indiana city?",
+          "options": [
+            "Fort Wayne",
+            "Evansville",
+            "Gary",
+            "South Bend"
+          ],
+          "answer": 0,
+          "explain": "Fort Wayne. I always start with where a case was tried, because venue decides which state courts and which federal circuit handle every appeal that follows. Indiana sits in the Seventh Circuit."
+        },
+        {
+          "q": "How many people were killed in the 1997 shootings for which Corcoran was convicted?",
+          "options": [
+            "Two",
+            "Three",
+            "Four",
+            "Five"
+          ],
+          "answer": 2,
+          "explain": "Four people died, and one of them was his brother. Corcoran was convicted at trial, so the questions in the years after were about legal process, not about whether a trial happened."
+        },
+        {
+          "q": "In what year was Joseph Corcoran executed by the State of Indiana?",
+          "options": [
+            "2005",
+            "2009",
+            "2017",
+            "2024"
+          ],
+          "answer": 3,
+          "explain": "December 2024. Look at the gap. A 1997 crime and a 2024 execution means decades of filings. That's not a stall tactic. It's the review process built into death penalty cases."
+        },
+        {
+          "q": "What does a direct appeal of a conviction primarily review?",
+          "options": [
+            "Whether the trial record contains legal errors",
+            "Whether new witnesses can be called",
+            "Whether the jury pool was friendly",
+            "Whether the governor agrees with the verdict"
+          ],
+          "answer": 0,
+          "explain": "A direct appeal looks at the trial record, not new evidence. In Indiana death penalty cases, it goes straight to the Indiana Supreme Court. Most people assume a lower appeals court comes first."
+        },
+        {
+          "q": "After state appeals are exhausted, what does a federal habeas corpus petition ask a court to decide?",
+          "options": [
+            "Whether the defendant should get a brand-new trial by default",
+            "Whether the person is guilty or innocent, from scratch",
+            "Whether the sentence should be lowered to match other cases",
+            "Whether the person's custody violates federal constitutional rights"
+          ],
+          "answer": 3,
+          "explain": "Habeas isn't a second trial. The federal judge asks only whether the state process broke the U.S. Constitution or federal law, and federal law gives deference to the state courts' earlier decisions. Read the file. Form your own conclusion."
+        }
+      ]
+    },
     {
       "slug": "crime-scene-photography-then-and-now",
       "title": "Crime Scene Photography: Then and Now",

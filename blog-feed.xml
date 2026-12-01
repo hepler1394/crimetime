@@ -6,7 +6,15 @@
     <atom:link href="https://www.crimetimesnacks.com/blog-feed.xml" rel="self" type="application/rss+xml"/>
     <description>True crime case updates, analysis, and the stories behind the headlines.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 01 Dec 2026 02:37:49 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 01 Dec 2026 15:02:32 GMT</lastBuildDate>
+    <item>
+      <title>Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling</title>
+      <link>https://www.crimetimesnacks.com/blog-posts/elisa-lam-and-the-cecil-hotel-the-video-the-tank-the-ruling.html</link>
+      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/elisa-lam-and-the-cecil-hotel-the-video-the-tank-the-ruling.html</guid>
+      <category>Investigation</category>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Elisa Lam's body was found in a Cecil Hotel water tank in 2013. The coroner ruled it an accidental drowning, with bipolar disorder a significant factor.</description>
+    </item>
     <item>
       <title>How Podcasts Have Helped Reopen Cold Cases</title>
       <link>https://www.crimetimesnacks.com/blog-posts/how-podcasts-have-helped-reopen-cold-cases.html</link>
@@ -238,14 +246,6 @@
       <category>Analysis</category>
       <pubDate>Fri, 14 Nov 2025 12:00:00 GMT</pubDate>
       <description>Chris Watts pleaded guilty in 2018 to killing his pregnant wife and two daughters. What the released case file shows about the weeks before and after.</description>
-    </item>
-    <item>
-      <title>Courtney Clenney: The Killing of Christian Obumseli and the Plea</title>
-      <link>https://www.crimetimesnacks.com/blog-posts/courtney-clenney-the-case-explained.html</link>
-      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/courtney-clenney-the-case-explained.html</guid>
-      <category>Court</category>
-      <pubDate>Thu, 02 Oct 2025 12:00:00 GMT</pubDate>
-      <description>Courtney Clenney pleaded guilty to manslaughter in the 2022 death of Christian Obumseli in Miami and was sentenced to six years. Here is the record.</description>
     </item>
   </channel>
 </rss>

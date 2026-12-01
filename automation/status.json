@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-01T02:37:50.040Z",
-  "improvementsShipped": 579,
+  "generated": "2026-12-01T15:02:34.349Z",
+  "improvementsShipped": 581,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,11 +11,11 @@
   },
   "counts": {
     "episodes": 26,
-    "posts": 34,
+    "posts": 35,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 30,
-    "quizQuestions": 150,
+    "quizzes": 31,
+    "quizQuestions": 155,
     "fbiCases": 150,
     "videos": 1,
     "topicsQueued": 109,
@@ -27,21 +27,21 @@
       "date": "2026-11-24"
     },
     "post": {
-      "title": "How Podcasts Have Helped Reopen Cold Cases",
-      "date": "2026-11-27"
+      "title": "Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling",
+      "date": "2026-12-01"
     },
     "quiz": {
-      "title": "Crime Scene Photography: Then and Now",
-      "created": "2026-11-27"
+      "title": "Corcoran and the Appeals Maze",
+      "created": "2026-12-01"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-01T02:31:23.745Z",
-    "blogJson": "2026-12-01T02:31:19.435Z",
+    "episodesJson": "2026-12-01T15:00:13.383Z",
+    "blogJson": "2026-12-01T15:01:48.431Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-11-27T15:03:14.095Z",
-    "fbiJson": "2026-12-01T02:31:24.298Z",
-    "css": "2026-12-01T02:31:19.545Z"
+    "quizzesJson": "2026-12-01T15:02:25.625Z",
+    "fbiJson": "2026-12-01T15:00:14.906Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
     "Bloodstain pattern analysis, explained",
