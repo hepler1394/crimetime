@@ -162,8 +162,13 @@ try {
   // run it through the rest of the line: gate, voice, audio audit and repair, art, kit, publish.
   const given = (() => { const i = process.argv.indexOf("--draft"); return i > -1 ? process.argv[i + 1] : null; })();
   let draft;
-  if (given) draft = { id: given };
-  else {
+  if (given) {
+    draft = { id: given };
+    // The script was edited by hand or rewritten, so the claim list on disk describes an older
+    // one. Rebuild it from the words that will be voiced before the gate reads it (it changes no
+    // words). Kohberger, 2026-12-01: the list on disk still held sentences the edit had removed.
+    step("episode-revise.mjs", [draft.id, "--facts"], { optional: true });
+  } else {
     const kase = await nextCase();
     if (!kase) throw new Error("cases.json is exhausted. Add cases.");
     step("episode-research.mjs", ["--case", kase.slug], { optional: true });
