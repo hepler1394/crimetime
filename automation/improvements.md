@@ -645,3 +645,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 579. [auto 2026-11-27] Published new quiz: "Crime Scene Photography: Then and Now" (5 questions)
 580. [auto 2026-12-01] Published blog post from research notes: "Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling" (1481 words, 5 sources)
 581. [auto 2026-12-01] Published new quiz: "Corcoran and the Appeals Maze" (5 questions)
+582. [auto 2026-12-02] Published podcast episode from the studio: "The One Who Talked: The Murders of Paul and Paris Bradley" (00:21:58)

@@ -505,6 +505,32 @@
         "Amanda Knox Cartwheel"
       ],
       "caseSlug": "amanda-knox"
+    },
+    {
+      "guid": "cts-studio-the-one-who-talked-paul-and-paris-bradley",
+      "title": "The One Who Talked: The Murders of Paul and Paris Bradley",
+      "slug": "the-one-who-talked-paul-and-paris-bradley",
+      "date": "2026-12-02",
+      "pubDate": "Wed, 02 Dec 2026 10:02:12 GMT",
+      "duration": "00:21:58",
+      "description": "October 2018: Paul Bradley, 39, and his daughter Paris, 14, are taken from their Bedford, Ohio home in a robbery that finds nothing. Paris is shot three times; Paul is still alive when the car burns. Four men are charged. The one who confessed got fifty years to life, the man he named as the shooter pleaded to manslaughter and got fifteen, and every charge against a fourth man was dismissed. From the appeals court record, the prison records and the police interview recordings.",
+      "audio": "/audio/the-one-who-talked-paul-and-paris-bradley.mp3",
+      "audioType": "audio/mpeg",
+      "audioBytes": 21095003,
+      "image": "/images/episodes/the-one-who-talked-paul-and-paris-bradley.jpg",
+      "link": "",
+      "explicit": false,
+      "source": "studio",
+      "keywords": [
+        "Paul and Paris Bradley",
+        "Paris Bradley Bedford Ohio",
+        "Kodii Gibson",
+        "DeMarcus Sheeley",
+        "Ronald Newberry",
+        "East Cleveland murders 2018",
+        "Ohio true crime"
+      ],
+      "caseSlug": "the-murders-of-paul-and-paris-bradley"
     }
   ]
 }

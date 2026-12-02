@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 02 Dec 2026 03:05:16 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 02 Dec 2026 10:02:14 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -24,6 +24,24 @@
     <itunes:category text="True Crime" />
     <itunes:explicit>false</itunes:explicit>
     <podcast:guid>ff05e4d8-e162-5acf-a76f-16c2984325d9</podcast:guid>
+    <item>
+      <title>The One Who Talked: The Murders of Paul and Paris Bradley</title>
+      <link>https://www.crimetimesnacks.com/episodes/the-one-who-talked-paul-and-paris-bradley.html</link>
+      <guid isPermaLink="false">cts-studio-the-one-who-talked-paul-and-paris-bradley</guid>
+      <pubDate>Wed, 02 Dec 2026 10:02:12 GMT</pubDate>
+      <description>October 2018: Paul Bradley, 39, and his daughter Paris, 14, are taken from their Bedford, Ohio home in a robbery that finds nothing. Paris is shot three times; Paul is still alive when the car burns. Four men are charged. The one who confessed got fifty years to life, the man he named as the shooter pleaded to manslaughter and got fifteen, and every charge against a fourth man was dismissed. From the appeals court record, the prison records and the police interview recordings.</description>
+      <content:encoded><![CDATA[<p>October 2018: Paul Bradley, 39, and his daughter Paris, 14, are taken from their Bedford, Ohio home in a robbery that finds nothing. Paris is shot three times; Paul is still alive when the car burns. Four men are charged. The one who confessed got fifty years to life, the man he named as the shooter pleaded to manslaughter and got fifteen, and every charge against a fourth man was dismissed. From the appeals court record, the prison records and the police interview recordings.</p>
+<p><a href="https://www.crimetimesnacks.com/episodes/the-one-who-talked-paul-and-paris-bradley.html">Read the full transcript of this episode</a></p>]]></content:encoded>
+      <itunes:summary>October 2018: Paul Bradley, 39, and his daughter Paris, 14, are taken from their Bedford, Ohio home in a robbery that finds nothing. Paris is shot three times; Paul is still alive when the car burns. Four men are charged. The one who confessed got fifty years to life, the man he named as the shooter pleaded to manslaughter and got fifteen, and every charge against a fourth man was dismissed. From the appeals court record, the prison records and the police interview recordings.</itunes:summary>
+      <itunes:author>Cory</itunes:author>
+      <itunes:duration>00:21:58</itunes:duration>
+      <itunes:episode>27</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-one-who-talked-paul-and-paris-bradley.mp3" length="21095003" type="audio/mpeg" />
+      <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-one-who-talked-paul-and-paris-bradley.jpg" />
+      <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-one-who-talked-paul-and-paris-bradley.vtt" type="text/vtt" language="en" />
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>Amanda Knox and the Murder of Meredith Kercher</title>
       <link>https://www.crimetimesnacks.com/episodes/amanda-knox-and-the-murder-of-meredith-kercher.html</link>

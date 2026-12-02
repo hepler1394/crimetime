@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-02T03:05:17.547Z",
+  "generated": "2026-12-02T10:02:26.481Z",
   "improvementsShipped": 581,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
@@ -10,7 +10,7 @@
     "sync": "Every 6 hours"
   },
   "counts": {
-    "episodes": 26,
+    "episodes": 27,
     "posts": 35,
     "merchDesigns": 34,
     "merchCollection": 0,
@@ -23,8 +23,8 @@
   },
   "latest": {
     "episode": {
-      "title": "Amanda Knox and the Murder of Meredith Kercher",
-      "date": "2026-11-24"
+      "title": "The One Who Talked: The Murders of Paul and Paris Bradley",
+      "date": "2026-12-02"
     },
     "post": {
       "title": "Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling",
@@ -36,12 +36,12 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-02T02:58:17.486Z",
-    "blogJson": "2026-12-02T02:58:13.180Z",
+    "episodesJson": "2026-12-02T10:02:12.171Z",
+    "blogJson": "2026-12-01T15:01:48.431Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-01T15:02:25.625Z",
     "fbiJson": "2026-12-02T02:58:18.259Z",
-    "css": "2026-12-02T02:58:13.280Z"
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
     "Bloodstain pattern analysis, explained",
