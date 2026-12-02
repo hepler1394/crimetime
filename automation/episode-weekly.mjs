@@ -293,7 +293,14 @@ try {
   step("episode-social.mjs", [draft.id]);
 
   let pub = null;
-  if (publish && check.publishable && audio.clean) pub = step("episode-publish.mjs", [draft.id, "--push"]);
+  // A rewrite of an episode that is already out goes back through this line with --draft. It
+  // replaces the live recording under the same guid and date rather than appearing as a second
+  // episode, so publish it with --replace-audio (Petito, 2026-12-02). Its fact gate above is the
+  // full one, not the changed-paragraphs check, because a rewrite is a new script.
+  const live = ((await readJson(join(here, "studio-episodes.json"))) || {}).episodes || [];
+  const draftSlug = JSON.parse(await readFile(join(here, "studio", "drafts", draft.id, "episode.json"), "utf8")).slug;
+  const replacing = live.some((e) => e.slug === draftSlug);
+  if (publish && check.publishable && audio.clean) pub = step("episode-publish.mjs", [draft.id, "--push", ...(replacing ? ["--replace-audio"] : [])]);
   const ep = JSON.parse(await readFile(join(here, "studio", "drafts", draft.id, "episode.json"), "utf8"));
   const mins = Math.round((Date.now() - t0) / 60000);
   const held = check.heldClaims || [];

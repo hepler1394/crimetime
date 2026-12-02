@@ -83,6 +83,12 @@ export async function calibrate() {
 
   const points = [];
   for (const { dir, ep } of newest.values()) {
+    // A published episode whose script has been rewritten goes back to "scripted" until the new
+    // words are voiced. Its word count no longer belongs to the audio that is live, and pairing
+    // them made the rewrite look like the fastest read ever recorded: Petito's 4,966-word rewrite
+    // against the old 21:33 render set the planning pace, so every word added to clear the floor
+    // raised the floor with it (2026-12-02).
+    if (ep.status === "scripted" || ep.status === "designed") continue;
     const secs = bySlug.get(ep.slug);
     const words = wordsOf(ep);
     // A draft that was re-cut after publishing no longer matches its own audio,
