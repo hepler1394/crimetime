@@ -29,8 +29,9 @@ $code = $LASTEXITCODE
 if ($code -eq 0) {
     Add-Content -Path $log -Value "$(Get-Date -Format o)  EPISODE OK" -Encoding UTF8
 } elseif ($code -eq 3) {
-    # Built, audited and NOT published: a claim or the audio is held. Not a crash, not a success.
-    Add-Content -Path $log -Value "$(Get-Date -Format o)  EPISODE HELD  built but not published (read the lines above)" -Encoding UTF8
+    # Held: a claim or the audio after the render, or the script before it (unsupported claims,
+    # length, repetition), which needs a text edit. Not a crash, not a success.
+    Add-Content -Path $log -Value "$(Get-Date -Format o)  EPISODE HELD  not published (read the lines above)" -Encoding UTF8
     exit $code
 } else {
     Add-Content -Path $log -Value "$(Get-Date -Format o)  EPISODE ERROR  node exited $code (read the lines above)" -Encoding UTF8

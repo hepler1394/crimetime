@@ -199,16 +199,19 @@ try {
     let unsupported = unsupportedIn(check);
     if (unsupported.length) {
       console.log(`\n${unsupported.length} unsupported claim(s) ${when}. Revising before anything is voiced...`);
-      if (step("episode-revise.mjs", [draft.id], { optional: true })) {
+      // Up to three passes. One was not enough: on 2026-11-30 Kohberger came out of a single pass
+      // with one claim still flagged, and the whole Monday ended with nothing rendered.
+      for (let pass = 1; pass <= 3 && unsupported.length; pass++) {
+        if (!step("episode-revise.mjs", [draft.id], { optional: true })) break;
         check = step("episode-verify.mjs", [draft.id]);
         unsupported = unsupportedIn(check);
       }
     }
     if (!unsupported.length) return;
     const lines = unsupported.map((h) => `  - ${String(h.claim).replace(/^UNSUPPORTED:\s*/, "").split(" (notes:")[0]}`).join("\n");
-    const msg = `${draft.id} has ${unsupported.length} claim(s) the drafter's own fact-checker marked unsupported ${when}, and a revision pass did not clear them. Each has to be cut or sourced, which rewrites the paragraph and means re-voicing it, so nothing was rendered:\n${lines}\nFix them in the draft and run it again.`;
+    const msg = `${draft.id} has ${unsupported.length} claim(s) the drafter's own fact-checker marked unsupported ${when}, and three revision passes did not clear them. Each has to be cut or sourced, which rewrites the paragraph and means re-voicing it, so nothing was rendered:\n${lines}\nFix them in the draft and run it again.`;
     await notify(`CrimeTimeSnacks: ${msg}`);
-    throw new Error(msg);
+    throw Object.assign(new Error(msg), { held: true });
   };
   await stopOnUnsupported("at the fact gate");
 
@@ -223,7 +226,7 @@ try {
     if (len.willFail) {
       const msg = `${draft.id} is too short to publish: ${len.words} words runs about ${len.expected}, under the twenty-minute floor. Add roughly ${len.wordsShort} words from research.md and run it again. Nothing was rendered.`;
       await notify(`CrimeTimeSnacks: ${msg}`);
-      throw new Error(msg);
+      throw Object.assign(new Error(msg), { held: true });
     }
     console.log(`  Thin margin (${len.marginSeconds}s in the worst case). Rendering anyway; about ${len.wordsShort} more words would make it comfortable.`);
   }
@@ -244,7 +247,7 @@ try {
     if (!rep?.ok || rep.verdict === "edit before voicing") {
       const msg = `${draft.id} tells the same scenes over: ${rep?.retold ?? "?"} of ${rep?.sentences ?? "?"} sentences retell an earlier one (${((rep?.share ?? 0) * 100).toFixed(1)}%)${rep?.paragraphs?.length ? `, in paragraphs ${rep.paragraphs.join(", ")}` : ""}, and the automatic cut did not clear it. Edit those and run it again. Nothing was rendered.`;
       await notify(`CrimeTimeSnacks: ${msg}`);
-      throw new Error(msg);
+      throw Object.assign(new Error(msg), { held: true });
     }
     console.log(`  Now ${(rep.share * 100).toFixed(1)}% (${rep.verdict}).`);
     // The cut replaced the claim list. Ask the gate again about the script that will be voiced.
@@ -255,7 +258,7 @@ try {
     if (after?.willFail) {
       const msg = `${draft.id} came in under the twenty-minute floor once the repeated scenes were cut: ${after.words} words runs about ${after.expected}. Add roughly ${after.wordsShort} words from research.md and run it again. Nothing was rendered.`;
       await notify(`CrimeTimeSnacks: ${msg}`);
-      throw new Error(msg);
+      throw Object.assign(new Error(msg), { held: true });
     }
   } else if (rep?.ok && rep.retold) {
     console.log(`Repetition preflight: ${(rep.share * 100).toFixed(1)}% (${rep.verdict}).`);
@@ -304,6 +307,10 @@ try {
   // and cron.log said EPISODE OK for seven Mondays in which nothing was published.
   if (publish && !pub) process.exit(3);
 } catch (e) {
+  // A draft held before voicing (already sent to Telegram above) is a hold, not a crash: exit 3
+  // so the wrapper logs EPISODE HELD. On 2026-11-30 it logged EPISODE ERROR for a script that
+  // only needed sentence edits.
+  if (e.held) { console.error(`\n${e.message}`); process.exit(3); }
   const msg = `CrimeTimeSnacks: the weekly episode job failed. ${e.message}`.slice(0, 600);
   console.error(`\n${msg}`);
   await notify(msg);
