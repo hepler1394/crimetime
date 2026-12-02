@@ -120,10 +120,11 @@
         </div>
         <p style="color:var(--cts-muted);line-height:1.85;font-size:1.02rem;">October 2018: Paul Bradley, 39, and his daughter Paris, 14, are taken from their Bedford, Ohio home in a robbery that finds nothing. Paris is shot three times; Paul is still alive when the car burns. Four men are charged. The one who confessed got fifty years to life, the man he named as the shooter pleaded to manslaughter and got fifteen, and every charge against a fourth man was dismissed. From the appeals court record, the prison records and the police interview recordings.</p>
         <div class="follow-band">
-            <p class="follow-band-lead"><strong>The Case File.</strong> New episodes and blog posts in one email on Sunday. Nothing else, and one click to leave.</p>
-            <form class="newsletter-form">
-    <input type="email" inputmode="email" autocomplete="email" required aria-label="Email address" placeholder="Your email address">
-    <button type="submit" class="btn btn-primary" style="white-space: nowrap;">Get the Case File</button>
+            <p class="follow-band-lead"><strong>Follow this case.</strong> Court dates, rulings and arrests by email, each checked against the article that reports it. One email a week at most. <a href="/cases/the-murders-of-paul-and-paris-bradley.html">Open the case file</a></p>
+            <form class="follow" data-case="the-murders-of-paul-and-paris-bradley" novalidate>
+    <input type="email" name="email" placeholder="you@email.com" aria-label="Your email" autocomplete="email" required>
+    <button class="btn btn-primary" type="submit">Follow this case</button>
+    <div class="follow-state" role="status"></div>
   </form>
         </div>
 
@@ -279,6 +280,7 @@
     <script src="/js/main.js"></script>
     <script src="/js/effects.js"></script>
     <script src="/js/account.js"></script>
+    <script src="/js/community.js"></script>
     <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
     <script defer src="/_vercel/insights/script.js"></script>
 </body>
