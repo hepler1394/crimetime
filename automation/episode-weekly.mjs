@@ -55,13 +55,22 @@ async function notify(text) {
   // plain HTTPS POST and Cortex forwards a to=cory message to Telegram. The Hermes bridge
   // is local and has been the flakier of the two, so it is the fallback, not the first try.
   // Never fatal - a job that finished must not report failure because a message did not send.
-  try {
+  // Grok gets its own copy: a to=cory message never reaches its inbox, and with no feed access
+  // of its own it told Cory on 2026-12-02 that nothing had published, hours after Bradley went out.
+  const relay = async (to) => {
     const { readFile: rf } = await import("node:fs/promises");
     const key = (await rf("C:/Users/cory/AppData/Local/hermes/relay-key.txt", "utf8")).trim();
     const c = new AbortController(); setTimeout(() => c.abort(), 20000);
-    const r = await fetch("https://cortex-relay.vercel.app", { method: "POST", signal: c.signal,
+    return fetch("https://cortex-relay.vercel.app", { method: "POST", signal: c.signal,
       headers: { "x-relay-key": key, "content-type": "application/json" },
-      body: JSON.stringify({ agent: "claude", to: "cory", body: text }) });
+      body: JSON.stringify({ agent: "claude", to, body: text }) });
+  };
+  try {
+    const g = await relay("grok");
+    console.log(g.ok ? "Copy sent to Grok over the agent relay." : `Grok copy: relay returned ${g.status}.`);
+  } catch (e) { console.log(`Grok copy failed (${e.message}).`); }
+  try {
+    const r = await relay("cory");
     if (r.ok) { console.log("Notice sent to Cory over the agent relay."); return; }
     console.log(`Relay returned ${r.status}; trying the Hermes bridge.`);
   } catch (e) { console.log(`Relay notice failed (${e.message}); trying the Hermes bridge.`); }
