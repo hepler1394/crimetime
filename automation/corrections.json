@@ -252,6 +252,13 @@
       "url": "/episodes/the-disappearance-of-gabby-petito.html",
       "wrong": "For six days after release (12 to 18 September 2026) the audio said \"Capra One\" where the script said Capital One, and stuttered on a word the script did not have.",
       "fixed": "The affected paragraphs were re-voiced and the audio and transcript were replaced. An audit of every render against its script was added to the studio the same day and now gates every release."
+    },
+    {
+      "date": "2026-12-02",
+      "where": "Episode: The Disappearance of Gabby Petito",
+      "url": "/episodes/the-disappearance-of-gabby-petito.html",
+      "wrong": "The episode repeated a remark calling Brian Laundrie's parents cowards and never said that they were not charged with any crime. It said the debit card was used while her family panicked, when the use was between August 30 and September 1, before she was reported missing, and it put the arrest warrant before he went missing, when it was issued on September 23. It said her father founded the Gabby Petito Foundation to focus on marginalized groups, when her parents founded it to fight domestic violence and find missing people, and it said the search led to five other missing people being found, when press counts vary and the authorities credited one case to it. It did not mention the family's lawsuit against the Moab police.",
+      "fixed": "The episode was rewritten from its research notes and re-voiced in full. It now says Christopher and Roberta Laundrie were never charged, gives the card use and the September 23 warrant in order, describes the foundation as her parents', names the one case the authorities credited to the search (Robert Lowery's), and covers the Moab lawsuit: dismissed in November 2024 under Utah's Governmental Immunity Act, with the appeal set for argument before the Utah Supreme Court on December 9, 2026."
     }
   ]
 }
