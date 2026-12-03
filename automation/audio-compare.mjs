@@ -24,7 +24,12 @@ const SUFFIX = { ii: ["the", "second"], iii: ["the", "third"], jr: ["junior"], s
 // Titles a transcriber abbreviates whatever was said: the clone reads "Doctor Tony Ruark" and
 // faster-whisper writes "Dr. Tony Ruark", which is the same word, not a mispronunciation.
 const ABBR = { dr: "doctor", mr: "mister", lt: "lieutenant", sgt: "sergeant", capt: "captain", det: "detective", gov: "governor", sen: "senator", supt: "superintendent" };
-export const tokens = (s) => String(s).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, "").replace(/(\d),(\d)/g, "$1$2").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).flatMap((w) => SUFFIX[w] || [w]).map((w) => ABBR[w] || w).map((w) => NUMS[w] || w.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
+// "$3 million" is how a transcriber writes "three million dollars": the dollar sign is the word.
+// Without this the "$" was thrown away with the punctuation and "dollars" read as dropped, which
+// held the Petito rewrite on 2026-12-02 ("three million dollars to Nichole" heard "$3 million to Nicole").
+const MAGNITUDE = /^(thousand|million|billion|trillion)$/;
+const dollars = (s) => s.replace(/\$\s?(\d[\d,.]*)(\s+(?:thousand|million|billion|trillion)\b)?/gi, "$1$2 dollars");
+export const tokens = (s) => dollars(String(s)).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, "").replace(/(\d),(\d)/g, "$1$2").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).flatMap((w) => SUFFIX[w] || [w]).map((w) => ABBR[w] || w).map((w) => NUMS[w] || w.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
 
 // A number however it is written. tokens() already turns "twenty" into "20", but not the forms
 // it has no digit for - "twenties", "forties", "fifteenth" - and those have to count as numbers
@@ -45,7 +50,19 @@ const same = (a, b) => skel(a) === skel(b) || sameSound(a, b);
 // Returns findings as { kind, at (seconds into the voice track), pi (paragraph index), text }.
 export function compareWords(paras, heardWords, audioOk = []) {
   const A = []; paras.forEach((t, pi) => tokens(t).forEach((w) => A.push({ w, pi })));
-  const B = []; heardWords.forEach((h) => tokens(h.w).forEach((w) => B.push({ w, s: h.s, e: h.e ?? h.s, p: h.p })));
+  // The transcriber's words arrive one at a time, so "$3" and "million" are two entries: the
+  // "dollars" a "$" stands for is owed until the magnitude word after it, if there is one.
+  const B = []; let owed = null;
+  heardWords.forEach((h) => {
+    const at = { s: h.s, e: h.e ?? h.s, p: h.p };
+    const raw = String(h.w).trim();
+    const ts = tokens(raw.replace(/^\$/, ""));
+    if (owed && !(ts.length === 1 && MAGNITUDE.test(ts[0]))) { B.push(owed); owed = null; }
+    ts.forEach((w) => B.push({ w, ...at }));
+    if (owed) { B.push({ w: "dollars", ...at }); owed = null; }
+    if (/^\$\s?\d/.test(raw)) owed = { w: "dollars", ...at };
+  });
+  if (owed) B.push(owed);
 
   // Greedy alignment with three-word anchors: both sides are the same text almost everywhere,
   // so a full edit-distance table over 4,000 x 4,000 words buys nothing.

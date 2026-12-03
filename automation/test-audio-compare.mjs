@@ -163,3 +163,11 @@ test("half of JonBenet going missing is still caught", () => {
 test("a real respelling stays strict: Murdaugh said as Murdaw is still wrong", () => {
   assert.deepEqual(kinds(spoken("Alex Murdaugh was at the kennels that night"), "Alex Murdaw was at the kennels that night"), ["MISHEARD"]);
 });
+
+test("a dollar sign is the word dollars", () => {
+  // Petito rewrite, 2026-12-02: held on "three million dollars to Nichole" heard "$3 million to Nicole".
+  assert.deepEqual(kinds("resulted in an award of three million dollars to Nichole Schmidt, the administrator", "resulted in an award of $3 million to Nicole Schmidt, the administrator"), []);
+  assert.deepEqual(kinds("a transfer of seven hundred dollars was made from her account", "a transfer of $700 was made from her account"), []);
+  // A real slip next to the amount is still caught.
+  assert.deepEqual(kinds("three million dollars to Nichole Schmidt, the administrator of the estate", "$3 million to Nicole Schmidt, the investigator of the estate"), ["MISHEARD"]);
+});
