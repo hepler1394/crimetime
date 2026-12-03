@@ -529,11 +529,11 @@
       "slug": "the-disappearance-of-gabby-petito",
       "date": "2026-09-12",
       "pubDate": "Sat, 12 Sep 2026 02:23:17 GMT",
-      "duration": "00:20:21",
-      "description": "In the summer of 2021, Gabby Petito and her fiancé Brian Laundrie set out on a four-month van trip across the United States, documenting it on YouTube and Instagram. Brian returned to his parents' home in Florida without her and refused to speak to anyone about where she was. This episode walks through their timeline, the Moab body-cam footage, and how the case changed the way police handle domestic disturbance calls.",
-      "audio": "/audio/the-disappearance-of-gabby-petito.mp3",
+      "duration": "00:25:21",
+      "description": "In the summer of 2021, Gabby Petito and her fiancé Brian Laundrie set out on a four-month van trip across the United States, documenting it on YouTube and Instagram. On August 27 she disappeared, and on September 1 he returned to his parents' home in Florida without her. This episode walks the timeline from Blue Point to Spread Creek: the Moab traffic stop and what the officers wrote, the witnesses in Wyoming, the search, the notebook, and where the family's lawsuit against the Moab police stands.",
+      "audio": "/audio/the-disappearance-of-gabby-petito-r2.mp3",
       "audioType": "audio/mpeg",
-      "audioBytes": 19538499,
+      "audioBytes": 24335416,
       "image": "/images/episodes/the-disappearance-of-gabby-petito.jpg",
       "link": "",
       "explicit": false,
@@ -546,7 +546,8 @@
         "body-cam footage",
         "domestic disturbance",
         "true crime"
-      ]
+      ],
+      "caseSlug": "gabby-petito"
     },
     {
       "guid": "b208b312-bb72-4914-88f6-c5d0bb6d1b82",
