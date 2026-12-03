@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-03T01:35:27.097Z",
+  "fetched": "2026-12-03T07:53:35.096Z",
   "cases": [
     {
       "slug": "jonbenet-ramsey-americas-child-beauty-queen",
@@ -786,12 +786,20 @@
   ],
   "updates": [
     {
-      "case_slug": "steven-avery",
-      "happened_on": "2026-11-17",
-      "title": "Wisconsin commutation advisory board sets Dec. 11 hearing for Brendan Dassey",
-      "summary": "Gov. Tony Evers' commutation advisory board scheduled a hearing for Friday, Dec. 11, to consider commuting Brendan Dassey's life sentence. Dassey's uncle Steven Avery is also seeking review before the commutation board.",
-      "url": "https://wsaw.com/2026/11/17/brendan-dassey-gets-date-commutation-hearing",
-      "source": "WSAW"
+      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "happened_on": "2026-11-24",
+      "title": "Netflix releases trailer for scripted limited series on JonBenét Ramsey",
+      "summary": "Netflix released the trailer for \"The Murder of JonBenét Ramsey,\" an eight-episode scripted series set to stream globally on December 10, 2026.",
+      "url": "https://www.thehypemagazine.com/2026/11/24/murder-of-jonbenet-ramsey-netflix-trailer-mccarthy-owen/",
+      "source": "The Hype Magazine"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-20",
+      "title": "Judge upholds murder indictments against Alex Murdaugh ahead of retrial",
+      "summary": "Circuit Judge Debra McCaslin rejected Alex Murdaugh's motion to dismiss murder indictments in the fatal shootings of his wife and son, keeping his retrial on schedule for April 5, 2027. The judge determined that probable cause remained even without disputed testimony regarding blood spatter and ammunition.",
+      "url": "https://breitbart.com/crime/2026/11/20/alex-murdaughs-murder-retrial-to-proceed-after-judge-upholds-indictments",
+      "source": "Breitbart"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -802,28 +810,20 @@
       "source": "ABC News 4"
     },
     {
+      "case_slug": "steven-avery",
+      "happened_on": "2026-11-17",
+      "title": "Wisconsin commutation advisory board sets Dec. 11 hearing for Brendan Dassey",
+      "summary": "Gov. Tony Evers' commutation advisory board scheduled a hearing for Friday, Dec. 11, to consider commuting Brendan Dassey's life sentence. Dassey's uncle Steven Avery is also seeking review before the commutation board.",
+      "url": "https://wsaw.com/2026/11/17/brendan-dassey-gets-date-commutation-hearing",
+      "source": "WSAW"
+    },
+    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-11-17",
       "title": "Judge orders redacted release of Murdaugh trial juror records",
       "summary": "Judge Debra McCaslin ordered the release of redacted transcripts and investigative materials concerning the removal of Juror 785 from Alex Murdaugh's murder trial. She also modified a protective order to permit the release of materials investigating allegations of improper jury contact by former clerk Becky Hill, setting a November 30 deadline for redactions.",
       "url": "https://www.walb.com/2026/11/17/alex-murdaugh-juror-records-be-released-with-redactions-judge-orders/",
       "source": "WRDW/WAGT"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge hears arguments on motion to toss Alex Murdaugh indictments",
-      "summary": "At a pretrial hearing in Lexington County, Alex Murdaugh's attorneys urged the court to throw out his murder indictments based on alleged false grand jury testimony by the lead investigator. Judge Debra McCaslin stated she would issue a written decision within days after questioning prosecutors about their readiness for the April 5 retrial date.",
-      "url": "https://lexingtonchronicle.com/stories/judge-weighs-dismissal-of-murdaugh-charges,199564",
-      "source": "Lexington County Chronicle"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge considers motion to dismiss Alex Murdaugh's murder indictments",
-      "summary": "During a pretrial hearing, Alex Murdaugh's defense attorneys argued that the lead investigator lied to the grand jury and requested that his murder indictment be dismissed without prejudice. Circuit Judge Debra McCaslin did not immediately rule but indicated she would issue a written order by November 20.",
-      "url": "https://www.usmagazine.com/crime-news/news/alex-murdaugh-says-investigator-lied-about-evidence-in-trial/",
-      "source": "Us Weekly"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -900,6 +900,22 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-11-13",
+      "title": "Judge hears arguments on motion to toss Alex Murdaugh indictments",
+      "summary": "At a pretrial hearing in Lexington County, Alex Murdaugh's attorneys urged the court to throw out his murder indictments based on alleged false grand jury testimony by the lead investigator. Judge Debra McCaslin stated she would issue a written decision within days after questioning prosecutors about their readiness for the April 5 retrial date.",
+      "url": "https://lexingtonchronicle.com/stories/judge-weighs-dismissal-of-murdaugh-charges,199564",
+      "source": "Lexington County Chronicle"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Judge considers motion to dismiss Alex Murdaugh's murder indictments",
+      "summary": "During a pretrial hearing, Alex Murdaugh's defense attorneys argued that the lead investigator lied to the grand jury and requested that his murder indictment be dismissed without prejudice. Circuit Judge Debra McCaslin did not immediately rule but indicated she would issue a written order by November 20.",
+      "url": "https://www.usmagazine.com/crime-news/news/alex-murdaugh-says-investigator-lied-about-evidence-in-trial/",
+      "source": "Us Weekly"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
       "title": "Alex Murdaugh's defense argues to dismiss murder indictments at hearing",
       "summary": "At a pre-retrial status conference in Lexington County, Alex Murdaugh's attorneys argued to dismiss his murder indictment, alleging the lead SLED agent misled the grand jury regarding blood-spatter evidence. Prosecutors countered that the expert properly updated his findings after conducting physical testing.",
       "url": "https://www.wyff4.com/article/alex-murdaugh-defense-team-argues-dismal-in-recent-hearing/74427432",
@@ -930,18 +946,18 @@
       "source": "Oxygen Videos"
     },
     {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-06",
-      "title": "South Carolina prosecutors concede errors but oppose dismissing Murdaugh indictments",
-      "summary": "Prosecutors filed a 22-page response acknowledging errors involving disputed forensic evidence and grand jury testimony, but argued they were inadvertent and did not warrant dismissing the murder indictments against Alex Murdaugh.",
-      "url": "https://fitsnews.com/2026/11/06/murdaugh-states-response",
-      "source": "FITSNews"
-    },
-    {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-11-06",
       "title": "State concedes errors but denies fabricating evidence in Murdaugh case",
       "summary": "South Carolina prosecutors conceded investigative errors regarding grand jury testimony and lab reports but argued they did not warrant dismissing Alex Murdaugh's murder indictments. The state filed the 22-page response rejecting allegations of intentional misconduct.",
+      "url": "https://fitsnews.com/2026/11/06/murdaugh-states-response",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-06",
+      "title": "South Carolina prosecutors concede errors but oppose dismissing Murdaugh indictments",
+      "summary": "Prosecutors filed a 22-page response acknowledging errors involving disputed forensic evidence and grand jury testimony, but argued they were inadvertent and did not warrant dismissing the murder indictments against Alex Murdaugh.",
       "url": "https://fitsnews.com/2026/11/06/murdaugh-states-response",
       "source": "FITSNews"
     },
@@ -962,22 +978,6 @@
       "source": "The Independent"
     },
     {
-      "case_slug": "jonbenet-thirty-years",
-      "happened_on": "2026-11-04",
-      "title": "ABC sets premiere date for new Diane Sawyer \"20/20\" documentary on JonBenét Ramsey",
-      "summary": "Disney announced that the \"20/20\" documentary \"JonBenét Ramsey: Race Against Time, Who Is 'Unknown Male 1'? – A New Diane Sawyer Investigation\" will premiere on ABC on November 6, 2026. The two-hour special will stream the following day on Hulu and Disney+.",
-      "url": "https://whatsondisneyplus.com/jonbenet-ramsey-race-against-time-who-is-unknown-male-1-a-new-diane-sawyer-investigation-coming-soon-to-abc-hulu-disney",
-      "source": "What's On Disney Plus"
-    },
-    {
-      "case_slug": "long-island-serial-killer",
-      "happened_on": "2026-11-04",
-      "title": "Judge denies motion to dismiss murder charges against Andrew Dykes in Tanya Jackson case",
-      "summary": "Nassau County State Supreme Court Justice Tammy Robbins refused to dismiss the second-degree murder case against Andrew Dykes for the 1997 killing and dismemberment of Tanya Jackson, a victim formerly known as 'Peaches' in the Gilgo Beach investigation. The judge also ruled that Dykes' statements could be permitted at trial and granted a pretrial hearing on whether alleged prior bad acts can be admitted.",
-      "url": "https://newsday.com/long-island/crime/gilgo-beach-killings/peaches-tanya-jackson-gilgo-beach-victim-no-3-andrew-dykes-rgs46m9n",
-      "source": "Newsday"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-11-04",
       "title": "Alex Murdaugh's lawyers seek dismissal of murder indictments ahead of retrial",
@@ -986,12 +986,12 @@
       "source": "Yahoo News"
     },
     {
-      "case_slug": "the-doomsday-mom",
+      "case_slug": "long-island-serial-killer",
       "happened_on": "2026-11-04",
-      "title": "Lori Vallow appeals triple-murder convictions to Idaho Supreme Court",
-      "summary": "Lori Vallow is appealing her triple-murder convictions to the Idaho Supreme Court, alleging violations of her constitutional rights including trial delays, denied counsel, and biased juror selection.",
-      "url": "https://radio.foxnews.com/2026/11/04/doomsday-mom-lori-vallow-appeals-triple-life-sentence-true-crime-minute",
-      "source": "FOX News Radio"
+      "title": "Judge denies motion to dismiss murder charges against Andrew Dykes in Tanya Jackson case",
+      "summary": "Nassau County State Supreme Court Justice Tammy Robbins refused to dismiss the second-degree murder case against Andrew Dykes for the 1997 killing and dismemberment of Tanya Jackson, a victim formerly known as 'Peaches' in the Gilgo Beach investigation. The judge also ruled that Dykes' statements could be permitted at trial and granted a pretrial hearing on whether alleged prior bad acts can be admitted.",
+      "url": "https://newsday.com/long-island/crime/gilgo-beach-killings/peaches-tanya-jackson-gilgo-beach-victim-no-3-andrew-dykes-rgs46m9n",
+      "source": "Newsday"
     },
     {
       "case_slug": "jonbenet-ramsey-dna",
@@ -1011,11 +1011,35 @@
     },
     {
       "case_slug": "the-doomsday-mom",
+      "happened_on": "2026-11-04",
+      "title": "Lori Vallow appeals triple-murder convictions to Idaho Supreme Court",
+      "summary": "Lori Vallow is appealing her triple-murder convictions to the Idaho Supreme Court, alleging violations of her constitutional rights including trial delays, denied counsel, and biased juror selection.",
+      "url": "https://radio.foxnews.com/2026/11/04/doomsday-mom-lori-vallow-appeals-triple-life-sentence-true-crime-minute",
+      "source": "FOX News Radio"
+    },
+    {
+      "case_slug": "jonbenet-thirty-years",
+      "happened_on": "2026-11-04",
+      "title": "ABC sets premiere date for new Diane Sawyer \"20/20\" documentary on JonBenét Ramsey",
+      "summary": "Disney announced that the \"20/20\" documentary \"JonBenét Ramsey: Race Against Time, Who Is 'Unknown Male 1'? – A New Diane Sawyer Investigation\" will premiere on ABC on November 6, 2026. The two-hour special will stream the following day on Hulu and Disney+.",
+      "url": "https://whatsondisneyplus.com/jonbenet-ramsey-race-against-time-who-is-unknown-male-1-a-new-diane-sawyer-investigation-coming-soon-to-abc-hulu-disney",
+      "source": "What's On Disney Plus"
+    },
+    {
+      "case_slug": "the-doomsday-mom",
       "happened_on": "2026-11-02",
       "title": "Idaho Supreme Court hears Lori Vallow Daybell appeal seeking new trial",
       "summary": "Lori Vallow Daybell's attorney appeared before the Idaho Supreme Court to appeal her murder convictions and request a new trial. The court heard arguments regarding speedy trial rights and evidence from Arizona shootings, taking the matter under advisement without an immediate ruling.",
       "url": "https://yahoo.com/news/us/articles/doomsday-mom-lori-vallow-daybell-211902029.html",
       "source": "Yahoo News"
+    },
+    {
+      "case_slug": "kohberger-trial",
+      "happened_on": "2026-11-02",
+      "title": "Defense seeks judge's disqualification in Bryan Kohberger plea withdrawal bid",
+      "summary": "Bryan Kohberger's defense is asking Judge Steven Hippler to disqualify himself from hearing Kohberger's petition to withdraw his guilty plea. A hearing on the matter is reportedly set for December 10, with an amended petition due by January 13, 2027.",
+      "url": "https://tag24.com/en/justice/murder/bryan-kohberger-judge-should-recuse-himself-from-appeal-former-fbi-agent-says-3545079",
+      "source": "TAG24"
     },
     {
       "case_slug": "murders-in-moscow",
@@ -1034,30 +1058,6 @@
       "source": "ABC News"
     },
     {
-      "case_slug": "kohberger-trial",
-      "happened_on": "2026-11-02",
-      "title": "Defense seeks judge's disqualification in Bryan Kohberger plea withdrawal bid",
-      "summary": "Bryan Kohberger's defense is asking Judge Steven Hippler to disqualify himself from hearing Kohberger's petition to withdraw his guilty plea. A hearing on the matter is reportedly set for December 10, with an amended petition due by January 13, 2027.",
-      "url": "https://tag24.com/en/justice/murder/bryan-kohberger-judge-should-recuse-himself-from-appeal-former-fbi-agent-says-3545079",
-      "source": "TAG24"
-    },
-    {
-      "case_slug": "madeleine-mccann",
-      "happened_on": "2026-10-30",
-      "title": "German court rejects appeal to continue round-the-clock monitoring of Christian Brückner",
-      "summary": "A German court rejected a police appeal to maintain 24-hour physical monitoring of Christian Brückner following an updated risk assessment. However, Brückner must continue wearing an electronic ankle monitor.",
-      "url": "https://ar.newcarsz.com/%F0%9F%9A%A8-madeleine-mccann-case-takes-another-turn-christian-bruckner-can-leave-germany-after-court-ruling-but-new-restrictions-raise-questions",
-      "source": "ar.newcarsz.com"
-    },
-    {
-      "case_slug": "madeleine-mccann",
-      "happened_on": "2026-10-30",
-      "title": "German court rules Christian Brueckner cannot be kept under continuous surveillance",
-      "summary": "A regional appeals court rejected a police appeal to extend continuous surveillance on Christian Brueckner following a revised risk assessment. The court maintained that other supervision measures, including an ankle monitor, will remain in effect.",
-      "url": "https://cp24.com/news/world/2026/10/30/german-court-orders-end-to-police-surveillance-of-maddie-suspect",
-      "source": "CP24"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-30",
       "title": "Alex Murdaugh's lawyers file memo seeking dismissal of double-murder charges",
@@ -1068,10 +1068,26 @@
     {
       "case_slug": "madeleine-mccann",
       "happened_on": "2026-10-30",
+      "title": "German court rules Christian Brueckner cannot be kept under continuous surveillance",
+      "summary": "A regional appeals court rejected a police appeal to extend continuous surveillance on Christian Brueckner following a revised risk assessment. The court maintained that other supervision measures, including an ankle monitor, will remain in effect.",
+      "url": "https://cp24.com/news/world/2026/10/30/german-court-orders-end-to-police-surveillance-of-maddie-suspect",
+      "source": "CP24"
+    },
+    {
+      "case_slug": "madeleine-mccann",
+      "happened_on": "2026-10-30",
       "title": "Appeals court ends 24/7 police monitoring of Christian Brueckner",
       "summary": "The Schleswig-Holstein Higher Regional Court dismissed a police appeal against ending round-the-clock surveillance on Christian Brueckner. The ruling takes effect from midnight on October 30, though he must still wear an electronic tag.",
       "url": "https://britbrief.co.uk/crime/police/maddie-suspect-brueckner-freed-from-247-police-watch.html",
       "source": "Brit Brief"
+    },
+    {
+      "case_slug": "madeleine-mccann",
+      "happened_on": "2026-10-30",
+      "title": "German court rejects appeal to continue round-the-clock monitoring of Christian Brückner",
+      "summary": "A German court rejected a police appeal to maintain 24-hour physical monitoring of Christian Brückner following an updated risk assessment. However, Brückner must continue wearing an electronic ankle monitor.",
+      "url": "https://ar.newcarsz.com/%F0%9F%9A%A8-madeleine-mccann-case-takes-another-turn-christian-bruckner-can-leave-germany-after-court-ruling-but-new-restrictions-raise-questions",
+      "source": "ar.newcarsz.com"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1106,6 +1122,14 @@
       "source": "WCBD"
     },
     {
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
+      "happened_on": "2026-10-22",
+      "title": "Boulder authorities issue update reaffirming active JonBenét Ramsey homicide probe",
+      "summary": "The Boulder Police Department and Boulder County District Attorney's Office released an update confirming the homicide investigation remains active. Officials noted ongoing discussions with laboratories regarding DNA testing and genetic genealogy, as well as planned consultations with the Colorado Cold Case Review Team.",
+      "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
+      "source": "ar.newcarsz.com"
+    },
+    {
       "case_slug": "jonbenet-thirty-years",
       "happened_on": "2026-10-22",
       "title": "Boulder authorities issue update on JonBenét Ramsey homicide investigation",
@@ -1118,14 +1142,6 @@
       "happened_on": "2026-10-22",
       "title": "Boulder authorities issue investigative update on JonBenét Ramsey homicide",
       "summary": "The Boulder Police Department and District Attorney's Office released an update reaffirming the investigation remains active. Officials noted ongoing discussions with private labs regarding advanced testing and genetic genealogy on limited DNA samples.",
-      "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
-      "source": "ar.newcarsz.com"
-    },
-    {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-10-22",
-      "title": "Boulder authorities issue update reaffirming active JonBenét Ramsey homicide probe",
-      "summary": "The Boulder Police Department and Boulder County District Attorney's Office released an update confirming the homicide investigation remains active. Officials noted ongoing discussions with laboratories regarding DNA testing and genetic genealogy, as well as planned consultations with the Colorado Cold Case Review Team.",
       "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
       "source": "ar.newcarsz.com"
     },
@@ -1146,20 +1162,12 @@
       "source": "Yahoo News"
     },
     {
-      "case_slug": "murders-in-moscow",
+      "case_slug": "madeleine-mccann",
       "happened_on": "2026-10-17",
-      "title": "Bryan Kohberger's hearing canceled as court sets new deadline to appeal plea",
-      "summary": "A court docket filing established a new deadline of January 13, 2027, for Bryan Kohberger to file an amended petition seeking a new trial. A scheduled hearing was canceled as Kohberger seeks to withdraw his guilty plea and disqualify Judge Steven Hippler.",
-      "url": "https://dailymail.com/crime-desk/article-16208833/bryan-kohberger-hearing-canceled-idaho-murders.html",
-      "source": "Daily Mail Online"
-    },
-    {
-      "case_slug": "the-delphi-murder-case-2017",
-      "happened_on": "2026-10-17",
-      "title": "Indiana Court of Appeals sets oral arguments in Richard Allen's appeal",
-      "summary": "The Indiana Court of Appeals is scheduled to hear one hour of oral arguments regarding Richard Allen's appeal of his convictions and 130-year sentence. Allen's attorneys argue he confessed under psychological crisis and was improperly barred from presenting an alternative theory of the killings.",
-      "url": "https://the-independent.com/news/world/americas/crime/richard-allen-delphi-murders-appeal-b3053410.html",
-      "source": "The Independent"
+      "title": "German federal court sets January appeal date in Christian Brueckner acquittal",
+      "summary": "Germany's highest criminal court announced that prosecutors' appeal to overturn Christian Brueckner's acquittal on four sex charges will be heard in Leipzig on January 11. Two victims have also lodged appeals against the October 2024 verdict.",
+      "url": "https://britbrief.co.uk/crime/prosecution/maddie-suspect-brueckner-could-face-new-rape-trial.html",
+      "source": "Brit Brief"
     },
     {
       "case_slug": "delphi-richard-allen",
@@ -1170,20 +1178,60 @@
       "source": "The Independent"
     },
     {
-      "case_slug": "madeleine-mccann",
+      "case_slug": "the-delphi-murder-case-2017",
       "happened_on": "2026-10-17",
-      "title": "German federal court sets January appeal date in Christian Brueckner acquittal",
-      "summary": "Germany's highest criminal court announced that prosecutors' appeal to overturn Christian Brueckner's acquittal on four sex charges will be heard in Leipzig on January 11. Two victims have also lodged appeals against the October 2024 verdict.",
-      "url": "https://britbrief.co.uk/crime/prosecution/maddie-suspect-brueckner-could-face-new-rape-trial.html",
-      "source": "Brit Brief"
+      "title": "Indiana Court of Appeals sets oral arguments in Richard Allen's appeal",
+      "summary": "The Indiana Court of Appeals is scheduled to hear one hour of oral arguments regarding Richard Allen's appeal of his convictions and 130-year sentence. Allen's attorneys argue he confessed under psychological crisis and was improperly barred from presenting an alternative theory of the killings.",
+      "url": "https://the-independent.com/news/world/americas/crime/richard-allen-delphi-murders-appeal-b3053410.html",
+      "source": "The Independent"
+    },
+    {
+      "case_slug": "murders-in-moscow",
+      "happened_on": "2026-10-17",
+      "title": "Bryan Kohberger's hearing canceled as court sets new deadline to appeal plea",
+      "summary": "A court docket filing established a new deadline of January 13, 2027, for Bryan Kohberger to file an amended petition seeking a new trial. A scheduled hearing was canceled as Kohberger seeks to withdraw his guilty plea and disqualify Judge Steven Hippler.",
+      "url": "https://dailymail.com/crime-desk/article-16208833/bryan-kohberger-hearing-canceled-idaho-murders.html",
+      "source": "Daily Mail Online"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-16",
+      "title": "Judge holds hearing on evidence and forensic testing ahead of Murdaugh retrial",
+      "summary": "Circuit Court Judge Debra McCaslin takes up contentious evidence disputes, including requests for independent forensic testing and records regarding missing weapons, ahead of Alex Murdaugh's retrial. Jury selection for the retrial is scheduled to begin on April 5, 2027.",
+      "url": "https://fitsnews.com/2026/10/15/murdaugh-evidence-fights-court",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-16",
+      "title": "Alex Murdaugh appears in court for pretrial hearing ahead of retrial",
+      "summary": "Alex Murdaugh and prosecutors appeared in court for a pretrial hearing addressing evidence disputes ahead of his April retrial for the murders of his wife and son. The hearing covered issues including DNA testing requests, ballistics evidence, and potential grand jury inquiries regarding an alleged accomplice.",
+      "url": "https://live5news.com/2026/10/16/alex-murdaughs-defense-prosecutors-expect-clash-over-evidence-during-pretrial-hearing",
+      "source": "Live 5 News"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-16",
+      "title": "Judge approves defense DNA testing ahead of Murdaugh retrial",
+      "summary": "Circuit Court Judge Debra McCaslin ruled that defense attorneys may conduct independent DNA testing on Maggie Murdaugh's fingernails and cellphone, while denying requests to compare ballistics evidence from unrelated shootings.",
+      "url": "https://fitsnews.com/2026/10/16/murdaugh-retrial-hearing-new-tests-old-grievances",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-16",
+      "title": "Judge grants DNA testing request in Alex Murdaugh retrial",
+      "summary": "Judge Debra McCaslin granted Alex Murdaugh's defense team permission to test DNA found on Maggie Murdaugh's fingernails and phone, while denying requests regarding ballistics evidence and alleged police cover-up materials.",
+      "url": "https://dailymail.com/crime-desk/article-16214735/alex-murdaugh-trial-hearing-today.html",
+      "source": "Daily Mail Online"
     },
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-16",
-      "title": "Judge sets retrial schedule and rules on DNA and ballistics motions",
-      "summary": "Judge Debra McCaslin granted a defense motion for independent DNA testing within 90 days and ordered prosecutors to share raw crime scene laser scans. She denied Murdaugh's motion for broader firearms ballistics data and confirmed an April 5, 2027 retrial start date.",
-      "url": "https://www.greenvilleonline.com/story/news/local/south-carolina/2026/10/16/alex-murdaugh-retrial-judge-rules-on-dna-ballistics-evidence/92280115007/",
-      "source": "Greenville News"
+      "title": "Alex Murdaugh defense and prosecutors head to court over evidence disputes",
+      "summary": "Prosecutors and defense lawyers are scheduled to clash at a pretrial hearing over retrial evidence, including DNA testing under Maggie Murdaugh's fingernails and ballistics data. Murdaugh is set to stand trial again in April on two murder charges.",
+      "url": "https://the-independent.com/news/alex-murdaugh-south-carolina-paul-columbia-facts-b3067838.html",
+      "source": "The Independent"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -1282,22 +1330,6 @@
       "source": "Fox News"
     },
     {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-16",
-      "title": "Judge approves defense DNA testing ahead of Murdaugh retrial",
-      "summary": "Circuit Court Judge Debra McCaslin ruled that defense attorneys may conduct independent DNA testing on Maggie Murdaugh's fingernails and cellphone, while denying requests to compare ballistics evidence from unrelated shootings.",
-      "url": "https://fitsnews.com/2026/10/16/murdaugh-retrial-hearing-new-tests-old-grievances",
-      "source": "FITSNews"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-16",
-      "title": "Judge grants DNA testing request in Alex Murdaugh retrial",
-      "summary": "Judge Debra McCaslin granted Alex Murdaugh's defense team permission to test DNA found on Maggie Murdaugh's fingernails and phone, while denying requests regarding ballistics evidence and alleged police cover-up materials.",
-      "url": "https://dailymail.com/crime-desk/article-16214735/alex-murdaugh-trial-hearing-today.html",
-      "source": "Daily Mail Online"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-16",
       "title": "Judge McCaslin holds hearing on evidence disputes in Murdaugh murder retrial",
@@ -1308,26 +1340,10 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-16",
-      "title": "Alex Murdaugh defense and prosecutors head to court over evidence disputes",
-      "summary": "Prosecutors and defense lawyers are scheduled to clash at a pretrial hearing over retrial evidence, including DNA testing under Maggie Murdaugh's fingernails and ballistics data. Murdaugh is set to stand trial again in April on two murder charges.",
-      "url": "https://the-independent.com/news/alex-murdaugh-south-carolina-paul-columbia-facts-b3067838.html",
-      "source": "The Independent"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-16",
-      "title": "Judge holds hearing on evidence and forensic testing ahead of Murdaugh retrial",
-      "summary": "Circuit Court Judge Debra McCaslin takes up contentious evidence disputes, including requests for independent forensic testing and records regarding missing weapons, ahead of Alex Murdaugh's retrial. Jury selection for the retrial is scheduled to begin on April 5, 2027.",
-      "url": "https://fitsnews.com/2026/10/15/murdaugh-evidence-fights-court",
-      "source": "FITSNews"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-16",
-      "title": "Alex Murdaugh appears in court for pretrial hearing ahead of retrial",
-      "summary": "Alex Murdaugh and prosecutors appeared in court for a pretrial hearing addressing evidence disputes ahead of his April retrial for the murders of his wife and son. The hearing covered issues including DNA testing requests, ballistics evidence, and potential grand jury inquiries regarding an alleged accomplice.",
-      "url": "https://live5news.com/2026/10/16/alex-murdaughs-defense-prosecutors-expect-clash-over-evidence-during-pretrial-hearing",
-      "source": "Live 5 News"
+      "title": "Judge sets retrial schedule and rules on DNA and ballistics motions",
+      "summary": "Judge Debra McCaslin granted a defense motion for independent DNA testing within 90 days and ordered prosecutors to share raw crime scene laser scans. She denied Murdaugh's motion for broader firearms ballistics data and confirmed an April 5, 2027 retrial start date.",
+      "url": "https://www.greenvilleonline.com/story/news/local/south-carolina/2026/10/16/alex-murdaugh-retrial-judge-rules-on-dna-ballistics-evidence/92280115007/",
+      "source": "Greenville News"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1450,6 +1466,14 @@
       "source": "Riverhead, NY Patch"
     },
     {
+      "case_slug": "gilgo-beach-eight-names",
+      "happened_on": "2026-10-08",
+      "title": "Suffolk DA urges NY lawmakers to embrace advanced DNA technology in Albany hearing",
+      "summary": "Suffolk County DA Ray Tierney testified at an Albany hearing advocating for advanced DNA technology used in Rex Heuermann's conviction. He and a victim's sister urged lawmakers to support next-generation sequencing in New York forensic labs.",
+      "url": "https://abc7ny.com/post/gilgo-beach-murders-case-highlights-push-advanced-dna-technology/19925456/",
+      "source": "ABC7 New York"
+    },
+    {
       "case_slug": "menendez-the-parole-years",
       "happened_on": "2026-10-08",
       "title": "California parole board grants Erik and Lyle Menendez early parole hearing",
@@ -1460,34 +1484,10 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-08",
-      "title": "Prosecutors oppose Murdaugh defense evidence motions ahead of retrial",
-      "summary": "The South Carolina Attorney General's Office filed motions opposing defense requests to compel DNA and ballistics evidence. Judge Debra McCaslin scheduled an October 16 hearing to address the discovery disputes ahead of the April 2027 retrial.",
-      "url": "https://yahoo.com/news/us/articles/alex-murdaugh-retrial-state-opposes-120239152.html",
-      "source": "Yahoo"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-08",
-      "title": "South Carolina prosecutors file responses to Murdaugh evidence demands",
-      "summary": "State prosecutors filed responses challenging proposed independent DNA testing of Maggie Murdaugh's fingernails and declined to confirm or deny a grand jury probe into missing weapons. The filings were submitted ahead of an October 16 hearing before Judge Debra R. McCaslin.",
-      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
-      "source": "Yahoo"
-    },
-    {
-      "case_slug": "gilgo-beach-eight-names",
-      "happened_on": "2026-10-08",
-      "title": "Suffolk DA urges NY lawmakers to embrace advanced DNA technology in Albany hearing",
-      "summary": "Suffolk County DA Ray Tierney testified at an Albany hearing advocating for advanced DNA technology used in Rex Heuermann's conviction. He and a victim's sister urged lawmakers to support next-generation sequencing in New York forensic labs.",
-      "url": "https://abc7ny.com/post/gilgo-beach-murders-case-highlights-push-advanced-dna-technology/19925456/",
-      "source": "ABC7 New York"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-08",
-      "title": "State responds to defense evidence requests in Murdaugh retrial",
-      "summary": "Prosecutors submitted court filings challenging the defense's proposed DNA testing, agreeing to supply original crime scene scans, and citing grand jury secrecy regarding the missing murder weapons. A hearing on the matters is scheduled for October 16.",
-      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
-      "source": "Yahoo News"
+      "title": "Prosecutors file responses on evidence and grand jury secrecy in Murdaugh retrial",
+      "summary": "South Carolina prosecutors invoked grand jury secrecy regarding the missing murder weapons while agreeing to provide original crime-scene scans and DNA project files to the defense. The filing also addressed cellphone discovery disputes ahead of an October 16 hearing.",
+      "url": "https://fitsnews.com/2026/10/08/murdaugh-retrial-secrecy-science-and-a-flood-of-filings",
+      "source": "FITSNews"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -1500,10 +1500,42 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-08",
-      "title": "Prosecutors file responses on evidence and grand jury secrecy in Murdaugh retrial",
-      "summary": "South Carolina prosecutors invoked grand jury secrecy regarding the missing murder weapons while agreeing to provide original crime-scene scans and DNA project files to the defense. The filing also addressed cellphone discovery disputes ahead of an October 16 hearing.",
-      "url": "https://fitsnews.com/2026/10/08/murdaugh-retrial-secrecy-science-and-a-flood-of-filings",
-      "source": "FITSNews"
+      "title": "Prosecutors oppose Murdaugh defense evidence motions ahead of retrial",
+      "summary": "The South Carolina Attorney General's Office filed motions opposing defense requests to compel DNA and ballistics evidence. Judge Debra McCaslin scheduled an October 16 hearing to address the discovery disputes ahead of the April 2027 retrial.",
+      "url": "https://yahoo.com/news/us/articles/alex-murdaugh-retrial-state-opposes-120239152.html",
+      "source": "Yahoo"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-08",
+      "title": "State responds to defense evidence requests in Murdaugh retrial",
+      "summary": "Prosecutors submitted court filings challenging the defense's proposed DNA testing, agreeing to supply original crime scene scans, and citing grand jury secrecy regarding the missing murder weapons. A hearing on the matters is scheduled for October 16.",
+      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-08",
+      "title": "South Carolina prosecutors file responses to Murdaugh evidence demands",
+      "summary": "State prosecutors filed responses challenging proposed independent DNA testing of Maggie Murdaugh's fingernails and declined to confirm or deny a grand jury probe into missing weapons. The filings were submitted ahead of an October 16 hearing before Judge Debra R. McCaslin.",
+      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
+      "source": "Yahoo"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "happened_on": "2026-10-06",
+      "title": "Netflix announces release date for JonBenét Ramsey limited series",
+      "summary": "Netflix's upcoming series 'The Murder of JonBenét Ramsey' starring Melissa McCarthy as Patsy Ramsey is scheduled to premiere on December 10.",
+      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix/",
+      "source": "RadarOnline"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-06",
+      "title": "Prosecutors oppose Murdaugh motion over cellphone files",
+      "summary": "South Carolina prosecutors filed a response asking the judge to deny Alex Murdaugh's motion to compel underlying cellphone extraction files. The state maintained that complete extraction files were provided to defense experts multiple times prior to the 2023 trial.",
+      "url": "https://www.wjcl.com/article/alex-murdaugh-cellphone-evidence-dispute/74055671",
+      "source": "WJCL"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -1514,20 +1546,12 @@
       "source": "Yahoo"
     },
     {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-06",
-      "title": "State accuses Murdaugh defense of falsehoods regarding phone data",
-      "summary": "South Carolina prosecutors filed a response accusing Alex Murdaugh's defense of 'brazen falsehoods' in their motion seeking raw cellphone extraction files. The state maintained that the requested digital evidence had already been provided to the defense multiple times prior to the original trial.",
-      "url": "https://fitsnews.com/2026/10/06/murdaugh-retrial",
-      "source": "FITSNews"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-06",
-      "title": "State opposes Murdaugh motion to compel cell evidence",
-      "summary": "South Carolina prosecutors filed a response asking Judge Debra McCaslin to deny Alex Murdaugh's motion to compel cellphone extraction files, stating the defense was already provided all raw data in 2022. The state accused the defense of brazen falsehoods ahead of an October 16, 2026 hearing.",
-      "url": "https://fitsnews.com/2026/10/06/murdaugh-retrial",
-      "source": "FITSNews"
+      "title": "Prosecutors dispute Murdaugh defense claims on cell phone data",
+      "summary": "State prosecutors asked Judge Debra R. McCaslin to deny Alex Murdaugh's motion to compel cellphone extraction files ahead of his 2027 retrial. The state argued that the unredacted raw files were already turned over multiple times before his first trial.",
+      "url": "https://yahoo.com/news/us/articles/state-disputes-alex-murdaugh-defense-164554708.html",
+      "source": "Yahoo"
     },
     {
       "case_slug": "jonbenet-ramsey-the-facts-96-22",
@@ -1540,26 +1564,26 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-06",
-      "title": "Prosecutors dispute Murdaugh defense claims on cell phone data",
-      "summary": "State prosecutors asked Judge Debra R. McCaslin to deny Alex Murdaugh's motion to compel cellphone extraction files ahead of his 2027 retrial. The state argued that the unredacted raw files were already turned over multiple times before his first trial.",
-      "url": "https://yahoo.com/news/us/articles/state-disputes-alex-murdaugh-defense-164554708.html",
-      "source": "Yahoo"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-06",
-      "title": "Prosecutors oppose Murdaugh motion over cellphone files",
-      "summary": "South Carolina prosecutors filed a response asking the judge to deny Alex Murdaugh's motion to compel underlying cellphone extraction files. The state maintained that complete extraction files were provided to defense experts multiple times prior to the 2023 trial.",
-      "url": "https://www.wjcl.com/article/alex-murdaugh-cellphone-evidence-dispute/74055671",
-      "source": "WJCL"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-06",
       "title": "Prosecutors push back against Alex Murdaugh's cellphone data claims in court filing",
       "summary": "Prosecutors filed court papers in Colleton County criticizing defense claims regarding missing cellphone data as false and outlining prior discovery disclosures. Judge Debra McCaslin scheduled a pretrial hearing for October 16 at the Lexington County courthouse ahead of an April 5 retrial in Sumter County.",
       "url": "https://www.yahoo.com/news/us/articles/fight-over-evidence-heats-ahead-214209101.html",
       "source": "Yahoo News"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-06",
+      "title": "State opposes Murdaugh motion to compel cell evidence",
+      "summary": "South Carolina prosecutors filed a response asking Judge Debra McCaslin to deny Alex Murdaugh's motion to compel cellphone extraction files, stating the defense was already provided all raw data in 2022. The state accused the defense of brazen falsehoods ahead of an October 16, 2026 hearing.",
+      "url": "https://fitsnews.com/2026/10/06/murdaugh-retrial",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-06",
+      "title": "State accuses Murdaugh defense of falsehoods regarding phone data",
+      "summary": "South Carolina prosecutors filed a response accusing Alex Murdaugh's defense of 'brazen falsehoods' in their motion seeking raw cellphone extraction files. The state maintained that the requested digital evidence had already been provided to the defense multiple times prior to the original trial.",
+      "url": "https://fitsnews.com/2026/10/06/murdaugh-retrial",
+      "source": "FITSNews"
     },
     {
       "case_slug": "jonbenet-ramsey-dna",
@@ -1570,22 +1594,6 @@
       "source": "TheWrap"
     },
     {
-      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "happened_on": "2026-10-06",
-      "title": "Netflix announces release date for JonBenét Ramsey limited series",
-      "summary": "Netflix's upcoming series 'The Murder of JonBenét Ramsey' starring Melissa McCarthy as Patsy Ramsey is scheduled to premiere on December 10.",
-      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix/",
-      "source": "RadarOnline"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-05",
-      "title": "State asks judge to deny Murdaugh request for additional cellphone data",
-      "summary": "South Carolina prosecutors asked a judge to deny Alex Murdaugh's motion for additional cellphone data, stating all records were previously produced in discovery. Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 ahead of the April 2027 retrial.",
-      "url": "https://wistv.com/2026/10/07/state-asks-judge-deny-murdaugh-request-additional-cellphone-data-ahead-retrial",
-      "source": "WIS"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-05",
       "title": "South Carolina prosecutors urge judge to deny Murdaugh cellphone data request",
@@ -1594,20 +1602,12 @@
       "source": "WRDW/WAGT"
     },
     {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-02",
-      "title": "Judge schedules October 16 evidentiary hearing in Murdaugh retrial",
-      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address urgent evidentiary disputes concerning DNA, cell phone data, ballistics, and FARO scans ahead of Alex Murdaugh's retrial. Prosecutors were ordered to submit their responses to pending motions by October 8.",
-      "url": "https://abcnews4.com/news/murdaugh-murders/hearing-on-dna-ballistics-evidence-in-murdaugh-case-scheduled-for-oct-16-alex-murdaugh-crime-retrial-defense-prosecution-landmark-case-on-the-lawyer-accused-of-murdering-family-and-federal-financial-crimes",
-      "source": "WCIV"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-02",
-      "title": "Hearing scheduled on DNA and ballistics evidence in Alex Murdaugh retrial",
-      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address evidentiary disputes including DNA, cellphone data, and ballistics in Alex Murdaugh's retrial. A subsequent hearing for remaining motions was also set for November 13, 2026.",
-      "url": "https://abcnews4.com/news/local/hearing-on-dna-ballistics-evidence-in-murdaugh-case-scheduled-for-oct-16-alex-murdaugh-crime-retrial-defense-prosecution-landmark-case-on-the-lawyer-accused-of-murdering-family-and-federal-financial-crimes",
-      "source": "ABC News 4"
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-05",
+      "title": "State asks judge to deny Murdaugh request for additional cellphone data",
+      "summary": "South Carolina prosecutors asked a judge to deny Alex Murdaugh's motion for additional cellphone data, stating all records were previously produced in discovery. Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 ahead of the April 2027 retrial.",
+      "url": "https://wistv.com/2026/10/07/state-asks-judge-deny-murdaugh-request-additional-cellphone-data-ahead-retrial",
+      "source": "WIS"
     },
     {
       "case_slug": "golden-state-killer",
@@ -1620,6 +1620,14 @@
     {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-10-02",
+      "title": "Judge schedules October 16 evidentiary hearing in Murdaugh retrial",
+      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address urgent evidentiary disputes concerning DNA, cell phone data, ballistics, and FARO scans ahead of Alex Murdaugh's retrial. Prosecutors were ordered to submit their responses to pending motions by October 8.",
+      "url": "https://abcnews4.com/news/murdaugh-murders/hearing-on-dna-ballistics-evidence-in-murdaugh-case-scheduled-for-oct-16-alex-murdaugh-crime-retrial-defense-prosecution-landmark-case-on-the-lawyer-accused-of-murdering-family-and-federal-financial-crimes",
+      "source": "WCIV"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-02",
       "title": "Hearing set for October 16 on Murdaugh defense motions",
       "summary": "Circuit Court Judge Debra McCaslin scheduled a defense motions hearing and status conference for October 16, 2026, to address disputes over alleged withheld discovery. The proceeding follows multiple defense motions filed in September seeking cellphone extractions, DNA, ballistics, and scene data.",
       "url": "https://yahoo.com/news/us/articles/judge-sets-alex-murdaugh-hearing-170321644.html",
@@ -1628,18 +1636,26 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-02",
-      "title": "Judge sets urgent evidentiary hearing in Murdaugh retrial for October 16",
-      "summary": "Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 after defense attorneys raised unanswered requests for evidence analysis. The judge ordered the state to submit its response by noon on October 8.",
-      "url": "https://live5news.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
-      "source": "Live 5 News"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-02",
       "title": "Judge schedules urgent evidentiary hearing in Alex Murdaugh case",
       "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address unresolved defense requests for DNA, ballistics, and digital evidence ahead of Alex Murdaugh's retrial.",
       "url": "https://foxcarolina.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
       "source": "FOX Carolina"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-02",
+      "title": "Hearing scheduled on DNA and ballistics evidence in Alex Murdaugh retrial",
+      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address evidentiary disputes including DNA, cellphone data, and ballistics in Alex Murdaugh's retrial. A subsequent hearing for remaining motions was also set for November 13, 2026.",
+      "url": "https://abcnews4.com/news/local/hearing-on-dna-ballistics-evidence-in-murdaugh-case-scheduled-for-oct-16-alex-murdaugh-crime-retrial-defense-prosecution-landmark-case-on-the-lawyer-accused-of-murdering-family-and-federal-financial-crimes",
+      "source": "ABC News 4"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-02",
+      "title": "Judge sets urgent evidentiary hearing in Murdaugh retrial for October 16",
+      "summary": "Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 after defense attorneys raised unanswered requests for evidence analysis. The judge ordered the state to submit its response by noon on October 8.",
+      "url": "https://live5news.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
+      "source": "Live 5 News"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1652,26 +1668,18 @@
     {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-09-30",
-      "title": "Judge sets October 16 hearing on Murdaugh evidence disputes",
-      "summary": "Judge Debra McCaslin scheduled a pretrial status conference for October 16 in Lexington County. The hearing follows defense requests for the court to intervene regarding outstanding evidence from prosecutors.",
-      "url": "https://lexingtonchronicle.com/stories/judge-sets-new-lexington-hearing-as-lawyers-wrangle-over-evidence-in-murdaugh-murders,194522",
-      "source": "Lexington County Chronicle"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-09-30",
       "title": "Alex Murdaugh's attorneys file motion demanding alleged coverup evidence",
       "summary": "Attorneys for Alex Murdaugh filed a motion asking a judge to compel prosecutors to disclose records from an investigation into the alleged disposal of the murder weapons. The defense requested the motion be addressed at an October 16, 2026 status conference ahead of his scheduled April 2027 retrial.",
       "url": "https://fitsnews.com/2026/09/30/murdaugh-attorneys-demand-evidence-from-alleged-crime-scene-coverup",
       "source": "FITSNews"
     },
     {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-09-25",
-      "title": "Yemassee police chief denies Murdaugh murder scene cover-up allegations",
-      "summary": "Yemassee Police Chief Greg Alexander denied allegations of being involved in covering up the Murdaugh murder scene or possessing the unrecovered murder weapons amid reports of an ongoing state grand jury probe.",
-      "url": "https://radaronline.com/p/murdaugh-murders-coverup-police-chief-denied-tampering-crime-scene-retrial",
-      "source": "RadarOnline"
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-09-30",
+      "title": "Judge sets October 16 hearing on Murdaugh evidence disputes",
+      "summary": "Judge Debra McCaslin scheduled a pretrial status conference for October 16 in Lexington County. The hearing follows defense requests for the court to intervene regarding outstanding evidence from prosecutors.",
+      "url": "https://lexingtonchronicle.com/stories/judge-sets-new-lexington-hearing-as-lawyers-wrangle-over-evidence-in-murdaugh-murders,194522",
+      "source": "Lexington County Chronicle"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1679,6 +1687,14 @@
       "title": "Bryan Kohberger's lawyer argues he struggled to comprehend rulings before plea",
       "summary": "An affidavit filed by attorney Gregory Rauch claims Bryan Kohberger struggled to understand court rulings and was pressured by prior counsel to enter a guilty plea.",
       "url": "https://radaronline.com/p/idaho-4-killer-bryan-kohberger-lawyer-struggled-comprehend-court-appeals-guilty-plea",
+      "source": "RadarOnline"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-09-25",
+      "title": "Yemassee police chief denies Murdaugh murder scene cover-up allegations",
+      "summary": "Yemassee Police Chief Greg Alexander denied allegations of being involved in covering up the Murdaugh murder scene or possessing the unrecovered murder weapons amid reports of an ongoing state grand jury probe.",
+      "url": "https://radaronline.com/p/murdaugh-murders-coverup-police-chief-denied-tampering-crime-scene-retrial",
       "source": "RadarOnline"
     },
     {
@@ -1722,14 +1738,6 @@
       "source": "FOX News Radio"
     },
     {
-      "case_slug": "erik-and-lyle-the-menendez-brothers",
-      "happened_on": "2026-09-22",
-      "title": "California parole board moves up Menendez brothers' parole hearings to early 2027",
-      "summary": "The California Board of Parole Hearings agreed to advance Erik and Lyle Menendez's next parole-suitability reviews to early 2027 under Proposition 9. Lyle's hearing has been tentatively scheduled for February 23, 2027, and Erik's for February 24.",
-      "url": "https://hoodline.com/2026/09/menendez-brothers-get-earlier-parole-hearing-but-board-flags-ongoing-risk",
-      "source": "Hoodline"
-    },
-    {
       "case_slug": "the-menendez-brothers-parole-years",
       "happened_on": "2026-09-22",
       "title": "California parole board advances Menendez brothers' hearings to early 2027",
@@ -1740,10 +1748,10 @@
     {
       "case_slug": "erik-and-lyle-the-menendez-brothers",
       "happened_on": "2026-09-22",
-      "title": "Parole hearings for Erik and Lyle Menendez moved up to February 2027",
-      "summary": "The parole board granted earlier suitability hearings for Erik and Lyle Menendez, setting tentative dates for February 23 and 24, 2027. Both brothers remain imprisoned at Richard J. Donovan Correctional Facility serving 50 years to life.",
-      "url": "https://bamfuzzle.com/blog/where-are-the-menendez-brothers-now/",
-      "source": "bamfuzzle.com"
+      "title": "California parole board moves up Menendez brothers' parole hearings to early 2027",
+      "summary": "The California Board of Parole Hearings agreed to advance Erik and Lyle Menendez's next parole-suitability reviews to early 2027 under Proposition 9. Lyle's hearing has been tentatively scheduled for February 23, 2027, and Erik's for February 24.",
+      "url": "https://hoodline.com/2026/09/menendez-brothers-get-earlier-parole-hearing-but-board-flags-ongoing-risk",
+      "source": "Hoodline"
     },
     {
       "case_slug": "menendez-the-parole-years",
@@ -1754,36 +1762,12 @@
       "source": "Hoodline"
     },
     {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-09-21",
-      "title": "Appellate judges take Richard Allen's conviction appeal under advisement",
-      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding whether Allen's murder convictions should be overturned. The court took the arguments under advisement and will issue a written opinion at a later date.",
-      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
-      "source": "WLFI"
-    },
-    {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-09-21",
-      "title": "Indiana appeals court hears Richard Allen's challenge to 130-year sentence",
-      "summary": "The Indiana Court of Appeals held a hearing where Richard Allen's attorney argued that solitary confinement induced psychosis leading to false confessions, seeking to overturn his conviction.",
-      "url": "https://frontpagedetectives.com/p/delphi-murders-convict-appeals-130-year-sentence-claims-solitary-confinement-led-to-false-confessions",
-      "source": "Front Page Detectives"
-    },
-    {
-      "case_slug": "the-delphi-murder-case-2017",
-      "happened_on": "2026-09-21",
-      "title": "Indiana Court of Appeals hears appeal in Richard Allen's Delphi murder conviction",
-      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 double murder conviction. Defense attorneys argued that key evidence was suppressed at trial, including evidence of other possible suspects and Allen's mental state when he confessed.",
-      "url": "https://abc7news.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
-      "source": "ABC7 San Francisco"
-    },
-    {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-09-21",
-      "title": "Richard Allen appeals Delphi murder conviction and sentence in court hearing",
-      "summary": "At an Indiana Court of Appeals hearing, Richard Allen's attorney argued that Allen received an unfair trial and that his confessions resulted from prison psychosis caused by solitary confinement, while prosecutors maintained the confessions were voluntary.",
-      "url": "https://ca.style.yahoo.com/delphi-killer-richard-allen-appeals-222000962.html",
-      "source": "Yahoo Style Canada"
+      "case_slug": "erik-and-lyle-the-menendez-brothers",
+      "happened_on": "2026-09-22",
+      "title": "Parole hearings for Erik and Lyle Menendez moved up to February 2027",
+      "summary": "The parole board granted earlier suitability hearings for Erik and Lyle Menendez, setting tentative dates for February 23 and 24, 2027. Both brothers remain imprisoned at Richard J. Donovan Correctional Facility serving 50 years to life.",
+      "url": "https://bamfuzzle.com/blog/where-are-the-menendez-brothers-now/",
+      "source": "bamfuzzle.com"
     },
     {
       "case_slug": "delphi-the-appeal",
@@ -1802,6 +1786,30 @@
       "source": "ABC7 Chicago"
     },
     {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-09-21",
+      "title": "Appellate judges take Richard Allen's conviction appeal under advisement",
+      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding whether Allen's murder convictions should be overturned. The court took the arguments under advisement and will issue a written opinion at a later date.",
+      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
+      "source": "WLFI"
+    },
+    {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-09-21",
+      "title": "Richard Allen appeals Delphi murder conviction and sentence in court hearing",
+      "summary": "At an Indiana Court of Appeals hearing, Richard Allen's attorney argued that Allen received an unfair trial and that his confessions resulted from prison psychosis caused by solitary confinement, while prosecutors maintained the confessions were voluntary.",
+      "url": "https://ca.style.yahoo.com/delphi-killer-richard-allen-appeals-222000962.html",
+      "source": "Yahoo Style Canada"
+    },
+    {
+      "case_slug": "the-delphi-murder-case-2017",
+      "happened_on": "2026-09-21",
+      "title": "Indiana appellate court hears oral arguments in Richard Allen appeal",
+      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction for the Delphi killings. His defense argued that evidence of alternative suspects was improperly excluded and details of his mental state during confessions were suppressed.",
+      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
+      "source": "ABC7 Chicago"
+    },
+    {
       "case_slug": "delphi-the-appeal",
       "happened_on": "2026-09-21",
       "title": "Appeals judges hear oral arguments in Delphi murder case",
@@ -1812,10 +1820,10 @@
     {
       "case_slug": "delphi-richard-allen",
       "happened_on": "2026-09-21",
-      "title": "Indiana appellate judges hear oral arguments in Richard Allen's Delphi murders appeal",
-      "summary": "A three-judge panel of the Indiana Court of Appeals heard arguments regarding whether Richard Allen received a fair trial in the 2017 Delphi murders. Allen's defense challenged the admissibility of his confessions and search evidence, while the state defended his conviction.",
-      "url": "https://wndu.com/2026/09/21/indiana-court-hears-appeal-richard-allen-delphi-murders-case",
-      "source": "WNDU"
+      "title": "Indiana appeals court hears Richard Allen's challenge to 130-year sentence",
+      "summary": "The Indiana Court of Appeals held a hearing where Richard Allen's attorney argued that solitary confinement induced psychosis leading to false confessions, seeking to overturn his conviction.",
+      "url": "https://frontpagedetectives.com/p/delphi-murders-convict-appeals-130-year-sentence-claims-solitary-confinement-led-to-false-confessions",
+      "source": "Front Page Detectives"
     },
     {
       "case_slug": "delphi-the-appeal",
@@ -1834,20 +1842,20 @@
       "source": "ABC7 Chicago"
     },
     {
-      "case_slug": "the-delphi-murder-case-2017",
+      "case_slug": "delphi-richard-allen",
       "happened_on": "2026-09-21",
-      "title": "Indiana appellate court hears oral arguments in Richard Allen appeal",
-      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction for the Delphi killings. His defense argued that evidence of alternative suspects was improperly excluded and details of his mental state during confessions were suppressed.",
-      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
-      "source": "ABC7 Chicago"
+      "title": "Indiana appellate judges hear oral arguments in Richard Allen's Delphi murders appeal",
+      "summary": "A three-judge panel of the Indiana Court of Appeals heard arguments regarding whether Richard Allen received a fair trial in the 2017 Delphi murders. Allen's defense challenged the admissibility of his confessions and search evidence, while the state defended his conviction.",
+      "url": "https://wndu.com/2026/09/21/indiana-court-hears-appeal-richard-allen-delphi-murders-case",
+      "source": "WNDU"
     },
     {
-      "case_slug": "murders-in-moscow",
-      "happened_on": "2026-09-19",
-      "title": "Bryan Kohberger files petition to withdraw guilty plea",
-      "summary": "Bryan Kohberger filed a handwritten motion seeking to withdraw his guilty plea for the 2022 Moscow murders, claiming coercion, threats, and ineffective assistance from his defense team.",
-      "url": "https://www.crimetimesnacks.com/episodes/murders-in-moscow-the-plea.html",
-      "source": "CrimeTimeSnacks"
+      "case_slug": "the-delphi-murder-case-2017",
+      "happened_on": "2026-09-21",
+      "title": "Indiana Court of Appeals hears appeal in Richard Allen's Delphi murder conviction",
+      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 double murder conviction. Defense attorneys argued that key evidence was suppressed at trial, including evidence of other possible suspects and Allen's mental state when he confessed.",
+      "url": "https://abc7news.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
+      "source": "ABC7 San Francisco"
     },
     {
       "case_slug": "moscow-idaho-the-plea",
@@ -1858,11 +1866,43 @@
       "source": "CrimeTimeSnacks"
     },
     {
-      "case_slug": "erik-and-lyle-the-menendez-brothers",
+      "case_slug": "murders-in-moscow",
+      "happened_on": "2026-09-19",
+      "title": "Bryan Kohberger files petition to withdraw guilty plea",
+      "summary": "Bryan Kohberger filed a handwritten motion seeking to withdraw his guilty plea for the 2022 Moscow murders, claiming coercion, threats, and ineffective assistance from his defense team.",
+      "url": "https://www.crimetimesnacks.com/episodes/murders-in-moscow-the-plea.html",
+      "source": "CrimeTimeSnacks"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-09-18",
-      "title": "Menendez brothers' next parole hearings scheduled for February 2027",
-      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's parole hearing for February 23, 2027, and Erik Menendez's hearing for February 24, 2027, moving up their hearings under Proposition 9.",
-      "url": "https://nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572",
+      "title": "Murdaugh defense files motion to compel DNA, ballistics, and scan data",
+      "summary": "Attorneys for Alex Murdaugh filed a motion asking a judge to order prosecutors to turn over additional DNA testing, ballistics records, and raw FARO crime scene scan data. The defense requested the production of materials ahead of an expected November hearing and the April 2027 retrial.",
+      "url": "https://wpde.com/news/local/murdaugh-defense-seeks-dna-ballistics-and-crime-scene-data-before-november-hearing",
+      "source": "ABC NEWS 4 STAFF"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-09-18",
+      "title": "Alex Murdaugh's defense files motion to compel DNA, ballistics, and laser scan data",
+      "summary": "Attorneys for Alex Murdaugh filed a motion asking a judge to order prosecutors to turn over additional DNA, ballistics, and crime scene laser scan data ahead of his April 2027 murder retrial. The defense specifically requested further testing of fingernail clippings from Maggie Murdaugh and swabs from her cellphone.",
+      "url": "https://abcnews4.com/news/local/murdaugh-defense-seeks-dna-ballistics-and-crime-scene-data-before-november-hearing",
+      "source": "ABC News 4"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-09-18",
+      "title": "Alex Murdaugh defense files motion to compel forensic evidence for retrial",
+      "summary": "Attorneys for Alex Murdaugh filed a motion to compel prosecutors to turn over critical forensic evidence, including DNA files, ballistics records, and 3D crime scene scan data, ahead of his scheduled April 2027 retrial.",
+      "url": "https://foxcarolina.com/2026/09/18/murdaugh-defense-team-asks-judge-intervene-over-alleged-withheld-evidence-ahead-murder-retrial",
+      "source": "FOX Carolina"
+    },
+    {
+      "case_slug": "menendez-the-parole-years",
+      "happened_on": "2026-09-18",
+      "title": "Menendez brothers' next parole hearings tentatively set for February 2027",
+      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's next hearing for February 23, 2027, and Erik Menendez's for February 24, 2027, advancing their dates under Proposition 9.",
+      "url": "https://www.nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572/",
       "source": "NBC Los Angeles"
     },
     {
@@ -1882,20 +1922,12 @@
       "source": "NBC Los Angeles"
     },
     {
-      "case_slug": "alex-murdaugh",
+      "case_slug": "erik-and-lyle-the-menendez-brothers",
       "happened_on": "2026-09-18",
-      "title": "Alex Murdaugh's defense files motion to compel DNA, ballistics, and laser scan data",
-      "summary": "Attorneys for Alex Murdaugh filed a motion asking a judge to order prosecutors to turn over additional DNA, ballistics, and crime scene laser scan data ahead of his April 2027 murder retrial. The defense specifically requested further testing of fingernail clippings from Maggie Murdaugh and swabs from her cellphone.",
-      "url": "https://abcnews4.com/news/local/murdaugh-defense-seeks-dna-ballistics-and-crime-scene-data-before-november-hearing",
-      "source": "ABC News 4"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-09-18",
-      "title": "Alex Murdaugh defense files motion to compel forensic evidence for retrial",
-      "summary": "Attorneys for Alex Murdaugh filed a motion to compel prosecutors to turn over critical forensic evidence, including DNA files, ballistics records, and 3D crime scene scan data, ahead of his scheduled April 2027 retrial.",
-      "url": "https://foxcarolina.com/2026/09/18/murdaugh-defense-team-asks-judge-intervene-over-alleged-withheld-evidence-ahead-murder-retrial",
-      "source": "FOX Carolina"
+      "title": "Menendez brothers' next parole hearings scheduled for February 2027",
+      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's parole hearing for February 23, 2027, and Erik Menendez's hearing for February 24, 2027, moving up their hearings under Proposition 9.",
+      "url": "https://nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572",
+      "source": "NBC Los Angeles"
     },
     {
       "case_slug": "lori-vallow",
@@ -1904,22 +1936,6 @@
       "summary": "The Idaho Supreme Court is scheduled to hear oral arguments on Lori Vallow Daybell's appeal on November 2. Her appeal centers on the claim that her hired attorney was unconstitutionally removed over a conflict of interest.",
       "url": "https://truecrimetodaypod.com/lori-vallow-believes-this-happens-after-her-appeal",
       "source": "True Crime Today Podcast"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-09-18",
-      "title": "Murdaugh defense files motion to compel DNA, ballistics, and scan data",
-      "summary": "Attorneys for Alex Murdaugh filed a motion asking a judge to order prosecutors to turn over additional DNA testing, ballistics records, and raw FARO crime scene scan data. The defense requested the production of materials ahead of an expected November hearing and the April 2027 retrial.",
-      "url": "https://wpde.com/news/local/murdaugh-defense-seeks-dna-ballistics-and-crime-scene-data-before-november-hearing",
-      "source": "ABC NEWS 4 STAFF"
-    },
-    {
-      "case_slug": "menendez-the-parole-years",
-      "happened_on": "2026-09-18",
-      "title": "Menendez brothers' next parole hearings tentatively set for February 2027",
-      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's next hearing for February 23, 2027, and Erik Menendez's for February 24, 2027, advancing their dates under Proposition 9.",
-      "url": "https://www.nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572/",
-      "source": "NBC Los Angeles"
     },
     {
       "case_slug": "madeleine-mccann",
@@ -1938,6 +1954,14 @@
       "source": "USA TODAY"
     },
     {
+      "case_slug": "jonbenet-thirty-years",
+      "happened_on": "2026-09-15",
+      "title": "Netflix announces premiere date for The Murder of JonBenét Ramsey",
+      "summary": "Netflix released a first-look photo and announced that the limited series 'The Murder of JonBenét Ramsey,' starring Melissa McCarthy and Clive Owen, will premiere on December 10.",
+      "url": "https://radaronline.com/p/jonbenet-ramsey-netflix-series-first-look-melissa-mccarthy-clive-owen",
+      "source": "RadarOnline"
+    },
+    {
       "case_slug": "jonbenet-ramsey-dna",
       "happened_on": "2026-09-15",
       "title": "Netflix sets December 10 premiere for 'The Murder of JonBenét Ramsey'",
@@ -1951,14 +1975,6 @@
       "title": "Netflix sets December 10 release date for 'The Murder of JonBenét Ramsey'",
       "summary": "Netflix announced that its limited series 'The Murder of JonBenét Ramsey', starring Melissa McCarthy and Clive Owen, will premiere on December 10.",
       "url": "https://radaronline.com/p/jonbenet-ramsey-netflix-series-first-look-melissa-mccarthy-clive-owen/",
-      "source": "RadarOnline"
-    },
-    {
-      "case_slug": "jonbenet-thirty-years",
-      "happened_on": "2026-09-15",
-      "title": "Netflix announces premiere date for The Murder of JonBenét Ramsey",
-      "summary": "Netflix released a first-look photo and announced that the limited series 'The Murder of JonBenét Ramsey,' starring Melissa McCarthy and Clive Owen, will premiere on December 10.",
-      "url": "https://radaronline.com/p/jonbenet-ramsey-netflix-series-first-look-melissa-mccarthy-clive-owen",
       "source": "RadarOnline"
     },
     {
@@ -1986,22 +2002,6 @@
       "source": "Patch"
     },
     {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-09-08",
-      "title": "Former CBI DNA analyst Yvonne Woods sentenced to 10 years in prison",
-      "summary": "Former Colorado Bureau of Investigation DNA analyst Yvonne 'Missy' Woods was sentenced to 10 years in prison after pleading guilty to tampering with evidence in over 1,000 cases. Her conviction has prompted renewed scrutiny of DNA evidence handled during the JonBenét Ramsey investigation.",
-      "url": "https://www.yahoo.com/news/us/articles/dna-analyst-linked-jonbenet-ramsey-185445005.html",
-      "source": "Yahoo"
-    },
-    {
-      "case_slug": "erik-and-lyle-the-menendez-brothers",
-      "happened_on": "2026-09-08",
-      "title": "Menendez brothers granted early parole hearing for March 2027",
-      "summary": "Lyle and Erik Menendez have been granted an advanced parole hearing tentatively scheduled for March 2027, over a year earlier than previously anticipated.",
-      "url": "https://www.today.com/video/menendez-brothers-granted-early-parole-hearing-for-march-2027-269489221680",
-      "source": "TODAY"
-    },
-    {
       "case_slug": "menendez-the-parole-years",
       "happened_on": "2026-09-08",
       "title": "Parole board advances Menendez brothers' parole hearing to March 2027",
@@ -2018,6 +2018,22 @@
       "source": "The Sumter Item"
     },
     {
+      "case_slug": "erik-and-lyle-the-menendez-brothers",
+      "happened_on": "2026-09-08",
+      "title": "Menendez brothers granted early parole hearing for March 2027",
+      "summary": "Lyle and Erik Menendez have been granted an advanced parole hearing tentatively scheduled for March 2027, over a year earlier than previously anticipated.",
+      "url": "https://www.today.com/video/menendez-brothers-granted-early-parole-hearing-for-march-2027-269489221680",
+      "source": "TODAY"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
+      "happened_on": "2026-09-08",
+      "title": "Former CBI DNA analyst Yvonne Woods sentenced to 10 years in prison",
+      "summary": "Former Colorado Bureau of Investigation DNA analyst Yvonne 'Missy' Woods was sentenced to 10 years in prison after pleading guilty to tampering with evidence in over 1,000 cases. Her conviction has prompted renewed scrutiny of DNA evidence handled during the JonBenét Ramsey investigation.",
+      "url": "https://www.yahoo.com/news/us/articles/dna-analyst-linked-jonbenet-ramsey-185445005.html",
+      "source": "Yahoo"
+    },
+    {
       "case_slug": "the-menendez-brothers-parole-years",
       "happened_on": "2026-09-08",
       "title": "Menendez brothers granted early parole hearing for March 2027",
@@ -2026,18 +2042,18 @@
       "source": "Global News"
     },
     {
-      "case_slug": "menendez-the-parole-years",
-      "happened_on": "2026-09-04",
-      "title": "Erik and Lyle Menendez granted early parole suitability hearings",
-      "summary": "The California parole board granted requests by Erik and Lyle Menendez to advance their parole suitability hearings to March, roughly 17 months earlier than expected.",
-      "url": "https://www.theguardian.com/us-news/2026/sep/08/erik-lyle-menendez-parole",
-      "source": "The Guardian"
-    },
-    {
       "case_slug": "the-menendez-brothers-parole-years",
       "happened_on": "2026-09-04",
       "title": "Parole board advances Menendez brothers' hearings to March",
       "summary": "The California parole board approved requests by Erik and Lyle Menendez to advance their parole suitability hearings to March, approximately 17 months earlier than scheduled. The decision followed their previous parole denial in August 2025.",
+      "url": "https://www.theguardian.com/us-news/2026/sep/08/erik-lyle-menendez-parole",
+      "source": "The Guardian"
+    },
+    {
+      "case_slug": "menendez-the-parole-years",
+      "happened_on": "2026-09-04",
+      "title": "Erik and Lyle Menendez granted early parole suitability hearings",
+      "summary": "The California parole board granted requests by Erik and Lyle Menendez to advance their parole suitability hearings to March, roughly 17 months earlier than expected.",
       "url": "https://www.theguardian.com/us-news/2026/sep/08/erik-lyle-menendez-parole",
       "source": "The Guardian"
     },

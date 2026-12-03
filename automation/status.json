@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-03T01:35:29.528Z",
-  "improvementsShipped": 582,
+  "generated": "2026-12-03T07:53:35.493Z",
+  "improvementsShipped": 583,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -36,12 +36,12 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-03T01:35:07.476Z",
-    "blogJson": "2026-12-01T15:01:48.431Z",
+    "episodesJson": "2026-12-03T07:46:08.919Z",
+    "blogJson": "2026-12-03T07:46:04.570Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-01T15:02:25.625Z",
-    "fbiJson": "2026-12-02T02:58:18.259Z",
-    "css": "2026-11-28T20:33:54.394Z"
+    "fbiJson": "2026-12-03T07:46:09.197Z",
+    "css": "2026-12-03T07:46:04.677Z"
   },
   "nextTopics": [
     "Bloodstain pattern analysis, explained",
