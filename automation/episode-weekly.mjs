@@ -82,9 +82,13 @@ async function notify(text) {
   } catch (e) { console.log(`Telegram notice skipped: ${e.message}`); }
 }
 
+// Module level: the publish step and retryHeld() use it too. It lived inside nextCase() until
+// 2026-12-02, and the Petito rewrite's run died at the publish step on "readJson is not defined"
+// after seven hours of rendering.
+const readJson = async (p) => { try { return JSON.parse(await readFile(p, "utf8")); } catch { return null; } };
+
 // Which case is next? Same rule as episode-draft --auto, so research lands on the right one.
 async function nextCase() {
-  const readJson = async (p) => { try { return JSON.parse(await readFile(p, "utf8")); } catch { return null; } };
   const { cases = [] } = (await readJson(join(here, "cases.json"))) || {};
   const used = new Set();
   for (const e of ((await readJson(join(here, "episodes.json"))) || {}).episodes || []) used.add(e.slug);
@@ -120,7 +124,9 @@ async function retryHeld() {
       }
       if (!audio.clean) { out.push(`"${ep.title}" still fails the audio audit (audio-audit.md in ${d}).`); continue; }
       if (!publish) { out.push(`"${ep.title}" now passes both gates; publishing is off for this run.`); continue; }
-      const pub = step("episode-publish.mjs", [d, "--push"]);
+      // A held rewrite of a live episode replaces it, as on the --draft path below.
+      const live = ((await readJson(join(here, "studio-episodes.json"))) || {}).episodes || [];
+      const pub = step("episode-publish.mjs", [d, "--push", ...(live.some((e) => e.slug === ep.slug) ? ["--replace-audio"] : [])]);
       out.push(`"${ep.title}" was held and is now published: ${pub.page}.`);
     } catch (e) { out.push(`"${ep.title}": the retry failed (${String(e.message).slice(0, 160)}).`); }
   }
@@ -297,6 +303,21 @@ try {
     // paragraph-by-paragraph check that built it; that is also what cuts the digest for it.
     if (!(fixed.repaired || fixed.dropped)) { audio = fixed; break; }
     audio = step("episode-audit.mjs", [draft.id]);
+  }
+
+  // The fact gate again, on the script as it was actually voiced. Until 2026-12-02 the publish
+  // step below used the verdict from before the render: a claim held for its wording rather than
+  // marked unsupported does not stop the run (see above), so the episode was voiced for hours and
+  // then could never publish on that stale verdict. Petito's rewrite rendered that way while
+  // held on "They came out at 2:30 and went back to the van", which the notes carry nearly word
+  // for word. A repair can also change the script (--edits), and the claims that go out have to
+  // be the claims of the words that were read. Only worth asking once the audio is clean: an
+  // episode the audit holds is not going out whatever this says.
+  if (audio.clean) {
+    const before = check;
+    check = step("episode-verify.mjs", [draft.id]);
+    if (!before.publishable && check.publishable) console.log(`Fact gate after voicing: all ${check.total} claims carried (before voicing ${before.held} were held).`);
+    else if (!check.publishable) console.log(`Fact gate after voicing: ${check.held} of ${check.total} claims still held.`);
   }
   step("episode-art.mjs", [draft.id]);
   step("episode-social.mjs", [draft.id]);

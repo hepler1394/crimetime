@@ -133,4 +133,7 @@ repo, push to main deploys) plus the automation that runs the show. Read
   `node automation/episode-weekly.mjs --draft <id>`: claim list, gate, length, repetition, voice,
   audit and repair, art, kit, publish. A call to action for the site ("follow this case at
   crimetimesnacks.com") is not in any research file, so the gate holds it; leave it out of scripts.
-- Test with `npm test` (build + link check) before pushing.
+- The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
+  never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
+- Test with `npm test` (build + link check) before pushing. After changing a pipeline script, also
+  `npm run test:undef`: a helper scoped inside one function crashed the Petito run at its publish step.
