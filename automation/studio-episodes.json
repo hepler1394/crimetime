@@ -533,6 +533,33 @@
         "Ohio true crime"
       ],
       "caseSlug": "the-murders-of-paul-and-paris-bradley"
+    },
+    {
+      "guid": "cts-studio-bryan-kohberger-and-the-moscow-idaho-murders",
+      "title": "Bryan Kohberger and the Moscow, Idaho Murders",
+      "slug": "bryan-kohberger-and-the-moscow-idaho-murders",
+      "date": "2026-12-04",
+      "pubDate": "Fri, 04 Dec 2026 05:45:42 GMT",
+      "duration": "00:24:47",
+      "description": "The 2022 Idaho student murders took place in the early hours of November 13, 2022, when four University of Idaho students, Madison Mogen, Kaylee Goncalves, Xana Kernodle and Ethan Chapin, were stabbed to death in an off-campus house in Moscow, Idaho. This episode follows the timeline inside the house, the leather knife sheath and its touch DNA, the white Hyundai Elantra on neighborhood cameras, and the cell phone records that led investigators to Washington State University PhD student Bryan Kohberger. It also covers the town's response, the online rumors police pushed back on, and the court case that ran into 2025.",
+      "audio": "/audio/bryan-kohberger-and-the-moscow-idaho-murders.mp3",
+      "audioType": "audio/mpeg",
+      "audioBytes": 23800022,
+      "image": "/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg",
+      "link": "",
+      "explicit": false,
+      "source": "studio",
+      "keywords": [
+        "Bryan Kohberger",
+        "Idaho student murders",
+        "Moscow Idaho murders",
+        "University of Idaho",
+        "knife sheath DNA",
+        "white Hyundai Elantra",
+        "investigative genetic genealogy",
+        "Kaylee Goncalves Madison Mogen"
+      ],
+      "caseSlug": "kohberger-trial"
     }
   ]
 }

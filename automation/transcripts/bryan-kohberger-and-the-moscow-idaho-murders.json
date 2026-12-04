@@ -1,0 +1,2261 @@
+{
+ "slug": "bryan-kohberger-and-the-moscow-idaho-murders",
+ "title": "Bryan Kohberger and the Moscow, Idaho Murders",
+ "language": "en",
+ "duration": 1487.4,
+ "model": "episode script, timed to the recording",
+ "generated": "2026-12-04",
+ "note": "This transcript is the episode script as written and fact-checked, timed to the recording. Timestamps are approximate within a sentence.",
+ "segments": [
+  {
+   "start": 5,
+   "end": 7.8,
+   "text": "What's up guys, welcome back to CrimeTimeSnacks."
+  },
+  {
+   "start": 7.8,
+   "end": 12.8,
+   "text": "A surviving roommate heard an unfamiliar male voice say, \"It's okay; I'm going to help you.\""
+  },
+  {
+   "start": 12.8,
+   "end": 17.6,
+   "text": "Then she watched a masked man dressed in black walk past her and out a sliding glass door."
+  },
+  {
+   "start": 18.2,
+   "end": 20.7,
+   "text": "She told investigators she didn't recognize him."
+  },
+  {
+   "start": 20.7,
+   "end": 22.5,
+   "text": "The mask covered his mouth and nose."
+  },
+  {
+   "start": 22.5,
+   "end": 27.3,
+   "text": "That happened in a rented house in Moscow, Idaho, in the early morning hours of November 13, 2022."
+  },
+  {
+   "start": 27.9,
+   "end": 29.4,
+   "text": "Moscow is a rural college town."
+  },
+  {
+   "start": 29.4,
+   "end": 31,
+   "text": "It hadn't had a murder since 2015."
+  },
+  {
+   "start": 31,
+   "end": 38.6,
+   "text": "By the time that night was over, four University of Idaho students were dead, and the case file would become one of the most closely watched in recent memory."
+  },
+  {
+   "start": 39.2,
+   "end": 42.1,
+   "text": "Before we get to how it happened, I want you to know who they were."
+  },
+  {
+   "start": 42.1,
+   "end": 45.4,
+   "text": "Because the headline version tends to flatten them into a list of names."
+  },
+  {
+   "start": 45.4,
+   "end": 46.3,
+   "text": "They weren't a list."
+  },
+  {
+   "start": 47,
+   "end": 49.3,
+   "text": "Madison Mogen and Kaylee Goncalves were both 21."
+  },
+  {
+   "start": 49.3,
+   "end": 53.2,
+   "text": "They grew up in Coeur d'Alene, Idaho, and they'd been best friends since childhood."
+  },
+  {
+   "start": 53.2,
+   "end": 56.4,
+   "text": "They ended up at the same university and living under the same roof."
+  },
+  {
+   "start": 57.2,
+   "end": 59.4,
+   "text": "Mogen was a senior majoring in marketing."
+  },
+  {
+   "start": 59.4,
+   "end": 61.6,
+   "text": "She was a member of the Pi Beta Phi sorority."
+  },
+  {
+   "start": 61.6,
+   "end": 65.1,
+   "text": "She also had a part-time job at the Mad Greek, a restaurant in Moscow."
+  },
+  {
+   "start": 65.6,
+   "end": 69.9,
+   "text": "Goncalves was a senior too, majoring in general studies, and a member of Alpha Phi."
+  },
+  {
+   "start": 69.9,
+   "end": 73.3,
+   "text": "She was set to graduate the following month, a full semester early."
+  },
+  {
+   "start": 73.3,
+   "end": 78.9,
+   "text": "She already had a job lined up with an IT firm in Texas, and she was planning to move shortly after graduation."
+  },
+  {
+   "start": 79.4,
+   "end": 80.4,
+   "text": "Xana Kernodle was 20."
+  },
+  {
+   "start": 80.4,
+   "end": 83.9,
+   "text": "She grew up in Avondale, Arizona, and later lived in Post Falls, Idaho."
+  },
+  {
+   "start": 83.9,
+   "end": 89,
+   "text": "She was a junior majoring in marketing, and like Mogen, she was in Pi Beta Phi and worked at the Mad Greek."
+  },
+  {
+   "start": 89.6,
+   "end": 90.9,
+   "text": "Ethan Chapin was also 20."
+  },
+  {
+   "start": 90.9,
+   "end": 96,
+   "text": "He grew up in Mount Vernon, Washington, and he was a triplet, close to his siblings and his parents."
+  },
+  {
+   "start": 96,
+   "end": 102,
+   "text": "He was a sophomore studying recreation, sport, and tourism management, and a member of the Sigma Chi fraternity."
+  },
+  {
+   "start": 102,
+   "end": 103.5,
+   "text": "He was Kernodle's boyfriend."
+  },
+  {
+   "start": 104.2,
+   "end": 105,
+   "text": "Four students."
+  },
+  {
+   "start": 105,
+   "end": 107.1,
+   "text": "Two best friends from the same hometown."
+  },
+  {
+   "start": 107.1,
+   "end": 107.6,
+   "text": "A couple."
+  },
+  {
+   "start": 108.2,
+   "end": 110.7,
+   "text": "Now, here's the other piece of geography you need."
+  },
+  {
+   "start": 110.7,
+   "end": 114,
+   "text": "Fewer than eight miles west of Moscow sits Pullman, Washington."
+  },
+  {
+   "start": 114,
+   "end": 116.1,
+   "text": "It's home to Washington State University."
+  },
+  {
+   "start": 116.7,
+   "end": 122,
+   "text": "That fall, a 28-year-old named Bryan Kohberger was finishing his first semester there as a PhD student."
+  },
+  {
+   "start": 122,
+   "end": 127.9,
+   "text": "As far as anything presented in court shows, there's no definitive proof he personally knew any of the four victims."
+  },
+  {
+   "start": 128.5,
+   "end": 129.7,
+   "text": "Hold onto that distance."
+  },
+  {
+   "start": 129.7,
+   "end": 130.8,
+   "text": "Fewer than eight miles."
+  },
+  {
+   "start": 130.8,
+   "end": 132.4,
+   "text": "Two college towns, two campuses."
+  },
+  {
+   "start": 132.4,
+   "end": 135.4,
+   "text": "Let's unpack what the evidence actually shows about that night."
+  },
+  {
+   "start": 135.9,
+   "end": 139.3,
+   "text": "Keep that detail in mind: no murder in Moscow since 2015."
+  },
+  {
+   "start": 139.8,
+   "end": 145.5,
+   "text": "That fall semester, five female University of Idaho students were renting a house together off campus."
+  },
+  {
+   "start": 145.5,
+   "end": 146.3,
+   "text": "Three stories."
+  },
+  {
+   "start": 146.3,
+   "end": 148.1,
+   "text": "Six bedrooms, two on each floor."
+  },
+  {
+   "start": 148.7,
+   "end": 151.5,
+   "text": "Here's the detail that matters for everything that follows."
+  },
+  {
+   "start": 151.5,
+   "end": 153.2,
+   "text": "The house was built into a hillside."
+  },
+  {
+   "start": 153.2,
+   "end": 157.4,
+   "text": "That means it had entrances on two different levels, the first floor and the second floor."
+  },
+  {
+   "start": 158,
+   "end": 162.7,
+   "text": "I'm going to walk you through it floor by floor, because the layout is how you make sense of the timeline."
+  },
+  {
+   "start": 162.7,
+   "end": 164.1,
+   "text": "So picture it from the top down."
+  },
+  {
+   "start": 164.6,
+   "end": 166.9,
+   "text": "The third floor belonged to the two best friends."
+  },
+  {
+   "start": 166.9,
+   "end": 170.3,
+   "text": "Kaylee Goncalves had one bedroom up there, and Madison Mogen had the other."
+  },
+  {
+   "start": 170.3,
+   "end": 173.3,
+   "text": "On the night of the murders, the two of them slept in Mogen's room."
+  },
+  {
+   "start": 173.9,
+   "end": 176.1,
+   "text": "Drop down one level and you're on the second floor."
+  },
+  {
+   "start": 176.1,
+   "end": 180,
+   "text": "That's where the kitchen was, along with the bedrooms of Xana Kernodle and Dylan Mortensen."
+  },
+  {
+   "start": 180,
+   "end": 182.1,
+   "text": "Mortensen is the roommate who heard that voice."
+  },
+  {
+   "start": 182.7,
+   "end": 186.7,
+   "text": "Ethan Chapin was staying at the house at that time, in Kernodle's room."
+  },
+  {
+   "start": 186.7,
+   "end": 189.1,
+   "text": "So that middle floor had three people on it."
+  },
+  {
+   "start": 189.1,
+   "end": 190.7,
+   "text": "And that sliding glass door?"
+  },
+  {
+   "start": 190.7,
+   "end": 193,
+   "text": "It's in that kitchen, on that same floor."
+  },
+  {
+   "start": 193.7,
+   "end": 194.8,
+   "text": "Then there's the first floor."
+  },
+  {
+   "start": 194.8,
+   "end": 197.8,
+   "text": "That's where the other surviving roommate, Bethany Funke, had her bedroom."
+  },
+  {
+   "start": 198.4,
+   "end": 199.3,
+   "text": "So let's count it up."
+  },
+  {
+   "start": 199.3,
+   "end": 200.8,
+   "text": "Two people on the third floor."
+  },
+  {
+   "start": 200.8,
+   "end": 201.7,
+   "text": "Three on the second."
+  },
+  {
+   "start": 201.7,
+   "end": 202.5,
+   "text": "One on the first."
+  },
+  {
+   "start": 203.1,
+   "end": 207.5,
+   "text": "Six people under one roof, spread across three levels, with doors to the outside on two of them."
+  },
+  {
+   "start": 207.5,
+   "end": 211,
+   "text": "That's a lot of house, and the people inside it weren't all in the same place."
+  },
+  {
+   "start": 211.6,
+   "end": 215.4,
+   "text": "And by 2:00 a.m. on November 13, every one of them was home."
+  },
+  {
+   "start": 215.4,
+   "end": 217.6,
+   "text": "All five roommates, plus Chapin."
+  },
+  {
+   "start": 218.2,
+   "end": 220.7,
+   "text": "They got there from two different nights out."
+  },
+  {
+   "start": 220.7,
+   "end": 225.3,
+   "text": "Chapin and Kernodle had been at a party on campus, at the nearby Sigma Chi fraternity."
+  },
+  {
+   "start": 225.3,
+   "end": 227.1,
+   "text": "That's Chapin's own fraternity."
+  },
+  {
+   "start": 227.1,
+   "end": 229.8,
+   "text": "The record puts them back at the house at 1:45 a.m."
+  },
+  {
+   "start": 230.3,
+   "end": 232.6,
+   "text": "Mogen and Goncalves had gone downtown."
+  },
+  {
+   "start": 232.6,
+   "end": 237.2,
+   "text": "First a sports bar called the Corner Club, then a food truck called the Grub Truck."
+  },
+  {
+   "start": 237.2,
+   "end": 238.6,
+   "text": "They got home at 1:56 a.m."
+  },
+  {
+   "start": 239.3,
+   "end": 242.5,
+   "text": "Chapin and Kernodle at 1:45, Mogen and Goncalves at 1:56."
+  },
+  {
+   "start": 242.5,
+   "end": 246,
+   "text": "By 2:00 a.m., all five roommates and Chapin were in the house."
+  },
+  {
+   "start": 246.5,
+   "end": 249,
+   "text": "That layout is going to come up again and again."
+  },
+  {
+   "start": 249,
+   "end": 253.5,
+   "text": "Who heard what, who saw what, and who didn't, all depends on which floor they were on."
+  },
+  {
+   "start": 254.1,
+   "end": 255.4,
+   "text": "Hold that picture in your head."
+  },
+  {
+   "start": 255.4,
+   "end": 259,
+   "text": "The order of what happened that night only makes sense once you know who was where."
+  },
+  {
+   "start": 259.6,
+   "end": 260.9,
+   "text": "Then the phones start."
+  },
+  {
+   "start": 261.5,
+   "end": 272.3,
+   "text": "Between 2:26 and 2:52 a.m., the phones of Kaylee Goncalves and Madison Mogen made several unanswered calls to Goncalves' former long-time boyfriend, a fellow student."
+  },
+  {
+   "start": 272.8,
+   "end": 275.7,
+   "text": "Remember, the two of them got home at 1:56."
+  },
+  {
+   "start": 276.3,
+   "end": 278.4,
+   "text": "That is what the record says about the calls."
+  },
+  {
+   "start": 278.9,
+   "end": 285.2,
+   "text": "I want to be careful here, because this is exactly the kind of detail the headline version runs wild with."
+  },
+  {
+   "start": 285.2,
+   "end": 296.1,
+   "text": "The record says the phones of Goncalves and Mogen made several unanswered calls between 2:26 and 2:52 a.m. The notes don't say what the calls were about, and I'm not going to guess."
+  },
+  {
+   "start": 296.7,
+   "end": 299.1,
+   "text": "The same goes for the man on the other end of those calls."
+  },
+  {
+   "start": 299.1,
+   "end": 300.8,
+   "text": "You already know who he is from the record."
+  },
+  {
+   "start": 300.8,
+   "end": 301.4,
+   "text": "That's all."
+  },
+  {
+   "start": 301.4,
+   "end": 307.3,
+   "text": "A missed call in the middle of the night isn't evidence of anything, and nothing in the notes connects him to what happened inside that house."
+  },
+  {
+   "start": 307.9,
+   "end": 311.9,
+   "text": "There is one more ordinary thread tying him to that third floor, though."
+  },
+  {
+   "start": 311.9,
+   "end": 314.9,
+   "text": "Goncalves had a dog, and it was a dog she shared with him."
+  },
+  {
+   "start": 314.9,
+   "end": 317,
+   "text": "That dog was in the house that night too."
+  },
+  {
+   "start": 317.7,
+   "end": 319.3,
+   "text": "Here's why the calls still matter."
+  },
+  {
+   "start": 319.3,
+   "end": 322.3,
+   "text": "They came from the phones of two best friends, after they got home."
+  },
+  {
+   "start": 322.8,
+   "end": 325.2,
+   "text": "The record does not say what the calls were about."
+  },
+  {
+   "start": 325.2,
+   "end": 326.6,
+   "text": "It says when they were made."
+  },
+  {
+   "start": 327.1,
+   "end": 328.7,
+   "text": "Now to the next times in the record."
+  },
+  {
+   "start": 329.3,
+   "end": 333.8,
+   "text": "Detectives believe all four murders happened between 4:00 and 4:25 a.m."
+  },
+  {
+   "start": 334.3,
+   "end": 335.8,
+   "text": "Six people were in the house."
+  },
+  {
+   "start": 336.4,
+   "end": 339.7,
+   "text": "That window, 4:00 to 4:25, is where this chapter lives."
+  },
+  {
+   "start": 339.7,
+   "end": 343.4,
+   "text": "And the first thing the record shows about it isn't a stranger."
+  },
+  {
+   "start": 343.4,
+   "end": 345.9,
+   "text": "It's one of the people inside, wide awake."
+  },
+  {
+   "start": 346.5,
+   "end": 352.7,
+   "text": "Xana Kernodle had just received a DoorDash order at around 4:00 a.m. At 4:12, she was on TikTok on her phone."
+  },
+  {
+   "start": 352.7,
+   "end": 356.8,
+   "text": "So when the killer came into that house, she appears to have been awake."
+  },
+  {
+   "start": 357.3,
+   "end": 359.1,
+   "text": "Think about where that puts her."
+  },
+  {
+   "start": 359.1,
+   "end": 362.3,
+   "text": "Second floor, in her own room, with Ethan Chapin there too."
+  },
+  {
+   "start": 362.3,
+   "end": 366.1,
+   "text": "She had just received a DoorDash order, and at 4:12 she was on TikTok."
+  },
+  {
+   "start": 366.7,
+   "end": 368.2,
+   "text": "Now let's go to Dylan Mortensen."
+  },
+  {
+   "start": 368.2,
+   "end": 371.4,
+   "text": "She was in her bedroom on that same second floor, and she was asleep."
+  },
+  {
+   "start": 371.4,
+   "end": 372.5,
+   "text": "Something woke her up."
+  },
+  {
+   "start": 373.1,
+   "end": 376.2,
+   "text": "She told investigators it was a noise coming from the third floor."
+  },
+  {
+   "start": 376.2,
+   "end": 379.1,
+   "text": "Her first thought was that it was Kaylee Goncalves and her dog."
+  },
+  {
+   "start": 379.1,
+   "end": 380.7,
+   "text": "And that's a reasonable thought."
+  },
+  {
+   "start": 380.7,
+   "end": 381.9,
+   "text": "Goncalves slept upstairs."
+  },
+  {
+   "start": 381.9,
+   "end": 385.7,
+   "text": "A noise from that floor in the middle of the night isn't automatically alarming."
+  },
+  {
+   "start": 386.2,
+   "end": 389.8,
+   "text": "Then she heard someone say something to the effect of \"There's someone here.\""
+  },
+  {
+   "start": 389.8,
+   "end": 392.9,
+   "text": "I want to be precise, because that's a paraphrase, not an exact quote."
+  },
+  {
+   "start": 392.9,
+   "end": 394.5,
+   "text": "It's how Mortensen remembered it."
+  },
+  {
+   "start": 395.1,
+   "end": 396.7,
+   "text": "Here's where the accounts split."
+  },
+  {
+   "start": 396.7,
+   "end": 398.9,
+   "text": "Mortensen believed the voice was Goncalves."
+  },
+  {
+   "start": 398.9,
+   "end": 401.3,
+   "text": "Investigators believe it may have been Kernodle."
+  },
+  {
+   "start": 401.3,
+   "end": 405.5,
+   "text": "Those are two different people on two different floors, and the record doesn't settle it."
+  },
+  {
+   "start": 405.5,
+   "end": 406.5,
+   "text": "I'm giving you both."
+  },
+  {
+   "start": 407.1,
+   "end": 409.7,
+   "text": "If it was Kernodle, it fits with what her phone shows."
+  },
+  {
+   "start": 409.7,
+   "end": 411.3,
+   "text": "She appears to have been awake."
+  },
+  {
+   "start": 411.9,
+   "end": 413.2,
+   "text": "Mortensen looked out her door."
+  },
+  {
+   "start": 413.2,
+   "end": 414.3,
+   "text": "She didn't see anything."
+  },
+  {
+   "start": 415,
+   "end": 417.1,
+   "text": "She looked out her door and did not see anything."
+  },
+  {
+   "start": 417.6,
+   "end": 418.6,
+   "text": "But then it kept going."
+  },
+  {
+   "start": 418.6,
+   "end": 422.3,
+   "text": "She said she heard what sounded like crying, and it was coming from Kernodle's room."
+  },
+  {
+   "start": 422.9,
+   "end": 424.3,
+   "text": "So she opened her door again."
+  },
+  {
+   "start": 424.3,
+   "end": 425.9,
+   "text": "This time she heard that voice."
+  },
+  {
+   "start": 425.9,
+   "end": 427.1,
+   "text": "A voice she didn't know."
+  },
+  {
+   "start": 427.7,
+   "end": 429.4,
+   "text": "Sit with that sequence for a second."
+  },
+  {
+   "start": 429.4,
+   "end": 430.2,
+   "text": "A noise upstairs."
+  },
+  {
+   "start": 430.2,
+   "end": 432,
+   "text": "Someone saying there's someone here."
+  },
+  {
+   "start": 432,
+   "end": 433.7,
+   "text": "Nothing when she looked out her door."
+  },
+  {
+   "start": 433.7,
+   "end": 437.1,
+   "text": "Then crying from Kernodle's room, and a man she didn't recognize talking."
+  },
+  {
+   "start": 437.6,
+   "end": 439.9,
+   "text": "Each piece on its own can be explained away."
+  },
+  {
+   "start": 439.9,
+   "end": 442.9,
+   "text": "Put them in order and they become something else entirely."
+  },
+  {
+   "start": 443.5,
+   "end": 445.6,
+   "text": "Now step outside the house for a second."
+  },
+  {
+   "start": 445.6,
+   "end": 450.5,
+   "text": "Security cameras near the house picked up sound starting around 4:17 a.m. Whimpering."
+  },
+  {
+   "start": 450.5,
+   "end": 451.1,
+   "text": "A loud thud."
+  },
+  {
+   "start": 451.1,
+   "end": 453.1,
+   "text": "And a dog barking, again and again."
+  },
+  {
+   "start": 453.7,
+   "end": 457.1,
+   "text": "Back on the second floor, Dylan Mortensen opened her door a third time."
+  },
+  {
+   "start": 457.1,
+   "end": 458.8,
+   "text": "The first time, she'd seen nothing."
+  },
+  {
+   "start": 458.8,
+   "end": 460.7,
+   "text": "The second time, she'd heard that voice."
+  },
+  {
+   "start": 460.7,
+   "end": 462.5,
+   "text": "This time, there was something to see."
+  },
+  {
+   "start": 463.1,
+   "end": 464.4,
+   "text": "That masked man in black?"
+  },
+  {
+   "start": 464.4,
+   "end": 466.9,
+   "text": "She told investigators she didn't recognize him."
+  },
+  {
+   "start": 467.5,
+   "end": 468.5,
+   "text": "He walked past her."
+  },
+  {
+   "start": 468.5,
+   "end": 470.8,
+   "text": "Then he left through that sliding glass door."
+  },
+  {
+   "start": 471.4,
+   "end": 473,
+   "text": "Think about how close that is."
+  },
+  {
+   "start": 473,
+   "end": 476.3,
+   "text": "Her bedroom, Kernodle's bedroom, the kitchen, all on one level."
+  },
+  {
+   "start": 476.3,
+   "end": 480.1,
+   "text": "He walked past her and exited through a sliding glass door in the kitchen."
+  },
+  {
+   "start": 480.7,
+   "end": 481.8,
+   "text": "So what did she do next?"
+  },
+  {
+   "start": 481.8,
+   "end": 483,
+   "text": "She described it herself."
+  },
+  {
+   "start": 483,
+   "end": 485.1,
+   "text": "She said she stood in a \"frozen shock phase.\""
+  },
+  {
+   "start": 485.1,
+   "end": 486.8,
+   "text": "Then she locked herself in her room."
+  },
+  {
+   "start": 487.4,
+   "end": 488.3,
+   "text": "She didn't call 911."
+  },
+  {
+   "start": 488.3,
+   "end": 489.8,
+   "text": "Later, she told authorities why."
+  },
+  {
+   "start": 489.8,
+   "end": 493.4,
+   "text": "In her words, she \"was intoxicated and didn't want to believe what was going on.\""
+  },
+  {
+   "start": 494.1,
+   "end": 497.4,
+   "text": "It's easy to judge that from the outside, knowing how the night ended."
+  },
+  {
+   "start": 497.4,
+   "end": 498.8,
+   "text": "She didn't know how it ended."
+  },
+  {
+   "start": 498.8,
+   "end": 508.3,
+   "text": "She had been asleep in her bedroom until a noise on the third floor woke her, she had looked out her door and seen nothing, and then a man in a mask had walked past her and out through the sliding glass door."
+  },
+  {
+   "start": 508.9,
+   "end": 510.8,
+   "text": "And notice what she actually saw."
+  },
+  {
+   "start": 510.8,
+   "end": 512.6,
+   "text": "A man she didn't know, leaving."
+  },
+  {
+   "start": 513.1,
+   "end": 515.3,
+   "text": "That matters for everything that comes next."
+  },
+  {
+   "start": 515.3,
+   "end": 518.4,
+   "text": "Mortensen had heard crying, heard a voice, and seen a stranger."
+  },
+  {
+   "start": 519,
+   "end": 520.6,
+   "text": "Line up the clock with me."
+  },
+  {
+   "start": 520.6,
+   "end": 523.4,
+   "text": "The sounds on the cameras start around 4:17."
+  },
+  {
+   "start": 523.4,
+   "end": 527.3,
+   "text": "That's inside the window detectives laid out, 4:00 to 4:25."
+  },
+  {
+   "start": 527.8,
+   "end": 533.6,
+   "text": "So now she's behind a locked door on the second floor, and the man in the mask has walked out through the sliding glass door in the kitchen."
+  },
+  {
+   "start": 534.1,
+   "end": 537,
+   "text": "At about 4:26 a.m. Mortensen came out of her room."
+  },
+  {
+   "start": 537,
+   "end": 540.6,
+   "text": "She went downstairs to the first floor, to join Bethany Funke."
+  },
+  {
+   "start": 541.1,
+   "end": 544,
+   "text": "On the way, she saw Xana Kernodle lying on the floor of her bedroom."
+  },
+  {
+   "start": 544,
+   "end": 547.9,
+   "text": "She later told police that, at the time, she believed Kernodle may have been intoxicated."
+  },
+  {
+   "start": 548.5,
+   "end": 552.3,
+   "text": "I want to slow down on that, because it's one of the hardest details in the case file."
+  },
+  {
+   "start": 552.3,
+   "end": 556.3,
+   "text": "She saw her housemate on the floor, and she believed Kernodle may have been intoxicated."
+  },
+  {
+   "start": 556.9,
+   "end": 558.7,
+   "text": "You can question that from where we sit now."
+  },
+  {
+   "start": 558.7,
+   "end": 562.4,
+   "text": "But she was the one standing in that house, with the night still happening around her."
+  },
+  {
+   "start": 562.4,
+   "end": 565.6,
+   "text": "What the record shows is what she believed, not what she should have known."
+  },
+  {
+   "start": 566.2,
+   "end": 569.6,
+   "text": "Once she reached Funke, the two of them locked themselves in Funke's bedroom."
+  },
+  {
+   "start": 569.6,
+   "end": 571.5,
+   "text": "And they started trying to reach the others."
+  },
+  {
+   "start": 571.5,
+   "end": 572.6,
+   "text": "Their other housemates."
+  },
+  {
+   "start": 573.1,
+   "end": 576.7,
+   "text": "The record says they spent several hours attempting to contact their other housemates."
+  },
+  {
+   "start": 576.7,
+   "end": 579.7,
+   "text": "The notes don't spell out every attempt, and I'm not going to fill that in."
+  },
+  {
+   "start": 580.3,
+   "end": 583.7,
+   "text": "The following morning, they still had not heard anything from the others."
+  },
+  {
+   "start": 583.7,
+   "end": 585.7,
+   "text": "So Mortensen called friends over for help."
+  },
+  {
+   "start": 586.2,
+   "end": 589.6,
+   "text": "Soon after the friends got there, one of them went up to the second floor."
+  },
+  {
+   "start": 589.6,
+   "end": 593.1,
+   "text": "That's the floor with the kitchen, Mortensen's room, and Kernodle's room."
+  },
+  {
+   "start": 593.1,
+   "end": 595.9,
+   "text": "He found that Ethan Chapin and Xana Kernodle had no pulses."
+  },
+  {
+   "start": 596.4,
+   "end": 598.6,
+   "text": "He told everyone to get out of the house."
+  },
+  {
+   "start": 598.6,
+   "end": 600.5,
+   "text": "And then Bethany Funke called 911."
+  },
+  {
+   "start": 601,
+   "end": 606,
+   "text": "The time on that call is 11:55:42 a.m. She asked for help for an \"unconscious person.\""
+  },
+  {
+   "start": 606,
+   "end": 612.8,
+   "text": "That's the wording on the record, and it's worth noticing how small it is next to what was actually inside that house."
+  },
+  {
+   "start": 613.4,
+   "end": 615.3,
+   "text": "Now line the clock up with me."
+  },
+  {
+   "start": 615.3,
+   "end": 618.3,
+   "text": "The murders, inside that 4:00 to 4:25 window."
+  },
+  {
+   "start": 618.3,
+   "end": 621.3,
+   "text": "The figure in black, out through the kitchen."
+  },
+  {
+   "start": 621.3,
+   "end": 623.8,
+   "text": "Mortensen heads downstairs at 4:26."
+  },
+  {
+   "start": 623.8,
+   "end": 626.3,
+   "text": "The 911 call comes in just before noon."
+  },
+  {
+   "start": 626.9,
+   "end": 633.5,
+   "text": "Two roommates locked in Funke's bedroom, trying for several hours to reach their housemates, and then a 911 call at 11:55 a.m."
+  },
+  {
+   "start": 634,
+   "end": 638.9,
+   "text": "Before anyone argues about those hours, you should know exactly what the case file says filled them."
+  },
+  {
+   "start": 638.9,
+   "end": 639.4,
+   "text": "Now you do."
+  },
+  {
+   "start": 640,
+   "end": 643,
+   "text": "That afternoon, all four victims were pronounced dead at the home."
+  },
+  {
+   "start": 643.5,
+   "end": 645.1,
+   "text": "Here's where officers found them."
+  },
+  {
+   "start": 645.1,
+   "end": 648.6,
+   "text": "Kernodle was on the floor, where Mortensen had seen her on the way downstairs."
+  },
+  {
+   "start": 648.6,
+   "end": 649.4,
+   "text": "Chapin was in bed."
+  },
+  {
+   "start": 649.9,
+   "end": 653.1,
+   "text": "Madison Mogen and Kaylee Goncalves were together in Mogen's room."
+  },
+  {
+   "start": 653.1,
+   "end": 654.4,
+   "text": "They were in her single bed."
+  },
+  {
+   "start": 654.4,
+   "end": 657.4,
+   "text": "That's the same room the record puts them in earlier that night."
+  },
+  {
+   "start": 658,
+   "end": 659.6,
+   "text": "All four were stabbed to death."
+  },
+  {
+   "start": 659.6,
+   "end": 665.2,
+   "text": "I'm going to give you only what the case file says about their injuries, and only what helps you understand the night."
+  },
+  {
+   "start": 665.2,
+   "end": 666.4,
+   "text": "Nothing more than that."
+  },
+  {
+   "start": 666.9,
+   "end": 668,
+   "text": "None of them were gagged."
+  },
+  {
+   "start": 668,
+   "end": 669,
+   "text": "None were restrained."
+  },
+  {
+   "start": 669,
+   "end": 670.6,
+   "text": "None had been sexually assaulted."
+  },
+  {
+   "start": 670.6,
+   "end": 674.9,
+   "text": "That's the kind of question the headline version leaves hanging, and the record answers it plainly."
+  },
+  {
+   "start": 675.5,
+   "end": 677.9,
+   "text": "Kaylee Goncalves had more than twenty stab wounds."
+  },
+  {
+   "start": 677.9,
+   "end": 682.3,
+   "text": "The case file also describes injuries \"connected with asphyxiation and blunt force trauma.\""
+  },
+  {
+   "start": 682.3,
+   "end": 685.1,
+   "text": "That's the wording on the record, and I'm leaving it there."
+  },
+  {
+   "start": 685.7,
+   "end": 688,
+   "text": "Xana Kernodle had more than fifty stab wounds."
+  },
+  {
+   "start": 688,
+   "end": 692.4,
+   "text": "Many of them were defensive wounds, the kind a person gets trying to protect themselves."
+  },
+  {
+   "start": 692.4,
+   "end": 699,
+   "text": "Put that next to what her phone showed, the DoorDash order and the TikTok at 4:12, and it fits with someone who was awake when it started."
+  },
+  {
+   "start": 699.6,
+   "end": 700.7,
+   "text": "Then there's the dog."
+  },
+  {
+   "start": 700.7,
+   "end": 707.1,
+   "text": "When officers searched the house, they found Goncalves' dog, the one she shared with her ex-boyfriend, on the third floor."
+  },
+  {
+   "start": 707.1,
+   "end": 707.9,
+   "text": "It was unharmed."
+  },
+  {
+   "start": 708.5,
+   "end": 712.1,
+   "text": "Think back to those cameras outside picking up a dog barking again and again."
+  },
+  {
+   "start": 712.1,
+   "end": 715.6,
+   "text": "The notes don't say whether that was this dog, and I'm not going to assume it."
+  },
+  {
+   "start": 715.6,
+   "end": 718.8,
+   "text": "What we know is where officers found it, and that it hadn't been hurt."
+  },
+  {
+   "start": 719.4,
+   "end": 721.9,
+   "text": "And there's one more thing investigators found."
+  },
+  {
+   "start": 721.9,
+   "end": 724.6,
+   "text": "On Mogen's bed, there was a tan leather knife sheath."
+  },
+  {
+   "start": 725.1,
+   "end": 729,
+   "text": "A knife sheath, left behind in a house where four people had just been killed."
+  },
+  {
+   "start": 729,
+   "end": 729.7,
+   "text": "Hold onto it."
+  },
+  {
+   "start": 730.2,
+   "end": 734.9,
+   "text": "On the evening of November 13, the university canceled classes for the next day, November 14."
+  },
+  {
+   "start": 735.4,
+   "end": 742.2,
+   "text": "It also scheduled a candlelight vigil for the evening of November 16, on the lawn of the university's administration building."
+  },
+  {
+   "start": 742.2,
+   "end": 744.4,
+   "text": "Then the vigil was postponed for two weeks."
+  },
+  {
+   "start": 745,
+   "end": 748.7,
+   "text": "Now here's the part that shaped everything about the days that followed."
+  },
+  {
+   "start": 748.7,
+   "end": 753,
+   "text": "From the day of the killings, investigators said there was no risk to the community."
+  },
+  {
+   "start": 753,
+   "end": 756.1,
+   "text": "Four students had just been stabbed to death in their own home."
+  },
+  {
+   "start": 756.7,
+   "end": 758.9,
+   "text": "Three days later, that message changed."
+  },
+  {
+   "start": 758.9,
+   "end": 764.3,
+   "text": "Moscow police chief James Fry said this: \"We cannot say that there is no threat to the community.\""
+  },
+  {
+   "start": 764.9,
+   "end": 766.7,
+   "text": "Put those two statements side by side."
+  },
+  {
+   "start": 766.7,
+   "end": 768.2,
+   "text": "First, no risk to the community."
+  },
+  {
+   "start": 768.2,
+   "end": 771.6,
+   "text": "Three days later, \"We cannot say that there is no threat to the community.\""
+  },
+  {
+   "start": 772.2,
+   "end": 773.9,
+   "text": "Remember what kind of town this was."
+  },
+  {
+   "start": 773.9,
+   "end": 775.5,
+   "text": "It hadn't had a murder since 2015."
+  },
+  {
+   "start": 775.5,
+   "end": 780.8,
+   "text": "People there didn't have a lot of practice living with the idea that someone dangerous might still be nearby."
+  },
+  {
+   "start": 781.4,
+   "end": 783.6,
+   "text": "The calendar gave a lot of them a way out."
+  },
+  {
+   "start": 783.6,
+   "end": 788.5,
+   "text": "Fall break was set to start after November 18, with classes picking back up on November 28."
+  },
+  {
+   "start": 789.1,
+   "end": 790.2,
+   "text": "So people didn't wait."
+  },
+  {
+   "start": 790.2,
+   "end": 795.6,
+   "text": "Many students and Moscow residents didn't trust those first police assurances, and they were afraid for their safety."
+  },
+  {
+   "start": 795.6,
+   "end": 798.6,
+   "text": "They started their Thanksgiving holiday early and left the area."
+  },
+  {
+   "start": 799.1,
+   "end": 802.8,
+   "text": "Picture a college town in the middle of November, just before break."
+  },
+  {
+   "start": 802.8,
+   "end": 804.1,
+   "text": "A lot of them left early."
+  },
+  {
+   "start": 804.7,
+   "end": 805.5,
+   "text": "Not everyone left."
+  },
+  {
+   "start": 805.5,
+   "end": 807.8,
+   "text": "The residents who stayed were anxious and cautious."
+  },
+  {
+   "start": 807.8,
+   "end": 813.3,
+   "text": "And some professors canceled their classes, so even the people still in town weren't necessarily sitting in a lecture hall."
+  },
+  {
+   "start": 813.9,
+   "end": 816,
+   "text": "Those were the two messages from the police."
+  },
+  {
+   "start": 816.5,
+   "end": 817.6,
+   "text": "Then there's the vigil."
+  },
+  {
+   "start": 817.6,
+   "end": 820,
+   "text": "When the two weeks were up, it didn't go back to the lawn."
+  },
+  {
+   "start": 820,
+   "end": 825.1,
+   "text": "Because of weather concerns, it was moved indoors to the Kibbie Dome, and it was held on the evening of November 30."
+  },
+  {
+   "start": 825.6,
+   "end": 829.6,
+   "text": "A vigil scheduled for November 16 was held on the evening of November 30."
+  },
+  {
+   "start": 829.6,
+   "end": 832.1,
+   "text": "Bryan Kohberger was arrested on December 30."
+  },
+  {
+   "start": 832.7,
+   "end": 836,
+   "text": "Meanwhile, the investigation kept circling back to one object."
+  },
+  {
+   "start": 836,
+   "end": 837.5,
+   "text": "That leather sheath on the bed."
+  },
+  {
+   "start": 837.5,
+   "end": 842.4,
+   "text": "One account in the case file is more specific: a tan leather knife sheath, on Madison Mogen's bed."
+  },
+  {
+   "start": 843,
+   "end": 844.8,
+   "text": "Investigators found DNA on it."
+  },
+  {
+   "start": 844.8,
+   "end": 847.6,
+   "text": "It was touch DNA, the kind left behind by contact."
+  },
+  {
+   "start": 847.6,
+   "end": 849.8,
+   "text": "And it yielded a single male profile."
+  },
+  {
+   "start": 849.8,
+   "end": 851.6,
+   "text": "One person, not a mix of several."
+  },
+  {
+   "start": 852.2,
+   "end": 853.2,
+   "text": "Here's the problem."
+  },
+  {
+   "start": 853.2,
+   "end": 856.2,
+   "text": "A profile only helps if you have something to compare it to."
+  },
+  {
+   "start": 856.2,
+   "end": 860.4,
+   "text": "Investigators ran it through CODIS, the national law enforcement DNA database."
+  },
+  {
+   "start": 860.4,
+   "end": 860.9,
+   "text": "No match."
+  },
+  {
+   "start": 861.5,
+   "end": 863.2,
+   "text": "That's where a lot of cases stall."
+  },
+  {
+   "start": 863.2,
+   "end": 864.1,
+   "text": "This one didn't."
+  },
+  {
+   "start": 864.1,
+   "end": 867.6,
+   "text": "Investigators decided to try investigative genetic genealogy."
+  },
+  {
+   "start": 867.6,
+   "end": 873.9,
+   "text": "The DNA had no matches in CODIS, the national law enforcement database, so they turned to genealogical DNA matching."
+  },
+  {
+   "start": 874.4,
+   "end": 880.1,
+   "text": "On November 22, investigators gave a DNA sample to a forensic genealogy company called Othram."
+  },
+  {
+   "start": 880.1,
+   "end": 882.9,
+   "text": "The company started building potential trees."
+  },
+  {
+   "start": 882.9,
+   "end": 887.9,
+   "text": "But the closest match it found shared only 70.7 centimorgans of DNA with the profile."
+  },
+  {
+   "start": 887.9,
+   "end": 892.7,
+   "text": "That's roughly the relationship of people who share a great-great-grandparent."
+  },
+  {
+   "start": 892.7,
+   "end": 893.3,
+   "text": "Distant."
+  },
+  {
+   "start": 893.8,
+   "end": 899.7,
+   "text": "Othram suggested contacting one of four brothers who were potential relatives, to help narrow the pool."
+  },
+  {
+   "start": 899.7,
+   "end": 901.8,
+   "text": "Those potential relatives declined."
+  },
+  {
+   "start": 901.8,
+   "end": 906.1,
+   "text": "Then, on December 10, Othram was asked to stop its work, and the FBI took over."
+  },
+  {
+   "start": 906.6,
+   "end": 909.3,
+   "text": "Now this part matters, so I'm going to be precise."
+  },
+  {
+   "start": 909.3,
+   "end": 912.4,
+   "text": "The FBI used two ancestry sites, GEDmatch and MyHeritage."
+  },
+  {
+   "start": 912.4,
+   "end": 918.8,
+   "text": "The Bureau has acknowledged those searches included DNA from people who hadn't opted into law enforcement searches."
+  },
+  {
+   "start": 918.8,
+   "end": 928.4,
+   "text": "That ran contrary to a Justice Department policy saying investigators should only use databases that give users and the public explicit notice that law enforcement may use them."
+  },
+  {
+   "start": 929,
+   "end": 930.6,
+   "text": "I'm not going to tell you what to make of that."
+  },
+  {
+   "start": 930.6,
+   "end": 933.8,
+   "text": "I'm telling you it's in the record, because it's part of how this case moved forward."
+  },
+  {
+   "start": 934.4,
+   "end": 935.2,
+   "text": "And it did move."
+  },
+  {
+   "start": 935.2,
+   "end": 938.2,
+   "text": "The FBI found a match sharing 250 centimorgans of DNA."
+  },
+  {
+   "start": 938.2,
+   "end": 940.9,
+   "text": "That's a much closer relative than the first one."
+  },
+  {
+   "start": 941.4,
+   "end": 947.4,
+   "text": "The genealogy work led authorities to Bryan Kohberger, the PhD student from fewer than eight miles away in Pullman."
+  },
+  {
+   "start": 947.4,
+   "end": 949.2,
+   "text": "He became their primary suspect."
+  },
+  {
+   "start": 949.8,
+   "end": 951.5,
+   "text": "Think about the path that took."
+  },
+  {
+   "start": 951.5,
+   "end": 952.7,
+   "text": "A sheath left on a bed."
+  },
+  {
+   "start": 952.7,
+   "end": 954,
+   "text": "A profile with no match."
+  },
+  {
+   "start": 954,
+   "end": 958,
+   "text": "Strangers' family trees, a distant match, then a much closer relative."
+  },
+  {
+   "start": 958,
+   "end": 959.4,
+   "text": "And at the end of it, a name."
+  },
+  {
+   "start": 960,
+   "end": 963.9,
+   "text": "A few days later, investigators began watching his parents' home in Pennsylvania."
+  },
+  {
+   "start": 964.5,
+   "end": 967.7,
+   "text": "Before we follow investigators to Pennsylvania, I want to back up."
+  },
+  {
+   "start": 967.7,
+   "end": 970.2,
+   "text": "That sheath wasn't the only thread they were pulling."
+  },
+  {
+   "start": 970.2,
+   "end": 971.2,
+   "text": "There was also a car."
+  },
+  {
+   "start": 971.8,
+   "end": 976.9,
+   "text": "On November 19, Moscow police asked the public for any video of the house recorded the night of the killings."
+  },
+  {
+   "start": 976.9,
+   "end": 980.1,
+   "text": "Footage from the surrounding neighborhoods started coming in."
+  },
+  {
+   "start": 980.1,
+   "end": 989.4,
+   "text": "One camera in the area caught a white or light-colored Hyundai Elantra around the time of the murders, and investigators noticed it made multiple passes along the same route near the residence."
+  },
+  {
+   "start": 989.9,
+   "end": 992.1,
+   "text": "Another recording is more specific."
+  },
+  {
+   "start": 992.1,
+   "end": 998.9,
+   "text": "It shows an Elantra passing the home three times, beginning around 3:29 a.m. At 4:04, it comes back a fourth time."
+  },
+  {
+   "start": 998.9,
+   "end": 1002.3,
+   "text": "At 4:20, it's seen speeding away from the neighborhood."
+  },
+  {
+   "start": 1002.9,
+   "end": 1005.5,
+   "text": "Line that up with what you already know."
+  },
+  {
+   "start": 1005.5,
+   "end": 1008.9,
+   "text": "Detectives put the killings between 4:00 and 4:25."
+  },
+  {
+   "start": 1008.9,
+   "end": 1011,
+   "text": "Kernodle was on TikTok at 4:12."
+  },
+  {
+   "start": 1011,
+   "end": 1012.6,
+   "text": "Then the sounds at 4:17."
+  },
+  {
+   "start": 1012.6,
+   "end": 1017.8,
+   "text": "A car that returns at 4:04 and leaves fast at 4:20 sits right inside that window."
+  },
+  {
+   "start": 1018.3,
+   "end": 1026.3,
+   "text": "On December 15, police announced they were searching records of approximately 22,000 fifth-generation Elantras, made between 2011 and 2013."
+  },
+  {
+   "start": 1026.3,
+   "end": 1031.3,
+   "text": "Over in Pullman, investigators began looking at a white Elantra owned by Bryan Kohberger."
+  },
+  {
+   "start": 1031.3,
+   "end": 1032.7,
+   "text": "One detail matters here."
+  },
+  {
+   "start": 1032.7,
+   "end": 1036.4,
+   "text": "His car was a later model year than the original police description."
+  },
+  {
+   "start": 1036.4,
+   "end": 1038.8,
+   "text": "The record notes that, so I'm noting it too."
+  },
+  {
+   "start": 1039.4,
+   "end": 1040.6,
+   "text": "Then there's the phone."
+  },
+  {
+   "start": 1040.6,
+   "end": 1048.3,
+   "text": "Cell data showed that a phone associated with Kohberger pinged from the tower nearest the residence at least twelve times between June 2022 and November 13."
+  },
+  {
+   "start": 1048.3,
+   "end": 1049.8,
+   "text": "That's months, not one night."
+  },
+  {
+   "start": 1049.8,
+   "end": 1053.8,
+   "text": "Same as the calls, the notes don't say what he was doing on any of those occasions."
+  },
+  {
+   "start": 1054.3,
+   "end": 1055.5,
+   "text": "Now the night itself."
+  },
+  {
+   "start": 1055.5,
+   "end": 1067.1,
+   "text": "According to the cell data, that phone stopped connecting to the network in Pullman around 2:47 a.m. It reconnected around 4:48 a.m., near Blaine, Idaho, which is near U.S. Highway 95, south of Moscow."
+  },
+  {
+   "start": 1067.1,
+   "end": 1071.4,
+   "text": "In between, for the hours surrounding the killings, its signal is absent."
+  },
+  {
+   "start": 1071.9,
+   "end": 1074.6,
+   "text": "A phone going quiet isn't proof of anything on its own."
+  },
+  {
+   "start": 1074.6,
+   "end": 1075.6,
+   "text": "Phones lose signal."
+  },
+  {
+   "start": 1075.6,
+   "end": 1076.8,
+   "text": "Phones get switched off."
+  },
+  {
+   "start": 1076.8,
+   "end": 1079.5,
+   "text": "What drew investigators' attention was the pattern."
+  },
+  {
+   "start": 1079.5,
+   "end": 1086,
+   "text": "A phone near that house again and again for months, silent through the hours that mattered, then back on the network somewhere else."
+  },
+  {
+   "start": 1086.7,
+   "end": 1088.4,
+   "text": "And there's one more data point."
+  },
+  {
+   "start": 1088.4,
+   "end": 1094.6,
+   "text": "Around 9:00 a.m., roughly five hours after the killings, the same phone connected to a cell tower near the residence."
+  },
+  {
+   "start": 1095.2,
+   "end": 1096.9,
+   "text": "So that's what investigators had."
+  },
+  {
+   "start": 1096.9,
+   "end": 1099.2,
+   "text": "A car on camera, passing a house in the dark."
+  },
+  {
+   "start": 1099.2,
+   "end": 1103.2,
+   "text": "A phone on a tower map, there for months and missing for the hours that counted."
+  },
+  {
+   "start": 1103.2,
+   "end": 1105.4,
+   "text": "Neither one puts a name on a person by itself."
+  },
+  {
+   "start": 1105.4,
+   "end": 1109.8,
+   "text": "Next to the profile from that sheath, it's the picture investigators were building."
+  },
+  {
+   "start": 1110.4,
+   "end": 1111.7,
+   "text": "So investigators had a name."
+  },
+  {
+   "start": 1111.7,
+   "end": 1113.5,
+   "text": "The next question was where to find him."
+  },
+  {
+   "start": 1113.5,
+   "end": 1117,
+   "text": "And when they did, he wasn't in Pullman, and he wasn't anywhere near Moscow."
+  },
+  {
+   "start": 1117.6,
+   "end": 1124.3,
+   "text": "On December 30, 2022, officers executed an arrest warrant at his parents' home in Albrightsville, Pennsylvania."
+  },
+  {
+   "start": 1124.3,
+   "end": 1125.8,
+   "text": "That's in Monroe County."
+  },
+  {
+   "start": 1125.8,
+   "end": 1129.1,
+   "text": "He'd traveled there for the university's winter break."
+  },
+  {
+   "start": 1129.6,
+   "end": 1134,
+   "text": "The arrest was carried out by the Pennsylvania State Police, working in coordination with the FBI."
+  },
+  {
+   "start": 1134,
+   "end": 1137.2,
+   "text": "Remember, before the arrest, investigators had been watching that home."
+  },
+  {
+   "start": 1137.2,
+   "end": 1138.3,
+   "text": "Now they were at the door."
+  },
+  {
+   "start": 1138.9,
+   "end": 1141.8,
+   "text": "Officers also executed search warrants at the location."
+  },
+  {
+   "start": 1141.8,
+   "end": 1144.2,
+   "text": "They seized personal electronics and clothing."
+  },
+  {
+   "start": 1144.2,
+   "end": 1150.7,
+   "text": "And they seized his white Hyundai Elantra, the same kind of car investigators had been tracking on all that neighborhood footage."
+  },
+  {
+   "start": 1151.2,
+   "end": 1152.7,
+   "text": "Here's what he was charged with."
+  },
+  {
+   "start": 1152.7,
+   "end": 1156,
+   "text": "Four counts of first-degree murder, one for each of the four students."
+  },
+  {
+   "start": 1156,
+   "end": 1161,
+   "text": "And one count of felony burglary, which in this case means entering a home with the intent to commit a felony."
+  },
+  {
+   "start": 1161.6,
+   "end": 1165,
+   "text": "I want to be precise about where that leaves him at this point in the story."
+  },
+  {
+   "start": 1165,
+   "end": 1166,
+   "text": "He's been arrested."
+  },
+  {
+   "start": 1166,
+   "end": 1166.8,
+   "text": "He's been charged."
+  },
+  {
+   "start": 1166.8,
+   "end": 1168.6,
+   "text": "He hasn't been convicted of anything."
+  },
+  {
+   "start": 1168.6,
+   "end": 1171.2,
+   "text": "From here until the case is resolved, he's the accused."
+  },
+  {
+   "start": 1171.7,
+   "end": 1173.5,
+   "text": "He was appointed a public defender."
+  },
+  {
+   "start": 1173.5,
+   "end": 1178.4,
+   "text": "He was held without bond at the Monroe County Correctional Facility in Stroudsburg, Pennsylvania."
+  },
+  {
+   "start": 1178.4,
+   "end": 1185.1,
+   "text": "So the man investigators had traced through a sheath, a car, and a phone was now sitting in a county jail in Pennsylvania, far from Moscow."
+  },
+  {
+   "start": 1185.6,
+   "end": 1187.3,
+   "text": "That distance didn't last long."
+  },
+  {
+   "start": 1187.3,
+   "end": 1192.9,
+   "text": "On January 3, 2023, he went back to the county courthouse and waived his right to extradition proceedings."
+  },
+  {
+   "start": 1192.9,
+   "end": 1195.9,
+   "text": "In other words, he didn't fight being sent back to Idaho."
+  },
+  {
+   "start": 1196.5,
+   "end": 1198.6,
+   "text": "The next day, January 4, he was extradited."
+  },
+  {
+   "start": 1198.6,
+   "end": 1203.2,
+   "text": "He was taken to the Latah County jail in Moscow and held without bail to face formal charges."
+  },
+  {
+   "start": 1203.2,
+   "end": 1211.2,
+   "text": "The same town that many students and residents had left early for Thanksgiving back in November, fearing for their safety, now had him in the Latah County jail."
+  },
+  {
+   "start": 1211.8,
+   "end": 1214.9,
+   "text": "Then came the question of what the state would ask for if it won."
+  },
+  {
+   "start": 1214.9,
+   "end": 1220,
+   "text": "On June 26, 2023, the Latah County Prosecutor's office announced it was seeking the death penalty."
+  },
+  {
+   "start": 1220,
+   "end": 1224.2,
+   "text": "It pointed to the aggravating circumstances of the first-degree murder charges."
+  },
+  {
+   "start": 1224.9,
+   "end": 1226.1,
+   "text": "Think about what that meant."
+  },
+  {
+   "start": 1226.1,
+   "end": 1228.5,
+   "text": "This was no longer only a question of whether he did it."
+  },
+  {
+   "start": 1228.5,
+   "end": 1232.2,
+   "text": "It was a case where the state was asking for the most severe punishment it can impose."
+  },
+  {
+   "start": 1232.8,
+   "end": 1234,
+   "text": "And he was denied bond."
+  },
+  {
+   "start": 1234,
+   "end": 1236.7,
+   "text": "He'd stay in custody while everything else played out."
+  },
+  {
+   "start": 1236.7,
+   "end": 1241,
+   "text": "The arrest was the end of the search, but it was the start of a long road through the courts."
+  },
+  {
+   "start": 1241.6,
+   "end": 1246.6,
+   "text": "Before we follow that road through the courts, I want to go back to what was being said outside the investigation."
+  },
+  {
+   "start": 1246.6,
+   "end": 1250.2,
+   "text": "Because while investigators were working, a lot of other people were talking."
+  },
+  {
+   "start": 1250.2,
+   "end": 1251.6,
+   "text": "And not all of that talk helped."
+  },
+  {
+   "start": 1252.1,
+   "end": 1253.4,
+   "text": "Start with the families."
+  },
+  {
+   "start": 1253.4,
+   "end": 1260.9,
+   "text": "The fathers of Kaylee Goncalves and Ethan Chapin both criticized how little information was reaching them, from police and from the university."
+  },
+  {
+   "start": 1261.4,
+   "end": 1263,
+   "text": "You can understand that frustration."
+  },
+  {
+   "start": 1263,
+   "end": 1267.3,
+   "text": "When the people closest to the victims say they aren't getting answers, that's worth taking seriously."
+  },
+  {
+   "start": 1267.9,
+   "end": 1270.2,
+   "text": "The families were not the only ones talking."
+  },
+  {
+   "start": 1270.2,
+   "end": 1275.2,
+   "text": "TikTokers, self-proclaimed psychics, and social media users started speculating about the case."
+  },
+  {
+   "start": 1275.2,
+   "end": 1276.2,
+   "text": "They spread rumors."
+  },
+  {
+   "start": 1276.2,
+   "end": 1277.7,
+   "text": "They spread misinformation."
+  },
+  {
+   "start": 1278.2,
+   "end": 1279.9,
+   "text": "I'm not going to repeat any of it."
+  },
+  {
+   "start": 1279.9,
+   "end": 1282.3,
+   "text": "What matters is that it happened, and what it did."
+  },
+  {
+   "start": 1282.9,
+   "end": 1285,
+   "text": "Here's what it did, according to the police."
+  },
+  {
+   "start": 1285,
+   "end": 1292.2,
+   "text": "The Moscow Police Department criticized the internet sleuths directly, saying they were creating rampant rumors and disrupting the investigation."
+  },
+  {
+   "start": 1292.2,
+   "end": 1300,
+   "text": "In a December 2 news release, the department put it this way: \"There is speculation, without factual backing, stoking community fears and spreading false facts.\""
+  },
+  {
+   "start": 1300.5,
+   "end": 1303.7,
+   "text": "The residents who stayed in Moscow were anxious and cautious."
+  },
+  {
+   "start": 1304.2,
+   "end": 1307.8,
+   "text": "Moscow police captain Roger Lanier explained what that cost them."
+  },
+  {
+   "start": 1307.8,
+   "end": 1315.8,
+   "text": "He said, \"Tracking down rumors and quelling rumors about specific information and specific events that may not have happened is a huge distraction.\""
+  },
+  {
+   "start": 1315.8,
+   "end": 1321.3,
+   "text": "He also said: \"We are not releasing specific details as we do not want to compromise the investigation.\""
+  },
+  {
+   "start": 1321.8,
+   "end": 1324.4,
+   "text": "So you've got two pressures pulling against each other."
+  },
+  {
+   "start": 1324.4,
+   "end": 1326.3,
+   "text": "Families asking for more information."
+  },
+  {
+   "start": 1326.3,
+   "end": 1328.3,
+   "text": "Police holding it back to protect the case."
+  },
+  {
+   "start": 1328.8,
+   "end": 1330.1,
+   "text": "Police drew a line on that, too."
+  },
+  {
+   "start": 1330.1,
+   "end": 1335.5,
+   "text": "They warned that people harassing or threatening those potentially involved with the case could face criminal charges."
+  },
+  {
+   "start": 1336,
+   "end": 1339.6,
+   "text": "This is the part of the story the internet doesn't like to tell about itself."
+  },
+  {
+   "start": 1339.6,
+   "end": 1349.2,
+   "text": "What the evidence actually shows is that genetic genealogy on the DNA from the sheath led authorities to Kohberger, and investigators in Pullman began investigating a white Elantra owned by Kohberger."
+  },
+  {
+   "start": 1349.2,
+   "end": 1351.8,
+   "text": "The rumors, by the police's own account, got in the way."
+  },
+  {
+   "start": 1352.3,
+   "end": 1355,
+   "text": "In the end, no jury ever heard the evidence."
+  },
+  {
+   "start": 1355.6,
+   "end": 1357.3,
+   "text": "Getting there took a long time."
+  },
+  {
+   "start": 1357.3,
+   "end": 1364.4,
+   "text": "The defense filed motions to dismiss the indictment, to suppress biological evidence, and to challenge the genetic genealogy."
+  },
+  {
+   "start": 1364.4,
+   "end": 1371.2,
+   "text": "In September 2024, the Idaho Supreme Court moved the case to Boise over concerns about pretrial publicity in Latah County."
+  },
+  {
+   "start": 1371.2,
+   "end": 1374.2,
+   "text": "Jury selection was tentatively set for August 4, 2025."
+  },
+  {
+   "start": 1374.8,
+   "end": 1376.2,
+   "text": "It never got that far."
+  },
+  {
+   "start": 1376.2,
+   "end": 1380.3,
+   "text": "On July 2, 2025, Bryan Kohberger pleaded guilty to all five counts."
+  },
+  {
+   "start": 1380.3,
+   "end": 1383.1,
+   "text": "The four murder counts, plus felony burglary."
+  },
+  {
+   "start": 1383.7,
+   "end": 1385.1,
+   "text": "The deal was straightforward."
+  },
+  {
+   "start": 1385.1,
+   "end": 1387.4,
+   "text": "He pleaded guilty and gave up his right to appeal."
+  },
+  {
+   "start": 1387.4,
+   "end": 1389.9,
+   "text": "In exchange, prosecutors withdrew the death penalty."
+  },
+  {
+   "start": 1389.9,
+   "end": 1393.3,
+   "text": "The families were notified, and some of them criticized the arrangement."
+  },
+  {
+   "start": 1393.8,
+   "end": 1396.7,
+   "text": "Three weeks later, on July 23, he was sentenced in Boise."
+  },
+  {
+   "start": 1396.7,
+   "end": 1401.8,
+   "text": "Four consecutive life terms without the possibility of parole, plus ten years for the burglary."
+  },
+  {
+   "start": 1401.8,
+   "end": 1407.9,
+   "text": "It was a day-long hearing, and family members of the four victims gave impact statements confronting him directly."
+  },
+  {
+   "start": 1407.9,
+   "end": 1409.6,
+   "text": "He offered no formal statement."
+  },
+  {
+   "start": 1410.1,
+   "end": 1413.7,
+   "text": "He was sentenced to life without parole and gave up his right to appeal."
+  },
+  {
+   "start": 1413.7,
+   "end": 1422.6,
+   "text": "But in July 2026, Kohberger filed a petition for post-conviction relief in Ada County District Court, seeking to withdraw his guilty plea and claiming that he was innocent."
+  },
+  {
+   "start": 1422.6,
+   "end": 1427.3,
+   "text": "In statements to news media, he said his former defense team coerced him into the plea deal."
+  },
+  {
+   "start": 1427.3,
+   "end": 1435.4,
+   "text": "State officials and lawyers for the victims' families have said they are confident in the original conviction and ready to challenge the petition in court."
+  },
+  {
+   "start": 1435.4,
+   "end": 1440,
+   "text": "On August 29, 2026, he asked the court to disqualify the judge in his case, Steven Hippler."
+  },
+  {
+   "start": 1440.5,
+   "end": 1442,
+   "text": "Here's what that leaves out."
+  },
+  {
+   "start": 1442,
+   "end": 1442.9,
+   "text": "There was no trial."
+  },
+  {
+   "start": 1442.9,
+   "end": 1448.1,
+   "text": "No jury ever weighed the sheath, the footage, or the tower data, and nothing in the record gives a motive."
+  },
+  {
+   "start": 1448.7,
+   "end": 1450.2,
+   "text": "So here's what I'll hand you."
+  },
+  {
+   "start": 1450.2,
+   "end": 1452.8,
+   "text": "The sheath, carrying a single male DNA profile."
+  },
+  {
+   "start": 1452.8,
+   "end": 1458.3,
+   "text": "The car, a white Elantra on neighborhood cameras, speeding away inside the window detectives laid out."
+  },
+  {
+   "start": 1458.3,
+   "end": 1458.9,
+   "text": "The phone."
+  },
+  {
+   "start": 1459.5,
+   "end": 1467.1,
+   "text": "A town where many people left early for Thanksgiving, and a candlelight vigil in the Kibbie Dome on November 30 for four students killed on November 13."
+  },
+  {
+   "start": 1467.7,
+   "end": 1468.5,
+   "text": "Madison Mogen."
+  },
+  {
+   "start": 1468.5,
+   "end": 1469.5,
+   "text": "Kaylee Goncalves."
+  },
+  {
+   "start": 1469.5,
+   "end": 1470.3,
+   "text": "Xana Kernodle."
+  },
+  {
+   "start": 1470.3,
+   "end": 1471,
+   "text": "Ethan Chapin."
+  },
+  {
+   "start": 1471,
+   "end": 1474.3,
+   "text": "Remember them before you remember anything else about this case."
+  },
+  {
+   "start": 1474.3,
+   "end": 1475.1,
+   "text": "Read the file."
+  },
+  {
+   "start": 1475.1,
+   "end": 1476.4,
+   "text": "Form your own conclusion."
+  },
+  {
+   "start": 1477.1,
+   "end": 1478.1,
+   "text": "That's it for this one."
+  },
+  {
+   "start": 1478.1,
+   "end": 1479.5,
+   "text": "Thanks for hanging out with me."
+  },
+  {
+   "start": 1479.5,
+   "end": 1482.1,
+   "text": "This has been CrimeTimeSnacks, and I'll catch you next time."
+  }
+ ]
+}

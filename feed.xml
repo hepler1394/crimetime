@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Fri, 04 Dec 2026 05:17:29 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 04 Dec 2026 05:45:44 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -24,6 +24,25 @@
     <itunes:category text="True Crime" />
     <itunes:explicit>false</itunes:explicit>
     <podcast:guid>ff05e4d8-e162-5acf-a76f-16c2984325d9</podcast:guid>
+    <item>
+      <title>Bryan Kohberger and the Moscow, Idaho Murders</title>
+      <link>https://www.crimetimesnacks.com/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html</link>
+      <guid isPermaLink="false">cts-studio-bryan-kohberger-and-the-moscow-idaho-murders</guid>
+      <pubDate>Fri, 04 Dec 2026 05:45:42 GMT</pubDate>
+      <description>The 2022 Idaho student murders took place in the early hours of November 13, 2022, when four University of Idaho students, Madison Mogen, Kaylee Goncalves, Xana Kernodle and Ethan Chapin, were stabbed to death in an off-campus house in Moscow, Idaho. This episode follows the timeline inside the house, the leather knife sheath and its touch DNA, the white Hyundai Elantra on neighborhood cameras, and the cell phone records that led investigators to Washington State University PhD student Bryan Kohberger. It also covers the town&apos;s response, the online rumors police pushed back on, and the court case that ran into 2025.</description>
+      <content:encoded><![CDATA[<p>The 2022 Idaho student murders took place in the early hours of November 13, 2022, when four University of Idaho students, Madison Mogen, Kaylee Goncalves, Xana Kernodle and Ethan Chapin, were stabbed to death in an off-campus house in Moscow, Idaho. This episode follows the timeline inside the house, the leather knife sheath and its touch DNA, the white Hyundai Elantra on neighborhood cameras, and the cell phone records that led investigators to Washington State University PhD student Bryan Kohberger. It also covers the town's response, the online rumors police pushed back on, and the court case that ran into 2025.</p>
+<p><a href="https://www.crimetimesnacks.com/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html">Read the full transcript of this episode</a></p>
+<p><a href="https://www.crimetimesnacks.com/cases/murders-in-moscow.html">Follow this case by email</a>: court dates, rulings and arrests, each checked against the article that reports it.</p>]]></content:encoded>
+      <itunes:summary>The 2022 Idaho student murders took place in the early hours of November 13, 2022, when four University of Idaho students, Madison Mogen, Kaylee Goncalves, Xana Kernodle and Ethan Chapin, were stabbed to death in an off-campus house in Moscow, Idaho. This episode follows the timeline inside the house, the leather knife sheath and its touch DNA, the white Hyundai Elantra on neighborhood cameras, and the cell phone records that led investigators to Washington State University PhD student Bryan Kohberger. It also covers the town&apos;s response, the online rumors police pushed back on, and the court case that ran into 2025.</itunes:summary>
+      <itunes:author>Cory</itunes:author>
+      <itunes:duration>00:24:47</itunes:duration>
+      <itunes:episode>28</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/bryan-kohberger-and-the-moscow-idaho-murders.mp3" length="23800022" type="audio/mpeg" />
+      <itunes:image href="https://www.crimetimesnacks.com/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg" />
+      <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/bryan-kohberger-and-the-moscow-idaho-murders.vtt" type="text/vtt" language="en" />
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>The One Who Talked: The Murders of Paul and Paris Bradley</title>
       <link>https://www.crimetimesnacks.com/episodes/the-one-who-talked-paul-and-paris-bradley.html</link>

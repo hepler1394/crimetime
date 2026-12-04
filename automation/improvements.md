@@ -648,3 +648,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 582. [auto 2026-12-02] Published podcast episode from the studio: "The One Who Talked: The Murders of Paul and Paris Bradley" (00:21:58)
 583. [auto 2026-12-03] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:21)
 584. [auto 2026-12-04] Published podcast episode from the studio: "Murders in Moscow: The Plea" (00:22:44)
+585. [auto 2026-12-04] Published podcast episode from the studio: "Bryan Kohberger and the Moscow, Idaho Murders" (00:24:47)
