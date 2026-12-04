@@ -649,3 +649,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 583. [auto 2026-12-03] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:21)
 584. [auto 2026-12-04] Published podcast episode from the studio: "Murders in Moscow: The Plea" (00:22:44)
 585. [auto 2026-12-04] Published podcast episode from the studio: "Bryan Kohberger and the Moscow, Idaho Murders" (00:24:47)
+586. [auto 2026-12-04] Published blog post from research notes: "Bloodstain pattern analysis, explained" (1609 words, 5 sources)
+587. [auto 2026-12-04] Published new quiz: "The Murders of Paul and Paris Bradley" (5 questions)

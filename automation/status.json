@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-04T08:09:28.157Z",
-  "improvementsShipped": 585,
+  "generated": "2026-12-04T15:02:13.670Z",
+  "improvementsShipped": 587,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,14 +11,14 @@
   },
   "counts": {
     "episodes": 28,
-    "posts": 35,
+    "posts": 36,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 31,
-    "quizQuestions": 155,
+    "quizzes": 32,
+    "quizQuestions": 160,
     "fbiCases": 150,
     "videos": 1,
-    "topicsQueued": 109,
+    "topicsQueued": 108,
     "topicsTotal": 126
   },
   "latest": {
@@ -27,28 +27,28 @@
       "date": "2026-12-04"
     },
     "post": {
-      "title": "Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling",
-      "date": "2026-12-01"
+      "title": "Bloodstain pattern analysis, explained",
+      "date": "2026-12-04"
     },
     "quiz": {
-      "title": "Corcoran and the Appeals Maze",
-      "created": "2026-12-01"
+      "title": "The Murders of Paul and Paris Bradley",
+      "created": "2026-12-04"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-04T08:02:00.868Z",
-    "blogJson": "2026-12-04T08:01:56.422Z",
+    "episodesJson": "2026-12-04T15:00:04.658Z",
+    "blogJson": "2026-12-04T15:01:50.281Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-01T15:02:25.625Z",
-    "fbiJson": "2026-12-04T08:02:01.315Z",
-    "css": "2026-12-04T08:01:56.526Z"
+    "quizzesJson": "2026-12-04T15:02:05.650Z",
+    "fbiJson": "2026-12-04T15:00:05.407Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
-    "Bloodstain pattern analysis, explained",
     "How true crime fans can help cases responsibly",
     "What a medical examiner determines and what they don't",
     "How polygraph results are used and why courts distrust them",
     "The role of a grand jury, explained",
-    "How investigators reconstruct a timeline of events"
+    "How investigators reconstruct a timeline of events",
+    "Why false confessions happen"
   ]
 }

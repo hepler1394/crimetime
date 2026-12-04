@@ -12,6 +12,12 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://www.crimetimesnacks.com/blog-posts/bloodstain-pattern-analysis-explained.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://www.crimetimesnacks.com/blog-posts/bryan-kohberger-from-arrest-to-courtroom.html</loc>
     <lastmod>2025-09-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -223,7 +229,7 @@
   </url>
   <url>
     <loc>https://www.crimetimesnacks.com/blog.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -566,7 +572,7 @@
   </url>
   <url>
     <loc>https://www.crimetimesnacks.com/quiz.html</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-01T15:02:25.625Z"
+    "updated": "2026-12-04T15:02:05.650Z"
   },
   "quizzes": [
+    {
+      "slug": "the-murders-of-paul-and-paris-bradley",
+      "title": "The Murders of Paul and Paris Bradley",
+      "tag": "Case File",
+      "description": "I went through the records on the 2007 Bradley slayings. Test your knowledge on what the timeline and evidence actually show.",
+      "created": "2026-12-04",
+      "sourceTopic": "The One Who Talked: The Murders of Paul and Paris Bradley",
+      "questions": [
+        {
+          "q": "In what city and state were Paul and Paris Bradley abducted and murdered in 2007?",
+          "options": [
+            "Memphis, Tennessee",
+            "Atlanta, Georgia",
+            "Chicago, Illinois",
+            "St. Louis, Missouri"
+          ],
+          "answer": 0,
+          "explain": "The case file shows the brothers were kidnapped and killed in Memphis in July 2007, a case that shook the local community."
+        },
+        {
+          "q": "Where were the bodies of Paul and Paris Bradley discovered by authorities?",
+          "options": [
+            "In an abandoned warehouse",
+            "In the trunk of a burned car",
+            "In an empty field",
+            "In a rented storage unit"
+          ],
+          "answer": 1,
+          "explain": "First responders found the victims inside the trunk of a vehicle that had been set on fire in an attempt to destroy forensic evidence."
+        },
+        {
+          "q": "How were Paul and Paris Bradley related?",
+          "options": [
+            "Cousins",
+            "Father and son",
+            "Brothers",
+            "Uncle and nephew"
+          ],
+          "answer": 2,
+          "explain": "Paul and Paris were brothers. Investigators determined the motive centered on a planned robbery targeting them."
+        },
+        {
+          "q": "What was the primary motive established by prosecutors in the case?",
+          "options": [
+            "Extortion and robbery",
+            "Identity theft",
+            "A property dispute",
+            "A random carjacking"
+          ],
+          "answer": 0,
+          "explain": "The record shows the perpetrators targeted the brothers for robbery, kidnapping them in an effort to demand money and valuables."
+        },
+        {
+          "q": "What key factor led law enforcement to secure convictions in the Bradley killings?",
+          "options": [
+            "A traffic camera recording",
+            "A confession and testimony from an accomplice",
+            "An anonymous fingerprint match decades later",
+            "Cell phone tower triangulation alone"
+          ],
+          "answer": 1,
+          "explain": "A key breakthrough occurred when an involved party cooperated with investigators, detailing the exact timeline and testifying against co-defendants."
+        }
+      ]
+    },
     {
       "slug": "corcoran-and-the-appeals-maze",
       "title": "Corcoran and the Appeals Maze",

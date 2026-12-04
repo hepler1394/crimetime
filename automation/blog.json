@@ -5,6 +5,75 @@
   },
   "posts": [
     {
+      "slug": "bloodstain-pattern-analysis-explained",
+      "title": "Bloodstain pattern analysis, explained",
+      "date": "2026-12-04",
+      "category": "investigation",
+      "categoryLabel": "Investigation",
+      "image": "images/logo.png",
+      "author": "Cory",
+      "featured": false,
+      "excerpt": "Forensic experts use the biology and physics of blood to reconstruct crime scenes, but the discipline requires methodical analysis to avoid bias.",
+      "body": [
+        "A common misconception about blood in flight is that it forms a teardrop shape. Experiments with blood have shown that a drop actually tends to form a sphere while traveling through the air. This formation is caused by surface tension, which holds the drop together and gives the fluid a tendency to acquire the least surface area possible.",
+        "This spherical shape is exactly what allows a bloodstain pattern analyst to calculate the angle of impact when that drop hits a surface. By analyzing several blood drop stains from opposite sides of a pattern, an analyst can determine the area of origin. This is the three-dimensional space where the blood source was located when the blood began its journey. Bloodstain pattern analysis uses principles of biology, physics, and mathematics to recreate the sequence of events that occurred after bloodshed.",
+        "Analysts categorize stains by gathering information from spatter patterns, transfers, and voids. This physical evidence provides information about what happened, and just as importantly, what could not have happened. When 48-year-old Heather Barnett was murdered inside her ground floor flat in Bournemouth, England, on 12 November 2002, the blood evidence left behind gave forensic scientists a precise record of how her attacker moved her through the home.",
+        "## Categorizing the physical evidence",
+        "Analysts typically sort every stain into one of three broad categories based on what caused it. Passive stains form purely by gravity, without any outside force pushing the blood. This category includes drops, flows, and pools. Flow patterns appear as thin rivulets moving across a surface. Because flows always travel downward relative to how the body or object was oriented, they are extremely useful for determining posture. If a flow pattern on a wound does not match a person's current position, it indicates the body was moved after bleeding occurred.",
+        "Transfer stains form when an object that already has wet blood on it touches another surface. A wipe pattern occurs when an object moves through a bloodstain that has already been deposited, altering its original shape. A swipe pattern is the reverse, where a blood-covered object moves across a clean area, often showing a feathered edge where blood accumulation thins out toward the end of the motion. When a bloodied object presses onto a surface without sliding, it leaves an impression that can retain the actual dimensions of a tool, shoe, or hand.",
+        "The third category covers projected or impact stains, formed when a force stronger than gravity propels blood through the air. Cast-off stains form when a blood-covered object is swung, flinging droplets outward in an arc. If a major artery is cut, the pumping action of the heart forces blood out under pressure, producing a distinct arcing spray pattern that records each heartbeat. Expirated spatter occurs when blood mixes with exhaled air from the lungs or mouth, often containing tiny air bubbles and traces of saliva.",
+        "## Documenting the scene at Capstone Road",
+        "Barnett worked as a seamstress from her flat at 211 Capstone Road. On the morning of her murder, she drove her two children to the nearby Summerbee School at 08:30 GMT. At 08:37 GMT, CCTV captured her white Fiat Punto turning into her road. Just before 16:00 GMT, her daughter Caitlin arrived home, found the radio still playing, and eventually discovered her mother deceased in the bathroom.",
+        "Pathologist Allen Anscombe attended the scene at 20:45 GMT. He recorded Barnett's body temperature as 26 degrees in a room temperature of 15 degrees. Noting that her legs were stiff with rigor mortis, Anscombe calculated that she had died between 18 and 22 hours previously, estimating the time of death was likely to be much nearer 08:30 GMT. He concluded that Barnett died as a result of head injuries received by a weapon of high input energy, most likely some form of hammer.",
+        "Forensic scientist Geoffrey Robinson completed a methodical examination of the flat. Because bloodstain pattern analysis requires meticulous documentation, analysts rely on different types of photography. Overall photographs in the 28 to 35 millimeter range capture the general layout of a scene. Mid-range photographs in the 45 to 55 millimeter range capture single patterns. Close-ups taken with a macro lens document stains that are just a few millimeters in diameter.",
+        "## Reconstructing the attack",
+        "Robinson observed a lack of blood at the scene in relation to some of Barnett's wounds, concluding that those injuries occurred after her death and that she had been quickly subdued. By analyzing the spatter, he determined it was likely Barnett was somewhere close to the floor when she was attacked, rather than standing up.",
+        "Crime-scene investigator Phillip Webster examined the area using Luminol. This chemical identifies minute traces of blood by causing a faint blue glow for up to 30 seconds. The Luminol revealed a fine spray of blood near the patio doors in the room Barnett used for sewing. Webster noted this was consistent with someone receiving a blow that was very fast and heavy.",
+        "Anscombe found blood in her windpipe and infra-alveolar bleeding. This physical evidence indicated that blood entered Barnett's lungs as she took her last gasps of breath. The lack of bleeding from some of the other wounds confirmed they were inflicted after she had died.",
+        "## Tracking the killer's movements",
+        "The blood evidence showed exactly where the attacker went next. Strips of blood were identified leading from the patio doors to the bathroom. This transfer pattern was consistent with a deceased body being dragged. Robinson noted blood staining on a throw, indicating Barnett was dragged alongside the settee, through a short hallway, and into the bathroom. Damage on the back heel of her left shoe supported the conclusion that she had been pulled across the floor.",
+        "The footprint evidence also told a specific story. Imprints of blood in the bathroom became more and more reduced, with the blood trail ending near a chair. This implied that the attacker had changed their shoes before leaving the scene.",
+        "Forensic scientist Andrew Sweeting took impressions of the footwear marks left in the Lino of the address. Detectives later traveled to the Nike headquarters in Portland, Oregon, to identify the exact make and model. They found the impressions matched a size 9.5 to 10.5 Nike Terra trainer.",
+        "## Transfer stains and trace evidence",
+        "Robinson identified several highly specific transfer stains. He noted discoloration on Barnett's knickers, describing them as contact stains. The stains were more pronounced on the inside than the outside, suggesting they were formed by something blood-soaked being inserted. A microscopic examination revealed a pattern that appeared to have been created by a knitted garment.",
+        "Fibres found within the blood staining on the knickers matched five other fibres embedded in blood on the bathroom door handle. These fibres appeared to be made of a dark, blue-black acrylic textile. Based on this physical evidence, Robinson hypothesized that the killer had used a bloodstained glove.",
+        "Another transfer pattern was located on a bath side panel. The killer had mutilated Barnett's body, removing her breasts. Robinson determined the blood on the panel was most likely from where the severed breasts had been placed before the killer moved them next to her head on the floor. The killer also cut a portion of Barnett's hair, placing approximately 30 of her own hairs in her left hand, and placing 9 centimeter strands of someone else's light brown hair in her right hand.",
+        "## The evolution and limits of the science",
+        "The interpretation of such complex scenes relies on decades of scientific development. Dr. Eduard Piotrowski published one of the earliest scientific studies of bloodstain patterns at the University of Kraków in 1895, focusing on blunt trauma to the head. In 1971, Herbert MacDonell published a modern treatise on the flight characteristics of human blood, and the International Association of Bloodstain Pattern Analysts was formed in 1983 to create standards for terminology and training.",
+        "One of the oldest techniques developed for determining the space where bloodletting occurred is the string method. After determining the angle of impact and the area of convergence, an analyst places a protractor at the bloodstain location and projects a string at the angle of impact. The intersecting strings show a general origin of the bloodshed.",
+        "Despite these established methods, the discipline has limits. A 2009 report by the National Academy of Sciences questioned the reliability of some bloodstain pattern analysis methods. The report highlighted cases where analysts overstated their qualifications and warned that an analyst's interpretation of ambiguity can be impacted by confirmation bias. The report noted that bodies are dynamic, and small movements like the elasticity of skin or the reaction to a physical strike can change the exact point of origin.",
+        "## Where the Barnett investigation stands",
+        "In the Barnett case, police noted the killer was incredibly forensically aware, leaving few traces aside from a bloodstained green towel that did not belong to the victim. However, the investigation eventually focused on Danilo Restivo, an Italian man who lived across the street at 93 Chatsworth Road. Restivo had visited Barnett's flat on 6 November 2002 to ask for custom curtains, after which Barnett's spare house key went missing.",
+        "On 17 November, police seized a pair of Restivo's trainers, finding them soaking in bleach in his bath. Investigators also discovered that Restivo had logged out a floppy disk at a Nacro computer course on the morning of the murder. The original time of 10:28 had been crossed out and replaced with 09:00.",
+        "As of December 2026, the record shows Restivo is serving a life sentence with a 40-year tariff for murdering Barnett. Subsequent to the 2010 discovery of 16-year-old Elisa Claps's body, an Italian court also found him guilty of murdering her in Potenza, Italy, in 1993. The bloodstain patterns documented at Capstone Road remain a permanent part of the forensic record. You can review the court transcripts and see exactly how the physical evidence mapped the killer's movements."
+      ],
+      "sourceTopic": "Bloodstain pattern analysis, explained",
+      "caseSlug": null,
+      "relatedCases": [],
+      "sources": [
+        {
+          "title": "Danilo Restivo",
+          "url": "https://en.wikipedia.org/wiki/Danilo_Restivo"
+        },
+        {
+          "title": "Application of bloodstain pattern analysis (BPA) to reconstruct a ...",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12272922/"
+        },
+        {
+          "title": "Bloodstain Pattern Analysis: Introduction - Forensic Science Simplified",
+          "url": "https://www.forensicsciencesimplified.org/blood/"
+        },
+        {
+          "title": "Bloodstain pattern analysis - American Forensics",
+          "url": "https://www.americanforensics.org/bloodstain-pattern-analysis/"
+        },
+        {
+          "title": "Bloodstain Pattern Analysis: Reconstructing Crime Scene Events",
+          "url": "https://exploreanthro.com/forensic-anthropology/bloodstain-pattern-analysis-reconstructing-crime/"
+        }
+      ]
+    },
+    {
       "slug": "elisa-lam-and-the-cecil-hotel-the-video-the-tank-the-ruling",
       "title": "Elisa Lam and the Cecil Hotel: The Video, the Tank, the Ruling",
       "date": "2026-12-01",
