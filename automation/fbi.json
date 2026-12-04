@@ -1,11 +1,42 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1286,
+    "totalOnFile": 1287,
     "baked": 150,
-    "updated": "2026-12-04T15:00:05.407Z"
+    "updated": "2026-12-04T20:59:13.357Z"
   },
   "items": [
+    {
+      "uid": "ceadf1465d684e8981434bbe8edf86ad",
+      "title": "ARSON - FLORA, INDIANA",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/arson---flora-indiana/@@images/image/large",
+      "office": "Indianapolis",
+      "reward": "Reward up to $50,000 for information leading to the arrest of the individual(s) responsible for this arson.",
+      "url": "https://www.fbi.gov/wanted/seeking-info/arson---flora-indiana",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information"
+      ],
+      "publication": "2026-11-16T10:56:00"
+    },
+    {
+      "uid": "677908658a25476ab841613784ad291f",
+      "title": "AMIT PATEL",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/amit-patel/@@images/image/large",
+      "office": "Atlanta",
+      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the two unknown suspects responsible for the homicide of Amit Patel.",
+      "url": "https://www.fbi.gov/wanted/seeking-info/amit-patel",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information",
+        "Case of the Week"
+      ],
+      "publication": "2025-01-14T14:13:00"
+    },
     {
       "uid": "9df57290586540c0b70a411c754a4fda",
       "title": "MAJOR SINGH",
@@ -22,19 +53,19 @@
       "publication": "2026-08-18T09:38:00"
     },
     {
-      "uid": "677908658a25476ab841613784ad291f",
-      "title": "AMIT PATEL",
+      "uid": "465de4af304c442686ffdef3f1d0d000",
+      "title": "BANK ROBBERY - DEERFIELD, WISCONSIN",
       "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/amit-patel/@@images/image/large",
-      "office": "Atlanta",
-      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the two unknown suspects responsible for the homicide of Amit Patel.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/amit-patel",
+      "image": "https://www.fbi.gov/wanted/seeking-info/bank-robbery---deerfield-wisconsin/@@images/image/large",
+      "office": "Milwaukee",
+      "reward": "Reward up to $10,000 for information leading to the identification, arrest, or conviction of the unknown suspect involved in this robbery.",
+      "url": "https://www.fbi.gov/wanted/seeking-info/bank-robbery---deerfield-wisconsin",
       "status": "na",
-      "warning": "",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
       "subjects": [
         "Seeking Information"
       ],
-      "publication": "2025-01-14T14:13:00"
+      "publication": "2026-11-30T12:31:00"
     },
     {
       "uid": "f105bf4be54a4e6f8f79628c50a76a52",
@@ -232,22 +263,6 @@
         "Seeking Information"
       ],
       "publication": "2026-11-19T12:02:00"
-    },
-    {
-      "uid": "ceadf1465d684e8981434bbe8edf86ad",
-      "title": "ARSON - FLORA, INDIANA",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/arson---flora-indiana/@@images/image/large",
-      "office": "Indianapolis",
-      "reward": "Reward up to $50,000 for information leading to the arrest of the individual(s) responsible for this arson.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/arson---flora-indiana",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information",
-        "Case of the Week"
-      ],
-      "publication": "2026-11-16T10:56:00"
     },
     {
       "uid": "9b3f81b1f5fd4283a2af7d0a34813756",
@@ -2275,21 +2290,6 @@
         "Additional Violent Crimes"
       ],
       "publication": "2026-07-27T17:09:00"
-    },
-    {
-      "uid": "e3ce303ad18044b891071936e58b0ba2",
-      "title": "AMRITPAL SINGH",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/amritpal-singh/@@images/image/large",
-      "office": "Los Angeles",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/cei/amritpal-singh",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2026-07-27T12:58:00"
     }
   ]
 }
