@@ -133,6 +133,15 @@ repo, push to main deploys) plus the automation that runs the show. Read
   `node automation/episode-weekly.mjs --draft <id>`: claim list, gate, length, repetition, voice,
   audit and repair, art, kit, publish. A call to action for the site ("follow this case at
   crimetimesnacks.com") is not in any research file, so the gate holds it; leave it out of scripts.
+- The audit's second listen is large-v3-turbo, not medium.en again (2026-12-03). Two medium.en
+  passes share one set of habits: it wrote the voiced "Gonsalvez" as "Gonzalez" both times and held
+  Kohberger, where turbo heard "Gonsalves" in six of seven paragraphs and agreed only where the
+  clone really said "Consalves". The model is converted locally to
+  `~/.cache/crimetime/faster-whisper-large-v3-turbo` (`ct2-transformers-converter --model
+  openai/whisper-large-v3-turbo --quantization int8`); without it the confirm pass falls back to
+  medium.en. Repairs render on new seeds each round (`episode-repair.mjs --seed-base`): fixed seeds
+  gave back the same takes run after run. A spliced paragraph is levelled to its neighbours, not to
+  the take it replaces, or a loud paragraph keeps its seam through every repair.
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
 - Test with `npm test` (build + link check) before pushing. After changing a pipeline script, also

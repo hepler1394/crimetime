@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Podcast studio: fix what the audio audit caught, without a person and without a full render.
 //
-//   node automation/episode-repair.mjs <draft-id> [--rounds 3] [--paragraphs 12,39] [--edits edits.json] [--new <dir>] [--json]
+//   node automation/episode-repair.mjs <draft-id> [--rounds 3] [--paragraphs 12,39] [--edits edits.json] [--new <dir>] [--seed-base 7] [--json]
 //
 // The clone is not deterministic in what it gets wrong: the same sentence that came out
 // "Capra One" reads correctly on another seed. So for each paragraph episode-audit.mjs flagged,
@@ -46,6 +46,10 @@ const paras = (ep.script || []).filter(Boolean);
 const edits = opt("--edits") ? JSON.parse(await readFile(opt("--edits"), "utf8")) : {};
 const rounds = Math.max(1, Math.min(5, parseInt(opt("--rounds", "3"), 10) || 3));
 const pre = opt("--new", null);
+// The seeds were fixed (7 + 101 * round), so a second repair run of the same text rendered the
+// same takes as the first and failed on the same words: Kohberger's paragraph 35 came back
+// "Consalves" from two runs. --seed-base starts a run on seeds it has not tried.
+const seedBase = parseInt(opt("--seed-base", "7"), 10) || 7;
 
 const want = new Set([...(opt("--paragraphs") ? opt("--paragraphs").split(",").map(Number) : (ep.audioAudit?.paragraphs || [])),
   ...Object.keys(edits).filter((k) => edits[k].script).map(Number)]);
@@ -79,13 +83,13 @@ for (let r = 1; r <= rounds && remaining.length; r++) {
     else toRender.push(i);
   }
   if (toRender.length) {
-    say(`Round ${r}: cloning ${toRender.length} paragraph(s) on seed ${7 + 101 * r}...`);
+    say(`Round ${r}: cloning ${toRender.length} paragraph(s) on seed ${seedBase + 101 * r}...`);
     const jsonl = join(rdir, "paragraphs.jsonl");
     await writeFile(jsonl, toRender.map((i) => JSON.stringify({ i, text: textOf(i).spoken })).join("\n"), "utf8");
     // A repair is a clone render too, so it takes the same GPU path when --remote
     // is on; re-voicing ten paragraphs is the difference between half an hour and
     // under a minute.
-    const cloneArgs = ["--ref", REFERENCE, "--jsonl", jsonl, "--outdir", rdir, "--exaggeration", String(ep.voice?.exaggeration ?? 0.45), "--cfg", String(ep.voice?.cfg ?? 0.5), "--seed", String(7 + 101 * r)];
+    const cloneArgs = ["--ref", REFERENCE, "--jsonl", jsonl, "--outdir", rdir, "--exaggeration", String(ep.voice?.exaggeration ?? 0.45), "--cfg", String(ep.voice?.cfg ?? 0.5), "--seed", String(seedBase + 101 * r)];
     if (args.includes("--fal")) run(process.execPath, [join(here, "render-fal.mjs"), ...cloneArgs], "fal render");
     else if (args.includes("--remote")) run(process.execPath, [join(here, "render-remote.mjs"), ...cloneArgs, "--device", "cuda"], "remote render");
     else run(VENV_PY, [join(STUDIO, "tts_clone.py"), ...cloneArgs], "chatterbox");

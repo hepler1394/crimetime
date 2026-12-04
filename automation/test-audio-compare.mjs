@@ -171,3 +171,15 @@ test("a dollar sign is the word dollars", () => {
   // A real slip next to the amount is still caught.
   assert.deepEqual(kinds("three million dollars to Nichole Schmidt, the administrator of the estate", "$3 million to Nicole Schmidt, the investigator of the estate"), ["MISHEARD"]);
 });
+test("a respelled name next to a word the transcriber joined is judged by its sound", () => {
+  // Kohberger, 2026-12-03: "Goncalves' former long-time boyfriend" (voiced "Gonsalvez") heard as
+  // "Gonsalves' former longtime" by large-v3-turbo. Right name, and "long time" written as one word,
+  // but the counts no longer lined up, so the strict name branch held it on a second listen.
+  const line = "made several unanswered calls to Goncalves' former long-time boyfriend, a fellow student.";
+  const k = (said) => compareWords([spoken(line)], heard(said)).findings.map((f) => f.kind);
+  assert.deepEqual(k("made several unanswered calls to Gonsalves' former longtime boyfriend, a fellow student."), []);
+  assert.deepEqual(k("made several unanswered calls to Gonsalvezs former longtime boyfriend, a fellow student."), []);
+  // The name itself stays strict: no v is not the name.
+  assert.deepEqual(k("made several unanswered calls to Gonzalez's former longtime boyfriend, a fellow student."), ["MISHEARD"]);
+  assert.deepEqual(k("made several unanswered calls to Consalves' former longtime boyfriend, a fellow student."), ["MISHEARD"]);
+});

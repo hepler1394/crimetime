@@ -118,7 +118,8 @@ async function retryHeld() {
       if (!check.publishable) { out.push(`"${ep.title}" still has ${check.held} claim(s) the notes do not carry (fact-check.md in ${d}).`); continue; }
       let audio = step("episode-audit.mjs", [d]);
       for (let round = 1; round <= 3 && !audio.clean && (audio.paragraphs || []).length; round++) {
-        const fixed = step("episode-repair.mjs", [d]);
+        // Each round on its own seeds: the same seeds render the same takes (see episode-repair).
+        const fixed = step("episode-repair.mjs", [d, "--seed-base", String(7 + 1000 * (round - 1))]);
         if (!(fixed.repaired || fixed.dropped)) { audio = fixed; break; }
         audio = step("episode-audit.mjs", [d]);
       }
@@ -297,7 +298,7 @@ try {
   // 7, 14 and 82 repaired, then 8 flagged), and with a single round that left a finished episode
   // held on one word. Six Monday runs in a row ended that way.
   for (let round = 1; round <= 3 && !audio.clean && (audio.paragraphs || []).length; round++) {
-    const fixed = step("episode-repair.mjs", [draft.id, ...remote]);
+    const fixed = step("episode-repair.mjs", [draft.id, "--seed-base", String(7 + 1000 * (round - 1)), ...remote]);
     // A splice makes a different file, and the rule is that the audio that goes out is the audio
     // that was audited. Re-audit the render the repair produced rather than trusting the
     // paragraph-by-paragraph check that built it; that is also what cuts the digest for it.

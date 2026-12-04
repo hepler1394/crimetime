@@ -7,8 +7,12 @@
 Bigger and slower than transcribe_file.py on purpose: the audit needs each word's time and
 confidence, and the small model mishears too much to tell a clone glitch from its own mistake.
 No VAD and no conditioning on previous text, so a stutter is reported rather than smoothed over.
+
+ASR_MODEL (env) names another faster-whisper model or a converted model folder. audio-confirm.mjs
+sets it for the second listen; see there.
 """
 import json
+import os
 import sys
 import time
 
@@ -18,7 +22,8 @@ def main():
         sys.exit("usage: asr_words.py <audio> <out.json> | --batch <out.json> <audio>...")
     from faster_whisper import WhisperModel
     t0 = time.time()
-    model = WhisperModel("medium.en", device="cpu", compute_type="int8")
+    name = os.environ.get("ASR_MODEL") or "medium.en"
+    model = WhisperModel(name, device="cpu", compute_type="int8")
 
     def words_of(path):
         segments, info = model.transcribe(path, beam_size=5, word_timestamps=True, vad_filter=False, condition_on_previous_text=False)
@@ -37,7 +42,7 @@ def main():
         return
 
     words, info = words_of(sys.argv[1])
-    json.dump({"duration": round(info.duration, 1), "model": "faster-whisper medium.en (int8)", "words": words}, open(sys.argv[2], "w", encoding="utf-8"))
+    json.dump({"duration": round(info.duration, 1), "model": f"faster-whisper {os.path.basename(name)} (int8)", "words": words}, open(sys.argv[2], "w", encoding="utf-8"))
     print(f"{len(words)} words, {info.duration:.0f}s audio, {time.time() - t0:.0f}s wall", flush=True)
 
 

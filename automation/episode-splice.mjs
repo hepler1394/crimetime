@@ -87,10 +87,17 @@ for (let i = 0; i < paras.length; i++) {
   const src = join(newDir, `p${String(i).padStart(3, "0")}.wav`);
   if (!existsSync(src)) die("new", `No replacement audio for paragraph ${i} (${src}).`);
   // Same chain episode-voice.mjs puts on the joined clone track, then matched to the level of
-  // the paragraph it replaces so the swap does not step up or down in volume.
+  // the paragraphs either side of it, so the swap does not step up or down in volume. Not to the
+  // paragraph it replaces: on Kohberger (2026-12-02) paragraph 62 was already 3 dB above the one
+  // after it, every re-voice was matched to that, and three repairs kept the same seam.
   const proc = join(work, `n${String(i).padStart(3, "0")}-proc.wav`);
   run("ffmpeg", ["-y", "-v", "error", "-i", src, "-af", "highpass=f=70,acompressor=threshold=-20dB:ratio=2:attack=8:release=120:makeup=2", "-ac", "1", "-ar", "44100", proc], "process");
-  const gain = (meanDb(orig) ?? 0) - (meanDb(proc) ?? 0);
+  const around = [i - 1, i + 1].filter((k) => k >= 0 && k < paras.length).map((k) => {
+    const [ks, kt] = span(k); const f = join(work, `around${String(i).padStart(3, "0")}-${k}.wav`);
+    run("ffmpeg", ["-y", "-v", "error", "-ss", ks.toFixed(4), "-to", kt.toFixed(4), "-i", voice, "-ac", "1", "-ar", "44100", f], "cut");
+    return meanDb(f); }).filter((v) => v != null);
+  const target = around.length ? around.reduce((a, b) => a + b, 0) / around.length : meanDb(orig);
+  const gain = (target ?? 0) - (meanDb(proc) ?? 0);
   const fin = join(work, `n${String(i).padStart(3, "0")}.wav`);
   run("ffmpeg", ["-y", "-v", "error", "-i", proc, "-af", `volume=${Math.max(-6, Math.min(6, gain)).toFixed(2)}dB`, fin], "level");
   parts.push(fin); script.push(e.script);

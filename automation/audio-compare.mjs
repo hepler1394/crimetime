@@ -156,6 +156,10 @@ export function compareWords(paras, heardWords, audioOk = []) {
     if (d.script.some((w) => alias.has(w))) {
       const realJoin = d.script.map((w) => alias.has(w) ? alias.get(w)[0] : w).join("");
       if (hJoin === realJoin || (d.script.length === d.heard.length && d.script.every((w, n) => pairOk(w, d.heard[n].w)))) continue;
+      // The counts differ when the transcriber joins a neighbour ("long time" as "longtime") or
+      // runs a possessive on ("gonsalvezs"). Then judge the whole run by the respelling's own
+      // consonant skeleton: as strict on the name as aliasOk is, so "gonzalez" still fails.
+      if (d.script.length !== d.heard.length && skel(sJoin) === skel(hJoin)) continue;
       findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.map((w) => alias.has(w) ? alias.get(w)[0] : w).join(" ")}", it sounds like "${d.heard.map((x) => x.w).join(" ")}"` });
       continue;
     }

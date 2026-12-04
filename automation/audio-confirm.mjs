@@ -26,6 +26,8 @@
 import { spawnSync } from "node:child_process";
 import { readFile, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { compareWords, tokens } from "./audio-compare.mjs";
 
 // The same complaint about the same words, however the second pass chose to spell it.
@@ -52,10 +54,19 @@ export async function confirmFindings(voice, findings, paras, spans, { work, pyt
   }
   if (!cuts.length) return { kept: findings, dropped: [], checked: [], ran: false };
 
-  say(`Listening again to ${cuts.length} flagged paragraph(s) on their own...`);
+  // The second listen is a different, larger model when one is on disk. Two passes of medium.en
+  // share one set of habits, so a name it cannot spell comes back wrong both times and looks
+  // confirmed: on 2026-12-02 it heard "Goncalves" (voiced "Gonsalvez") as "Gonzalez" in the same
+  // paragraphs twice and held Kohberger, where large-v3-turbo heard "Gonsalves" in six of the
+  // seven and agreed with it only where the clone really said "Consalves". A real fault in the
+  // render ("Capra One") is in the waveform, and any model hears it.
+  const second = process.env.CTS_CONFIRM_MODEL || join(homedir(), ".cache", "crimetime", "faster-whisper-large-v3-turbo");
+  const env = { ...process.env, PYTHONIOENCODING: "utf-8" };
+  if (existsSync(join(second, "model.bin"))) env.ASR_MODEL = second;
+  say(`Listening again to ${cuts.length} flagged paragraph(s) on their own${env.ASR_MODEL ? " with large-v3-turbo" : ""}...`);
   const heardPath = join(work, "heard.json");
   const r = spawnSync(python, [asr, "--batch", heardPath, ...cuts.map((c) => c.file)],
-    { encoding: "utf8", windowsHide: true, maxBuffer: 256 * 1024 * 1024, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+    { encoding: "utf8", windowsHide: true, maxBuffer: 256 * 1024 * 1024, env });
   if (r.status !== 0) {
     say(`  second pass failed (${(r.stderr || "").trim().slice(-200)}); keeping every finding.`);
     return { kept: findings, dropped: [], checked: [], ran: false };
