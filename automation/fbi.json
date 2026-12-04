@@ -1,11 +1,41 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1285,
+    "totalOnFile": 1286,
     "baked": 150,
-    "updated": "2026-12-03T07:46:09.197Z"
+    "updated": "2026-12-04T08:02:01.315Z"
   },
   "items": [
+    {
+      "uid": "9df57290586540c0b70a411c754a4fda",
+      "title": "MAJOR SINGH",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/major-singh/@@images/image/large",
+      "office": "Los Angeles",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/cei/major-singh",
+      "status": "captured",
+      "warning": "",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2026-08-18T09:38:00"
+    },
+    {
+      "uid": "677908658a25476ab841613784ad291f",
+      "title": "AMIT PATEL",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/amit-patel/@@images/image/large",
+      "office": "Atlanta",
+      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the two unknown suspects responsible for the homicide of Amit Patel.",
+      "url": "https://www.fbi.gov/wanted/seeking-info/amit-patel",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information"
+      ],
+      "publication": "2025-01-14T14:13:00"
+    },
     {
       "uid": "f105bf4be54a4e6f8f79628c50a76a52",
       "title": "BANK ROBBERY - AMHERST, NEW HAMPSHIRE",
@@ -35,6 +65,21 @@
         "Additional Violent Crimes"
       ],
       "publication": "2024-12-08T18:00:00"
+    },
+    {
+      "uid": "9d3e41a2fe6b41698e0a9fbc34aa32f4",
+      "title": "ESTHER AJBONNA",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/additional/esther-ajbonna/@@images/image/large",
+      "office": "Los Angeles",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/additional/esther-ajbonna",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Additional Violent Crimes"
+      ],
+      "publication": "2026-11-20T09:54:00"
     },
     {
       "uid": "a2e45434e25048c789c3a4d76070c3d7",
@@ -1728,21 +1773,6 @@
       "publication": "2026-08-06T09:48:00"
     },
     {
-      "uid": "9df57290586540c0b70a411c754a4fda",
-      "title": "MAJOR SINGH",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/major-singh/@@images/image/large",
-      "office": "Los Angeles",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/cei/major-singh",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2026-08-18T09:38:00"
-    },
-    {
       "uid": "2caa95f3b2b34cbda7d70dac99d95b9a",
       "title": "KUSH KOHOLE BERNSTEIN",
       "kind": "missing",
@@ -2260,36 +2290,6 @@
         "Criminal Enterprise Investigations"
       ],
       "publication": "2026-07-27T12:58:00"
-    },
-    {
-      "uid": "3de0e2579cbb4847a84b9210a4d1c001",
-      "title": "WALTER A. MOSIER - SENECA, MISSOURI",
-      "kind": "missing",
-      "image": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/walter-a-mosier---seneca-missouri/@@images/image/large",
-      "office": "FBI",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/walter-a-mosier---seneca-missouri",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "ViCAP Missing Persons"
-      ],
-      "publication": "2026-07-27T11:54:00"
-    },
-    {
-      "uid": "9627161690684c62ada3daa4dee61645",
-      "title": "ELAINE ANGENE ESCOE",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/most-wanted-fraudsters/elaine-angene-escoe/@@images/image/large",
-      "office": "Miami",
-      "reward": "Reward up to $150,000 for information leading to the arrest and conviction of Elaine Angene Escoe.",
-      "url": "https://www.fbi.gov/wanted/most-wanted-fraudsters/elaine-angene-escoe",
-      "status": "captured",
-      "warning": "SHOULD BE CONSIDERED A FLIGHT RISK",
-      "subjects": [
-        "Most Wanted Fraudster"
-      ],
-      "publication": "2025-09-02T10:30:00"
     }
   ]
 }
