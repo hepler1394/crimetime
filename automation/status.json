@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-05T08:06:22.728Z",
+  "generated": "2026-12-05T20:41:10.103Z",
   "improvementsShipped": 587,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
@@ -36,12 +36,12 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-05T08:00:14.277Z",
-    "blogJson": "2026-12-05T08:00:10.230Z",
+    "episodesJson": "2026-12-05T20:40:47.864Z",
+    "blogJson": "2026-12-05T20:40:43.998Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-04T15:02:05.650Z",
-    "fbiJson": "2026-12-05T08:00:14.815Z",
-    "css": "2026-12-05T08:00:10.314Z"
+    "fbiJson": "2026-12-05T20:40:48.270Z",
+    "css": "2026-12-05T20:40:44.099Z"
   },
   "nextTopics": [
     "How true crime fans can help cases responsibly",
