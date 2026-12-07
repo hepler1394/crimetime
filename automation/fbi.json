@@ -3,9 +3,39 @@
     "source": "FBI Wanted API (api.fbi.gov) — public data",
     "totalOnFile": 1287,
     "baked": 150,
-    "updated": "2026-12-06T20:42:00.494Z"
+    "updated": "2026-12-07T08:31:30.267Z"
   },
   "items": [
+    {
+      "uid": "095373f57d6640c6b53169e2cd848216",
+      "title": "JOSE ONAIRAM MEDINA-MARRERO",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/jose-onairam-medina-marrero/@@images/image/large",
+      "office": "San Juan",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/cei/jose-onairam-medina-marrero",
+      "status": "captured",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2026-08-31T14:00:00"
+    },
+    {
+      "uid": "275136bf2d134228a086aaedc4ec231f",
+      "title": "CHRISTIAN ONEIL MELENDEZ-LOPEZ",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/christian-oneil-melendez-lopez/@@images/image/large",
+      "office": "San Juan",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/cei/christian-oneil-melendez-lopez",
+      "status": "captured",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2026-09-10T08:13:00"
+    },
     {
       "uid": "ceadf1465d684e8981434bbe8edf86ad",
       "title": "ARSON - FLORA, INDIANA",
@@ -1137,36 +1167,6 @@
         "Kidnappings and Missing Persons"
       ],
       "publication": "2018-04-10T07:26:00"
-    },
-    {
-      "uid": "095373f57d6640c6b53169e2cd848216",
-      "title": "JOSE ONAIRAM MEDINA-MARRERO",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/jose-onairam-medina-marrero/@@images/image/large",
-      "office": "San Juan",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/cei/jose-onairam-medina-marrero",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2026-08-31T14:00:00"
-    },
-    {
-      "uid": "275136bf2d134228a086aaedc4ec231f",
-      "title": "CHRISTIAN ONEIL MELENDEZ-LOPEZ",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/christian-oneil-melendez-lopez/@@images/image/large",
-      "office": "San Juan",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/cei/christian-oneil-melendez-lopez",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2026-09-10T08:13:00"
     },
     {
       "uid": "e1a7c6ebec5c4a3685554779122af36f",
