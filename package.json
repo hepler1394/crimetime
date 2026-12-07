@@ -34,6 +34,7 @@
     "test:undef": "npx --yes eslint@8.57.0 --no-eslintrc --env node,es2024,browser --parser-options=ecmaVersion:2024,sourceType:module --rule \"no-undef: error\" \"automation/episode-*.mjs\" \"automation/audio-*.mjs\" \"automation/script-*.mjs\" automation/pronounce.mjs automation/llm.mjs",
     "test:links": "node --test automation/test-check-links.mjs",
     "test:cases": "node --test automation/test-case-canon.mjs",
+    "test:fbi": "node --test automation/test-fbi-status.mjs",
     "indexnow": "node automation/indexnow.mjs"
   }
 }

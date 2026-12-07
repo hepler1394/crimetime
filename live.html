@@ -166,6 +166,7 @@
         </div>
     </footer>
 
+    <script src="/js/fbi-status.js"></script>
     <script>
     (function () {
         'use strict';
@@ -176,6 +177,11 @@
         var moreBtn = document.getElementById('live-more');
         var searchBox = document.getElementById('live-search');
         var items = [];
+        // True once the snapshot or the live API has returned at least one entry, open or not.
+        var upstreamHad = false;
+        // Captured and surrendered entries leave the board before anything is counted,
+        // sorted or paged (js/fbi-status.js, shared with the homepage teaser).
+        var openCases = window.CTSFbiStatus.openCases;
         var kind = 'all';
         var query = '';
         var shown = 24;
@@ -210,7 +216,8 @@
                 image: img.large || img.original || img.thumb || '',
                 office: (item.field_offices || []).map(officeName).join(', ') || 'FBI',
                 reward: item.reward_text || '',
-                url: item.url || ''
+                url: item.url || '',
+                status: item.status || ''
             };
         }
 
@@ -236,7 +243,10 @@
             if (countEl) countEl.textContent = filtered.length + ' cases';
             var slice = filtered.slice(0, shown);
             if (!slice.length) {
-                board.innerHTML = '<p style="grid-column:1/-1;color:var(--cts-muted);text-align:center;padding:3rem 0;">No cases match. Try another filter.</p>';
+                // Nothing open at all is a different fact from a filter that matches nothing.
+                board.innerHTML = (!items.length && upstreamHad)
+                    ? '<p style="grid-column:1/-1;color:var(--cts-muted);text-align:center;padding:3rem 0;">Every case in the FBI’s latest update is marked captured or surrendered, so there is nothing open to show right now. The Bureau’s full list is at <a href="https://www.fbi.gov/wanted" target="_blank" rel="noopener" style="color:var(--cts-tape);">fbi.gov/wanted</a>.</p>'
+                    : '<p style="grid-column:1/-1;color:var(--cts-muted);text-align:center;padding:3rem 0;">No cases match. Try another filter.</p>';
                 moreBtn.style.display = 'none';
                 return;
             }
@@ -256,12 +266,14 @@
 
         function loadBaked() {
             return fetch(BAKED).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (data) {
-                items = data.items || [];
-                if (items.length) {
+                var baked = data.items || [];
+                if (baked.length) {
+                    items = openCases(baked);
+                    upstreamHad = true;
                     render();
                     setStamp('Snapshot: ' + new Date(data.meta.updated).toLocaleDateString());
                 }
-                return items.length;
+                return baked.length;
             }).catch(function () { return 0; });
         }
 
@@ -275,7 +287,8 @@
             })).then(function (chunks) {
                 var live = [].concat.apply([], chunks).map(slimLive);
                 if (live.length) {
-                    items = live;
+                    items = openCases(live);
+                    upstreamHad = true;
                     render();
                     setStamp('Live · updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }));
                 }

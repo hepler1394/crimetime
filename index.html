@@ -515,6 +515,7 @@
     </div>
 
     <!-- Category filtering + live teaser -->
+    <script src="/js/fbi-status.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Category filtering
@@ -546,12 +547,20 @@
                 });
             }
 
-            // Live case teaser — 4 newest entries from the baked FBI snapshot
+            // Live case teaser — the 4 newest open entries from the baked FBI snapshot.
+            // Entries the FBI marks captured or surrendered are dropped before the limit
+            // (js/fbi-status.js, the same rule the Live Case Board uses), so a person in
+            // custody is never one of the four under a "Wanted" chip.
             const holder = document.getElementById('home-live');
             if (holder) {
                 fetch('/automation/fbi.json').then(r => r.ok ? r.json() : Promise.reject()).then(data => {
-                    const items = (data.items || []).slice(0, 4);
-                    if (!items.length) { holder.closest('section').style.display = 'none'; return; }
+                    const all = data.items || [];
+                    if (!all.length) { holder.closest('section').style.display = 'none'; return; }
+                    const items = window.CTSFbiStatus.openCases(all).slice(0, 4);
+                    if (!items.length) {
+                        holder.innerHTML = '<p style="grid-column:1/-1;color:var(--cts-muted);text-align:center;padding:2rem 0;">Every case in the latest FBI update is marked captured or surrendered. The Bureau\'s full list is at <a href="https://www.fbi.gov/wanted" target="_blank" rel="noopener" style="color:var(--cts-tape);">fbi.gov/wanted</a>.</p>';
+                        return;
+                    }
                     // The FBI's text goes in as text. A photograph that does not arrive (the
                     // Bureau's server turns some requests away) is replaced by the show's
                     // mark rather than left as a broken image with the name written over it.
