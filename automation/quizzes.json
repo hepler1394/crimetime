@@ -24,15 +24,15 @@
           "explain": "It comes down to trigonometry. Dividing the droplet's width by its length and taking the inverse sine gives the impact angle, excluding the tail."
         },
         {
-          "q": "Which landmark 1955 murder trial brought modern bloodstain pattern analysis into American courtrooms through Dr. Paul Kirk?",
+          "q": "Which case did Dr. Paul Kirk analyze in a 1955 post-trial affidavit?",
           "options": [
-            "The Lindbergh kidnapping trial",
-            "The Sam Sheppard trial",
-            "The Boston Strangler trial",
-            "The Jeffrey MacDonald trial"
+            "The Lindbergh kidnapping case",
+            "The Sam Sheppard case",
+            "The Boston Strangler case",
+            "The Jeffrey MacDonald case"
           ],
           "answer": 1,
-          "explain": "Dr. Paul Kirk's 1955 affidavit in the Sam Sheppard case showed the killer was likely left-handed based on blood distribution, reshaping the defense."
+          "explain": "The original Sheppard trial ended in 1954. Kirk examined the bedroom afterward for the defense and set out his reading of the bloodstains in a 1955 affidavit, including his opinion that the attacker was left-handed. That was Kirk's interpretation, not proof."
         },
         {
           "q": "What is the accurate forensic term for blood released from a moving weapon between blows?",

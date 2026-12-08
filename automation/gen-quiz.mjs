@@ -3,15 +3,25 @@
 // (see voice.md) and adds it to quizzes.json, then rebuilds quiz.html.
 // Local LM Studio first, cloud fallback — no keys in code (see llm.mjs).
 //
+// The quiz is written from a source and checked against it (quiz-check.mjs): the research
+// notes for the topic, the post, the episode transcript. A question whose names, numbers or
+// years the source does not carry, or whose year the source ties to a different event, is
+// dropped; a quiz left with fewer than three questions, or with no source at all, is held in
+// automation/studio/quiz-held/ and Cory is told. A hold exits 0: the content run and the feed
+// sync carry on without a new quiz. Added 2026-12-08 after a question put the Sheppard trial
+// in 1955, the year of Kirk's affidavit.
+//
 // Usage:
 //   node automation/gen-quiz.mjs                 (topic picked from recent posts/episodes)
 //   node automation/gen-quiz.mjs "The Delphi case"
 
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { chat, loadConfig } from "./llm.mjs";
+import { checkQuiz } from "./quiz-check.mjs";
+import { notifyCory } from "./notify-cory.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -53,15 +63,50 @@ async function pickTopic() {
   return "Famous forensic breakthroughs in true crime history";
 }
 
+// Everything the site already holds about the topic: research notes filed under the topic's,
+// the post's or the case's slug (written by episode-research.mjs, on the studio PC only), the
+// post itself, and the episode's transcript and description.
+async function loadSource(topic) {
+  const json = (f) => readFile(join(__dirname, f), "utf8").then(JSON.parse).catch(() => null);
+  const text = (f) => readFile(join(__dirname, f), "utf8").catch(() => "");
+  const [blog, episodes] = await Promise.all([json("blog.json"), json("episodes.json")]);
+  const post = (blog?.posts || []).find((p) => p.title === topic);
+  const episode = (episodes?.episodes || []).find((e) => e.title === topic);
+  const slugs = [...new Set([slugify(topic), post?.slug, post?.caseSlug, episode?.slug, episode?.caseSlug].filter(Boolean))];
+  const parts = [];
+  for (const s of slugs) parts.push(await text(join("studio", "research", s, "research.md")));
+  if (post) parts.push((post.body || []).filter((b) => !b.startsWith("## ")).join("\n"));
+  if (episode) {
+    parts.push(episode.description || "");
+    const t = await json(join("transcripts", `${episode.slug}.json`));
+    parts.push((t?.segments || []).map((s) => s.text).join(" "));
+  }
+  return parts.filter((p) => p.trim()).join("\n\n");
+}
+
 const topic = await pickTopic();
 const voice = await loadVoice();
+const source = (await loadSource(topic)).slice(0, 90000);
+const today = new Date().toLocaleDateString("en-CA");
+async function hold(why, quiz, held = []) {
+  const dir = join(__dirname, "studio", "quiz-held");
+  await mkdir(dir, { recursive: true });
+  const file = join(dir, `${today}-${slugify(quiz?.title || topic)}.json`);
+  await writeFile(file, JSON.stringify({ topic, why, held, quiz }, null, 2) + "\n", "utf8");
+  console.log(`Held: ${why}. Nothing published. Saved to ${file}.`);
+  for (const h of held) console.log(`  - ${h.q}\n      ${h.reasons.join("; ")}`);
+  await notifyCory(`CrimeTimeSnacks quiz: held "${quiz?.title || topic}" (${why}). Not published. Saved at ${file}.`);
+  process.exit(0);
+}
+if (!source.trim()) await hold("no source to check against", null);
 
 const SYSTEM = `You write true-crime quizzes for CrimeTimeSnacks. Follow this voice guide exactly:
 
 ${voice}
 
 CRITICAL quiz rules:
-- 5 questions. Every question must be about WELL-DOCUMENTED, verifiable facts. If a case detail is disputed or you are not certain, DO NOT use it — pick a safer fact.
+- 5 questions. Use ONLY facts in the SOURCE. Every name, date and number in a question, its correct answer and its explanation must appear in the SOURCE, and a year must be the year the SOURCE gives for that exact event: the year of a trial is not the year of an affidavit filed after it. If the SOURCE does not say it, leave it out. Do not add anything you remember about the case.
+- If a case detail is disputed, DO NOT use it — pick a safer fact. An expert's opinion is that expert's opinion, never proof.
 - Respect victims. No gore. Presumption of innocence for anyone not convicted.
 - 4 options per question, exactly one correct. Wrong answers plausible but clearly wrong to someone who knows the case.
 - "explain" teaches one detail most people miss, in Cory's voice.
@@ -70,7 +115,7 @@ Output ONLY valid minified JSON, no markdown:
 
 console.log(`Quiz topic: ${topic}`);
 const cfg = await loadConfig();
-const { text, provider } = await chat(SYSTEM, `Write the quiz about: ${topic}`, cfg);
+const { text, provider } = await chat(SYSTEM, `Write the quiz about: ${topic}\n\nSOURCE\n${source}`, cfg);
 console.log(`Generated via: ${provider}`);
 
 let obj;
@@ -88,6 +133,14 @@ const bad = obj.questions.find(
   (q) => !q.q || !Array.isArray(q.options) || q.options.length !== 4 || typeof q.answer !== "number" || q.answer < 0 || q.answer > 3
 );
 if (bad) { console.error("Malformed question — aborting."); process.exit(1); }
+
+const verdict = checkQuiz(obj, source);
+if (!verdict.ok) await hold(verdict.why, obj, verdict.held);
+if (verdict.held.length) {
+  console.log(`Dropped ${verdict.held.length} question(s) the source does not support:`);
+  for (const h of verdict.held) console.log(`  - ${h.q}\n      ${h.reasons.join("; ")}`);
+  obj.questions = verdict.kept;
+}
 
 const path = join(__dirname, "quizzes.json");
 const data = JSON.parse(await readFile(path, "utf8"));

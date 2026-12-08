@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-08",
+      "where": "Blog: The Zodiac Ciphers and Suspects",
+      "url": "/blog-posts/the-zodiac-ciphers-and-suspects.html",
+      "wrong": "The post's summary said the four cryptograms were sent between 1968 and 1969, and the post said the three parts of the first cipher were mailed on August 1, 1969. The ciphers were sent in 1969 and 1970; 1968 is the year of the first attack. August 1, 1969 is the day the newspapers received the letters.",
+      "fixed": "The summary now says 1969 and 1970, and the post says the first cipher went out in letters postmarked July 31, 1969. The FBI's file on the case is added to the sources."
+    },
+    {
+      "date": "2026-12-08",
+      "where": "Quiz: Bloodstain Pattern Analysis",
+      "url": "/quiz.html",
+      "wrong": "A question called the Sam Sheppard case a \"landmark 1955 murder trial\", and its explanation said Dr. Paul Kirk's affidavit \"showed\" the killer was likely left-handed. The trial ended in 1954. Kirk's affidavit was filed after the trial, in 1955, and what it gives is his opinion.",
+      "fixed": "The question now asks which case Dr. Paul Kirk analyzed in a 1955 post-trial affidavit. The explanation says the trial ended in 1954 and describes the left-handed attacker as Kirk's interpretation, not proof."
+    },
+    {
       "date": "2026-11-24",
       "where": "Episode: Gilgo Beach: Eight Names",
       "url": "/episodes/gilgo-beach-eight-names.html",
