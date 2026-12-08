@@ -651,3 +651,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 585. [auto 2026-12-04] Published podcast episode from the studio: "Bryan Kohberger and the Moscow, Idaho Murders" (00:24:47)
 586. [auto 2026-12-04] Published blog post from research notes: "Bloodstain pattern analysis, explained" (1609 words, 5 sources)
 587. [auto 2026-12-04] Published new quiz: "The Murders of Paul and Paris Bradley" (5 questions)
+588. [auto 2026-12-08] Published blog post from research notes: "The Zodiac Ciphers and Suspects" (1025 words, 6 sources)
+589. [auto 2026-12-08] Published new quiz: "Bloodstain Pattern Analysis" (5 questions)

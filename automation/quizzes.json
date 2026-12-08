@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-04T15:02:05.650Z"
+    "updated": "2026-12-08T15:01:42.525Z"
   },
   "quizzes": [
+    {
+      "slug": "bloodstain-pattern-analysis",
+      "title": "Bloodstain Pattern Analysis",
+      "tag": "Forensic Science",
+      "description": "Hollywood makes blood spatter look like magic. Let's unpack what the case files and fluid dynamics actually show.",
+      "created": "2026-12-08",
+      "sourceTopic": "Bloodstain pattern analysis, explained",
+      "questions": [
+        {
+          "q": "What fundamental geometric calculation allows analysts to determine the impact angle of an elliptical blood drop?",
+          "options": [
+            "Inverse sine of width divided by length",
+            "Inverse cosine of length divided by width",
+            "Square root of total droplet surface area",
+            "Ratio of droplet volume to tail length"
+          ],
+          "answer": 0,
+          "explain": "It comes down to trigonometry. Dividing the droplet's width by its length and taking the inverse sine gives the impact angle, excluding the tail."
+        },
+        {
+          "q": "Which landmark 1955 murder trial brought modern bloodstain pattern analysis into American courtrooms through Dr. Paul Kirk?",
+          "options": [
+            "The Lindbergh kidnapping trial",
+            "The Sam Sheppard trial",
+            "The Boston Strangler trial",
+            "The Jeffrey MacDonald trial"
+          ],
+          "answer": 1,
+          "explain": "Dr. Paul Kirk's 1955 affidavit in the Sam Sheppard case showed the killer was likely left-handed based on blood distribution, reshaping the defense."
+        },
+        {
+          "q": "What is the accurate forensic term for blood released from a moving weapon between blows?",
+          "options": [
+            "Expirated blood",
+            "Cast-off pattern",
+            "Transfer stain",
+            "Swipe pattern"
+          ],
+          "answer": 1,
+          "explain": "Centrifugal force flings drops from a bloody object in motion. In the case file, investigators count cast-off arcs to estimate minimum blows."
+        },
+        {
+          "q": "What critical 2009 institutional report raised major questions about the scientific reliability of bloodstain pattern analysis?",
+          "options": [
+            "The Warren Commission Report",
+            "The National Academy of Sciences Report",
+            "The FBI Behavioral Analysis Brief",
+            "The Federal Judicial Center Review"
+          ],
+          "answer": 1,
+          "explain": "The 2009 National Academy of Sciences report noted that BPA is heavily subjective and often relies on analyst interpretation rather than strict science."
+        },
+        {
+          "q": "When blood is forced out of the nose or mouth by respiratory air pressure, what distinct feature often appears?",
+          "options": [
+            "Grease marks around the edge",
+            "Tiny air bubbles within the stains",
+            "A uniform 90-degree circular shape",
+            "Heavy chemical coagulation"
+          ],
+          "answer": 1,
+          "explain": "Expirated blood often contains microscopic air bubbles that pop as the drop dries, leaving faint rings that distinguish it from impact spatter."
+        }
+      ]
+    },
     {
       "slug": "the-murders-of-paul-and-paris-bradley",
       "title": "The Murders of Paul and Paris Bradley",

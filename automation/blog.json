@@ -5,6 +5,70 @@
   },
   "posts": [
     {
+      "slug": "the-zodiac-ciphers-and-suspects",
+      "title": "The Zodiac Ciphers and Suspects",
+      "date": "2026-12-08",
+      "category": "investigation",
+      "categoryLabel": "Investigation",
+      "image": "/images/episodes/the-zodiac-ciphers.jpg",
+      "author": "Cory",
+      "featured": false,
+      "excerpt": "Between 1968 and 1969, an unidentified serial killer sent four cryptograms to Bay Area newspapers, and two of them remain unsolved.",
+      "body": [
+        "The Zodiac Killer's first cipher was 408 characters long. He split it into three pieces and mailed them to the Vallejo Times, San Francisco Chronicle, and San Francisco Examiner on August 1, 1969. The killer demanded the codes be printed on the front page of each newspaper, threatening to cruise around all weekend killing lone people in the night if they refused.",
+        "The Zodiac claimed responsibility for murdering at least five people in the San Francisco Bay Area between December 1968 and October 1969. Police and investigators concur the killer attacked seven people on four occasions. The known victims who died were David Arthur Faraday, Betty Lou Jensen, Darlene Elizabeth Ferrin, Cecelia Ann Shepard, and Paul Lee Stine. Two others, Michael Renault Mageau and Bryan Calvin Hartnell, survived their attacks.",
+        "The killer sent over 20 letters to newspapers, police, and individuals between 1969 and 1974. Four of these mailings included ciphers. Two were cracked by private citizens. Two remain unsolved. As of May 2026, nobody has been arrested for the crimes.",
+        "## The Z408 and Z340 Ciphers",
+        "Donald and Bettye Harden solved the first code, the Z408, on August 5, 1969. Neither was a cryptologist. Bettye correctly guessed the word \"kill\" would appear in the text. The decoded message stated that the killer liked killing people because it was fun and that he was collecting slaves for the afterlife. The cipher did not contain his name.",
+        "On November 8, 1969, the San Francisco Chronicle received a card containing a 340-character cryptogram. For 51 years, the Z340 cipher remained unsolved. On December 5, 2020, a team consisting of American software engineer David Oranchak, Australian mathematician Sam Blake, and Belgian programmer Jarl Van Eycke deciphered the Z340 using a program called AZdecrypt.",
+        "The Federal Bureau of Investigation verified the decryption. The Z340 message denied that the killer was the person who called into a television show and reiterated his claims about collecting slaves for paradise. The FBI concluded the decoded message provided no further clues to the Zodiac's identity.",
+        "## The Unsolved Z13 and Z32 Ciphers",
+        "In a letter to the San Francisco Chronicle postmarked April 20, 1970, the Zodiac wrote, \"My name is—\" followed by a 13-character cipher. To this day, the Z13 cipher has not been definitively solved. Cryptologist Craig P. Bauer proposed the solution \"Alfred E. Neuman\", the mascot of Mad magazine. Ryan Garlick suggested \"Dr. Eat a Torpedo\", believing it was an insult directed at D. C. B. Marsh, who had publicly challenged the killer to reveal his name in a cipher.",
+        "A letter postmarked June 26, 1970, contained a 32-character cipher and a Phillips 66 roadmap of the San Francisco Bay Area. The killer drew a modified symbol on Mount Diablo and claimed the map and the Z32 cipher would reveal the location of a bomb he had buried.",
+        "The Z32 cipher has never been definitively decoded, and no bomb was ever located. David Oranchak has stated that due to how short the Z13 and Z32 ciphers are, it is practically impossible to determine if any proposed solutions are correct.",
+        "## Arthur Leigh Allen and Paul Doerr",
+        "The San Francisco Police Department had investigated an estimated 2,500 suspects by 2009. The only suspect authorities ever publicly named was Arthur Leigh Allen, a former elementary school teacher and convicted child molester. His friends claimed he called himself The Zodiac and liked to shoot young couples in lover's lanes. Allen's handwriting and fingerprints could not be definitively linked to the Zodiac, and a partial DNA profile obtained in the early 2000s did not match his DNA. He died in August 1992.",
+        "Jarrett Kobek's 2022 book How to Find Zodiac named Paul Doerr as a suspect. Doerr was a North Bay resident with a Vallejo post office box. He was 42 years old in 1969 and 5'9\" tall. Doerr published a fanzine where he included a cipher in Cirth just three days after the Zodiac sent the Z13 cipher.",
+        "Doerr was a member of the Minutemen, a right-wing militant group. He wrote a letter to the magazine Green Egg in 1974 hinting he had previously killed people. Doerr died in 2007. Kobek sent a nineteen-page document to the SFPD's Major Crimes Division regarding Doerr, but did not receive a response.",
+        "## Richard Gaikowski and Gary Francis Poste",
+        "Richard Gaikowski was a reporter and editor for the counterculture tabloids Good Times and the Martinez Morning News Gazette. A former co-worker accused him of being the Zodiac. Gaikowski told Napa County detective Ken Narlow he was out of the United States during the Lake Herman Road murders, but had lost his passport. He died in 2004. San Francisco and Napa police have declined to compare his DNA to the Zodiac samples.",
+        "In 2021, an independent group called the Case Breakers claimed Gary Francis Poste was the Zodiac. Local law enforcement expressed skepticism, noting the claims largely relied on circumstantial evidence. Poste died in 2018. The Case Breakers claimed Poste had forehead scars matching a Zodiac sketch, but researcher Tom Voigt noted no witnesses described the killer with forehead scars.",
+        "Television news anchor Dale Julin also investigated Poste, filing affidavits stating Poste admitted to being the Zodiac. The Union Democrat newspaper found the information in the affidavits unverifiable. The FBI stated in 2021 that the case remained open and there was no new information to report.",
+        "## Recent Suspects and Ongoing Investigations",
+        "In 2017, Italian journalist Francesco Amicone implicated Giuseppe Bevilacqua, a retired U.S. Army sergeant, as the Zodiac. Amicone claimed Bevilacqua implied responsibility in phone correspondence that was not recorded. Bevilacqua died on December 23, 2022. Italian authorities dismissed their investigation into him in 2021.",
+        "Investigative consultant Alex Baber has named Marvin Margolis as a suspect in both the Zodiac killings and the 1947 murder of Elizabeth Short. Baber claimed to have decrypted the Z13 cipher to reveal the name \"Marvin Merrill\", an alias for Margolis. These findings were reported in the Los Angeles Times in December 2025. Margolis has not been officially named as a Zodiac suspect by law enforcement.",
+        "As of May 2026, the Los Angeles Police Department stated they were testing possible evidence related to Margolis, including a government fingerprint card from 1943. The California Department of Justice, the FBI, the city of Vallejo, and the Napa and Solano county sheriffs maintain the case status as open."
+      ],
+      "sourceTopic": null,
+      "caseSlug": "the-zodiac-ciphers",
+      "sources": [
+        {
+          "title": "Zodiac Killer suspects",
+          "url": "https://en.wikipedia.org/wiki/Zodiac_Killer_suspects"
+        },
+        {
+          "title": "Zodiac Killer",
+          "url": "https://en.wikipedia.org/wiki/Zodiac_Killer"
+        },
+        {
+          "title": "The Zodiac Ciphers: What Cryptologists Know - HISTORY",
+          "url": "https://www.history.com/articles/the-zodiac-ciphers-what-we-know"
+        },
+        {
+          "title": "The Zodiac Killer's Infamous Z340 Cipher Has Been Solved",
+          "url": "https://allthatsinteresting.com/zodiac-killer-z340-cipher-solved"
+        },
+        {
+          "title": "The Zodiac: a primary-source archive",
+          "url": "https://thezodiacarchive.com/"
+        },
+        {
+          "title": "The Zodiac Killer: A Timeline - HISTORY",
+          "url": "https://www.history.com/articles/the-zodiac-killer-a-timeline"
+        }
+      ]
+    },
+    {
       "slug": "bloodstain-pattern-analysis-explained",
       "title": "Bloodstain pattern analysis, explained",
       "date": "2026-12-04",
