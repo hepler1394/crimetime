@@ -212,8 +212,13 @@ function casePhoto(c) {
 // The page text and description are the case's public summary only. The writer's brief
 // (angle) is an instruction to the script model and never goes on a public page; it used
 // to be the fallback here.
+const editorialNotes = JSON.parse(await readFile(join(__dirname, "case-editorial-notes.json"), "utf8"));
+
 function casePage(c) {
-  const ups = updatesFor(c);
+  const note = editorialNotes[c.slug];
+  const regular = updatesFor(c);
+  const ups = note ? [{ ...note, happened_on: note.date, also: [] }, ...regular]
+    .sort((a, b) => b.happened_on.localeCompare(a.happened_on)) : regular;
   const episodes = episodesOf(c);
   const ep = episodes[0];
   const n = followersOf(c);
@@ -248,7 +253,7 @@ ${tape()}
             <h2 style="font-family:var(--font-display);font-size:2rem;letter-spacing:.02em;margin:0 0 .4rem;">Case <span class="text-red">Updates</span></h2>
             <p style="color:var(--cts-muted);margin:0;">What has happened, newest first, each with the article it comes from. An entry goes up only after that article is read and found to report it.</p>
             ${ups.length ? `<ol class="timeline">
-${ups.map((u) => `                <li><time datetime="${esc(u.happened_on)}">${esc(fmtDate(u.happened_on))}</time><h3>${esc(u.title)}</h3>${u.summary ? `<p>${esc(u.summary)}</p>` : ""}${u.url ? `<p><a href="${esc(u.url)}" rel="noopener nofollow" target="_blank">${esc(u.source || host(u.url))}</a>${u.also.length ? ` <span class="also">&middot; also reported by ${u.also.map((a) => `<a href="${esc(a.url)}" rel="noopener nofollow" target="_blank">${esc(a.source || host(a.url))}</a>`).join(", ")}</span>` : ""}</p>` : ""}</li>`).join("\n")}
+${ups.map((u) => `                <li><time datetime="${esc(u.happened_on)}">${esc(fmtDate(u.happened_on))}</time><h3>${esc(u.title)}${note?.supersedes === u.url ? " (original setting, superseded)" : ""}</h3>${u.summary ? `<p>${esc(u.summary)}</p>` : ""}${u.url ? `<p><a href="${esc(u.url)}" rel="noopener nofollow" target="_blank">${esc(u.source || host(u.url))}</a>${u.also.length ? ` <span class="also">&middot; also reported by ${u.also.map((a) => `<a href="${esc(a.url)}" rel="noopener nofollow" target="_blank">${esc(a.source || host(a.url))}</a>`).join(", ")}</span>` : ""}</p>` : ""}</li>`).join("\n")}
             </ol>` : `<p class="empty-note" style="margin-top:1.2rem;">Nothing logged yet. Follow the case and you will hear about the first update.</p>`}
         </div>
         <aside class="case-side">

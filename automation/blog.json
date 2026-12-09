@@ -1287,13 +1287,21 @@
         "In a statement to The New York Times, he wrote: \"My actual innocence is my truth, and the plea, hinged on by false promises and blatant disinformation, MUST be withdrawn.\" The office of Anne Taylor declined to comment. The Latah County Prosecutor's Office also declined, citing \"pending litigation.\" Idaho Attorney General Raúl Labrador said his office \"stands ready to do whatever is necessary to ensure justice is fully carried out.\"",
         "The Goncalves family answered the same day on Facebook, calling Kohberger \"the mosquito you just can't seem to swat.\" They pointed out that he had never before claimed to be uninformed or pressured, that he had told the judge he was guilty, and that they were confident he would get the death penalty if the case went to trial. On September 17, Kohberger's own family said it supports his petition because it wants \"the complete and unvarnished truth\" told.",
         "## Where It Stands",
-        "In August, Deputy Latah County Prosecuting Attorney Keith Scholl asked the court to dismiss the petition quickly, arguing that it \"fails to raise a genuine issue of material fact.\" Hippler set a schedule anyway. Kohberger's new lawyers, court-appointed attorney Greg Rauch of Moscow and New York lawyer Jason Goldman, have until November 13, 2026, to file an amended petition. Hippler wrote that \"if an evidentiary hearing is granted, it shall be set to commence on June 17, 2027,\" with a status conference on June 3.",
+        "In August, Deputy Latah County Prosecuting Attorney Keith Scholl asked the court to dismiss the petition quickly, arguing that it \"fails to raise a genuine issue of material fact.\" Hippler set a schedule anyway. The original schedule listed a June 2027 status conference and a possible evidentiary hearing. Both dates have since been vacated.",
         "On August 27, 2026, Rauch filed a motion to disqualify Hippler. It argues that the judge's earlier rulings and his comments at sentencing, including that he could find nothing \"good or intrinsically human\" in Kohberger, could create the appearance that he has already made up his mind. Kohberger has also asked to move the post-conviction case out of Ada County. Separately, court documents unsealed in September show that shortly before the plea, his trial lawyers told Hippler they were having difficulty making sure he could rationally understand his situation, and asked for more time and an expert evaluation. Hippler denied that request.",
-        "A hearing on the disqualification motion is set for October 15, 2026. As of October 5, the court has not ruled on whether Hippler stays on the case or whether Kohberger can withdraw his plea. He remains in prison serving four life sentences. If he did win a trial, the death penalty could be back on the table."
+        "Correction (December 9, 2026): The court vacated the October 15 hearing. The Idaho docket lists a December 10 hearing at 11:30 a.m. Central. The hearing concerns whether Judge Steven Hippler should step aside, not whether Kohberger can withdraw his plea. The docket does not list a new evidentiary date."
       ],
       "sourceTopic": null,
       "caseSlug": "moscow-idaho-the-plea",
       "sources": [
+        {
+          "title": "Idaho Judicial Branch: Case CV01-26-15094 docket",
+          "url": "https://courts.idaho.gov/case/CV01-26-15094/county/Ada"
+        },
+        {
+          "title": "Filed November 3 amended notice of hearing on the disqualification motion",
+          "url": "https://facesinthefootnotes.com/wp-content/uploads/2026/11/2026-11-03-cv01-26-15094-public-amended-notice-hearing-disqualification.pdf"
+        },
         {
           "title": "NBC News: Bryan Kohberger files a petition to challenge his guilty plea and conviction (July 27, 2026)",
           "url": "https://www.nbcnews.com/news/us-news/bryan-kohberger-files-petition-challenge-guilty-plea-conviction-rcna589490"
@@ -1351,7 +1359,7 @@
           "url": "https://www.nbcnews.com/news/us-news/bryan-kohberger-must-pay-slain-idaho-students-urns-part-restitution-ju-rcna243893"
         }
       ],
-      "updated": "2026-10-05",
+      "updated": "2026-12-09",
       "relatedCases": [
         "murders-in-moscow"
       ]
