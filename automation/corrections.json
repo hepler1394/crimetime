@@ -5,8 +5,8 @@
       "date": "2026-12-09",
       "where": "Blog: The Zodiac Ciphers and Suspects",
       "url": "/blog-posts/the-zodiac-ciphers-and-suspects.html",
-      "wrong": "The article gave August 1 as the mailing date of the first cipher. Its summary also said the four cryptograms were sent between 1968 and 1969; they were sent in 1969 and 1970, and 1968 is the year of the first attack.",
-      "fixed": "The corrected text uses the July 31, 1969 postmark documented in the FBI file, which is added to the sources. The summary now says 1969 and 1970."
+      "wrong": "The article gave August 1 as the mailing date of the first cipher and called the Vallejo newspaper the Vallejo Times; it is the Vallejo Times-Herald. Its summary also said the four cryptograms were sent between 1968 and 1969; they were sent in 1969 and 1970, and 1968 is the year of the first attack.",
+      "fixed": "The corrected text says the three letters were sent on July 31, 1969, and names the Vallejo Times-Herald. The FBI file, which is added to the sources, documents the July 31 postmark on the letter to the Examiner. The summary now says 1969 and 1970."
     },
     {
       "date": "2026-12-09",
@@ -14,6 +14,20 @@
       "url": "/quiz.html",
       "wrong": "A question called the Sam Sheppard case a \"landmark 1955 murder trial\", and its explanation said Dr. Paul Kirk's affidavit \"showed\" the killer was likely left-handed. The trial ended in 1954. Kirk's affidavit was filed after the trial, in 1955, and what it gives is his opinion.",
       "fixed": "The question now asks which case Dr. Paul Kirk analyzed in a 1955 post-trial affidavit. The explanation says the trial ended in 1954 and describes the left-handed attacker as Kirk's interpretation, not proof."
+    },
+    {
+      "date": "2026-12-09",
+      "where": "Kohberger blog and Murders in Moscow: The Plea show notes",
+      "url": "/episodes/murders-in-moscow-the-plea.html",
+      "wrong": "The blog still listed the October 15 hearing, and the older recording referred to a June 2027 evidentiary date. Both settings were vacated.",
+      "fixed": "The blog and show notes now give the December 10 hearing on the motion to disqualify Judge Steven Hippler and note that the docket lists no new evidentiary date. The original recording and transcript remain unchanged."
+    },
+    {
+      "date": "2026-12-09",
+      "where": "Gabby Petito case page",
+      "url": "/cases/gabby-petito.html",
+      "wrong": "The timeline listed the original March 4 oral argument setting without noting that it had been superseded.",
+      "fixed": "The case page now shows the Utah Supreme Court’s December 9 listing for oral argument in the civil appeal and labels the earlier setting as superseded."
     },
     {
       "date": "2026-11-24",
