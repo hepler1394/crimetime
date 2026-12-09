@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-09T11:40:45.655Z",
+  "fetched": "2026-12-09T22:24:18.720Z",
   "cases": [
     {
       "slug": "jonbenet-ramsey-americas-child-beauty-queen",
@@ -16,7 +16,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "moscow-idaho-the-plea",
@@ -33,7 +33,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "jonbenet-thirty-years",
@@ -50,7 +50,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "dnd-mcstay-family",
@@ -67,24 +67,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
-    },
-    {
-      "slug": "the-zodiac-ciphers",
-      "title": "The Zodiac Ciphers",
-      "summary": "I've covered a lot of cold cases, but nothing gets under my skin quite like the Zodiac. Between 1968 and 1969, a phantom stalked the San Francisco Bay Area, targeting couples on lonely roads and a cab driver in the city. But the murders were only half the story. The killer craved the spotlight, taunting police and the public with a bizarre trail of letters, bomb threats, and complex cryptograms sent directly to local newspapers.\n\nIn this episode, we are walking through the confirmed timeline of the Zodiac's terrifying reign. We will look at the brutal attacks that left five dead and two wounded, the desperate race to decode his ciphers before he struck again, and the chilling reality that some of those messages remained unsolved for over fifty years. Grab your snacks and settle in, because we are diving into one of the most infamous mysteries in American history.",
-      "angle": "",
-      "years": "2026",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-zodiac-ciphers.jpg",
-      "episode_slug": "the-zodiac-ciphers",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-11-06T08:12:07.439942+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "erik-and-lyle-the-menendez-brothers",
@@ -101,7 +84,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "the-delphi-murder-case-2017",
@@ -118,7 +101,24 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
+    },
+    {
+      "slug": "the-zodiac-ciphers",
+      "title": "The Zodiac Ciphers",
+      "summary": "I've covered a lot of cold cases, but nothing gets under my skin quite like the Zodiac. Between 1968 and 1969, a phantom stalked the San Francisco Bay Area, targeting couples on lonely roads and a cab driver in the city. But the murders were only half the story. The killer craved the spotlight, taunting police and the public with a bizarre trail of letters, bomb threats, and complex cryptograms sent directly to local newspapers.\n\nIn this episode, we are walking through the confirmed timeline of the Zodiac's terrifying reign. We will look at the brutal attacks that left five dead and two wounded, the desperate race to decode his ciphers before he struck again, and the chilling reality that some of those messages remained unsolved for over fifty years. Grab your snacks and settle in, because we are diving into one of the most infamous mysteries in American history.",
+      "angle": "",
+      "years": "2026",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-zodiac-ciphers.jpg",
+      "episode_slug": "the-zodiac-ciphers",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-11-06T08:12:07.439942+00:00",
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "jonbenet-ramsey-dna",
@@ -135,7 +135,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "the-interrogation-of-chris-watts",
@@ -152,7 +152,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-18T12:30:03.688863+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "watts-family-murders",
@@ -169,7 +169,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "jonbenet-ramsey-the-facts-96-22",
@@ -186,7 +186,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "maura-murray",
@@ -203,24 +203,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
-    },
-    {
-      "slug": "the-menendez-brothers-parole-years",
-      "title": "The Menendez Brothers: The Parole Years",
-      "summary": "Hey everyone, it's Cory. This time on CrimeTimeSnacks: what happened to Lyle and Erik Menendez after the verdict. Thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023.\n\nThen the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027.\n\nI covered the murders and the trials in an earlier episode, so this one tells 1989 once and spends its time on everything since.",
-      "angle": "",
-      "years": "1989-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-menendez-brothers-parole-years.jpg",
-      "episode_slug": "the-menendez-brothers-parole-years",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-19T10:46:49.066069+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "golden-state-killer",
@@ -237,7 +220,24 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
+    },
+    {
+      "slug": "the-menendez-brothers-parole-years",
+      "title": "The Menendez Brothers: The Parole Years",
+      "summary": "Hey everyone, it's Cory. This time on CrimeTimeSnacks: what happened to Lyle and Erik Menendez after the verdict. Thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023.\n\nThen the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027.\n\nI covered the murders and the trials in an earlier episode, so this one tells 1989 once and spends its time on everything since.",
+      "angle": "",
+      "years": "1989-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-menendez-brothers-parole-years.jpg",
+      "episode_slug": "the-menendez-brothers-parole-years",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-19T10:46:49.066069+00:00",
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "long-island-serial-killer",
@@ -254,7 +254,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "chris-watts-confession",
@@ -271,7 +271,24 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
+    },
+    {
+      "slug": "delphi-richard-allen",
+      "title": "Delphi: The Bridge Guy",
+      "summary": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
+      "angle": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
+      "years": "2017-2024",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-delphi-murders.jpg",
+      "episode_slug": "the-delphi-murders",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "elisa-lam",
@@ -288,7 +305,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "alex-murdaugh",
@@ -305,7 +322,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "btk-dennis-rader",
@@ -322,7 +339,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "brian-laundrie-notebook",
@@ -339,7 +356,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "kendrick-johnson",
@@ -356,7 +373,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "menendez-the-parole-years",
@@ -373,7 +390,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "murders-in-moscow",
@@ -390,7 +407,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "casey-anthony",
@@ -407,7 +424,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "delphi-the-appeal",
@@ -424,7 +441,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "zodiac-killer",
@@ -441,7 +458,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "lori-vallow",
@@ -458,7 +475,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "scott-peterson",
@@ -475,7 +492,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "ted-bundy-escape",
@@ -492,7 +509,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "gabby-petito",
@@ -509,7 +526,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "adnan-syed",
@@ -526,7 +543,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "amanda-knox",
@@ -543,7 +560,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "kohberger-trial",
@@ -560,24 +577,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
-    },
-    {
-      "slug": "delphi-richard-allen",
-      "title": "Delphi: The Bridge Guy",
-      "summary": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
-      "angle": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
-      "years": "2017-2024",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "steven-avery",
@@ -594,7 +594,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "madeleine-mccann",
@@ -611,7 +611,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "tylenol-murders",
@@ -628,7 +628,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-04T05:45:17.54338+00:00"
+      "updated_at": "2026-12-09T22:23:58.344567+00:00"
     },
     {
       "slug": "the-murders-of-paul-and-paris-bradley",

@@ -560,6 +560,31 @@
         "Kaylee Goncalves Madison Mogen"
       ],
       "caseSlug": "kohberger-trial"
+    },
+    {
+      "guid": "cts-studio-the-delphi-murders",
+      "title": "The Delphi Murders",
+      "slug": "the-delphi-murders",
+      "date": "2026-12-09",
+      "pubDate": "Wed, 09 Dec 2026 13:00:00 GMT",
+      "duration": "00:24:47",
+      "description": "The Delphi murders occurred on February 13, 2017, when thirteen-year-old Abigail Williams and fourteen-year-old Liberty German disappeared from the Monon High Bridge Trail in Indiana. This episode traces the timeline of the girls' hike, the discovery of their bodies near Deer Creek, and the initial search efforts. It also covers the release of the smartphone recordings, the shifting suspect sketches over the years, and the eventual arrest of Richard Allen.",
+      "audio": "/audio/the-delphi-murders.mp3",
+      "audioType": "audio/mpeg",
+      "audioBytes": 23787875,
+      "image": "/images/episodes/the-delphi-murders.jpg",
+      "link": "",
+      "explicit": false,
+      "source": "studio",
+      "keywords": [
+        "Delphi murders",
+        "Abigail Williams",
+        "Liberty German",
+        "Monon High Bridge",
+        "Richard Allen",
+        "Indiana State Police"
+      ],
+      "caseSlug": "delphi-richard-allen"
     }
   ]
 }
