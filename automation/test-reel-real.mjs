@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
-import { candidates, checkSelection, sentences, matchOnPage, indexPage } from "./reel-real/select.mjs";
+import { candidates, checkSelection, sentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
@@ -156,4 +156,13 @@ test("cover text is the hook's own words, short enough for a thumbnail", () => {
   assert.equal(coverText("So why did it take five years?"), "So why did it take five years?");
   const t = coverText("He told police he was on the trail that afternoon, so why did it take five years?");
   assert.ok(t.length <= 90 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
+});
+
+test("the on-screen hook starts where a sentence or clause starts, never mid-clause", () => {
+  const line = "You've probably heard the headline version of what happened in Moscow, Idaho. In the early morning hours of November 13, 2022, four University of Idaho students were fatally stabbed in their off-campus rental house on King Road.";
+  assert.equal(shortHook(line), "four University of Idaho students were fatally stabbed in their off-campus rental house on King Road.");
+  assert.equal(repairHookText("students were fatally stabbed in their off-campus rental house on King Road.", line), shortHook(line));
+  assert.equal(repairHookText("You've probably heard the headline version of what happened in Moscow, Idaho.", line), "You've probably heard the headline version of what happened in Moscow, Idaho.");
+  assert.equal(repairHookText("So why did it take five years?", "He was on the trail that afternoon. So why did it take five years?"), "So why did it take five years?");
+  assert.ok(/^Four University/.test(coverText(shortHook(line))));
 });

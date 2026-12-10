@@ -54,6 +54,7 @@ export function coverText(hook) {
   const balanced = (x) => ((x.match(/["“”]/g) || []).length % 2 ? x.replace(/["“”]/g, "") : x);
   const len = (x) => x.replace(/["“”]/g, "").length;
   let t = String(hook).replace(/\s+/g, " ").trim();
+  t = t.charAt(0).toUpperCase() + t.slice(1); // a clause of the sentence still opens the cover
   if (len(t) <= 56 && /^["“].*["”]$/.test(t)) return t;
   if (t.length <= 44) return balanced(t);
   // A whole sentence reads better small than a fragment reads large: up to 90 characters stays whole.

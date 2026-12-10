@@ -207,13 +207,31 @@ export function heuristicSelection(cands) {
   return { lines, hookText, by: "heuristic" };
 }
 
-// The on-screen hook: the sentence itself if it is short, else its last clause.
+// The on-screen hook: the sentence itself if it is short, else its last whole sentence or clause,
+// starting where a sentence or clause starts. Up to 110 characters before falling back to the last
+// twelve words: "students were fatally stabbed in their off-campus rental house on King Road." went
+// over The Plea's reel on 2026-12-10 when the clause it belongs to was 101 characters.
 export function shortHook(text) {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= 80) return t;
-  const parts = t.split(/(?<=[,;:—])\s+/);
-  for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= 80 && tail.length >= 20) return tail; }
+  const parts = t.split(/(?<=[,;:—.?!])\s+/);
+  for (const max of [80, 110]) {
+    for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20) return tail; }
+  }
   return t.split(/\s+/).slice(-12).join(" ");
+}
+
+// The model's on-screen hook is kept only if it is words of the hook sentence that start where a
+// sentence or clause starts, end on punctuation and close every quote they open; else shortHook.
+export function repairHookText(hookText, sentence) {
+  const flat = (x) => String(x || "").replace(/\s+/g, " ").trim();
+  const h = flat(hookText), s = flat(sentence);
+  if (!h || h === s) return h;
+  const at = s.indexOf(h);
+  const startsClean = at === 0 || (at > 0 && /[,;:—.?!]["”']?\s$/.test(s.slice(0, at)));
+  const endsClean = /[.?!,;:]["”']?$/.test(h);
+  const quotesClosed = (h.match(/["“”]/g) || []).length % 2 === 0;
+  return startsClean && endsClean && quotesClosed ? h : shortHook(s);
 }
 
 export async function modelSelection(ep, cands, { chat, loadConfig, say = console.log }) {
@@ -249,8 +267,9 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       }
       // On-screen hook text that stops mid-clause or opens a quote it never closes ("Fry said
       // this: \"We cannot say that there is no threat") becomes the sentence's own last whole clause.
+      // So does one that starts mid-clause ("students were fatally stabbed ...").
       const h = by.get(sel.lines[0]);
-      if (h && sel.hookText && sel.hookText !== h.text && (!/[.?!,;:]["”']?$/.test(sel.hookText.trim()) || (sel.hookText.match(/["“”]/g) || []).length % 2)) sel.hookText = shortHook(h.text);
+      if (h && sel.hookText) sel.hookText = repairHookText(sel.hookText, h.text);
       const bad = checkSelection(sel, cands);
       if (!bad.length) return sel;
       say(`  model selection (${provider}) refused: ${bad.join("; ")}`);

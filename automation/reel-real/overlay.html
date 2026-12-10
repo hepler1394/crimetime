@@ -15,6 +15,7 @@
   #hook .kick{display:inline-block;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#050505;background:var(--tape);padding:10px 14px 8px}
   #hook .q{margin-top:26px;font:normal 104px/.94 "Bebas Neue",Impact,sans-serif;letter-spacing:.01em;text-shadow:0 4px 30px rgba(0,0,0,.85)}
   #hook .q.long{font-size:84px}
+  #hook .q.xlong{font-size:72px}
   #hook .q b{color:var(--hot);font-weight:normal}
   /* captions: the script's words, timed to the voice */
   #cap{position:absolute;left:90px;right:170px;top:1180px;display:flex;justify-content:center}
@@ -60,7 +61,7 @@ $("eptitle").textContent = D.title;
 const words = D.hook.text.split(/\s+/);
 const k = Math.max(1, words.length - (D.hook.accent || Math.min(4, Math.ceil(words.length / 3))));
 $("q").innerHTML = esc(words.slice(0, k).join(" ")) + " <b>" + esc(words.slice(k).join(" ")) + "</b>";
-if (D.hook.text.length > 46) $("q").classList.add("long");
+if (D.hook.text.length > 46) $("q").classList.add(D.hook.text.length > 80 ? "xlong" : "long");
 const BARS = 46; for (let i = 0; i < BARS; i++) $("wave").appendChild(document.createElement("i"));
 let lastCap = null;
 window.setT = (t) => {
