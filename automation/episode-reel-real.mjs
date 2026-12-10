@@ -9,6 +9,7 @@
 //   node automation/episode-reel-real.mjs <draft-id> [--json] [--no-wait] [--force]
 //   node automation/episode-reel-real.mjs --episode <draft-id>     same, for an episode already out
 //   node automation/episode-reel-real.mjs --backfill [--list]      every published episode without one, oldest first
+//   node automation/episode-reel-real.mjs --covers                 remake every built reel's cover against its grid neighbours
 //
 // What it does, for one episode:
 //   1. Finds the episode's own real material from research.md (reel-real/material.mjs): footage,
@@ -38,7 +39,7 @@ import { locate } from "./reel-real/locate.mjs";
 import { build } from "./reel-real/build.mjs";
 import { auditReel } from "./reel-real/audit.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
-import { previousCovers } from "./reel-real/cover.mjs";
+import { previousCovers, refreshCover } from "./reel-real/cover.mjs";
 import { busyWith, takeLock } from "./reel-real/idle.mjs";
 import { tokens } from "./audio-compare.mjs";
 
@@ -358,7 +359,23 @@ async function backfillList() {
 
 if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
   try {
-    if (args.includes("--backfill")) {
+    if (args.includes("--covers")) {
+      // Covers only, oldest first, so each is chosen against the ones already refreshed before it.
+      const results = [];
+      for (const x of (await backfillList()).filter((b) => b.has === "built")) {
+        const dir = join(DRAFTS, x.id), epPath = join(dir, "episode.json");
+        try {
+          const ep = await readJson(epPath);
+          const cover = await refreshCover({ draftDir: dir, ep, automationDir: here, say });
+          const fresh = await readJson(epPath);
+          fresh.reelReal.coverInfo = cover; fresh.reelReal.coverRefreshedAt = new Date().toISOString();
+          await writeFile(epPath, JSON.stringify(fresh, null, 2));
+          results.push({ ok: true, id: x.id, message: `${x.id}: cover ${cover.kind}/${cover.style}, "${cover.text}"` });
+        } catch (e) { results.push({ ok: false, id: x.id, message: `${x.id}: cover not remade: ${e.message}` }); }
+        say(results[results.length - 1].message);
+      }
+      out({ ok: results.every((r) => r.ok), results, message: results.map((r) => r.message).join("\n") });
+    } else if (args.includes("--backfill")) {
       const list = await backfillList();
       if (args.includes("--list")) { out({ ok: true, list, message: list.map((x) => `${x.date}  ${x.id}  ${x.has || "old reel"}`).join("\n") }); process.exit(0); }
       const results = [];
@@ -372,7 +389,7 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
       out({ ok: results.every((r) => r.ok), results, message: results.map((r) => r.message).join("\n") });
     } else {
       const id = args.includes("--episode") ? args[args.indexOf("--episode") + 1] : args.find((a) => !a.startsWith("--"));
-      if (!id) { out({ ok: false, message: "usage: episode-reel-real.mjs <draft-id> | --episode <draft-id> | --backfill [--list]" }); process.exit(1); }
+      if (!id) { out({ ok: false, message: "usage: episode-reel-real.mjs <draft-id> | --episode <draft-id> | --backfill [--list] | --covers" }); process.exit(1); }
       const r = await makeReel(id, { force: args.includes("--force") || args.includes("--plan"), wait: !args.includes("--no-wait"), plan: args.includes("--plan") });
       out(r);
       if (r.plan && !asJson) console.log(JSON.stringify(r.items, null, 1), "hook:", r.hook);

@@ -724,6 +724,7 @@ broing". `episode-weekly.mjs` and `episode-finish.mjs` run it after the Instagra
 `node automation/episode-reel-real.mjs <draft-id>` runs it by hand (`--episode <id>` is the same
 for an episode already out), `--plan` stops before rendering and prints the lines, and
 `--backfill [--list]` does every published episode that does not have one yet, oldest first.
+`--covers` remakes the cover of every built reel, oldest first, against the covers now beside it on the grid, without touching the reel or its audit; run it after a backfill. The credit under a cover says what the picture is (`Document:`, `Video:`, `Aerial:`), so a quotation over a page is not read as the page's words.
 
 1. **Material** (`reel-real/material.mjs`). Every URL in `research.md` (plus any in
    `reel-real/material-add.json`, `{"add":[{"url":"...","via":"..."}]}`) is held to an allowlist

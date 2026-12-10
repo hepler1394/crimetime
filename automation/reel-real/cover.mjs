@@ -94,6 +94,49 @@ export async function makeCover({ reelDir, work, frames, hook, sources, prev, sa
     await page.screenshot({ path: join(reelDir, "cover-grid.jpg"), type: "jpeg", quality: 92, clip: { x: 0, y: 285, width: 1080, height: 1350 } });
   } finally { await browser.close(); }
   say(`  cover: ${pick.kind}, ${pick.style} (previous: ${prev.map((p) => `${p.kind}/${p.style}`).join(", ") || "none"})`);
-  return { kind: pick.kind, style: pick.style, colour: STYLE_COLOUR[pick.style], text: data.text };
+  // frames and sources are kept so refreshCover can remake it when its neighbours change.
+  return { kind: pick.kind, style: pick.style, colour: STYLE_COLOUR[pick.style], text: data.text, frames, sources };
+}
+
+// The credit under the cover says what the picture is, so a quotation over a page is not read as
+// the page's words ("We cannot say that there is no threat..." over the Kohberger affidavit was
+// the police chief's, not the affidavit's; 2026-12-10).
+export function coverSources({ documents = [], footage = [], place = null } = {}) {
+  const doc0 = documents[0], foot0 = footage.find((f) => f.kind === "video");
+  const office = (x) => x.officeName || x.office || "";
+  return {
+    footage: foot0 ? `Video: ${office(foot0)}` : "",
+    document: doc0 ? `Document: ${doc0.title}, ${office(doc0)}` : "",
+    aerial: place ? `Aerial: ${place.label}${place.sub && !place.town ? `, ${place.sub}` : ""}` : "",
+  };
+}
+
+// Remakes a built reel's cover against the covers now beside it on the grid, from the frames it
+// was made from, without touching the reel (the audit gate is on the reel and its upload copy, not
+// the cover). Reels built before the frames were kept fall back to work/cover-src-<kind>.png.
+export async function refreshCover({ draftDir, ep, automationDir, say = console.log }) {
+  const { existsSync, copyFileSync } = await import("node:fs");
+  const R = ep.reelReal, reelDir = join(draftDir, "reel-real"), work = join(reelDir, "work");
+  const old = R.coverInfo || {};
+  const frames = {};
+  for (const k of ["footage", "document", "aerial"]) {
+    const f = old.frames?.[k];
+    if (f?.file && existsSync(f.file)) { frames[k] = f; continue; }
+    const src = join(work, `cover-src-${k}.png`), keep = join(work, `cover-keep-${k}.png`);
+    if (!existsSync(keep) && existsSync(src)) copyFileSync(src, keep);
+    if (existsSync(keep)) frames[k] = { file: keep, at: 0 };
+  }
+  let sources = old.sources;
+  if (!sources) {
+    let s = {};
+    try { s = JSON.parse(await readFile(join(reelDir, "sources.json"), "utf8")); } catch { /* none */ }
+    sources = { ...coverSources({ documents: s.documents || [], footage: s.footage || [], place: (s.places || [])[0] || null }), ...(old.sourceOverride || {}) };
+  }
+  const prev = await previousCovers(automationDir, ep.slug);
+  const hook = R.hook || old.text; // a hand-made reel has no recorded hook, only its cover line
+  if (!hook) throw new Error("no hook or cover text to put on the cover");
+  const cover = await makeCover({ reelDir, work, frames, hook, sources, prev, say });
+  if (old.sourceOverride) cover.sourceOverride = old.sourceOverride;
+  return cover;
 }
 

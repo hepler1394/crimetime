@@ -12,7 +12,7 @@ import { VOICE_CHAIN, ensureBeds } from "../episode-music.mjs";
 import { tokens } from "../audio-compare.mjs";
 import { shotsFor, PW } from "./places.mjs";
 import { takes } from "./footage.mjs";
-import { makeCover } from "./cover.mjs";
+import { makeCover, coverSources } from "./cover.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..");
@@ -316,9 +316,8 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   // highlight at its end; aerial: an orbit) and the hook.
   const pickStill = (k) => { const vs = vis.filter((v) => v.kind === k); const v = k === "document" ? vs.find((x) => x.type === "doc" && x.hl?.length) || vs[0] : k === "aerial" ? vs.find((x) => /orbit/.test(x.file)) || vs[0] : vs[0]; return v?.still || null; };
   const frameSrc = Object.fromEntries(kinds.map((k) => [k, pickStill(k)]).filter(([, v]) => v));
-  const doc0 = material.documents[0], foot0 = material.footage.find((f) => f.kind === "video");
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
-    sources: { footage: foot0 ? `Video: ${foot0.officeName}` : "", document: doc0 ? `${doc0.title}, ${doc0.officeName}` : "", aerial: primaryPlace ? `${primaryPlace.label}${primaryPlace.sub && !primaryPlace.town ? `, ${primaryPlace.sub}` : ""}` : "" } });
+    sources: coverSources({ documents: material.documents, footage: material.footage, place: primaryPlace }) });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start, srcEnd: it.end, text: it.text || it.quote, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };
   await writeFile(join(WORK, "timeline.json"), JSON.stringify(timeline, null, 2));

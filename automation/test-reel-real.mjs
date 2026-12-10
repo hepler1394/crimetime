@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
 import { candidates, checkSelection, sentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
-import { chooseCover, coverText } from "./reel-real/cover.mjs";
+import { chooseCover, coverText, coverSources } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 
@@ -165,4 +165,12 @@ test("the on-screen hook starts where a sentence or clause starts, never mid-cla
   assert.equal(repairHookText("You've probably heard the headline version of what happened in Moscow, Idaho.", line), "You've probably heard the headline version of what happened in Moscow, Idaho.");
   assert.equal(repairHookText("So why did it take five years?", "He was on the trail that afternoon. So why did it take five years?"), "So why did it take five years?");
   assert.ok(/^Four University/.test(coverText(shortHook(line))));
+});
+
+test("the cover credit says what the picture is, so a quote over a page is not read as the page's", () => {
+  const s = coverSources({ documents: [{ title: "Affidavit", office: "Idaho Supreme Court" }], footage: [{ kind: "video", officeName: "Indiana State Police" }], place: { label: "King Road" } });
+  assert.equal(s.document, "Document: Affidavit, Idaho Supreme Court");
+  assert.equal(s.footage, "Video: Indiana State Police");
+  assert.equal(s.aerial, "Aerial: King Road");
+  assert.deepEqual(coverSources({}), { footage: "", document: "", aerial: "" });
 });
