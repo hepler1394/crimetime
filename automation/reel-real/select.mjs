@@ -1,0 +1,260 @@
+// Which sentences of the episode the reel narrates, and what is on screen under each.
+//
+// Every line is a whole sentence of the script, word for word, cut from the audited voice. A
+// sentence is a candidate only when the material shows what it says: the document line that
+// says the same thing (found by its words on the page), the released footage it describes, the
+// released recording it quotes, or the place it names. The hook is the strangest open question
+// the episode asks; a model picks it and the order, and everything it returns is checked
+// against the script before it is used. Without a model a plain score does the same job.
+import { tokens } from "../audio-compare.mjs";
+
+const STOP = new Set(("a an the of to in on at by for from with as it its is was are were be been being that this these those they there their he she his her him them and or but so if then than not no " +
+  "had has have do did does would could should will can may might just also into out up down over about after before when where while who whom which what why how all any some one his hers our we you your i me my " +
+  "said says told tell asked later then now still even only very more most other such s").split(" "));
+
+const ABBREV = /\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|Lt|Sgt|Det|Capt|Gov|Sen|Rep|Gen|Col|Mt|No|vs|U\.S|a\.m|p\.m|Inc|Co|Corp|Ft|Ave|Rd|Blvd|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)\.$/i;
+
+// Sentences of one paragraph, exactly as written.
+export function sentences(par) {
+  const out = [];
+  const parts = String(par).split(/(?<=[.!?][”"’)]?)\s+(?=[“"‘(]?[A-Z0-9])/);
+  let cur = "";
+  for (const p of parts) {
+    cur = cur ? `${cur} ${p}` : p;
+    if (ABBREV.test(cur.split(/\s+/).pop()) || /\b[A-Z]\.$/.test(cur)) continue;
+    out.push(cur); cur = "";
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+
+export function scriptSentences(script) {
+  const all = [];
+  script.forEach((par, p) => sentences(par).forEach((text, s) => all.push({ n: all.length, p, s, text, words: text.split(/\s+/).length })));
+  return all;
+}
+
+// Where the accused stands. A reel that names a suspect carries the episode's own line on it.
+export const STATUS = /\bpresum\w* innocent|\bpleaded (not )?guilty|\bpled (not )?guilty|\bguilty plea|\bconvicted\b|\bacquitted|\bfound (not )?guilty|\bsentenced\b|\bawaiting trial|\bhas not (yet )?been (tried|convicted|charged)|\bnever (been )?charged|\bappeal\w*|\bmaintain\w* (his|her) innocence|\bdenie[sd]\b|\bexonerat\w*|\bvacated\b|\bverdict\b/i;
+export const isQuestion = (t) => /\?[”"’]?$/.test(t.trim());
+
+const lev = (a, b) => {
+  if (Math.abs(a.length - b.length) > 2) return 9;
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const near = (a, b) => a === b || (a.length >= 5 && b.length >= 5 && a[0] === b[0] && lev(a, b) <= (a.length >= 8 ? 2 : 1));
+
+// Content words of a sentence, and which of them identify it (names, numbers, long words).
+export function contentOf(text) {
+  const raw = String(text).split(/\s+/);
+  const caps = new Set();
+  raw.forEach((w, i) => { if (i > 0 && /^[“"‘(]?[A-Z][a-z]/.test(w)) tokens(w).forEach((t) => caps.add(t)); });
+  const toks = [...new Set(tokens(text).filter((t) => !STOP.has(t) && (t.length >= 3 || /\d/.test(t))))];
+  const distinctive = new Set(toks.filter((t) => /\d/.test(t) || caps.has(t) || t.length >= 8));
+  return { toks, distinctive };
+}
+
+// Index a document page once: tokens in reading order with the word each came from.
+export function indexPage(words) {
+  const seq = [];
+  words.forEach((w, wi) => tokens(w[4]).forEach((t) => seq.push({ t, wi })));
+  const byTok = new Map();
+  seq.forEach((x, i) => { if (!byTok.has(x.t)) byTok.set(x.t, []); byTok.get(x.t).push(i); });
+  return { seq, byTok, vocab: [...byTok.keys()] };
+}
+
+// The place on a page that says what the sentence says: the densest run of its content words.
+// { score, matched, distinctive, from, to } with from/to as word indices, or null.
+export function matchOnPage(sentence, page) {
+  const { toks, distinctive } = contentOf(sentence);
+  if (toks.length < 3) return null;
+  const hits = [];
+  toks.forEach((t, k) => {
+    const vs = page.byTok.has(t) ? [t] : [];
+    if (t.length >= 5) for (const v of page.vocab) if (v !== t && near(t, v)) vs.push(v);
+    for (const v of vs) for (const i of page.byTok.get(v)) hits.push({ i, k });
+  });
+  if (!hits.length) return null;
+  hits.sort((a, b) => a.i - b.i);
+  const L = Math.max(12, Math.round(tokens(sentence).length * 1.4));
+  let best = null;
+  for (let a = 0, b = 0; a < hits.length; a++) {
+    while (b < hits.length && hits[b].i - hits[a].i <= L) b++;
+    const ks = new Set(hits.slice(a, b).map((h) => h.k));
+    const d = [...ks].filter((k) => distinctive.has(toks[k])).length;
+    const score = ks.size / toks.length;
+    if (!best || ks.size > best.n || (ks.size === best.n && d > best.d)) best = { n: ks.size, d, score, a, b };
+  }
+  if (!best || best.n < 3 || best.score < 0.55 || best.d < Math.min(2, distinctive.size)) return null;
+  const run = hits.slice(best.a, best.b);
+  let from = page.seq[run[0].i].wi, to = page.seq[run[run.length - 1].i].wi;
+  if (to - from > 45) to = from + 45;
+  return { score: +best.score.toFixed(2), matched: best.n, distinctive: best.d, from, to };
+}
+
+// Words that say a sentence is about the footage itself.
+const SEES = /\b(video|videos|footage|camera|cameras|recorded|recording|surveillance|dash ?cam|body ?cam|bodycam|filmed|captured|clip|snapchat|ring doorbell|doorbell)\b/i;
+const HEARS = /\b(audio|recording|recorded|voice|hear|heard|911|call|calls|said|says|told|tape)\b/i;
+
+export function matchFootage(sentence, item) {
+  const label = `${item.linkText || ""} ${item.pageTitle || ""} ${item.file || ""}`;
+  const lt = new Set(contentOf(label).toks);
+  const { toks, distinctive } = contentOf(sentence);
+  const shared = toks.filter((t) => lt.has(t));
+  const sharedD = shared.filter((t) => distinctive.has(t));
+  if (item.kind === "video") {
+    if (!SEES.test(sentence)) return null;
+    return { score: +(0.6 + 0.1 * shared.length + 0.15 * sharedD.length).toFixed(2), shared };
+  }
+  // A released recording is played only where the script quotes what is heard on it.
+  if (item.kind === "audio" && item.heard) {
+    const quoted = [...String(sentence).matchAll(/[“"]([^”"]{2,160})[”"]/g)].map((m) => m[1]);
+    if (!quoted.length || !HEARS.test(sentence)) return null;
+    const heard = tokens(item.heard.map((w) => w.w).join(" "));
+    for (const q of quoted) {
+      const qt = tokens(q);
+      const got = qt.filter((t) => heard.includes(t)).length;
+      if (qt.length >= 2 && got / qt.length >= 0.6) return { score: 1, quote: q };
+    }
+  }
+  return null;
+}
+
+/**
+ * candidates(ep, material, places) -> sentences with what each one matches:
+ *   { n, p, s, text, words, docs:[{doc, page, from, to, score}], footage:[{id, score}], places:[name], status, question }
+ */
+export function candidates(script, material, places = []) {
+  const all = scriptSentences(script);
+  const pageIdx = [];
+  for (const d of material.documents) for (const [pg, w] of Object.entries(d.wordsByPage || {})) pageIdx.push({ doc: d.id, title: d.title, page: Number(pg), words: w.words, idx: indexPage(w.words) });
+  for (const c of all) {
+    c.docs = [];
+    for (const P of pageIdx) { const m = matchOnPage(c.text, P.idx); if (m) c.docs.push({ doc: P.doc, page: P.page, title: P.title, excerpt: P.words.slice(m.from, m.to + 1).map((w) => w[4]).join(" ").slice(0, 220), ...m }); }
+    c.docs.sort((a, b) => b.score - a.score || b.distinctive - a.distinctive);
+    c.docs = c.docs.slice(0, 2);
+    c.footage = material.footage.map((f) => ({ id: f.id, kind: f.kind, ...matchFootage(c.text, f) })).filter((f) => f.score);
+    c.places = places.filter((pl) => pl.names.some((nm) => c.text.includes(nm))).map((pl) => pl.id);
+    c.status = STATUS.test(c.text);
+    c.question = isQuestion(c.text);
+    c.material = c.docs.length + c.footage.length + c.places.length > 0;
+  }
+  // Where the accused stands is what the episode says last, not a line from the middle of the
+  // story: "he was denied bond" was true in 2023 and is not his status after a plea. When the
+  // script has status lines, only the last one and those in the dozen sentences before it count
+  // ("He hasn't been convicted of anything" was said at his arrest; Kohberger, 2026-12-09).
+  const lastStatus = [...all].reverse().find((c) => c.status);
+  if (lastStatus) for (const c of all) if (c.status && c.n < lastStatus.n - 12) { c.status = false; c.earlierStatus = true; }
+  return all;
+}
+
+const strength = (c) => (c.docs[0] ? c.docs[0].score * (1 + 0.25 * c.docs[0].distinctive) : 0) + c.footage.reduce((a, f) => a + f.score * 1.4, 0) + c.places.length * 0.35;
+
+export const WORDS = { min: 85, target: 125, max: 150 };
+
+// The checks every selection passes, whoever made it. Returns a list of problems.
+export function checkSelection(sel, cands) {
+  const bad = [];
+  const by = new Map(cands.map((c) => [c.n, c]));
+  if (!Array.isArray(sel.lines) || !sel.lines.length) return ["no lines"];
+  if (new Set(sel.lines).size !== sel.lines.length) bad.push("a sentence is used twice");
+  for (const n of sel.lines) if (!by.has(n)) bad.push(`sentence ${n} is not in the script`);
+  if (bad.length) return bad;
+  const words = sel.lines.reduce((a, n) => a + by.get(n).words, 0);
+  if (words < WORDS.min) bad.push(`${words} words is too short for a 30-second reel`);
+  if (words > WORDS.max) bad.push(`${words} words is too long for a 60-second reel`);
+  sel.lines.forEach((n, k) => { const c = by.get(n); if (!c.material && !(k === 0 && c.question) && !c.status) bad.push(`sentence ${n} has nothing real to show under it`); });
+  const hook = by.get(sel.lines[0]);
+  if (hook.words < 6) bad.push("the hook is a fragment; it has to make sense heard first, with nothing before it");
+  // "That happened in a rented house..." points back at a sentence the viewer never heard.
+  else if (POINTS_BACK.test(hook.text.trim())) bad.push(`the hook starts with "${hook.text.trim().split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
+  if (sel.hookText) {
+    const flat = (s) => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
+    if (!sel.lines.some((n) => flat(by.get(n).text).includes(flat(sel.hookText)))) bad.push("the on-screen hook is not words of the script");
+  }
+  if (cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n).status)) bad.push("the episode says where the accused stands and the reel does not");
+  return bad;
+}
+
+// A selection without a model: the hook is the first open question with material near it (or
+// the strongest line), then the strongest lines in the episode's order, then the status line.
+// A first sentence that leans on one before it: "That happened...", "But then...".
+const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+
+export function heuristicSelection(cands) {
+  const withM = cands.filter((c) => c.material);
+  const scored = [...withM].sort((a, b) => strength(b) - strength(a));
+  const standsAlone = (c) => c.words >= 6 && !POINTS_BACK.test(c.text.trim());
+  const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
+  if (!hook) return null;
+  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28);
+  const reserve = status && status !== hook ? status.words : 0;
+  const picked = [hook];
+  let words = hook.words;
+  for (const c of scored) {
+    if (picked.includes(c) || c === status || c.words > 40) continue;
+    if (words + c.words + reserve > WORDS.target + 10) continue;
+    picked.push(c); words += c.words;
+    if (words + reserve >= WORDS.target) break;
+  }
+  const body = picked.slice(1).sort((a, b) => a.n - b.n);
+  const lines = [hook.n, ...body.map((c) => c.n)];
+  if (status && !lines.includes(status.n)) lines.push(status.n);
+  const hookText = shortHook(hook.text);
+  return { lines, hookText, by: "heuristic" };
+}
+
+// The on-screen hook: the sentence itself if it is short, else its last clause.
+export function shortHook(text) {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= 80) return t;
+  const parts = t.split(/(?<=[,;:—])\s+/);
+  for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= 80 && tail.length >= 20) return tail; }
+  return t.split(/\s+/).slice(-12).join(" ");
+}
+
+export async function modelSelection(ep, cands, { chat, loadConfig, say = console.log }) {
+  const pool = cands.filter((c) => c.material || c.status || (c.question && c.n < cands.length * 0.4));
+  if (pool.length < 4) return null;
+  const tag = (c) => [c.docs[0] ? `document "${c.docs[0].title}" p${c.docs[0].page} reads: "${c.docs[0].excerpt}"` : "", ...c.footage.map((f) => `${f.kind}: ${f.id}`), ...c.places.map((p) => `place: ${p}`), c.status ? "STATUS" : "", c.question ? "QUESTION" : ""].filter(Boolean).join("; ");
+  const system = [
+    "You cut a 30 to 55 second vertical reel for a true-crime podcast episode, made only of real public-record material (released footage, court documents, aerial imagery) with narration cut from the episode's own audio.",
+    "You choose WHOLE sentences from the numbered list, which is the episode script. You never write or change words.",
+    "Rules:",
+    "- The first sentence is the hook: the strangest OPEN question the episode raises, the thing that makes someone stop scrolling. It is heard in the first two seconds. A sentence that ends in a question mark is ideal; otherwise a sentence that sets up an unexplained fact.",
+    "- Every other sentence must have material listed in brackets (document, video, audio or place), so what is said is what is on screen.",
+    "- For a document, the words it reads are shown. Pick the sentence only if that document text says the same thing as the sentence (same fact, same names or numbers), not merely shares a few words. A court's charging papers and sworn statements are the strongest material.",
+    "- The hook must make sense heard first, with nothing before it: a full sentence that names who or what it is about, never a fragment like \"That man?\", and never starting with a word that points back (That, This, It, They, But, And).",
+    "- Order the rest so the story makes sense told in that order. Prefer specific, concrete sentences (names, times, numbers, what a document or video shows) over general ones.",
+    "- Presumption of innocence: never pick a sentence that states or implies guilt of someone not convicted, a defence theory as settled fact, or an accusation against anyone never charged. If any sentence is marked STATUS, end with the one that best says where the accused stands now (convicted, pleaded, acquitted, awaiting trial, appeal).",
+    `- Total length ${WORDS.min} to ${WORDS.max} words; aim for about ${WORDS.target}. Six to ten sentences.`,
+    "- hookText is what is printed large on screen over the first seconds: an exact, word-for-word excerpt of the hook sentence (or the whole sentence), at most 80 characters.",
+    'Reply with one JSON object only: {"lines":[hook number, then the others in order],"hookText":"..."}',
+  ].join("\n");
+  const user = `Episode: ${ep.title}\n\n` + pool.map((c) => `[${c.n}] (${tag(c) || "no material"}) ${c.text}`).join("\n");
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const cfg = { ...(await loadConfig()), jsonMode: true, timeoutMs: 120000 };
+      const { text, provider } = await chat(system, user + (attempt > 1 ? "\n\nYour last answer broke a rule; follow every rule exactly." : ""), cfg);
+      const j = JSON.parse(String(text).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
+      const sel = { lines: (j.lines || []).map(Number), hookText: String(j.hookText || ""), by: provider };
+      // The model's status line may be missing: add the best one, as the rule requires.
+      const by = new Map(cands.map((c) => [c.n, c]));
+      if (cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n)?.status)) {
+        const st = pool.find((c) => c.status && c.words <= 28 && c.material) || pool.find((c) => c.status && c.words <= 28);
+        if (st) sel.lines.push(st.n);
+      }
+      // On-screen hook text that stops mid-clause or opens a quote it never closes ("Fry said
+      // this: \"We cannot say that there is no threat") becomes the sentence's own last whole clause.
+      const h = by.get(sel.lines[0]);
+      if (h && sel.hookText && sel.hookText !== h.text && (!/[.?!,;:]["”']?$/.test(sel.hookText.trim()) || (sel.hookText.match(/["“”]/g) || []).length % 2)) sel.hookText = shortHook(h.text);
+      const bad = checkSelection(sel, cands);
+      if (!bad.length) return sel;
+      say(`  model selection (${provider}) refused: ${bad.join("; ")}`);
+    } catch (e) { say(`  model selection failed: ${e.message}`); }
+  }
+  return null;
+}

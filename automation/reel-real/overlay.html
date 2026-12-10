@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@600;800&family=IBM+Plex+Mono:wght@500;600&display=block" rel="stylesheet">
+<style>
+  :root{--red:#e50914;--hot:#ff2b33;--tape:#f4c20d;--white:#f7f7f8;--muted:#b9b9c2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:transparent;color:var(--white);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  .hide{display:none!important}
+  /* hook: the episode's own open question, on screen from the first frame, clear of TikTok's top bar */
+  #hook{position:absolute;left:84px;right:150px;top:250px}
+  /* a shade under the hook, so it reads over a page of text or a bright frame */
+  #hookshade{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(180deg,rgba(4,4,5,.9) 0%,rgba(4,4,5,.84) 64%,rgba(4,4,5,0) 100%)}
+  #hook .kick{display:inline-block;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#050505;background:var(--tape);padding:10px 14px 8px}
+  #hook .q{margin-top:26px;font:normal 104px/.94 "Bebas Neue",Impact,sans-serif;letter-spacing:.01em;text-shadow:0 4px 30px rgba(0,0,0,.85)}
+  #hook .q.long{font-size:84px}
+  #hook .q b{color:var(--hot);font-weight:normal}
+  /* captions: the script's words, timed to the voice */
+  #cap{position:absolute;left:90px;right:170px;top:1180px;display:flex;justify-content:center}
+  #cap .box{background:rgba(5,5,5,.78);padding:16px 26px 20px;font:800 66px/1.12 Inter,sans-serif;letter-spacing:-.01em;text-align:center}
+  #cap .box span{color:var(--white);opacity:.55}
+  #cap .box span.said{opacity:1}
+  #cap .box span.now{color:var(--hot);opacity:1}
+  #cap.quote .box{font:italic 800 70px/1.1 Inter,sans-serif}
+  #cap.quote .box span.now{color:var(--tape)}
+  /* source credit for whatever is on screen */
+  #credit{position:absolute;left:84px;top:1452px;max-width:820px;font:600 23px/1.35 "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--tape);background:rgba(5,5,5,.72);padding:8px 12px}
+  /* a released recording: a live waveform of the real audio */
+  #wave{position:absolute;left:84px;right:170px;top:820px;height:240px;display:flex;align-items:center;gap:7px}
+  #wave i{flex:1;background:var(--hot);border-radius:3px;min-height:4px}
+  #wavelab{position:absolute;left:84px;right:170px;top:760px;font:600 24px/1.2 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--white);text-shadow:0 2px 12px #000}
+  #wavelab b{color:var(--hot);font-weight:600}
+  /* end card */
+  #end{position:absolute;inset:0;background:#050505}
+  #end img{position:absolute;left:50%;top:540px;width:260px;height:260px;margin-left:-130px;object-fit:contain}
+  #end .t{position:absolute;left:84px;right:150px;top:880px;text-align:center;font:normal 64px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.06em;color:var(--muted)}
+  #end .u{position:absolute;left:60px;right:120px;top:960px;text-align:center;font:normal 112px/1 "Bebas Neue",Impact,sans-serif;color:var(--white)}
+  #end .u em{color:var(--hot);font-style:normal}
+  #end .s{position:absolute;left:84px;right:150px;top:1110px;text-align:center;font:600 26px/1.4 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tape)}
+</style>
+</head>
+<body>
+<div id="hookshade" class="hide"></div><div id="hook" class="hide"><div class="kick" id="kick"></div><div class="q" id="q"></div></div>
+<div id="wavelab" class="hide"><b>&#9679;</b> <span id="wavetext"></span></div>
+<div id="wave" class="hide"></div>
+<div id="cap" class="hide"><div class="box"></div></div>
+<div id="credit" class="hide"></div>
+<div id="end" class="hide"><img id="logo" alt=""><div class="t">Full episode:</div><div class="u">CrimeTime<em>Snacks</em>.com</div><div class="s" id="eptitle"></div></div>
+<script>
+// window.OVERLAY: {hook:{a,b,kicker,text,accent}, caps:[{a,b,quote,words:[{w,t}]}], credits:[{a,b,text}],
+//   waves:[{a,b,fps,env,label}], end:[a,b], logo, title}
+const D = window.OVERLAY;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+$("logo").src = D.logo;
+$("kick").textContent = D.hook.kicker;
+$("eptitle").textContent = D.title;
+// The last few words of the hook in red: the turn of the question.
+const words = D.hook.text.split(/\s+/);
+const k = Math.max(1, words.length - (D.hook.accent || Math.min(4, Math.ceil(words.length / 3))));
+$("q").innerHTML = esc(words.slice(0, k).join(" ")) + " <b>" + esc(words.slice(k).join(" ")) + "</b>";
+if (D.hook.text.length > 46) $("q").classList.add("long");
+const BARS = 46; for (let i = 0; i < BARS; i++) $("wave").appendChild(document.createElement("i"));
+let lastCap = null;
+window.setT = (t) => {
+  $("hook").classList.toggle("hide", !(t >= D.hook.a && t < D.hook.b));
+  $("hookshade").classList.toggle("hide", !(t >= D.hook.a && t < D.hook.b));
+  const c = D.caps.find((c) => t >= c.a && t < c.b);
+  $("cap").classList.toggle("hide", !c);
+  if (c) {
+    $("cap").classList.toggle("quote", !!c.quote);
+    const box = $("cap").firstChild;
+    if (lastCap !== c) { box.innerHTML = c.words.map((w) => `<span>${esc(w.w)}</span>`).join(" "); lastCap = c; }
+    const spans = box.children; let cur = -1;
+    c.words.forEach((w, i) => { if (t >= w.t) cur = i; });
+    for (let i = 0; i < spans.length; i++) spans[i].className = i < cur ? "said" : i === cur ? "now" : "";
+  }
+  const cr = D.credits.find((c) => t >= c.a && t < c.b);
+  $("credit").classList.toggle("hide", !cr);
+  if (cr) $("credit").textContent = cr.text;
+  const W = (D.waves || []).find((w) => t >= w.a && t < w.b);
+  $("wave").classList.toggle("hide", !W); $("wavelab").classList.toggle("hide", !W);
+  if (W) {
+    $("wavetext").textContent = W.label;
+    const k = Math.floor((t - W.a) * W.fps);
+    const bars = $("wave").children;
+    for (let i = 0; i < BARS; i++) {
+      const v = W.env[k - (BARS - 1 - i)] || 0;
+      bars[i].style.height = Math.max(4, Math.min(240, v * 240)) + "px";
+      bars[i].style.opacity = 0.35 + 0.65 * (i / BARS);
+    }
+  }
+  $("end").classList.toggle("hide", !(t >= D.end[0] && t < D.end[1]));
+};
+window.READY = true;
+</script>
+</body>
+</html>

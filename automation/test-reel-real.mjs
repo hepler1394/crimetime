@@ -1,0 +1,154 @@
+// Tests for the real-material weekly reel: the source allowlist, the hold rule when there is
+// not enough real material, the audit-before-use gate, and the checks on what it narrates.
+//   node --test automation/test-reel-real.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
+import { candidates, checkSelection, sentences, matchOnPage, indexPage } from "./reel-real/select.mjs";
+import { reelReady } from "./reel-real/gate.mjs";
+import { chooseCover, coverText } from "./reel-real/cover.mjs";
+import { filingRank, linksIn } from "./reel-real/material.mjs";
+import { holdReason } from "./episode-reel-real.mjs";
+
+/* ------------------------------------------------------------ allowlist */
+test("government, police and court hosts are official", () => {
+  for (const u of ["https://www.in.gov/isp/files/Delphi_MotionFix.mp4", "https://isp.idaho.gov/moscow/", "https://www.ci.moscow.id.us/1165/Kohberger-Investigation-Documents",
+    "https://coi.isc.idaho.gov/docs/CR29-22-2805/122922+Criminal+Complaint.pdf", "https://vault.fbi.gov/x", "https://www.justice.gov/opa/pr/x", "https://allensuperiorcourt.us/delphi/", "https://co.latah.id.us/x"])
+    assert.equal(officialSource(u).ok, true, u);
+});
+test("news, platforms and encyclopedias are refused", () => {
+  for (const u of ["https://www.cnn.com/2022/video.mp4", "https://www.foxnews.com/x", "https://www.courttv.com/x", "https://lawandcrime.com/x", "https://www.youtube.com/watch?v=abc",
+    "https://en.wikipedia.org/wiki/x", "https://www.biography.com/crime/x", "https://legalunitedstates.com/x", "https://example.com/file.pdf"])
+    assert.equal(officialSource(u).ok, false, u);
+});
+test("a file host counts only when an official page links to it", () => {
+  const drive = "https://drive.google.com/file/d/1KkXYQnHeBz8N6vO9Vjw_ESlMWmA1gvWD/view";
+  assert.equal(officialSource(drive).ok, false);
+  assert.equal(officialSource(drive, "https://allensuperiorcourt.us/delphi/").ok, true);
+  assert.equal(officialSource(drive, "https://www.nbcnews.com/x").ok, false);
+});
+test("a release page that restricts reuse is caught; a government copyright footer is not", () => {
+  assert.ok(republicationRestriction("<p>The videos are not intended for republication or broadcast without the express consent of the Indiana State Police.</p>"));
+  assert.ok(republicationRestriction("This footage may not be reproduced or rebroadcast."));
+  assert.equal(republicationRestriction("<footer>Copyright 2026 State of Indiana. All rights reserved.</footer><p>Download the video below.</p>"), null);
+});
+test("file kinds", () => {
+  assert.equal(kindOf("https://x.gov/a.PDF"), "document");
+  assert.equal(kindOf("https://x.gov/a.mp4"), "video");
+  assert.equal(kindOf("https://x.gov/a.wav"), "audio");
+  assert.equal(kindOf("https://x.gov/page"), null);
+});
+test("filings that are the record outrank the motions around them", () => {
+  assert.ok(filingRank("https://coi.isc.idaho.gov/docs/CR29-22-2805/122922+Affidavit+-+Exhibit+A+-+Statement+of+Brett-Payne.pdf") > filingRank("https://coi.isc.idaho.gov/docs/x/111424-Motion-Supress-Memorandum-Support-Arrest-Warrant.pdf"));
+  assert.ok(filingRank("x/Criminal+Complaint.pdf") > 0);
+});
+test("filings listed as JSON inside a court page are found", () => {
+  const html = `<script>[{"title": "Criminal Complaint", "link": "https://coi.isc.idaho.gov/docs/CR29/122922+Criminal+Complaint.pdf"}]</script>`;
+  const l = linksIn(html, "https://coi.isc.idaho.gov/docs/Cases/CR29.html");
+  assert.equal(l.length, 1);
+  assert.equal(l[0].text, "Criminal Complaint");
+});
+
+/* ------------------------------------------------------------ material matching and the hold rule */
+const page = (text) => ({ w: 2400, h: 3000, words: text.split(" ").map((w, i) => [i * 10, 100, i * 10 + 9, 120, w, 0, Math.floor(i / 12)]) });
+const SCRIPT = [
+  "Who was the man on the bridge? Nobody could say for years.",
+  "Investigators also found an unspent forty-caliber round within two feet of one of the bodies. It was a cold day.",
+  "A jury convicted Allen of both murders in November 2024. His appeal is pending.",
+];
+const DOC = { id: "doc1", title: "Probable Cause Affidavit", wordsByPage: { 2: page("Investigators located an unspent .40 caliber round within two feet of Abigail Williams body, and it was collected as evidence by the Indiana State Police") } };
+
+test("a document line that says what the sentence says is matched; an unrelated sentence is not", () => {
+  const P = indexPage(DOC.wordsByPage[2].words);
+  assert.ok(matchOnPage(SCRIPT[1].split(". ")[0] + ".", P));
+  assert.equal(matchOnPage("It was a cold day in Delphi that February.", P), null);
+});
+test("the reel is held with no official document or footage", () => {
+  const material = { documents: [], footage: [], refused: [{}], notUsed: [] };
+  const c = candidates(SCRIPT, material, []);
+  assert.match(holdReason(c, material), /no official footage, audio or document/);
+});
+test("the reel is held when the material exists but the script never says what it shows", () => {
+  const material = { documents: [{ id: "doc1", title: "Order", wordsByPage: { 1: page("The motion to continue the status conference is granted and the hearing is reset") } }], footage: [], refused: [], notUsed: [] };
+  const c = candidates(SCRIPT, material, [{ id: "place1", names: ["Delphi"] }]);
+  assert.match(holdReason(c, material), /no line of the script says what any of them shows/);
+});
+test("a place alone is not enough material", () => {
+  const material = { documents: [], footage: [], refused: [], notUsed: [] };
+  const c = candidates(["They met at the Monon High Bridge in Delphi, Indiana, that afternoon."], material, [{ id: "place1", names: ["Monon High Bridge"] }]);
+  assert.ok(c[0].places.length);
+  assert.ok(holdReason(c, material));
+});
+test("one document line the script reads is enough to build", () => {
+  const material = { documents: [DOC], footage: [], refused: [], notUsed: [] };
+  const c = candidates(SCRIPT, material, []);
+  assert.equal(holdReason(c, material), null);
+});
+
+/* ------------------------------------------------------------ selection checks */
+test("sentences split on full stops, not on a.m. or initials", () => {
+  assert.deepEqual(sentences("At 2:13 p.m. she recorded it. Richard M. Allen was there."), ["At 2:13 p.m. she recorded it.", "Richard M. Allen was there."]);
+});
+test("a selection must be the script's own sentences, real material under each, and the accused's status", () => {
+  const material = { documents: [DOC], footage: [], refused: [], notUsed: [] };
+  const c = candidates(SCRIPT, material, []);
+  const status = c.find((x) => x.status), round = c.find((x) => x.docs.length), q = c.find((x) => x.question);
+  assert.ok(status && round && q);
+  const pad = (lines) => ({ lines, hookText: "" });
+  // Too short is caught too; here the rules that matter are named.
+  assert.ok(checkSelection(pad([q.n, round.n]), c).some((b) => /accused stands/.test(b)));
+  assert.ok(checkSelection(pad([q.n, c.find((x) => /cold day/.test(x.text)).n, status.n]), c).some((b) => /nothing real/.test(b)));
+  assert.ok(checkSelection({ lines: [q.n, round.n, status.n], hookText: "Who killed them all?" }, c).some((b) => /not words of the script/.test(b)));
+  assert.ok(checkSelection(pad([999]), c).some((b) => /not in the script/.test(b)));
+  const back = candidates(["That happened in a rented house in Moscow, Idaho, late that night.", ...SCRIPT], material, []);
+  assert.ok(checkSelection({ lines: [back[0].n], hookText: "" }, back).some((b) => /points back/.test(b)));
+});
+
+test("the status line is the one the episode ends on, not an earlier one", () => {
+  const filler = Array.from({ length: 12 }, (_, i) => `Detectives spoke to witness number ${i + 1} that week.`);
+  const c = candidates(["He was charged with four counts of murder and denied bond.", ...filler, "He pleaded guilty in July 2025 and was sentenced to life without parole."], { documents: [], footage: [], refused: [], notUsed: [] }, []);
+  assert.equal(c[0].status, false);
+  assert.equal(c[c.length - 1].status, true);
+});
+
+/* ------------------------------------------------------------ audit-before-use gate */
+test("nothing uses a reel the audit has not passed since it was built", () => {
+  const dir = mkdtempSync(join(tmpdir(), "reelgate-"));
+  try {
+    mkdirSync(join(dir, "reel-real"));
+    const reel = join(dir, "reel-real", "reel.mp4");
+    writeFileSync(reel, "x");
+    const t = new Date("2026-12-09T10:00:00Z");
+    utimesSync(reel, t, t);
+    const ep = (reelReal) => ({ id: "x", reelReal });
+    assert.equal(reelReady(dir, { id: "x" }).legacy, true);
+    assert.equal(reelReady(dir, { id: "x" }).ok, false);
+    assert.match(reelReady(dir, ep({ status: "held", held: "no material" })).reason, /held/);
+    assert.match(reelReady(dir, ep({ status: "built", reel: "reel-real/reel.mp4" })).reason, /not been audited/);
+    assert.match(reelReady(dir, ep({ status: "built", reel: "reel-real/reel.mp4", audit: { at: "2026-12-09T09:00:00Z", clean: true } })).reason, /rebuilt after its audit/);
+    assert.match(reelReady(dir, ep({ status: "built", reel: "reel-real/reel.mp4", audit: { at: "2026-12-09T11:00:00Z", clean: false, findings: 2 } })).reason, /found 2/);
+    assert.equal(reelReady(dir, ep({ status: "built", reel: "reel-real/reel.mp4", audit: { at: "2026-12-09T11:00:00Z", clean: true } })).ok, true);
+    rmSync(reel);
+    assert.match(reelReady(dir, ep({ status: "built", reel: "reel-real/reel.mp4", audit: { at: "2026-12-09T11:00:00Z", clean: true } })).reason, /missing/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ------------------------------------------------------------ covers */
+test("a cover is not the same kind or colour as the one beside it", () => {
+  const prev = [{ kind: "document", style: "bottom" }, { kind: "aerial", style: "top" }, { kind: "titlecard", style: "titlecard" }];
+  const c = chooseCover(["footage", "document", "aerial"], prev);
+  assert.notEqual(c.kind, "document");
+  assert.notEqual(c.style, "bottom");
+  const only = chooseCover(["document"], prev);
+  assert.equal(only.kind, "document");
+  assert.notEqual(only.style, "bottom");
+});
+test("cover text is the hook's own words, short enough for a thumbnail", () => {
+  assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "All four murders happened between 4:00 and 4:25 a.m.");
+  assert.equal(coverText("So why did it take five years?"), "So why did it take five years?");
+  const t = coverText("He told police he was on the trail that afternoon, so why did it take five years?");
+  assert.ok(t.length <= 56 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
+});

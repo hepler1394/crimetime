@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@600&display=block" rel="stylesheet">
+<style>
+  /* A reel cover made from the reel's own material. The 1080x1350 grid crop is the middle of
+     this frame (y 285 to 1635); everything that must read sits inside it. */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:#050505}
+  #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  #shade{position:absolute;inset:0}
+  #txt{position:absolute;left:78px;right:78px}
+  #q{font:normal 150px/.9 "Bebas Neue",Impact,sans-serif;letter-spacing:.005em;color:#f7f7f8;text-shadow:0 6px 40px rgba(0,0,0,.7)}
+  #q.mid{font-size:128px}
+  #q.small{font-size:110px}
+  #q.xsmall{font-size:96px}
+  #src{margin-top:22px;font:600 26px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#f7f7f8;opacity:.86;text-shadow:0 2px 12px #000}
+  /* bottom: white with the turn in red, dark rising from below */
+  .bottom #txt{bottom:330px}
+  .bottom #shade{background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78) 56%,rgba(0,0,0,.92) 80%)}
+  .bottom #q b{color:#ff2b33;font-weight:normal}
+  /* top: yellow words over a dark sky */
+  .top #txt{top:330px}
+  .top #shade{background:linear-gradient(0deg,rgba(0,0,0,0) 35%,rgba(0,0,0,.78) 60%,rgba(0,0,0,.92) 85%)}
+  .top #q{color:#f4c20d}
+  .top #q b{color:#f7f7f8;font-weight:normal}
+  /* block: white type on a solid red slab, picture left whole */
+  .block #txt{bottom:360px}
+  .block #shade{background:linear-gradient(180deg,rgba(0,0,0,0) 60%,rgba(0,0,0,.5) 100%)}
+  .block #q{display:inline;background:#d0060f;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 18px 0;line-height:1.08;text-shadow:none}
+  .block #q b{color:#050505;font-weight:normal}
+  .block #src{margin-top:28px}
+</style>
+</head>
+<body>
+<img id="bg" alt="">
+<div id="shade"></div>
+<div id="txt"><div id="q"></div><div id="src"></div></div>
+<script>
+// window.COVER: { image, text, accentWords, style: "bottom"|"top"|"block", source }
+const C = window.COVER;
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+document.body.className = C.style;
+document.getElementById("bg").src = C.image;
+const w = C.text.split(/\s+/), k = Math.max(1, w.length - (C.accentWords || 2));
+const q = document.getElementById("q");
+q.innerHTML = esc(w.slice(0, k).join(" ")) + " <b>" + esc(w.slice(k).join(" ")) + "</b>";
+if (C.text.length > 30) q.classList.add("mid");
+if (C.text.length > 42) q.classList.add("small");
+if (C.text.length > 50) q.classList.add("xsmall");
+document.getElementById("src").textContent = C.source;
+window.READY = new Promise((r) => { const i = document.getElementById("bg"); if (i.complete) r(true); else i.onload = () => r(true); });
+</script>
+</body>
+</html>

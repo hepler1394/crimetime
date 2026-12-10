@@ -1,0 +1,96 @@
+// Each reel's cover, from its own material. Cory, 2026-12-09, of the Instagram grid of black
+// title cards with the same caution-tape band: "see all thse posts on insta look the same and
+// broing". So no shared band and no title card: the most striking frame of this reel (the
+// footage, the highlighted line of the document, or the place from the air) with the hook in
+// type that reads at thumbnail size. Kind and colour change from one episode to the next: the
+// grid puts the newest top-left, so the cover beside this one is the previous episode's and the
+// one below it is three back.
+import { readFile, readdir } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { PW } from "./places.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const STYLES = ["bottom", "top", "block"];
+// What each style looks like, for the variety rule: its dominant colour.
+export const STYLE_COLOUR = { bottom: "red", top: "yellow", block: "redblock" };
+
+// The covers of the episodes published before this one, newest first: [{ slug, kind, style }].
+// An episode without a real-material reel had the old black title card.
+export async function previousCovers(automationDir, slug, n = 3) {
+  const eps = (JSON.parse(await readFile(join(automationDir, "studio-episodes.json"), "utf8")).episodes || [])
+    .filter((e) => e.date).sort((a, b) => b.date.localeCompare(a.date));
+  const drafts = join(automationDir, "studio", "drafts");
+  const bySlug = new Map();
+  for (const d of await readdir(drafts)) {
+    try { const ep = JSON.parse(await readFile(join(drafts, d, "episode.json"), "utf8")); if (ep.slug) bySlug.set(ep.slug, ep); } catch { /* not a draft */ }
+  }
+  const i = eps.findIndex((e) => e.slug === slug);
+  const before = i >= 0 ? eps.slice(i + 1) : eps;
+  return before.slice(0, n).map((e) => {
+    const c = bySlug.get(e.slug)?.reelReal?.coverInfo;
+    return c ? { slug: e.slug, kind: c.kind, style: c.style } : { slug: e.slug, kind: "titlecard", style: "titlecard" };
+  });
+}
+
+// The kind and style least like the neighbours: the previous cover (beside it) weighs most, the
+// one three back (below it in the grid) next, the one two back least.
+export function chooseCover(available, prev) {
+  const w = [3, 1, 2];
+  let best = null;
+  for (const kind of available) for (const style of STYLES) {
+    let pen = 0;
+    prev.forEach((p, k) => { if (p.kind === kind) pen += w[k] || 1; if (p.style === style) pen += w[k] || 1; });
+    pen += available.indexOf(kind) * 0.1 + STYLES.indexOf(style) * 0.05;
+    if (!best || pen < best.pen) best = { kind, style, pen };
+  }
+  return best;
+}
+
+// A short line for the thumbnail, from the hook's own words: its last clause if that is short,
+// else its first seven words.
+export function coverText(hook) {
+  const balanced = (x) => ((x.match(/["“”]/g) || []).length % 2 ? x.replace(/["“”]/g, "") : x);
+  const len = (x) => x.replace(/["“”]/g, "").length;
+  let t = String(hook).replace(/\s+/g, " ").trim();
+  if (len(t) <= 56 && /^["“].*["”]$/.test(t)) return t;
+  if (t.length <= 44) return balanced(t);
+  // "Detectives believe all four murders happened ..." -> "All four murders happened ...": the
+  // attribution is in the reel; the cover needs the claim, still in the hook's own words.
+  const bare = t.replace(/^(detectives|police|investigators|prosecutors|authorities|officers|the fbi|the state)\s+(believe|believed|say|said|think|thought|allege|alleged|found)\s+(that\s+)?/i, "");
+  if (bare !== t) t = bare.charAt(0).toUpperCase() + bare.slice(1);
+  if (t.length <= 56) return balanced(t);
+  const parts = t.split(/(?<=[,;:—])\s+/);
+  for (let i = parts.length - 1; i > 0; i--) { const tail = parts.slice(i).join(" "); if (len(tail) <= 56 && tail.split(" ").length >= 3) return balanced(tail.charAt(0).toUpperCase() + tail.slice(1)); }
+  const out = [];
+  for (const w of t.split(" ")) { if ((out.join(" ") + " " + w).length > 52) break; out.push(w); }
+  return balanced(out.join(" ").replace(/[,;:]$/, "") + "...");
+}
+
+// frames: { footage?: {file, at}, document?: {file, at}, aerial?: {file, at} } taken from the
+// reel's own picture track. Writes cover.jpg (1080x1920) and cover-grid.jpg (1080x1350).
+export async function makeCover({ reelDir, work, frames, hook, sources, prev, say = console.log }) {
+  const available = ["footage", "document", "aerial"].filter((k) => frames[k]);
+  if (!available.length) throw new Error("no frame to make a cover from");
+  const pick = chooseCover(available, prev);
+  const fr = frames[pick.kind];
+  const still = join(work, `cover-src-${pick.kind}.png`);
+  const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-ss", fr.at.toFixed(2), "-i", fr.file, "-frames:v", "1", still], { encoding: "utf8", windowsHide: true });
+  if (r.status !== 0) throw new Error(`cover frame: ${r.stderr}`);
+  const data = { image: pathToFileURL(still).href, text: coverText(hook), style: pick.style, source: sources[pick.kind] || "", accentWords: 2 };
+  const { chromium } = await import(pathToFileURL(PW).href);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
+    await page.addInitScript((d) => { window.COVER = d; }, data);
+    await page.goto(pathToFileURL(join(here, "cover.html")).href, { waitUntil: "load" });
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.READY);
+    await page.screenshot({ path: join(reelDir, "cover.jpg"), type: "jpeg", quality: 92 });
+    await page.screenshot({ path: join(reelDir, "cover-grid.jpg"), type: "jpeg", quality: 92, clip: { x: 0, y: 285, width: 1080, height: 1350 } });
+  } finally { await browser.close(); }
+  say(`  cover: ${pick.kind}, ${pick.style} (previous: ${prev.map((p) => `${p.kind}/${p.style}`).join(", ") || "none"})`);
+  return { kind: pick.kind, style: pick.style, colour: STYLE_COLOUR[pick.style], text: data.text };
+}
+
