@@ -38,8 +38,10 @@ async function get(url, { timeout = 30000, max = 5e6 } = {}) {
 
 // The archived copy of an official page gone offline: a snapshot named in material-add.json
 // ("archived"), else the availability API, else the CDX index (the availability API often answers
-// empty for pages it holds; Delphi's court page, 2026-12-09).
+// empty for pages it holds; Delphi's court page, 2026-12-09). Returns { missing, offline } when there is
+// no copy, so a hold can say the Archive was down rather than claim it holds nothing.
 async function wayback(url, hint = null) {
+  let answered = false;
   const fetchSnap = async (snapUrl, timestamp) => {
     const raw = snapUrl.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/");
     const g = await get(raw);
@@ -48,14 +50,16 @@ async function wayback(url, hint = null) {
   try {
     if (hint && /^https:\/\/web\.archive\.org\/web\/\d+/.test(hint)) { const r = await fetchSnap(hint, /\/web\/(\d+)/.exec(hint)[1]); if (r) return r; }
     const j = await (await fetch(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(20000) })).json();
+    answered = true;
     const snap = j?.archived_snapshots?.closest;
     if (snap?.available) { const r = await fetchSnap(snap.url, snap.timestamp); if (r) return r; }
   } catch { /* try the index */ }
   try {
     const rows = await (await fetch(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&filter=statuscode:200&fl=timestamp,original&limit=-3`, { signal: AbortSignal.timeout(30000) })).json();
+    answered = true;
     for (const [ts, orig] of rows.slice(1).reverse()) { const r = await fetchSnap(`https://web.archive.org/web/${ts}/${orig}`, ts); if (r) return r; }
   } catch { /* none */ }
-  return null;
+  return { missing: true, offline: !answered };
 }
 
 const unwayback = (u) => u.replace(/^https?:\/\/web\.archive\.org\/web\/\d+(id_|if_|im_)?\//, "");
@@ -191,8 +195,9 @@ export async function discover({ draftDir, research, extra = [], library = null,
       continue;
     }
     let archived = null;
-    if (!pg.ok || !pg.text) { archived = await wayback(s.url, s.archived); if (archived) pg = archived; }
-    if (!pg.ok || !pg.text) { notUsed.push({ what: s.url, why: `page did not load (${pg.status}) and has no archived copy` }); continue; }
+    let archiveDown = false;
+    if (!pg.ok || !pg.text) { const w = await wayback(s.url, s.archived); if (w && !w.missing) { archived = w; pg = w; } else archiveDown = !!w?.offline; }
+    if (!pg.ok || !pg.text) { notUsed.push({ what: s.url, why: `page did not load (${pg.status}) and ${archiveDown ? "the Internet Archive did not answer; run it again later" : "has no archived copy"}` }); continue; }
     const restriction = republicationRestriction(pg.text);
     const pageRec = { url: s.url, title: title(pg.text), office: off.office, archived: archived ? archived.snapshot : null, restriction };
     pages.push(pageRec);
