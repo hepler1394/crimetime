@@ -152,7 +152,7 @@ async function waitForIdle(maxHours = 14) {
       if (pid && pid !== process.pid) { process.kill(pid, 0); return `render.lock held by pid ${pid}`; }
     } catch { /* no lock, or the process that wrote it is gone */ }
     const ps = "Get-CimInstance Win32_Process | Where-Object { $_.Name -notmatch 'powershell|pwsh' -and $_.ProcessId -ne " + process.pid +
-      " -and $_.CommandLine -match 'tts_clone[.]py|episode-(voice|audit|repair)[.]mjs|episode-weekly[.]mjs.+--draft' } | ForEach-Object { $_.CommandLine }";
+      " -and $_.CommandLine -match 'tts_clone[.]py|episode-(voice|audit|repair|reel-real)[.]mjs|reel-audit[.]mjs|episode-weekly[.]mjs.+--draft' } | ForEach-Object { $_.CommandLine }";
     const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { encoding: "utf8", windowsHide: true });
     const first = (r.stdout || "").trim().split(/\r?\n/).filter(Boolean)[0];
     return first ? first.replace(/\s+/g, " ").slice(-90) : "";
@@ -322,6 +322,14 @@ try {
   }
   step("episode-art.mjs", [draft.id]);
   step("episode-social.mjs", [draft.id]);
+  // The weekly reel (2026-12-09, Cory: "Yes, every episode"): the episode's own released footage,
+  // court documents and places, narration cut from the audio just audited, audited itself, or
+  // HELD with the reason in fact-check.md. Never a slideshow of photos in its place. It does not
+  // stop the episode: a held reel is a line in the message below, not a held episode.
+  const reelReal = audio.clean ? step("episode-reel-real.mjs", [draft.id, "--no-wait", "--force"], { optional: true }) : null;
+  const reelLine = !audio.clean ? "" : !reelReal ? "\nReel: the real-material reel step failed; see weekly-run.log."
+    : reelReal.held ? `\nReel HELD: ${reelReal.reason}`
+    : `\nReel: ${reelReal.clean ? "built and audited clean" : "built, but its audit found something (reel-real/reel-audit.md)"}, ${Math.round(reelReal.seconds)} s, cover from its own material. Not posted.`;
 
   let pub = null;
   // A rewrite of an episode that is already out goes back through this line with --draft. It
@@ -344,8 +352,8 @@ try {
       : `CrimeTimeSnacks: "${ep.title}" (${ep.duration}) is built and NOT published. ${check.ticked} of ${check.total} claims check out against the notes; ${check.held} need you.\n` +
         held.slice(0, 3).map((h) => `- ${h.reason}: ${h.claim.slice(0, 110)}`).join("\n") +
         `\nThe full list is in automation/studio/drafts/${draft.id}/fact-check.md. Clear them in the studio and press Publish, or tell Claude to. Took ${mins} min.`;
-  console.log(`\n${msg}`);
-  await notify(msg);
+  console.log(`\n${msg}${reelLine}`);
+  await notify(msg + reelLine);
   // Built and held is not a success. This used to exit 0, so Task Scheduler showed Last Result 0
   // and cron.log said EPISODE OK for seven Mondays in which nothing was published.
   if (publish && !pub) process.exit(3);

@@ -111,6 +111,9 @@ try {
 
   // 3. The reel and trailer are cut from the audio, so they have to be rebuilt after a render.
   step("episode-social.mjs", [id]);
+  // The real-material reel is cut from the audio too. A held or failed reel never holds the episode.
+  try { const rr = step("episode-reel-real.mjs", [id, "--no-wait", "--force"]); log(rr.message); }
+  catch (e) { log(`reel-real: ${e.message}`); }
 
   // 4. Out the door.
   if (!doPublish) {

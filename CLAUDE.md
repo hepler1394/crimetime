@@ -144,5 +144,12 @@ repo, push to main deploys) plus the automation that runs the show. Read
   the take it replaces, or a loud paragraph keeps its seam through every repair.
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
+- The weekly reel is real material or nothing (2026-12-09, Cory: "Yes, every episode"). `episode-reel-real.mjs`
+  builds it from the episode's own released footage, court documents and places (an allowlist of
+  government and court hosts in `reel-real/allowlist.mjs`, never a news broadcast or a page that
+  restricts reuse), narration cut from the audited voice, a cover from its own material that
+  differs from its grid neighbours. Nothing posts it until `reel-audit.mjs` has passed it since it
+  was built (`reel-real/gate.mjs`); without enough material it is held, never replaced by photos
+  or anything generated. See STUDIO.md, "The weekly reel".
 - Test with `npm test` (build + link check) before pushing. After changing a pipeline script, also
   `npm run test:undef`: a helper scoped inside one function crashed the Petito run at its publish step.

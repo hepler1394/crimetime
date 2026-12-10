@@ -11,8 +11,10 @@
 //   node automation/instagram-publish.mjs <draft-id> [--dry] [--video-url <url>] [--json]
 //   node automation/instagram-publish.mjs --check          (config and token only)
 //
-// It reads the draft's trailer.mp4 and caption.txt, so what goes out is exactly
-// what the studio rendered and what preflight checked.
+// It reads the draft's real-material reel (reel-real/reel-upload.mp4 and reel-real/caption.txt)
+// and refuses one the reel audit has not passed since it was built (reel-real/gate.mjs). An
+// episode from before that reel existed falls back to its trailer.mp4 and caption.txt; one whose
+// reel is held posts nothing.
 //
 // SETUP - three things only Cory can do, once. See automation/INSTAGRAM-API.md.
 //   1. @crimetimesnacks switched to a Business or Creator account, linked to a
@@ -38,6 +40,7 @@ import { readFile, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { reelReady } from "./reel-real/gate.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DRAFTS = join(__dirname, "studio", "drafts");
@@ -87,8 +90,11 @@ async function publish() {
   const id = args.find((a, i) => !a.startsWith("--") && !(args[i - 1] || "").startsWith("--"));
   if (!id) die("args", "usage: instagram-publish.mjs <draft-id> [--dry]");
   const dir = join(DRAFTS, id);
-  const video = join(dir, "trailer.mp4");
-  const capFile = join(dir, "caption.txt");
+  const ep = JSON.parse(await readFile(join(dir, "episode.json"), "utf8"));
+  const gate = reelReady(dir, ep);
+  if (!gate.ok && !gate.legacy) die("reel", `Not posting ${id}: ${gate.reason}`);
+  const video = gate.ok ? gate.upload : join(dir, "trailer.mp4");
+  const capFile = gate.ok ? join(dir, "reel-real", "caption.txt") : join(dir, "caption.txt");
   if (!existsSync(video)) die("draft", `No trailer.mp4 in ${id}. Cut the trailer first.`);
   const caption = existsSync(capFile) ? (await readFile(capFile, "utf8")).trim() : "";
   if (!caption) die("caption", "No caption.txt. Nothing goes out without one.");

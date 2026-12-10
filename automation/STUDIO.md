@@ -131,6 +131,8 @@ pages say the wording may contain minor errors.
 | theme | `episode-music.mjs` | Intro (9 s) and outro (6 s) beds. Your `studio/music/intro.mp3` and `outro.mp3` if present, else an original synthesized theme. |
 | 3 Art | `episode-art.mjs` | `cover.jpg`, `card.jpg`, `reel.jpg` from `studio/templates/art.html` via Playwright (borrowed from ig-studio). |
 | 4 Instagram | `episode-social.mjs` | `reel.mp4` audiogram (-14 LUFS) and `caption.txt`. |
+| 4 Reel | `episode-reel-real.mjs` | The weekly reel, made of the episode's own real material: `reel-real/reel.mp4`, `reel-upload.mp4`, `cover.jpg`, `cover-grid.jpg`, `caption.txt`, `sources.json`, stills; audited, or held. See "The weekly reel". |
+| reel audit | `reel-audit.mjs` | `reel-real/reel-audit.md` and `episode.json` `reelReal.audit`. Levels, words, second listen, joins, cut edges. Nothing posts a reel it has not passed since it was built. |
 | audit | `episode-audit.mjs` | `audio-audit.md`, `digest.mp3` + `digest.md`. Levels, a word-level diff of the dry voice against the script, a second listen to anything flagged, and delivery notes. Holds the publish. |
 | digest | `episode-digest.mjs` | `digest.mp3`: 60-90 seconds of the places the gate is least sure about, worst first, crossfaded. |
 | 5 Publish | `episode-publish.mjs` | MP3 to `/audio`, art to `/images/episodes`, transcript to `automation/transcripts`, entry in `studio-episodes.json`, `build-all`, link check, commit, `--push`. |
@@ -711,6 +713,76 @@ update gate (below); nothing the gate held goes out.
 - Step two is following FBI Most Wanted subjects; step three is discussion
   threads under each case.
 
+## The weekly reel (real material)
+
+Since 2026-12-09 every new episode's reel is made of the record itself, not of photos or
+title cards. Cory, of the Delphi test (the Indiana State Police's released video and audio, the
+bridge from public aerial imagery, the unsealed affidavit with the narrated lines highlighted):
+"i LOVE IT ... thats exactly wehat im talking about", and "Yes, every episode". Of the old grid
+of black title cards with the caution-tape band: "see all thse posts on insta look the same and
+broing". `episode-weekly.mjs` and `episode-finish.mjs` run it after the Instagram step;
+`node automation/episode-reel-real.mjs <draft-id>` runs it by hand (`--episode <id>` is the same
+for an episode already out), `--plan` stops before rendering and prints the lines, and
+`--backfill [--list]` does every published episode that does not have one yet, oldest first.
+
+1. **Material** (`reel-real/material.mjs`). Every URL in `research.md` (plus any in
+   `reel-real/material-add.json`, `{"add":[{"url":"...","via":"..."}]}`) is held to an allowlist
+   in code (`reel-real/allowlist.mjs`): government, police, prosecutor and court hosts only. A
+   news network's site or broadcast, YouTube and other platforms, Wikipedia and the like are
+   refused, and a file on Google Drive, Box or SharePoint counts only when an official page links
+   to it. A page whose text restricts reuse ("not intended for republication or broadcast without
+   the express consent of ...", the ISP YouTube channel) is refused with that sentence recorded.
+   Pages are read for their links to footage, audio and PDFs (court sites that list filings as
+   JSON included; a page gone offline is read from the Wayback Machine); charging papers and
+   sworn statements are taken before motions and notices, at most six documents. Everything is
+   downloaded into `reel-real/src/` with a SHA-256 and written to `reel-real/sources.json`, with
+   what was refused and why. The case's footage library (`studio/footage/<case>`) is used only at
+   the agency and court tiers.
+2. **Places** (`reel-real/places.mjs`). The towns and landmarks the script names, geocoded with
+   Nominatim, flown over in MapLibre on USGS / USDA NAIP imagery (public domain) with the place's
+   OpenStreetMap outline. A residence is never shown closer than the street or labelled with a
+   number.
+3. **Lines** (`reel-real/select.mjs`). A sentence is a candidate only when the material shows
+   what it says: the document line with the same names and numbers (found by its words on the
+   page, which is what gets highlighted), footage it describes, a released recording it quotes,
+   or a place it names. The model picks the hook (a full sentence, the strangest open question)
+   and the order, and is shown the document text under each sentence; every pick is checked:
+   whole sentences of the script, real material under each, 85 to 150 words, and if the episode
+   says where the accused stands, that line is in: the status from the closing fifth of the script,
+   never an earlier one ("denied bond" is not where Kohberger stands after his plea). A hook has to
+   stand alone: six words or more, not starting with a word that points back ("That happened...").
+   Before anything is chosen, every usable sentence is found in `voice.wav`; one the clone ran into
+   its neighbour with no pause to cut in is set aside, and if that leaves no status line the reel is
+   held. Short of 36 seconds, the strongest remaining
+   supported sentences are added in the episode's order. Without a model a plain score does it.
+4. **Cut** (`reel-real/locate.mjs`, `build.mjs`). Each line is found in `voice.wav` by the
+   audit's word timings and cut in the pauses on the voice's own levels, consecutive sentences as
+   one cut, joined with crossfades of up to 0.10 s that fit inside the air each cut has, so a fade
+   never lands on a syllable. A shot every two to three seconds; footage is cut only
+   from its clean frames, stabilized, slowed by motion interpolation (never frame blending) and
+   oversampled before a push (`reel-real/footage.mjs`, the Delphi lesson). Captions are the
+   script's words; every shot carries its credit; personal identifiers on a page (date of birth,
+   Social Security number) are covered; the end card says "Full episode: CrimeTimeSnacks.com".
+5. **Cover** (`reel-real/cover.mjs`). From the reel's own material: the sharpest footage, the
+   highlighted document line, or the aerial, with the hook's words large. Kind and colour are
+   chosen against the three covers before it on the grid (the one beside it counts most), so no
+   two neighbours match. `cover.jpg` is 1080x1920, `cover-grid.jpg` the 1080x1350 middle. The
+   reel's first frame is its strongest shot under the hook, so a default cover works too.
+6. **Audit** (`reel-audit.mjs`, `reel-real/audit.mjs`): -14 LUFS, true peak under -1, 30 to 60 s,
+   the narration transcribed and diffed against the script with a second listen, every join in a
+   pause, no level step over 3 dB, no cut edge on sound. `reel-real/gate.mjs` is the rule every
+   consumer uses: `instagram-publish.mjs` and the studio's Post button send
+   `reel-real/reel-upload.mp4` only when it was audited clean after it was built.
+   A finding inside one narration line (a word heard wrong twice, a join on sound) puts that
+   line's sentences in `reel-real/exclude.json` with the finding, and the reel is made once more
+   without them; a second unclean audit leaves it unposted with the findings in `reel-audit.md`.
+
+**Held, never replaced.** With no official document line and no official footage the script
+speaks to, or too little to fill 30 seconds, the reel is HELD: `reelReal.status = "held"`, the
+reason in a section of `fact-check.md`, and a line in the weekly Telegram message. Nothing goes
+out in its place: not the audiogram, not the trailer, not photos, nothing generated. An episode
+from before 2026-12-09 with no `reelReal` record still posts its trailer.
+
 ## The trailer reel
 
 `episode-trailer.mjs` (run by the Instagram step, or on its own) cuts the post
@@ -737,8 +809,8 @@ Cory actually wants: the shape of his JonBenet trailer.
 
 Rendered by recording `studio/templates/trailer.html` in Playwright at 1080x1920,
 then muxed with the audio timeline in ffmpeg at -14 LUFS. About 20 to 30 seconds.
-`trailer.mp4` is what Post sends to Instagram; `reel.mp4` (the audiogram) stays
-as the fallback.
+`trailer.mp4` was what Post sent to Instagram until 2026-12-09; the weekly reel above replaced
+it for every episode that has one.
 
 **Each line is found in the audio before it is cut.** The script-timed transcript
 is exact in its words and approximate in its times, and cutting on those times

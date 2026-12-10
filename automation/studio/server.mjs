@@ -18,6 +18,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join, extname, normalize, basename } from "node:path";
 import { loadEnv } from "../community/env.mjs";
+import { reelReady } from "../reel-real/gate.mjs";
 import { THEMES, normalizeTheme } from "../episode-format.mjs";
 import { calibrate, modelFrom, predictWith } from "../episode-length.mjs";
 import { sb } from "../community/lib.js";
@@ -627,7 +628,7 @@ const server = createServer(async (req, res) => {
         if(name){if(!/^script-[0-9]+-[a-z0-9]+\.json$/.test(name))return json(res,400,{error:'Invalid revision.'});const revision=await readJson(join(dir,'revisions',name),null);return json(res,revision?200:404,revision||{error:'Revision not found.'});}
         return json(res,200,(await readdir(join(dir,'revisions')).catch(()=>[])).filter(n=>/^script-[0-9]+-[a-z0-9]+\.json$/.test(n)).sort().reverse());
       }
-      if (req.method === "GET" && !sub) { const ep = await readJson(epPath, null); return ep ? json(res, 200, { ...ep, dir, fileList: await listFiles(dir), inProgress: await voiceState(join(dir, "tts"), id), voiceStopped: await voiceStopped(join(dir, "tts")) }) : json(res, 404, { error: "no such draft" }); }
+      if (req.method === "GET" && !sub) { const ep = await readJson(epPath, null); return ep ? json(res, 200, { ...ep, dir, reelRealReady: reelReady(dir, ep), fileList: await listFiles(dir), inProgress: await voiceState(join(dir, "tts"), id), voiceStopped: await voiceStopped(join(dir, "tts")) }) : json(res, 404, { error: "no such draft" }); }
       if (req.method === "GET" && sub === "files") return json(res, 200, await listFiles(dir));
       if (req.method === "PUT" && !sub) {
         if(editingDrafts.has(id))return json(res,409,{error:'This episode is already being saved. Retry in a moment.'});
