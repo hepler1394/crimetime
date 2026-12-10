@@ -1,11 +1,57 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1287,
+    "totalOnFile": 1288,
     "baked": 150,
-    "updated": "2026-12-09T11:40:23.952Z"
+    "updated": "2026-12-10T23:02:49.687Z"
   },
   "items": [
+    {
+      "uid": "677908658a25476ab841613784ad291f",
+      "title": "AMIT PATEL",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/amit-patel/@@images/image/large",
+      "office": "Atlanta",
+      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the two unknown suspects responsible for the homicide of Amit Patel.",
+      "url": "https://www.fbi.gov/wanted/seeking-info/amit-patel",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information"
+      ],
+      "publication": "2025-01-14T14:13:00"
+    },
+    {
+      "uid": "714f55301390415ab1e90f821f668f8c",
+      "title": "JECRI RAFAEL ZERPA BELMONTE",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte/@@images/image/large",
+      "office": "Denver",
+      "reward": "Reward up to $20,000 for information leading to the arrest of Jecri Rafael Zerpa Belmonte.",
+      "url": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
+      "subjects": [
+        "Violent Crime - Murders",
+        "Case of the Week"
+      ],
+      "publication": "2026-09-22T10:20:00"
+    },
+    {
+      "uid": "bf588314-24f6-42e5-996e-4f9a33faf076",
+      "title": "TAMMIE JANE BRILEY - BATTLE CREEK, MICHIGAN",
+      "kind": "missing",
+      "image": "https://www.fbi.gov/wanted/vicap/missing-persons/tammie-jane-briley/@@images/image/large",
+      "office": "FBI",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/vicap/missing-persons/tammie-jane-briley",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "ViCAP Missing Persons"
+      ],
+      "publication": "2014-06-12T07:00:00"
+    },
     {
       "uid": "fd3ab5c138124a9489026a8b4e8c0383",
       "title": "JANET CALLIES – GRAND ISLAND, NEBRASKA",
@@ -110,22 +156,6 @@
         "Seeking Information"
       ],
       "publication": "2026-11-16T10:56:00"
-    },
-    {
-      "uid": "677908658a25476ab841613784ad291f",
-      "title": "AMIT PATEL",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/amit-patel/@@images/image/large",
-      "office": "Atlanta",
-      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the two unknown suspects responsible for the homicide of Amit Patel.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/amit-patel",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information",
-        "Case of the Week"
-      ],
-      "publication": "2025-01-14T14:13:00"
     },
     {
       "uid": "9df57290586540c0b70a411c754a4fda",
@@ -2258,37 +2288,6 @@
         "Criminal Enterprise Investigations"
       ],
       "publication": "2024-12-09T14:39:00"
-    },
-    {
-      "uid": "526a99e838eb48b581bde31de9130dbd",
-      "title": "KHADIJAH ROSE BRITTON",
-      "kind": "missing",
-      "image": "https://www.fbi.gov/wanted/kidnap/khadijah-rose-britton/@@images/image/large",
-      "office": "San Francisco",
-      "reward": "Reward up to $25,000 for information leading to the arrest and conviction of the subject(s) related to the disappearance of Khadijah Rose Britton.",
-      "url": "https://www.fbi.gov/wanted/kidnap/khadijah-rose-britton",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Kidnappings and Missing Persons",
-        "Indian Country"
-      ],
-      "publication": "2021-02-02T07:09:00"
-    },
-    {
-      "uid": "1faa04855c12465f88961677a65a7dec",
-      "title": "GAS STATION SHOOTING - CHICAGO, ILLINOIS",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/gas-station-shooting---chicago-illinois/@@images/image/large",
-      "office": "Chicago",
-      "reward": "Reward up to $10,000 for information leading to the identification of the unknown suspects.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/gas-station-shooting---chicago-illinois",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
-      "subjects": [
-        "Seeking Information"
-      ],
-      "publication": "2026-07-31T10:05:00"
     }
   ]
 }
