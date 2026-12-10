@@ -160,7 +160,8 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
     const byN = new Map(cands.map((c) => [c.n, c]));
     const cuts = new Map();
     const cutOf = async (c) => { if (!cuts.has(c.n)) { try { cuts.set(c.n, (await locate(dir, [{ id: `s${c.n}`, text: c.text }]))[0]); } catch (e) { cuts.set(c.n, { error: e.message }); } } return cuts.get(c.n); };
-    const sameParagraph = (a, b) => a && b && a.p === b.p;
+    // Adjacent in the script is adjacent in voice.wav, across a paragraph break too.
+    const sameParagraph = (a, b) => !!(a && b && b.n === a.n + 1);
     for (const c of cands.filter((x) => x.material || x.status || x.question)) {
       const L = await cutOf(c);
       if (L.error) { c.cut = L.error; aside.push(c.n); continue; }
@@ -207,7 +208,7 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       const groups = [];
       for (const n of lines) {
         const c = by.get(n), g = groups[groups.length - 1];
-        if (g && g.last.p === c.p && g.last.s + 1 === c.s && g.last.n + 1 === c.n) { g.text += " " + c.text; g.last = c; g.cands.push(c); }
+        if (g && g.last.n + 1 === c.n) { g.text += " " + c.text; g.last = c; g.cands.push(c); }
         else groups.push({ text: c.text, last: c, cands: [c] });
       }
       const located = await locate(dir, groups.map((g, k) => ({ id: `line${k + 1}`, text: g.text })));

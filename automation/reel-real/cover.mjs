@@ -56,6 +56,8 @@ export function coverText(hook) {
   let t = String(hook).replace(/\s+/g, " ").trim();
   if (len(t) <= 56 && /^["“].*["”]$/.test(t)) return t;
   if (t.length <= 44) return balanced(t);
+  // A whole sentence reads better small than a fragment reads large: up to 90 characters stays whole.
+  if (t.length <= 90 && /[.?!]["”']?$/.test(t) && !/^(detectives|police|investigators|prosecutors|authorities)\b/i.test(t)) return balanced(t);
   // "Detectives believe all four murders happened ..." -> "All four murders happened ...": the
   // attribution is in the reel; the cover needs the claim, still in the hook's own words.
   const bare = t.replace(/^(detectives|police|investigators|prosecutors|authorities|officers|the fbi|the state)\s+(believe|believed|say|said|think|thought|allege|alleged|found)\s+(that\s+)?/i, "");

@@ -15,6 +15,7 @@
   #q.mid{font-size:128px}
   #q.small{font-size:110px}
   #q.xsmall{font-size:96px}
+  #q.xxsmall{font-size:84px}
   #src{margin-top:22px;font:600 26px/1.3 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#f7f7f8;opacity:.86;text-shadow:0 2px 12px #000}
   /* bottom: white with the turn in red, dark rising from below */
   .bottom #txt{bottom:330px}
@@ -49,6 +50,7 @@ q.innerHTML = esc(w.slice(0, k).join(" ")) + " <b>" + esc(w.slice(k).join(" ")) 
 if (C.text.length > 30) q.classList.add("mid");
 if (C.text.length > 42) q.classList.add("small");
 if (C.text.length > 50) q.classList.add("xsmall");
+if (C.text.length > 64) q.classList.add("xxsmall");
 document.getElementById("src").textContent = C.source;
 window.READY = new Promise((r) => { const i = document.getElementById("bg"); if (i.complete) r(true); else i.onload = () => r(true); });
 </script>

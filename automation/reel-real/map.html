@@ -49,7 +49,8 @@ map.once("style.load", () => {
   window.MAPREADY = true;
 });
 window.showOnly = (id) => {
-  for (const [k, m] of Object.entries(markers)) m.getElement().style.opacity = k === id ? 1 : 0;
+  // visibility, not opacity: MapLibre resets a marker's opacity on every render (occlusion).
+  for (const [k, m] of Object.entries(markers)) m.getElement().style.visibility = k === id ? "visible" : "hidden";
   for (const l of ["area", "glow", "line"]) map.setFilter(l, l === "area" ? ["all", ["==", ["geometry-type"], "Polygon"], ["==", ["get", "id"], id]] : ["==", ["get", "id"], id]);
 };
 window.setCam = (c) => new Promise((res) => {

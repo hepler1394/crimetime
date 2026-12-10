@@ -10,7 +10,7 @@ import { officialSource, republicationRestriction, kindOf } from "./reel-real/al
 import { candidates, checkSelection, sentences, matchOnPage, indexPage } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText } from "./reel-real/cover.mjs";
-import { filingRank, linksIn } from "./reel-real/material.mjs";
+import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 
 /* ------------------------------------------------------------ allowlist */
@@ -50,6 +50,11 @@ test("filings listed as JSON inside a court page are found", () => {
   const l = linksIn(html, "https://coi.isc.idaho.gov/docs/Cases/CR29.html");
   assert.equal(l.length, 1);
   assert.equal(l[0].text, "Criminal Complaint");
+});
+
+test("a document credit from a file name drops the upload hash and reads the date", () => {
+  assert.equal(tidyTitle("12-19-22-Moscow-Homicide-Update-23ba7f.pdf"), "Moscow Homicide Update, December 19, 2022");
+  assert.equal(tidyTitle("Criminal Complaint.pdf"), "Criminal Complaint");
 });
 
 /* ------------------------------------------------------------ material matching and the hold rule */
@@ -150,5 +155,5 @@ test("cover text is the hook's own words, short enough for a thumbnail", () => {
   assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "All four murders happened between 4:00 and 4:25 a.m.");
   assert.equal(coverText("So why did it take five years?"), "So why did it take five years?");
   const t = coverText("He told police he was on the trail that afternoon, so why did it take five years?");
-  assert.ok(t.length <= 56 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
+  assert.ok(t.length <= 90 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
 });

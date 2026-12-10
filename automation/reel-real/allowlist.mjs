@@ -33,6 +33,16 @@ export const OFFICIAL_HOSTS = {
   "vault.fbi.gov": "FBI Records: The Vault",
   "archives.gov": "U.S. National Archives",
   "catalog.archives.gov": "U.S. National Archives catalog",
+  // Prosecutors and counties that publish on .org or .com rather than .gov.
+  "nassauda.org": "Nassau County District Attorney (New York)",
+  "suffolkcountyda.org": "Suffolk County District Attorney (New York)",
+  "manhattanda.org": "Manhattan District Attorney",
+  "queensda.org": "Queens County District Attorney",
+  "brooklynda.org": "Kings County District Attorney",
+  "sacda.org": "Sacramento County District Attorney",
+  "sdcda.org": "San Diego County District Attorney",
+  "weldgov.com": "Weld County, Colorado",
+  "miamisao.com": "Miami-Dade State Attorney's Office",
 };
 
 // File hosts an official page may link its releases to. Never accepted on their own.
