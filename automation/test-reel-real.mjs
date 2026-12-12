@@ -300,3 +300,9 @@ test("the cover takes a whole line from the reel before one cut with an ellipsis
   assert.equal(r.text, "Shanann Watts was fifteen weeks pregnant.");
   assert.ok(coverLine({ hook, frame: {}, printed: "", lines: [] }).text.endsWith("..."));
 });
+
+test("a cover from a joined line is its closing whole sentences, never a clause cut at a date", () => {
+  const t = coverText("Here is the detail I cannot get past. She was arrested on August 10, 2022. Her sentencing was August 10, 2026.");
+  assert.equal(t, "She was arrested on August 10, 2022. Her sentencing was August 10, 2026.");
+  assert.equal(shortHook("Here is the detail I cannot get past, which is a long way of saying it. She was arrested on August 10, 2022. Her sentencing was August 10, 2026, four years later."), "Her sentencing was August 10, 2026, four years later.");
+});

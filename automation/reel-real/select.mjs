@@ -262,8 +262,9 @@ const LEANS = /^(and|but|or|nor|so|then|which|who|whom|whose|that|because|while|
 
 // ...and only one that opens on its subject: an article, a number, a pronoun or the police. "moved over into
 // the passenger's seat so he could drive, ..." (Petito, 2026-12-11) is the second half of a sentence.
-const SUBJECT = /^(a|an|the|he|she|they|we|i|you|his|her|their|its|my|our|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|police|officers|detectives|investigators|prosecutors|jurors|\d[\d,.:]*)\b/;
-export const clauseStart = (x) => /^[a-z0-9]/.test(x) && !LEANS.test(x) && SUBJECT.test(x);
+const SUBJECT = /^(a|an|the|he|she|they|we|i|you|his|her|their|its|my|our|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|police|officers|detectives|investigators|prosecutors|jurors)\b/; // never a digit: after a comma it is the year of a date ("August 10, 2026, four years later.")
+// Not a number that ends the sentence before it: "2022. Her sentencing was..." (Miami, 2026-12-11).
+export const clauseStart = (x) => /^[a-z0-9]/.test(x) && !LEANS.test(x) && SUBJECT.test(x) && !/^[\d,:]+[.?!]["”’]?(\s|$)/.test(x);
 
 export function shortHook(text) {
   const t = text.replace(/\s+/g, " ").trim();

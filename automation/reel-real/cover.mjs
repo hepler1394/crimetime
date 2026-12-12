@@ -101,6 +101,10 @@ export function coverText(hook) {
   // whole, attribution and all. "Detectives believe all four murders happened between 4:00 and
   // 4:25 a.m." is not "All four murders happened ...": a belief is not printed as a fact.
   if (t.length <= 90 && /[.?!]["”']?$/.test(t)) return balanced(t);
+  // Its closing whole sentences, as many as fit: "She was arrested on August 10, 2022. Her sentencing
+  // was August 10, 2026." rather than a clause cut at the comma in a date (Miami, 2026-12-11).
+  const sents = t.split(/(?<=[.?!]["”'’]?)\s+(?=["“A-Z0-9])/);
+  for (let i = 1; i < sents.length; i++) { const tail = sents.slice(i).join(" "); if (len(tail) <= 90 && tail.split(" ").length >= 3 && !ATTRIBUTED.test(sents.slice(0, i).join(" ").split(/(?<=[.?!])\s+/).pop())) return balanced(tail); }
   // Its last clause, unless what comes before it says whose claim the clause is.
   const parts = t.split(/(?<=[,;:—])\s+/);
   for (let i = parts.length - 1; i > 0; i--) {
