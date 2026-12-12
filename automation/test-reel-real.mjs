@@ -252,3 +252,8 @@ test("a long hook is never cut to a run of words mid-clause, on screen or on the
   assert.equal(shortHook(watts), "her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.");
   assert.ok(!/^(In April|Texas|And her)/.test(coverText("Courtney Taylor Clenney was born in Midland, Texas, in April 1996, and her family moved to Austin when she was seven.")));
 });
+
+test("a clause after a comma opens the on-screen hook only when it opens on its subject", () => {
+  const line = "She got out, moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"";
+  assert.equal(repairHookText("moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"", line), line);
+});
