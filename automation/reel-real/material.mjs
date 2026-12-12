@@ -79,7 +79,7 @@ async function wayback(url, hint = null) {
 }
 
 const unwayback = (u) => u.replace(/^https?:\/\/web\.archive\.org\/web\/\d+(id_|if_|im_)?\//, "");
-const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#0?38;/g, "&").replace(/&quot;/g, '"').replace(/&#x2F;/gi, "/");
+const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#0?38;/g, "&").replace(/&quot;/g, '"').replace(/&#x2F;/gi, "/").replace(/&#0?39;|&#x27;|&apos;/gi, "'").replace(/&nbsp;|&#160;/g, " ");
 const title = (html) => decode(((/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html) || [])[1] || "").replace(/\s+/g, " ").trim()).slice(0, 160);
 
 // Links on a page with the text around them, so a file can be named by what the page calls it.
@@ -194,7 +194,7 @@ export function tidyTitle(name) {
   const d = /^(\d{1,2}) (\d{1,2}) (\d{2}|\d{4})\b\s*/.exec(t) || /^(\d{2})(\d{2})(\d{2})\b\s*/.exec(t);
   if (d && +d[1] >= 1 && +d[1] <= 12 && +d[2] >= 1 && +d[2] <= 31) { date = `${MONTHS[+d[1] - 1]} ${+d[2]}, ${d[3].length === 2 ? "20" + d[3] : d[3]}`; t = t.slice(d[0].length); }
   t = t.split(" ").filter((w) => !(/^[0-9a-f]{5,}$/i.test(w) && /\d/.test(w) && /[a-f]/i.test(w)) && !/^\d{6,}$/.test(w)).join(" ").trim();
-  t = t.replace(/\b[a-z]/g, (c) => c.toUpperCase());
+  t = t.replace(/(^|[\s(/"])([a-z])/g, (m, p, c) => p + c.toUpperCase()); // not after an apostrophe ("Woman'S")
   return [t || "Court record", date].filter(Boolean).join(", ");
 }
 

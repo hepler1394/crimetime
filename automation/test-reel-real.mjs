@@ -234,3 +234,8 @@ test("a hook that opens on So carries on from a line never heard", () => {
   const cands = candidates(["So what did that DNA show, and what did it not show?", "The lab report on the long johns was filed in 2008 by the Bode Technology Group."], { documents: [], footage: [] }, []);
   assert.ok(checkSelection({ lines: [cands[0].n], hookText: "" }, cands).some((b) => /points back/.test(b)));
 });
+
+test("titles keep an apostrophe and its lower-case s", () => {
+  assert.equal(tidyTitle("detectives looking for young woman's disappearance"), "Detectives Looking For Young Woman's Disappearance");
+  assert.ok(!linksIn('<a href="/a.pdf">Young Woman&#039;s Alert</a>', "https://www.lapdonline.org/x").some((l) => /&#/.test(l.text)));
+});
