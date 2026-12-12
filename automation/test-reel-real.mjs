@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
-import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS } from "./reel-real/select.mjs";
+import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS, modelSelection, heuristicSelection } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
@@ -256,4 +256,27 @@ test("a long hook is never cut to a run of words mid-clause, on screen or on the
 test("a clause after a comma opens the on-screen hook only when it opens on its subject", () => {
   const line = "She got out, moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"";
   assert.equal(repairHookText("moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"", line), line);
+});
+
+test("a model pick that opens on a leaning line or runs long is repaired, not thrown away", async () => {
+  const mk = (n, words, text, extra = {}) => ({ n, words, text, docs: [{ score: 0.5, distinctive: 0, title: "t", page: 1, excerpt: "" }], footage: [], places: [], material: true, status: false, question: false, ...extra });
+  const cands = [
+    mk(1, 12, "But the case never reached a courtroom, and the grand jury's vote stayed sealed."),
+    mk(2, 14, "The Boulder Police Department says the investigation into JonBenet Ramsey's death is still open."),
+    mk(3, 30, "x"), mk(4, 30, "x"), mk(5, 30, "x"), mk(6, 30, "x"),
+    mk(7, 20, "No one has been charged in her death.", { status: true }),
+  ];
+  const chat = async () => ({ text: JSON.stringify({ lines: [1, 2, 3, 4, 5, 6, 7], hookText: "But the case never reached a courtroom," }), provider: "test" });
+  const sel = await modelSelection({ title: "t" }, cands, { chat, loadConfig: async () => ({}), say: () => {} });
+  assert.ok(sel, "repaired");
+  assert.equal(sel.lines[0], 2);
+  assert.ok(sel.lines.includes(7));
+  assert.deepEqual(checkSelection(sel, cands), []);
+});
+
+test("the heuristic pick takes the shortest status line when none is short", () => {
+  const mk = (n, words, text, extra = {}) => ({ n, words, text, docs: [{ score: 0.5, distinctive: 0 }], footage: [], places: [], material: true, status: false, question: false, ...extra });
+  const cands = [mk(1, 14, "The Boulder Police Department says the investigation is still open."), mk(2, 30, "a"), mk(3, 30, "b"), mk(4, 30, "c"), mk(5, 40, "d", { status: true, material: false }), mk(6, 34, "e", { status: true, material: false })];
+  const sel = heuristicSelection(cands);
+  assert.ok(sel.lines.includes(6));
 });

@@ -232,7 +232,8 @@ export function heuristicSelection(cands) {
   const standsAlone = (c) => c.words >= 6 && !openingQuoted(c) && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
   const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
   if (!hook) return null;
-  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28);
+  // The shortest status line when none is short (JonBenet Thirty Years: every one was over 28 words).
+  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28) || [...cands].filter((c) => c.status && c.words <= 45).sort((a, b) => a.words - b.words)[0];
   const reserve = status && status !== hook ? status.words : 0;
   const picked = [hook];
   let words = hook.words;
@@ -329,9 +330,15 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       const h = by.get(sel.lines[0]);
       if (h && sel.hookText) sel.hookText = repairHookText(sel.hookText, h.text);
       let bad = checkSelection(sel, cands);
-      if (bad.length && bad.every((b) => / is too long for a 60-second reel$/.test(b))) {
-        const cut = trimToFit(sel, cands);
-        if (!checkSelection(cut, cands).length) { say(`  model selection (${provider}) trimmed to fit: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
+      // Too long, or a hook that leans on a line before it (JonBenet Thirty Years opened on "But" twice):
+      // drop up to two lines from the front, so the next one opens, and cut the rest to fit.
+      if (bad.length && bad.every((b) => / is too long for a 60-second reel$|^the hook /.test(b))) {
+        for (let k = 0; k <= 2 && k < sel.lines.length - 3; k++) {
+          const from = { ...sel, lines: sel.lines.slice(k) };
+          if (k) from.hookText = shortHook(by.get(from.lines[0]).text);
+          const cut = trimToFit(from, cands);
+          if (!checkSelection(cut, cands).length) { say(`  model selection (${provider}) repaired: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
+        }
       }
       if (!bad.length) return sel;
       say(`  model selection (${provider}) refused: ${bad.join("; ")}`);

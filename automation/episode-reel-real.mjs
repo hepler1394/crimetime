@@ -186,12 +186,15 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
 
     const { chat, loadConfig } = await import("./llm.mjs");
     let sel = args.includes("--no-model") ? null : await modelSelection(ep, cands, { chat, loadConfig, say });
+    let selWhy = [];
     if (!sel) {
       sel = heuristicSelection(cands);
       const bad = sel ? checkSelection(sel, cands) : ["no sentence can open the reel on its own"];
-      if (bad.length) { say(`  heuristic selection refused: ${bad.join("; ")}`); sel = null; }
+      if (bad.length) { say(`  heuristic selection refused: ${bad.join("; ")}`); sel = null; selWhy = bad; }
     }
-    if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, `the material matches too little of the script for a 30-second reel (${cands.filter((c) => c.material).length} sentence(s) with something real under them).`); }
+    // "Too little" only when it is: with enough lines under material, say which rule no pick could meet.
+    const usable = cands.filter((c) => c.material).length;
+    if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, usable >= 8 && selWhy.length ? `no cut of the ${usable} sentence(s) with something real under them met the reel's rules: ${selWhy.join("; ")}.` : `the material matches too little of the script for a 30-second reel (${usable} sentence(s) with something real under them).`); }
     const by = new Map(cands.map((c) => [c.n, c]));
     // Bring along the neighbours a sentence cannot be cut away from.
     const withNeighbours = (lines) => {
