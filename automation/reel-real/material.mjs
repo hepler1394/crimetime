@@ -30,11 +30,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // fetch, waiting and asking again after a 429: the Wayback Machine rate-limits a run of
 // snapshots (Doomsday Mom's affidavit and indictment, 2026-12-11). A site that refuses an
 // automated client (fbi.gov answers 403) is not worked around; its archived copy is used instead.
-async function fetchHard(url, opts) {
+async function fetchHard(url, { timeout = 30000, ...opts } = {}) {
   let r;
-  for (const wait of [0, 8000, 25000]) {
+  // The Archive can hold a throttled client off for a minute or more after a run of builds.
+  for (const wait of [0, 8000, 25000, 70000]) {
     if (wait) await sleep(wait);
-    r = await fetch(url, opts);
+    r = await fetch(url, { ...opts, signal: AbortSignal.timeout(timeout) }); // a fresh timeout for each try
     if (r.status !== 429) break;
     try { await r.body?.cancel(); } catch { /* ignore */ }
   }
@@ -42,7 +43,7 @@ async function fetchHard(url, opts) {
 }
 
 async function get(url, { timeout = 30000, max = 5e6 } = {}) {
-  const r = await fetchHard(url, { headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml,*/*" }, redirect: "follow", signal: AbortSignal.timeout(timeout) });
+  const r = await fetchHard(url, { headers: { "User-Agent": UA, Accept: "text/html,application/xhtml+xml,*/*" }, redirect: "follow", timeout: timeout });
   const ct = r.headers.get("content-type") || "";
   const len = Number(r.headers.get("content-length") || 0);
   if (!r.ok) return { ok: false, status: r.status, ct, url: r.url };
@@ -59,17 +60,18 @@ async function wayback(url, hint = null) {
   const fetchSnap = async (snapUrl, timestamp) => {
     const raw = snapUrl.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/");
     const g = await get(raw);
-    return g.ok && g.text ? { ...g, snapshot: snapUrl, timestamp } : null;
+    // A snapshot of a file (the FBI Vault's at_download/file, 2026-12-11) comes back as the file.
+    return g.ok && (g.text || g.binary) ? { ...g, snapshot: snapUrl, timestamp } : null;
   };
   try {
     if (hint && /^https:\/\/web\.archive\.org\/web\/\d+/.test(hint)) { const r = await fetchSnap(hint, /\/web\/(\d+)/.exec(hint)[1]); if (r) return r; }
-    const j = await (await fetchHard(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(60000) })).json();
+    const j = await (await fetchHard(`https://archive.org/wayback/available?url=${encodeURIComponent(url)}`, { timeout: 60000 })).json();
     answered = true;
     const snap = j?.archived_snapshots?.closest;
     if (snap?.available) { const r = await fetchSnap(snap.url, snap.timestamp); if (r) return r; }
   } catch { /* try the index */ }
   try {
-    const rows = await (await fetchHard(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&filter=statuscode:200&fl=timestamp,original&limit=-3`, { signal: AbortSignal.timeout(30000) })).json();
+    const rows = await (await fetchHard(`https://web.archive.org/cdx/search/cdx?url=${encodeURIComponent(url)}&output=json&filter=statuscode:200&fl=timestamp,original&limit=-3`, { timeout: 30000 })).json();
     answered = true;
     for (const [ts, orig] of rows.slice(1).reverse()) { const r = await fetchSnap(`https://web.archive.org/web/${ts}/${orig}`, ts); if (r) return r; }
   } catch { /* none */ }
@@ -147,7 +149,7 @@ async function printRelease(url, file, archived = null, html = null) {
 }
 
 async function download(url, file, cap) {
-  const r = await fetchHard(url, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(300000) });
+  const r = await fetchHard(url, { headers: { "User-Agent": UA }, redirect: "follow", timeout: 300000 });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const len = Number(r.headers.get("content-length") || 0);
   if (len && len > cap) { try { await r.body?.cancel(); } catch { /* ignore */ } throw new Error(`too large (${(len / 1e6).toFixed(0)} MB)`); }
@@ -234,6 +236,12 @@ export async function discover({ draftDir, research, extra = [], library = null,
     let archived = null;
     let archiveDown = false;
     if (!pg.ok || !pg.text) { const w = await wayback(s.url, s.archived); if (w && !w.missing) { archived = w; pg = w; } else archiveDown = !!w?.offline; }
+    // The live address refuses or is gone and the archive holds the file itself, not a page.
+    if (archived?.binary) {
+      const k2 = kindOf(s.url, archived.ct);
+      if (k2) { cands.push({ url: s.url, kind: k2, via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: archived.snapshot }); continue; }
+      notUsed.push({ what: s.url, why: `the archived copy is not a document or media file (${archived.ct})` }); continue;
+    }
     if (!pg.ok || !pg.text) { notUsed.push({ what: s.url, why: `page did not load (${pg.status}) and ${archiveDown ? "the Internet Archive did not answer; run it again later" : "has no archived copy"}` }); continue; }
     const restriction = republicationRestriction(pg.text);
     const pageRec = { url: s.url, title: title(pg.text), office: off.office, archived: archived ? archived.snapshot : null, restriction };
@@ -278,7 +286,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
         catch (e) {
           // The address is gone; the Wayback Machine may hold the file itself.
           // A snapshot named in material-add.json first: the lookup only reads HTML.
-          const snap = (c.archivedHint && /^https:\/\/web\.archive\.org\/web\/\d+/.test(c.archivedHint) ? c.archivedHint : null) || (await wayback(c.url).catch(() => null))?.snapshot;
+          const snap = (c.archivedHint && /^https?:\/\/web\.archive\.org\/web\/\d+/.test(c.archivedHint) ? c.archivedHint : null) || (await wayback(c.url).catch(() => null))?.snapshot;
           if (!snap) throw e;
           got = await download(snap.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/"), join(SRC, file), CAP[c.kind] || 60e6);
           got.archived = snap;
