@@ -280,3 +280,9 @@ test("the heuristic pick takes the shortest status line when none is short", () 
   const sel = heuristicSelection(cands);
   assert.ok(sel.lines.includes(6));
 });
+
+test("the kicker over the hook is a title, never a slug", async () => {
+  const { kickerOf } = await import("./reel-real/build.mjs");
+  assert.equal(kickerOf({ caseTitle: "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", title: "The Miami Apartment Stabbing" }), "The Miami Apartment Stabbing");
+  assert.equal(kickerOf({ caseTitle: "The Delphi Murders", title: "x" }), "The Delphi Murders");
+});

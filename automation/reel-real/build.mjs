@@ -82,6 +82,10 @@ function chunk(ws) {
  *   items: in reel order. Voice: { id, kind: "voice", text, start, end, words, cand }.
  *          Recording: { id, kind: "audio", footageId, start, end, quote, capWords }.
  */
+// The line over the hook: the case's title, never its slug (Miami and Bradley carried
+// "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi" as caseTitle, 2026-12-11).
+export const kickerOf = (ep) => (ep.caseTitle && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ep.caseTitle) ? ep.caseTitle : ep.title);
+
 export async function build({ draftDir, ep, items, material, places, hookText, prevCovers, say = console.log }) {
   const REEL = join(draftDir, "reel-real");
   const WORK = join(REEL, "work");
@@ -282,7 +286,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const peak = Math.max(...env) || 1;
     return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: `Released recording: ${f.officeName}`.slice(0, 70) };
   });
-  const overlay = { hook: { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker: ep.caseTitle || ep.title, text: hookText }, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title };
+  const overlay = { hook: { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker: kickerOf(ep), text: hookText }, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title };
   await writeFile(join(WORK, "overlay.json"), JSON.stringify(overlay, null, 1));
   const OV = join(WORK, "ov");
   await rm(OV, { recursive: true, force: true });
