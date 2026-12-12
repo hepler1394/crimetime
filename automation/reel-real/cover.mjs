@@ -146,6 +146,15 @@ export async function makeCover({ reelDir, work, frames, hook, sources, prev, li
 // The credit under the cover says what the picture is, so a quotation over a page is not read as
 // the page's words ("We cannot say that there is no threat..." over the Kohberger affidavit was
 // the police chief's, not the affidavit's; 2026-12-10).
+// The document in the cover picture leads the credit. A document frame records the words.json of
+// its page, in work/docs/<first 12 of the file's sha256>/. Watts's cover showed the Weld DA's release
+// over a credit for the district court complaint, the first document in the list (2026-12-11).
+export function coverDocs(documents = [], frame = null) {
+  const p = String(frame?.words || frame?.file || "").replace(/\\/g, "/");
+  const hit = documents.find((d) => d.sha256 && p.includes(`/docs/${d.sha256.slice(0, 12)}/`));
+  return hit ? [hit, ...documents.filter((d) => d !== hit)] : documents;
+}
+
 export function coverSources({ documents = [], footage = [], place = null } = {}) {
   const doc0 = documents[0], foot0 = footage.find((f) => f.kind === "video");
   const office = (x) => x.officeName || x.office || "";
@@ -192,12 +201,13 @@ export async function refreshCover({ draftDir, ep, automationDir, say = console.
     }
   }
   const lines = (tl?.items || []).filter((it) => it.kind === "voice" && it.text).map((it) => it.text);
-  let sources = old.sources;
-  if (!sources) {
-    let s = {};
-    try { s = JSON.parse(await readFile(join(reelDir, "sources.json"), "utf8")); } catch { /* none */ }
-    sources = { ...coverSources({ documents: s.documents || [], footage: s.footage || [], place: (s.places || [])[0] || null }), ...(old.sourceOverride || {}) };
-  }
+  // The credit is worked out again from sources.json and the frame, not copied from the last cover.
+  let sources = null;
+  try {
+    const s = JSON.parse(await readFile(join(reelDir, "sources.json"), "utf8"));
+    sources = coverSources({ documents: coverDocs(s.documents || [], frames.document), footage: s.footage || [], place: (s.places || [])[0] || null });
+  } catch { sources = old.sources || coverSources({}); }
+  sources = { ...sources, ...(old.sourceOverride || {}) };
   const prev = await previousCovers(automationDir, ep.slug);
   const hook = R.hook || old.text; // a hand-made reel has no recorded hook, only its cover line
   if (!hook) throw new Error("no hook or cover text to put on the cover");

@@ -12,7 +12,7 @@ import { VOICE_CHAIN, ensureBeds } from "../episode-music.mjs";
 import { tokens } from "../audio-compare.mjs";
 import { shotsFor, PW } from "./places.mjs";
 import { takes } from "./footage.mjs";
-import { makeCover, coverSources } from "./cover.mjs";
+import { makeCover, coverSources, coverDocs } from "./cover.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..");
@@ -324,7 +324,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const frameSrc = Object.fromEntries(kinds.map((k) => [k, pickStill(k)]).filter(([, v]) => v));
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
     lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
-    sources: coverSources({ documents: material.documents, footage: material.footage, place: primaryPlace }) });
+    sources: coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }) });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start, srcEnd: it.end, text: it.text || it.quote, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };
   await writeFile(join(WORK, "timeline.json"), JSON.stringify(timeline, null, 2));

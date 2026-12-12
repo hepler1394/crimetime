@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
 import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS, modelSelection, heuristicSelection } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
-import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine } from "./reel-real/cover.mjs";
+import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine, coverDocs } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 
@@ -285,4 +285,11 @@ test("the kicker over the hook is a title, never a slug", async () => {
   const { kickerOf } = await import("./reel-real/build.mjs");
   assert.equal(kickerOf({ caseTitle: "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", title: "The Miami Apartment Stabbing" }), "The Miami Apartment Stabbing");
   assert.equal(kickerOf({ caseTitle: "The Delphi Murders", title: "x" }), "The Delphi Murders");
+});
+
+test("the cover credit names the document in the picture, not the first in the list", () => {
+  const docs = [{ title: "Complaint And Information", office: "Weld County District Court", sha256: "10fa325cd537aaaa" }, { title: "Chris Watts Admits To Killing", office: "Weld County District Attorney", sha256: "62d91c46c030bbbb" }];
+  const frame = { words: "D:\\drafts\\x\\reel-real\\work\\docs\\62d91c46c030\\words.json" };
+  assert.equal(coverSources({ documents: coverDocs(docs, frame) }).document, "Document: Chris Watts Admits To Killing, Weld County District Attorney");
+  assert.equal(coverDocs(docs, null)[0], docs[0]);
 });
