@@ -10,7 +10,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PW } from "./places.mjs";
-import { clauseStart } from "./select.mjs";
+import { clauseStart, readsCold } from "./select.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const STYLES = ["bottom", "top", "block"];
@@ -69,7 +69,8 @@ export function quotesOnMaterial(text, printed) {
 // while the reel had whole short lines of its own (2026-12-11). The hook first, then the line heard
 // under the cover picture, then the rest of the narration; a line cut with "..." only if none is whole.
 export function coverLine({ hook, frame, printed = "", lines = [] }) {
-  const all = [hook, frame?.line, ...lines].filter(Boolean);
+  // Lines other than the hook have to read cold; the hook has passed that check already.
+  const all = [hook, ...[frame?.line, ...lines].filter((x) => x && readsCold(x))].filter(Boolean);
   const whole = all.filter((c) => !coverText(c).endsWith("..."));
   for (const c of [...whole, ...all.filter((x) => !whole.includes(x))]) {
     const t = coverText(c);

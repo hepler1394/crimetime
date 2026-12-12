@@ -306,3 +306,9 @@ test("a cover from a joined line is its closing whole sentences, never a clause 
   assert.equal(t, "She was arrested on August 10, 2022. Her sentencing was August 10, 2026.");
   assert.equal(shortHook("Here is the detail I cannot get past, which is a long way of saying it. She was arrested on August 10, 2022. Her sentencing was August 10, 2026, four years later."), "Her sentencing was August 10, 2026, four years later.");
 });
+
+test("a cover line other than the hook has to read cold", () => {
+  const hook = "In early 1997, the Boulder County District Attorney's office brought a veteran homicide detective named Lou Smit out of retirement to look at the case fresh.";
+  const r = coverLine({ hook, frame: { line: "By then a new District Attorney, Mary Lacy, had taken the case away from the police." }, printed: "", lines: ["Lou Smit believed an intruder killed JonBenet."] });
+  assert.equal(r.text, "Lou Smit believed an intruder killed JonBenet.");
+});

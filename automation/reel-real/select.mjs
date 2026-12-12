@@ -203,6 +203,11 @@ const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|
 // "So what did that DNA show..." opened Touch DNA of JonBenet on 2026-12-11: "So" carries on from a line the viewer never heard.
 const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|so|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
 
+// A line read cold, as a cover is: not one that opens by pointing back or talking about the story,
+// nor on a time that only means something after the line before ("By then a new District Attorney...",
+// JonBenet Thirty Years, 2026-12-11).
+export const readsCold = (t) => { const x = String(t).replace(/^["“]/, "").trim(); return !POINTS_BACK.test(x) && !ABOUT_THE_STORY.test(x) && !/^(by then|after that|at that point|since then|from then on|later|soon after|until then|by that time)\b/i.test(x); };
+
 // The first words heard when a sentence opens the reel: its own, or those of the sentence it is
 // cut together with (joinPrevText, set where the voice track has no pause to cut between them).
 const opening = (c) => String(c.joinPrevText || c.text).trim();
