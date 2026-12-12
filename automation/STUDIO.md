@@ -725,9 +725,12 @@ broing". `episode-weekly.mjs` and `episode-finish.mjs` run it after the Instagra
 for an episode already out), `--plan` stops before rendering and prints the lines, and
 `--backfill [--list]` does every published episode that does not have one yet, oldest first.
 `--covers` remakes the cover of every built reel, oldest first, against the covers now beside it on the grid, without touching the reel or its audit; run it after a backfill. The credit under a cover says what the picture is (`Document:`, `Video:`, `Aerial:`), so a quotation over a page is not read as the page's words.
+Words in quotation marks go on a cover only when the material in its picture prints them (`quotesOnMaterial` in `reel-real/cover.mjs`): the Kohberger cover once set the police chief's "We cannot say that there is no threat to the community." over the affidavit, which does not say it. Otherwise the cover takes the sentence heard under that picture, or another kind of picture. Cover text keeps its attribution ("Detectives believe ..."); a belief is not printed as a fact. A cover that has been posted gets `coverInfo.locked` (when and where) and `--covers` leaves it as it went out.
 
 1. **Material** (`reel-real/material.mjs`). Every URL in `research.md` (plus any in
-   `reel-real/material-add.json`, `{"add":[{"url":"...","via":"..."}]}`) is held to an allowlist
+   `reel-real/material-add.json`, `{"add":[{"url":"...","via":"...","archived":"...","asDocument":true}]}`;
+   `archived` is a Wayback snapshot for a page or PDF that has gone, `asDocument` prints an agency's
+   own release page to PDF so it is used like a filing) is held to an allowlist
    in code (`reel-real/allowlist.mjs`): government, police, prosecutor and court hosts only. A
    news network's site or broadcast, YouTube and other platforms, Wikipedia and the like are
    refused, and a file on Google Drive, Box or SharePoint counts only when an official page links

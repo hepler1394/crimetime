@@ -366,6 +366,8 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
         const dir = join(DRAFTS, x.id), epPath = join(dir, "episode.json");
         try {
           const ep = await readJson(epPath);
+          // A cover already posted stays as it went out (coverInfo.locked says when and where).
+          if (ep.reelReal?.coverInfo?.locked) { results.push({ ok: true, id: x.id, message: `${x.id}: cover kept, ${ep.reelReal.coverInfo.locked}` }); say(results[results.length - 1].message); continue; }
           const cover = await refreshCover({ draftDir: dir, ep, automationDir: here, say });
           const fresh = await readJson(epPath);
           fresh.reelReal.coverInfo = cover; fresh.reelReal.coverRefreshedAt = new Date().toISOString();
