@@ -174,7 +174,12 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const [clip, m] = order[k % 3]; const secs = m === "rise" ? 4.2 : 3.4; const half = k >= 3;
     return { clip, from: half ? secs / 2 : 0, to: half ? secs : Math.min(secs, secs * 0.6 + 0.4) };
   };
-  const primaryDoc = material.documents[0] || null;
+  // The document a line with nothing of its own falls back on: the one the reel's narration matches
+  // most, not the first found (Petito's hook opened over a Utah Supreme Court argument calendar, 2026-12-11).
+  const docUse = new Map();
+  for (const it of items) for (const m of it.cand?.docs || []) docUse.set(m.doc, (docUse.get(m.doc) || 0) + 1);
+  if (items.some((it) => it.doc)) for (const it of items) if (it.doc) docUse.set(it.doc.doc, (docUse.get(it.doc.doc) || 0) + 1);
+  const primaryDoc = [...material.documents].sort((x, y) => (docUse.get(y.id) || 0) - (docUse.get(x.id) || 0))[0] || null;
   const primaryPlace = places[0] || null;
   const fUse = new Map();
   const VARIANTS = [{ z: [1.0, 1.07], c: [0.5, 0.5] }, { z: [1.35, 1.48], c: [0.5, 0.45] }, { z: [1.6, 1.75], c: [0.5, 0.4] }];
