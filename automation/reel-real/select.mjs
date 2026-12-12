@@ -200,12 +200,31 @@ export function checkSelection(sel, cands) {
 // reel on 2026-12-10: true of the episode, and nothing to stop for.
 // Scripts use the typographic apostrophe (You’ve), so both are matched.
 const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|likely)\b|you (probably|may|might) (know|have heard|remember)\b|(most|many) (people|of you)\b|if you(['’]ve| have)?\b|let['’]s\b|let me\b|we(['’]ll| will| are going to)\b|today\b|in this episode\b|this is the story\b|here['’]s (the|what)\b)/i;
-const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+// "So what did that DNA show..." opened Touch DNA of JonBenet on 2026-12-11: "So" carries on from a line the viewer never heard.
+const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|so|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
 
 // The first words heard when a sentence opens the reel: its own, or those of the sentence it is
 // cut together with (joinPrevText, set where the voice track has no pause to cut between them).
 const opening = (c) => String(c.joinPrevText || c.text).trim();
 const openingQuoted = (c) => (c.joinPrevText ? !!c.joinPrevInQuote : !!c.inQuote);
+
+// A selection that breaks no rule but length is cut to fit: the weakest lines between the hook and the
+// status line go first, never below the minimum (JonBenet Thirty Years, 2026-12-11: the model gave
+// 158 and then 176 words, and the reel was held as if the episode had too little material).
+export function trimToFit(sel, cands) {
+  const by = new Map(cands.map((c) => [c.n, c]));
+  if (!Array.isArray(sel.lines) || sel.lines.some((n) => !by.has(n))) return sel;
+  const lines = [...sel.lines];
+  const total = () => lines.reduce((a, n) => a + by.get(n).words, 0);
+  while (total() > WORDS.max) {
+    const body = lines.slice(1).filter((n) => !by.get(n).status);
+    if (!body.length) break;
+    const weakest = body.reduce((w, n) => (strength(by.get(n)) < strength(by.get(w)) ? n : w));
+    if (total() - by.get(weakest).words < WORDS.min) break;
+    lines.splice(lines.indexOf(weakest), 1);
+  }
+  return { ...sel, lines };
+}
 
 export function heuristicSelection(cands) {
   const withM = cands.filter((c) => c.material);
@@ -276,10 +295,11 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
     'Reply with one JSON object only: {"lines":[hook number, then the others in order],"hookText":"..."}',
   ].join("\n");
   const user = `Episode: ${ep.title}\n\n` + pool.map((c) => `[${c.n}] (${tag(c) || "no material"}) ${c.text}`).join("\n");
+  let lastBad = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const cfg = { ...(await loadConfig()), jsonMode: true, timeoutMs: 120000 };
-      const { text, provider } = await chat(system, user + (attempt > 1 ? "\n\nYour last answer broke a rule; follow every rule exactly." : ""), cfg);
+      const { text, provider } = await chat(system, user + (attempt > 1 ? `\n\nYour last answer broke these rules: ${(lastBad || ["unknown"]).join("; ")}. Follow every rule exactly.` : ""), cfg);
       const j = JSON.parse(String(text).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
       const sel = { lines: (j.lines || []).map(Number), hookText: String(j.hookText || ""), by: provider };
       // The model's status line may be missing: add the best one, as the rule requires.
@@ -293,9 +313,14 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       // So does one that starts mid-clause ("students were fatally stabbed ...").
       const h = by.get(sel.lines[0]);
       if (h && sel.hookText) sel.hookText = repairHookText(sel.hookText, h.text);
-      const bad = checkSelection(sel, cands);
+      let bad = checkSelection(sel, cands);
+      if (bad.length && bad.every((b) => / is too long for a 60-second reel$/.test(b))) {
+        const cut = trimToFit(sel, cands);
+        if (!checkSelection(cut, cands).length) { say(`  model selection (${provider}) trimmed to fit: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
+      }
       if (!bad.length) return sel;
       say(`  model selection (${provider}) refused: ${bad.join("; ")}`);
+      lastBad = bad;
     } catch (e) { say(`  model selection failed: ${e.message}`); }
   }
   return null;

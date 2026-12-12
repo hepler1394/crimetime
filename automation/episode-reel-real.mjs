@@ -186,7 +186,11 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
 
     const { chat, loadConfig } = await import("./llm.mjs");
     let sel = args.includes("--no-model") ? null : await modelSelection(ep, cands, { chat, loadConfig, say });
-    if (!sel) { sel = heuristicSelection(cands); if (sel && checkSelection(sel, cands).length) sel = null; }
+    if (!sel) {
+      sel = heuristicSelection(cands);
+      const bad = sel ? checkSelection(sel, cands) : ["no sentence can open the reel on its own"];
+      if (bad.length) { say(`  heuristic selection refused: ${bad.join("; ")}`); sel = null; }
+    }
     if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, `the material matches too little of the script for a 30-second reel (${cands.filter((c) => c.material).length} sentence(s) with something real under them).`); }
     const by = new Map(cands.map((c) => [c.n, c]));
     // Bring along the neighbours a sentence cannot be cut away from.

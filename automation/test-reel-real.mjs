@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
-import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
+import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
@@ -217,4 +217,20 @@ test("someone's words are never the first thing heard, nor a cover over a pictur
   const quoted = c.find((x) => /^So I think/.test(x.text)), status = c.find((x) => x.status), round = c.find((x) => x.docs.length);
   assert.ok(checkSelection({ lines: [quoted.n, round.n, status.n], hookText: "" }, c).some((b) => /quotation/.test(b)));
   assert.equal(coverLine({ hook: "So why not try to make it as a career?\"", frame: {}, printed: "" }), null);
+});
+
+test("a selection that is only too long is trimmed to fit, keeping the hook and the status line", () => {
+  const mk = (n, words, extra = {}) => ({ n, words, text: `s${n}`, docs: [{ score: n / 10, distinctive: 0, title: "t", page: 1 }], footage: [], places: [], material: true, status: false, ...extra });
+  const cands = [mk(1, 20), mk(2, 30), mk(3, 30), mk(4, 30), mk(5, 30), mk(6, 20, { status: true })];
+  const sel = trimToFit({ lines: [1, 2, 3, 4, 5, 6], hookText: "" }, cands);
+  const words = sel.lines.reduce((a, n) => a + cands[n - 1].words, 0);
+  assert.ok(words <= WORDS.max && words >= WORDS.min, String(words));
+  assert.equal(sel.lines[0], 1);
+  assert.ok(sel.lines.includes(6));
+  assert.ok(!sel.lines.includes(2), "the weakest middle line goes first");
+});
+
+test("a hook that opens on So carries on from a line never heard", () => {
+  const cands = candidates(["So what did that DNA show, and what did it not show?", "The lab report on the long johns was filed in 2008 by the Bode Technology Group."], { documents: [], footage: [] }, []);
+  assert.ok(checkSelection({ lines: [cands[0].n], hookText: "" }, cands).some((b) => /points back/.test(b)));
 });
