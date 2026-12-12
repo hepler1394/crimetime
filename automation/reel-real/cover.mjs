@@ -10,6 +10,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PW } from "./places.mjs";
+import { clauseStart } from "./select.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const STYLES = ["bottom", "top", "block"];
@@ -99,7 +100,7 @@ export function coverText(hook) {
   const parts = t.split(/(?<=[,;:—])\s+/);
   for (let i = parts.length - 1; i > 0; i--) {
     if (ATTRIBUTED.test(parts.slice(0, i).join(" "))) break;
-    const tail = parts.slice(i).join(" "); if (len(tail) <= 56 && tail.split(" ").length >= 3) return balanced(tail.charAt(0).toUpperCase() + tail.slice(1));
+    const tail = parts.slice(i).join(" "); if (len(tail) <= 56 && tail.split(" ").length >= 3 && clauseStart(tail.replace(/^["“]/, ""))) return balanced(tail.charAt(0).toUpperCase() + tail.slice(1));
   }
   const out = [];
   for (const w of t.split(" ")) { if ((out.join(" ") + " " + w).length > 52) break; out.push(w); }

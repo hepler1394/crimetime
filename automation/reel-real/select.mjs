@@ -259,19 +259,20 @@ export function heuristicSelection(cands) {
 // were fatally stabbed ..." is. A piece that starts a sentence always may.
 const LEANS = /^(and|but|or|nor|so|then|which|who|whom|whose|that|because|while|when|where|as|if|in|on|at|of|for|from|with|by|after|before|during|since|until|to|into|than)\b/i;
 
-const clauseStart = (x) => /^[a-z]/.test(x) && !LEANS.test(x);
+export const clauseStart = (x) => /^[a-z]/.test(x) && !LEANS.test(x);
 
 export function shortHook(text) {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= 80) return t;
   const parts = t.split(/(?<=[,;:—.?!])\s+/);
-  for (const max of [80, 110]) {
+  for (const max of [80, 110, 130]) {
     for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20 && (i === 0 || /[.?!]["”'’]?$/.test(parts[i - 1]) || clauseStart(tail))) return tail; }
   }
   // Else the opening whole sentence or clause, when the line is several.
   for (const max of [80, 110]) for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" "); if (head.length <= max && head.length >= 20 && /[.?!:;—]$/.test(head)) return head; }
-  if (t.length <= 130) return t;
-  return t.split(/\s+/).slice(-12).join(" ");
+  // Never a run of words cut mid-clause (Watts, 2026-12-11: "home from the airport and dropped her at
+  // the house in Frederick."): the whole line, however long, wraps.
+  return t;
 }
 
 // The model's on-screen hook is kept only if it is words of the hook sentence that start where a

@@ -246,3 +246,9 @@ test("the on-screen hook never opens on a clause that leans on what came before"
   assert.equal(repairHookText("and her family moved to Austin when she was seven.", line), line);
   assert.equal(repairHookText("in April 1996, and her family moved to Austin when she was seven.", line), line);
 });
+
+test("a long hook is never cut to a run of words mid-clause, on screen or on the cover", () => {
+  const watts = "At approximately 1:48 in the morning, her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.";
+  assert.equal(shortHook(watts), "her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.");
+  assert.ok(!/^(In April|Texas|And her)/.test(coverText("Courtney Taylor Clenney was born in Midland, Texas, in April 1996, and her family moved to Austin when she was seven.")));
+});
