@@ -11,7 +11,7 @@ import { existsSync, createReadStream } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join, dirname, extname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { officialSource, republicationRestriction, kindOf } from "./allowlist.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -109,6 +109,23 @@ const directUrl = (u) => {
   return m ? `https://drive.usercontent.google.com/download?id=${m[1]}&export=download&confirm=t` : u;
 };
 
+// An official release page printed to PDF as it stands, so its words have a text layer to find and
+// highlight. The Wayback Machine's own banner is left out by printing the raw (id_) snapshot.
+async function printRelease(url, file, archived = null) {
+  const { PW } = await import("./places.mjs");
+  const { chromium } = await import(pathToFileURL(PW).href);
+  const browser = await chromium.launch();
+  try {
+    const page = await browser.newPage({ userAgent: UA, viewport: { width: 1100, height: 1400 } });
+    const r = await page.goto(url, { waitUntil: "load", timeout: 90000 });
+    if (r && !r.ok()) throw new Error(`the release page answered ${r.status()}`);
+    await page.waitForTimeout(1500);
+    await page.emulateMedia({ media: "print" });
+    await page.pdf({ path: file, format: "Letter", printBackground: false, margin: { top: "0.6in", bottom: "0.6in", left: "0.6in", right: "0.6in" } });
+  } finally { await browser.close(); }
+  return { bytes: (await stat(file)).size, ct: "application/pdf", archived };
+}
+
 async function download(url, file, cap) {
   const r = await fetch(url, { headers: { "User-Agent": UA }, redirect: "follow", signal: AbortSignal.timeout(300000) });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -186,7 +203,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
     const off = officialSource(s.url, s.via);
     if (!off.ok) { if (!refusedHosts.has(off.host)) refusedHosts.set(off.host, { url: s.url, host: off.host, why: off.reason }); continue; }
     const k = kindOf(s.url);
-    if (k || /\.zip($|\?)/i.test(s.url)) { cands.push({ url: s.url, kind: k || "archive", via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office }); continue; }
+    if (k || /\.zip($|\?)/i.test(s.url)) { cands.push({ url: s.url, kind: k || "archive", via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: s.archived || null }); continue; }
     let pg;
     try { pg = await get(s.url); } catch (e) { pg = { ok: false, status: e.name === "TimeoutError" ? "timeout" : e.message }; }
     if (pg.ok && pg.binary) {
@@ -202,6 +219,10 @@ export async function discover({ draftDir, research, extra = [], library = null,
     const pageRec = { url: s.url, title: title(pg.text), office: off.office, archived: archived ? archived.snapshot : null, restriction };
     pages.push(pageRec);
     if (restriction) { refused.push({ url: s.url, host: off.host, why: `the page restricts reuse: "${restriction}"` }); continue; }
+    // An agency's own release page, named in material-add.json with "asDocument": printed as it
+    // stands (the archived copy when the live page is gone) and used like any filing. Only pages
+    // chosen by hand: a research page is an index, not the record.
+    if (s.asDocument) cands.push({ url: s.url, kind: "release", via: null, page: s.url, pageTitle: pageRec.title, linkText: s.note || pageRec.title, office: off.office, printUrl: archived ? archived.snapshot.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/") : s.url, archived: archived ? archived.snapshot : null });
     for (const l of linksIn(pg.text, archived ? s.url : pg.url || s.url)) {
       const kind = kindOf(l.url) || (/\.zip($|\?)/i.test(l.url) ? "archive" : null) || (/drive\.google\.com\/file\/d\//.test(l.url) && /pdf|affidavit|complaint|video|audio|zip|records/i.test(l.text) ? "drive" : null);
       if (!kind) continue;
@@ -217,7 +238,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
   const seen = new Set();
   const files = [];
   // Media first; then documents by how much they are the record of the case, at most six.
-  const docs = cands.filter((c) => c.kind === "document" || c.kind === "drive" || c.kind === "archive").map((c) => ({ ...c, rank: c.kind === "archive" ? 7 : filingRank(c.url, c.linkText) }));
+  const docs = cands.filter((c) => c.kind === "document" || c.kind === "drive" || c.kind === "archive" || c.kind === "release").map((c) => ({ ...c, rank: c.kind === "archive" ? 7 : c.kind === "release" ? 6 : filingRank(c.url, c.linkText) }));
   const docOrder = docs.sort((a, b) => b.rank - a.rank).filter((c, i) => (docs.length > 8 ? c.rank > 0 : true) && i < 6);
   for (const c of docs.filter((x) => !docOrder.includes(x)).slice(0, 5)) notUsed.push({ what: c.url, why: `one of ${docs.length} filings; ranked below the charging papers and sworn statements` });
   const order = [...cands.filter((c) => c.kind === "video" || c.kind === "audio"), ...docOrder];
@@ -229,23 +250,25 @@ export async function discover({ draftDir, research, extra = [], library = null,
     let entry = cache[c.url];
     try {
       if (!entry || !existsSync(join(SRC, entry.file))) {
-        const ext = c.kind === "document" ? ".pdf" : (extname(new URL(c.url).pathname).toLowerCase() || (c.kind === "archive" ? ".zip" : c.kind === "drive" ? ".bin" : ""));
+        const ext = c.kind === "document" || c.kind === "release" ? ".pdf" : (extname(new URL(c.url).pathname).toLowerCase() || (c.kind === "archive" ? ".zip" : c.kind === "drive" ? ".bin" : ""));
         const file = `${name}-${createHash("sha1").update(c.url).digest("hex").slice(0, 6)}${ext}`;
         let got;
-        try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6); }
+        if (c.kind === "release") got = await printRelease(c.printUrl, join(SRC, file), c.archived);
+        else try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6); }
         catch (e) {
           // The address is gone; the Wayback Machine may hold the file itself.
-          const wb = await wayback(c.url).catch(() => null);
-          if (!wb?.snapshot) throw e;
-          got = await download(wb.snapshot.replace(/\/web\/(\d+)\//, "/web/$1id_/"), join(SRC, file), CAP[c.kind] || 60e6);
-          got.archived = wb.snapshot;
+          // A snapshot named in material-add.json first: the lookup only reads HTML.
+          const snap = (c.archivedHint && /^https:\/\/web\.archive\.org\/web\/\d+/.test(c.archivedHint) ? c.archivedHint : null) || (await wayback(c.url).catch(() => null))?.snapshot;
+          if (!snap) throw e;
+          got = await download(snap.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/"), join(SRC, file), CAP[c.kind] || 60e6);
+          got.archived = snap;
         }
         entry = { file, bytes: got.bytes, ct: got.ct, archived: got.archived || null, fetched: new Date().toISOString(), sha256: await sha256(join(SRC, file)) };
         cache[c.url] = entry;
         await writeFile(cacheFile, JSON.stringify(cache, null, 1));
       }
     } catch (e) { notUsed.push({ what: c.url, why: `download failed: ${e.message}` }); continue; }
-    let kind = c.kind;
+    let kind = c.kind === "release" ? "document" : c.kind;
     if (kind === "drive") kind = /pdf/.test(entry.ct) ? "document" : /zip/.test(entry.ct) ? "archive" : /video/.test(entry.ct) ? "video" : /audio/.test(entry.ct) ? "audio" : null;
     if (!kind) { notUsed.push({ what: c.url, why: `not a document or media file (${entry.ct})` }); continue; }
     if (kind === "archive") {
@@ -272,7 +295,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
     if (!w.text) { notUsed.push({ what: f.url, why: "a scan with no text layer, so the narrated words cannot be found on it" }); continue; }
     const first = (w.words["1"]?.words || []).map((x) => x[4]).join(" ");
     const fallback = tidyTitle(f.linkText || f.file);
-    documents.push({ ...f, id: `doc${documents.length + 1}`, dir: out, pages: w.pages, title: documentTitle(first, fallback) });
+    documents.push({ ...f, id: `doc${documents.length + 1}`, dir: out, pages: w.pages, title: f.printUrl ? tidyTitle(f.pageTitle || f.linkText || fallback) : documentTitle(first, fallback) });
   }
   for (const f of files.filter((x) => x.kind === "video" || x.kind === "audio")) {
     const p = probe(join(SRC, f.file));

@@ -170,7 +170,10 @@ export function checkSelection(sel, cands) {
   const hook = by.get(sel.lines[0]);
   if (hook.words < 6) bad.push("the hook is a fragment; it has to make sense heard first, with nothing before it");
   // "That happened in a rented house..." points back at a sentence the viewer never heard.
-  else if (POINTS_BACK.test(hook.text.trim())) bad.push(`the hook starts with "${hook.text.trim().split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
+  // What is heard first: a hook cut together with the sentence before it opens on that one
+  // (The Plea, 2026-12-11: "In the early morning hours..." came with "You've probably heard...").
+  else if (ABOUT_THE_STORY.test(opening(hook))) bad.push("the hook talks about the story instead of telling it; open on a concrete fact or an open question");
+  else if (POINTS_BACK.test(opening(hook))) bad.push(`the hook starts with "${opening(hook).split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
   if (sel.hookText) {
     const flat = (s) => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
     if (!sel.lines.some((n) => flat(by.get(n).text).includes(flat(sel.hookText)))) bad.push("the on-screen hook is not words of the script");
@@ -182,12 +185,20 @@ export function checkSelection(sel, cands) {
 // A selection without a model: the hook is the first open question with material near it (or
 // the strongest line), then the strongest lines in the episode's order, then the status line.
 // A first sentence that leans on one before it: "That happened...", "But then...".
+// "You've probably heard the headline version of what happened in Moscow, Idaho." opened The Plea's
+// reel on 2026-12-10: true of the episode, and nothing to stop for.
+// Scripts use the typographic apostrophe (You’ve), so both are matched.
+const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|likely)\b|you (probably|may|might) (know|have heard|remember)\b|(most|many) (people|of you)\b|if you(['’]ve| have)?\b|let['’]s\b|let me\b|we(['’]ll| will| are going to)\b|today\b|in this episode\b|this is the story\b|here['’]s (the|what)\b)/i;
 const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+
+// The first words heard when a sentence opens the reel: its own, or those of the sentence it is
+// cut together with (joinPrevText, set where the voice track has no pause to cut between them).
+const opening = (c) => String(c.joinPrevText || c.text).trim();
 
 export function heuristicSelection(cands) {
   const withM = cands.filter((c) => c.material);
   const scored = [...withM].sort((a, b) => strength(b) - strength(a));
-  const standsAlone = (c) => c.words >= 6 && !POINTS_BACK.test(c.text.trim());
+  const standsAlone = (c) => c.words >= 6 && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
   const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
   if (!hook) return null;
   const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28);
@@ -245,7 +256,7 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
     "- The first sentence is the hook: the strangest OPEN question the episode raises, the thing that makes someone stop scrolling. It is heard in the first two seconds. A sentence that ends in a question mark is ideal; otherwise a sentence that sets up an unexplained fact.",
     "- Every other sentence must have material listed in brackets (document, video, audio or place), so what is said is what is on screen.",
     "- For a document, the words it reads are shown. Pick the sentence only if that document text says the same thing as the sentence (same fact, same names or numbers), not merely shares a few words. A court's charging papers and sworn statements are the strongest material.",
-    "- The hook must make sense heard first, with nothing before it: a full sentence that names who or what it is about, never a fragment like \"That man?\", and never starting with a word that points back (That, This, It, They, But, And).",
+    "- The hook must make sense heard first, with nothing before it: a full sentence that names who or what it is about, never a fragment like \"That man?\", and never starting with a word that points back (That, This, It, They, But, And), and never one that talks about the story instead of telling it (\"You've probably heard...\", \"Today we...\").",
     "- Order the rest so the story makes sense told in that order. Prefer specific, concrete sentences (names, times, numbers, what a document or video shows) over general ones.",
     "- Presumption of innocence: never pick a sentence that states or implies guilt of someone not convicted, a defence theory as settled fact, or an accusation against anyone never charged. If any sentence is marked STATUS, end with the one that best says where the accused stands now (convicted, pleaded, acquitted, awaiting trial, appeal).",
     `- Total length ${WORDS.min} to ${WORDS.max} words; aim for about ${WORDS.target}. Six to ten sentences.`,

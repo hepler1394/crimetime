@@ -169,9 +169,9 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       if (!L.tight) continue;
       const prev = byN.get(c.n - 1), next = byN.get(c.n + 1);
       let ok = true;
-      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) c.joinPrev = prev.n; else ok = false; }
+      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) { c.joinPrev = prev.n; c.joinPrevText = prev.text; } else ok = false; }
       if (L.tightEnd) { const N = sameParagraph(c, next) ? await cutOf(next) : null; if (N && !N.error && !N.tightEnd) c.joinNext = next.n; else ok = false; }
-      if (!ok) { c.cut = L.tight; delete c.joinPrev; delete c.joinNext; aside.push(c.n); }
+      if (!ok) { c.cut = L.tight; delete c.joinPrev; delete c.joinPrevText; delete c.joinNext; aside.push(c.n); }
     }
     if (aside.length) say(`  ${aside.length} sentence(s) set aside, no clean pause to cut them on: ${aside.slice(0, 20).join(", ")}${aside.length > 20 ? ", ..." : ""}`);
     // Sentences an earlier audit of this reel caught (a word heard wrong twice, a join on sound)

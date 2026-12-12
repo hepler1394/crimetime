@@ -213,6 +213,8 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   await rm(SHOTS, { recursive: true, force: true });
   await mkdir(SHOTS, { recursive: true });
   const credits = [];
+  // The sentence heard under a shot: the cover may use it when the hook cannot go over that picture.
+  const lineOf = (v) => items.find((it) => it.id === v.item)?.text || null;
   for (const [i, v] of vis.entries()) {
     const out = join(SHOTS, `${String(i).padStart(2, "0")}-${v.type}.mp4`); v.file = out;
     const n = frames(v.dur);
@@ -225,7 +227,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
       const zx = `${va.z[0]}+(${(va.z[1] - va.z[0]).toFixed(3)})*on/${n}`;
       ff(["-ss", at.toFixed(3), "-i", take.file, "-vf", `tpad=stop_mode=clone:stop_duration=4,zoompan=z='${zx}':x='max(0,min(iw-iw/zoom,${va.c[0]}*iw-iw/zoom/2))':y='max(0,min(ih-ih/zoom,${va.c[1]}*ih-ih/zoom/2))':d=1:s=1080x1920:fps=${FPS},${v.dark ? DARK : GRADE},trim=end_frame=${n},setpts=PTS-STARTPTS`,
         "-an", "-frames:v", String(n), ...enc, out], `footage shot ${i}`);
-      v.kind = "footage"; v.still = { file: take.file, at: Math.min(take.secs - 0.1, at + v.dur / 2) };
+      v.kind = "footage"; v.still = { file: take.file, at: Math.min(take.secs - 0.1, at + v.dur / 2), line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: `Video: ${f.officeName}${f.label ? `. ${f.label}` : ""}`.slice(0, 120) });
     } else if (v.type === "doc" || v.type === "title") {
       const d = dById.get(v.doc);
@@ -240,13 +242,13 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
       if (r.status !== 0) throw new Error(`document shot ${i}: ${(r.stderr || "").slice(-500)}`);
       await rm(join(WORK, "docframes", String(i)), { recursive: true, force: true });
       if (v.dark) { const tmp = out.replace(/\.mp4$/, "-d.mp4"); ff(["-i", out, "-vf", "eq=brightness=-0.16:saturation=0.5", ...enc, tmp], "darken"); await rm(out); await rename(tmp, out); }
-      v.kind = "document"; v.still = { file: out, at: Math.max(0, v.dur - 0.25) };
+      v.kind = "document"; v.still = { file: out, at: Math.max(0, v.dur - 0.25), words: join(d.dir, "words.json"), page, line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: `${d.title}. ${d.officeName}`.slice(0, 120) });
     } else if (v.type === "map") {
       const seg = mapSeg(v.place);
       const f = (v.dur / (seg.to - seg.from)).toFixed(4);
       ff(["-ss", String(seg.from), "-t", String(seg.to - seg.from), "-i", join(WORK, "map", `${seg.clip}.mp4`), "-vf", `setpts=${f}*(PTS-STARTPTS),fps=${FPS},noise=alls=5:allf=t+u,tpad=stop_mode=clone:stop_duration=2`, "-frames:v", String(n), "-an", ...enc, out], `map shot ${i}`);
-      v.kind = "aerial"; v.still = { file: out, at: v.dur / 2 };
+      v.kind = "aerial"; v.still = { file: out, at: v.dur / 2, line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: CREDIT_MAP });
     } else {
       ff(["-f", "lavfi", "-i", `color=c=0x050505:s=1080x1920:r=${FPS}`, "-vf", "noise=alls=6:allf=t+u", "-frames:v", String(n), ...enc, out], "end");
@@ -317,6 +319,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const pickStill = (k) => { const vs = vis.filter((v) => v.kind === k); const v = k === "document" ? vs.find((x) => x.type === "doc" && x.hl?.length) || vs[0] : k === "aerial" ? vs.find((x) => /orbit/.test(x.file)) || vs[0] : vs[0]; return v?.still || null; };
   const frameSrc = Object.fromEntries(kinds.map((k) => [k, pickStill(k)]).filter(([, v]) => v));
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
+    lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
     sources: coverSources({ documents: material.documents, footage: material.footage, place: primaryPlace }) });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start, srcEnd: it.end, text: it.text || it.quote, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };

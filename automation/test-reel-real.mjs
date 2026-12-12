@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
 import { candidates, checkSelection, sentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
-import { chooseCover, coverText, coverSources } from "./reel-real/cover.mjs";
+import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 
@@ -110,6 +110,14 @@ test("a selection must be the script's own sentences, real material under each, 
   assert.ok(checkSelection(pad([999]), c).some((b) => /not in the script/.test(b)));
   const back = candidates(["That happened in a rented house in Moscow, Idaho, late that night.", ...SCRIPT], material, []);
   assert.ok(checkSelection({ lines: [back[0].n], hookText: "" }, back).some((b) => /points back/.test(b)));
+  const about = candidates(["You've probably heard the headline version of what happened in Moscow, Idaho.", ...SCRIPT], material, []);
+  assert.ok(checkSelection({ lines: [about[0].n], hookText: "" }, about).some((b) => /talks about the story/.test(b)));
+  // A hook cut together with the sentence before it is heard from that sentence.
+  const joined = candidates(SCRIPT, material, []).map((x) => (x.n === q.n ? { ...x, joinPrevText: "You’ve probably heard the headline version of what happened." } : x));
+  assert.ok(checkSelection({ lines: [q.n, round.n, status.n], hookText: "" }, joined).some((b) => /talks about the story/.test(b)));
+  // The script's own typographic apostrophe, as in The Plea.
+  const curly = candidates(["You’ve probably heard the headline version of what happened in Moscow, Idaho.", ...SCRIPT], material, []);
+  assert.ok(checkSelection({ lines: [curly[0].n], hookText: "" }, curly).some((b) => /talks about the story/.test(b)));
 });
 
 test("the status line is the one the episode ends on, not an earlier one", () => {
@@ -152,7 +160,9 @@ test("a cover is not the same kind or colour as the one beside it", () => {
   assert.notEqual(only.style, "bottom");
 });
 test("cover text is the hook's own words, short enough for a thumbnail", () => {
-  assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "All four murders happened between 4:00 and 4:25 a.m.");
+  // A belief stays a belief: the attribution is kept, never cut to a bare claim.
+  assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "Detectives believe all four murders happened between 4:00 and 4:25 a.m.");
+  assert.ok(!/^Was the one/.test(coverText("Prosecutors alleged in a filing on Tuesday, after months of hearings, that he was the one who did it")));
   assert.equal(coverText("So why did it take five years?"), "So why did it take five years?");
   const t = coverText("He told police he was on the trail that afternoon, so why did it take five years?");
   assert.ok(t.length <= 90 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
@@ -173,4 +183,27 @@ test("the cover credit says what the picture is, so a quote over a page is not r
   assert.equal(s.footage, "Video: Indiana State Police");
   assert.equal(s.aerial, "Aerial: King Road");
   assert.deepEqual(coverSources({}), { footage: "", document: "", aerial: "" });
+});
+
+test("a cover shows words in quotation marks only when its picture prints them", () => {
+  const affidavitPage = "the homicides occurred between 4:00 a.m. and 4:25 a.m. Investigators found a latent shoe print";
+  const quote = "Fry said: \"We cannot say that there is no threat to the community.\"";
+  assert.equal(quotesOnMaterial("\"We cannot say that there is no threat to the community.\"", affidavitPage), false);
+  assert.equal(quotesOnMaterial("\"The homicides occurred between 4:00 a.m. and 4:25 a.m.\"", affidavitPage), true);
+  assert.equal(quotesOnMaterial("So why did it take five years?", ""), true);
+  // Over the affidavit, the quote gives way to the sentence heard under that page.
+  const doc = coverLine({ hook: quote, frame: { line: "Detectives believe all four murders happened between 4:00 and 4:25 a.m." }, printed: affidavitPage });
+  assert.equal(doc.text, "Detectives believe all four murders happened between 4:00 and 4:25 a.m.");
+  // Footage and aerial frames print nothing, so a quotation never goes over them.
+  assert.equal(coverLine({ hook: "\"No threat.\"", frame: {}, printed: "" }), null);
+  // A page that prints the quoted words may carry them.
+  assert.equal(coverLine({ hook: "\"We cannot say that there is no threat to the community.\"", frame: {}, printed: "Chief Fry: We cannot say that there is no threat to the community." }).from, "\"We cannot say that there is no threat to the community.\"");
+});
+
+test("court boilerplate is not a reuse restriction; a real one still is", () => {
+  assert.equal(republicationRestriction("Counsel who argued in Supreme Court (not intended for publication with opinion): John Doe."), null);
+  assert.equal(republicationRestriction("Affidavits or declarations may not be used in evidence unless the court orders it."), null);
+  assert.ok(republicationRestriction("Counsel (not intended for publication with opinion). This video may not be republished without written consent."));
+  for (const u of ["https://www.weldda.com/News/x", "https://www.stanislaus-da.org/pdf/a.pdf", "https://www.lapdonline.org/newsroom/x/", "https://firstda.co/news-update/x/"]) assert.ok(officialSource(u).ok, u);
+  assert.equal(officialSource("https://hudoc.echr.coe.int/fre?i=001-189422").ok, false);
 });
