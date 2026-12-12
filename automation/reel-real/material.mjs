@@ -30,7 +30,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // fetch, waiting and asking again after a 429: the Wayback Machine rate-limits a run of
 // snapshots (Doomsday Mom's affidavit and indictment, 2026-12-11). A site that refuses an
 // automated client (fbi.gov answers 403) is not worked around; its archived copy is used instead.
+// Once the Archive has refused this client (a 429 that outlasts the waits; on 2026-12-11 it flagged
+// the reel builder as bot traffic), nothing more is asked of it in this run: every later lookup is
+// reported as the Archive not answering, and the hold says to run it again later.
+let archiveRefused = false;
+const isArchive = (u) => /^https?:\/\/([a-z0-9-]+\.)?archive\.org\//i.test(u);
+
 async function fetchHard(url, { timeout = 30000, ...opts } = {}) {
+  if (archiveRefused && isArchive(url)) return new Response(null, { status: 429 });
   let r;
   // The Archive can hold a throttled client off for a minute or more after a run of builds.
   for (const wait of [0, 8000, 25000, 70000]) {
@@ -39,6 +46,7 @@ async function fetchHard(url, { timeout = 30000, ...opts } = {}) {
     if (r.status !== 429) break;
     try { await r.body?.cancel(); } catch { /* ignore */ }
   }
+  if (r.status === 429 && isArchive(url)) archiveRefused = true;
   return r;
 }
 
@@ -75,7 +83,7 @@ async function wayback(url, hint = null) {
     answered = true;
     for (const [ts, orig] of rows.slice(1).reverse()) { const r = await fetchSnap(`https://web.archive.org/web/${ts}/${orig}`, ts); if (r) return r; }
   } catch { /* none */ }
-  return { missing: true, offline: !answered };
+  return { missing: true, offline: !answered || archiveRefused };
 }
 
 const unwayback = (u) => u.replace(/^https?:\/\/web\.archive\.org\/web\/\d+(id_|if_|im_)?\//, "");
@@ -295,7 +303,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
         cache[c.url] = entry;
         await writeFile(cacheFile, JSON.stringify(cache, null, 1));
       }
-    } catch (e) { notUsed.push({ what: c.url, why: `download failed: ${e.message}` }); continue; }
+    } catch (e) { notUsed.push({ what: c.url, why: `download failed: ${e.message}${archiveRefused ? "; the Internet Archive is refusing this client for now, so its copy could not be read; run it again later" : ""}` }); continue; }
     let kind = c.kind === "release" ? "document" : c.kind;
     if (kind === "drive") kind = /pdf/.test(entry.ct) ? "document" : /zip/.test(entry.ct) ? "archive" : /video/.test(entry.ct) ? "video" : /audio/.test(entry.ct) ? "audio" : null;
     if (!kind) { notUsed.push({ what: c.url, why: `not a document or media file (${entry.ct})` }); continue; }
