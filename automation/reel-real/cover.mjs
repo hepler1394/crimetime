@@ -65,8 +65,13 @@ export function quotesOnMaterial(text, printed) {
 
 // The cover's words for one picture: the hook, else the sentence heard under that picture, else
 // the reel's other sentences in order; the first whose quotations the picture carries.
+// A whole line before a cut one: Watts's cover read "Her friend and colleague Nickole Utoft Atkinson..."
+// while the reel had whole short lines of its own (2026-12-11). The hook first, then the line heard
+// under the cover picture, then the rest of the narration; a line cut with "..." only if none is whole.
 export function coverLine({ hook, frame, printed = "", lines = [] }) {
-  for (const c of [hook, frame?.line, ...lines].filter(Boolean)) {
+  const all = [hook, frame?.line, ...lines].filter(Boolean);
+  const whole = all.filter((c) => !coverText(c).endsWith("..."));
+  for (const c of [...whole, ...all.filter((x) => !whole.includes(x))]) {
     const t = coverText(c);
     // A line with a quotation mark it never opens or closes is the tail of someone's words
     // (Petito's "So why not try to make it as a career?\""), though coverText drops the stray mark.

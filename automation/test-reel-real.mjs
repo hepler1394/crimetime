@@ -293,3 +293,10 @@ test("the cover credit names the document in the picture, not the first in the l
   assert.equal(coverSources({ documents: coverDocs(docs, frame) }).document, "Document: Chris Watts Admits To Killing, Weld County District Attorney");
   assert.equal(coverDocs(docs, null)[0], docs[0]);
 });
+
+test("the cover takes a whole line from the reel before one cut with an ellipsis", () => {
+  const hook = "At approximately 1:48 in the morning, her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.";
+  const r = coverLine({ hook, frame: { line: "Shanann Watts was fifteen weeks pregnant." }, printed: "", lines: [] });
+  assert.equal(r.text, "Shanann Watts was fifteen weeks pregnant.");
+  assert.ok(coverLine({ hook, frame: {}, printed: "", lines: [] }).text.endsWith("..."));
+});
