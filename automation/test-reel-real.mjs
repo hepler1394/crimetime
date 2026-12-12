@@ -239,3 +239,10 @@ test("titles keep an apostrophe and its lower-case s", () => {
   assert.equal(tidyTitle("detectives looking for young woman's disappearance"), "Detectives Looking For Young Woman's Disappearance");
   assert.ok(!linksIn('<a href="/a.pdf">Young Woman&#039;s Alert</a>', "https://www.lapdonline.org/x").some((l) => /&#/.test(l.text)));
 });
+
+test("the on-screen hook never opens on a clause that leans on what came before", () => {
+  const line = "Courtney Taylor Clenney was born in Midland, Texas, in April 1996, and her family moved to Austin when she was seven.";
+  assert.equal(shortHook(line), line);
+  assert.equal(repairHookText("and her family moved to Austin when she was seven.", line), line);
+  assert.equal(repairHookText("in April 1996, and her family moved to Austin when she was seven.", line), line);
+});

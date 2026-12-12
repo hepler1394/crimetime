@@ -253,13 +253,24 @@ export function heuristicSelection(cands) {
 // starting where a sentence or clause starts. Up to 110 characters before falling back to the last
 // twelve words: "students were fatally stabbed in their off-campus rental house on King Road." went
 // over The Plea's reel on 2026-12-10 when the clause it belongs to was 101 characters.
+// A piece that starts after a comma is a clause only if it opens on a lower-case word that does not
+// lean on what came before: not "and her family moved to Austin when she was seven.", not "in April
+// 1996, and ...", not "Texas, in April ..." (all Miami, 2026-12-11). "four University of Idaho students
+// were fatally stabbed ..." is. A piece that starts a sentence always may.
+const LEANS = /^(and|but|or|nor|so|then|which|who|whom|whose|that|because|while|when|where|as|if|in|on|at|of|for|from|with|by|after|before|during|since|until|to|into|than)\b/i;
+
+const clauseStart = (x) => /^[a-z]/.test(x) && !LEANS.test(x);
+
 export function shortHook(text) {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= 80) return t;
   const parts = t.split(/(?<=[,;:—.?!])\s+/);
   for (const max of [80, 110]) {
-    for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20) return tail; }
+    for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20 && (i === 0 || /[.?!]["”'’]?$/.test(parts[i - 1]) || clauseStart(tail))) return tail; }
   }
+  // Else the opening whole sentence or clause, when the line is several.
+  for (const max of [80, 110]) for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" "); if (head.length <= max && head.length >= 20 && /[.?!:;—]$/.test(head)) return head; }
+  if (t.length <= 130) return t;
   return t.split(/\s+/).slice(-12).join(" ");
 }
 
@@ -270,7 +281,7 @@ export function repairHookText(hookText, sentence) {
   const h = flat(hookText), s = flat(sentence);
   if (!h || h === s) return h;
   const at = s.indexOf(h);
-  const startsClean = at === 0 || (at > 0 && /[,;:—.?!]["”']?\s$/.test(s.slice(0, at)));
+  const startsClean = at === 0 || (at > 0 && /[.?!]["”'’]?\s$/.test(s.slice(0, at))) || (at > 0 && /[,;:—]\s$/.test(s.slice(0, at)) && clauseStart(h));
   const endsClean = /[.?!,;:]["”']?$/.test(h);
   const quotesClosed = (h.match(/["“”]/g) || []).length % 2 === 0;
   return startsClean && endsClean && quotesClosed ? h : shortHook(s);
