@@ -28,9 +28,19 @@ export function sentences(par) {
   return out;
 }
 
+// inQuote: the sentence starts inside someone's quotation ("She would take videos of us doing
+// things. So I think that's something ..." in Petito: the second sentence is Tara Petito's words,
+// though it carries no quotation mark of its own).
 export function scriptSentences(script) {
   const all = [];
-  script.forEach((par, p) => sentences(par).forEach((text, s) => all.push({ n: all.length, p, s, text, words: text.split(/\s+/).length })));
+  script.forEach((par, p) => {
+    let open = false;
+    sentences(par).forEach((text, s) => {
+      const inQuote = open || /^["“]/.test(text.trim());
+      for (const ch of text) { if (ch === "“") open = true; else if (ch === "”") open = false; else if (ch === '"') open = !open; }
+      all.push({ n: all.length, p, s, text, words: text.split(/\s+/).length, inQuote });
+    });
+  });
   return all;
 }
 
@@ -172,6 +182,7 @@ export function checkSelection(sel, cands) {
   // "That happened in a rented house..." points back at a sentence the viewer never heard.
   // What is heard first: a hook cut together with the sentence before it opens on that one
   // (The Plea, 2026-12-11: "In the early morning hours..." came with "You've probably heard...").
+  else if (openingQuoted(hook)) bad.push("the hook starts inside someone's quotation, heard before anyone says whose words they are");
   else if (ABOUT_THE_STORY.test(opening(hook))) bad.push("the hook talks about the story instead of telling it; open on a concrete fact or an open question");
   else if (POINTS_BACK.test(opening(hook))) bad.push(`the hook starts with "${opening(hook).split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
   if (sel.hookText) {
@@ -194,11 +205,12 @@ const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|there|he
 // The first words heard when a sentence opens the reel: its own, or those of the sentence it is
 // cut together with (joinPrevText, set where the voice track has no pause to cut between them).
 const opening = (c) => String(c.joinPrevText || c.text).trim();
+const openingQuoted = (c) => (c.joinPrevText ? !!c.joinPrevInQuote : !!c.inQuote);
 
 export function heuristicSelection(cands) {
   const withM = cands.filter((c) => c.material);
   const scored = [...withM].sort((a, b) => strength(b) - strength(a));
-  const standsAlone = (c) => c.words >= 6 && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
+  const standsAlone = (c) => c.words >= 6 && !openingQuoted(c) && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
   const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
   if (!hook) return null;
   const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28);

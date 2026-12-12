@@ -169,7 +169,7 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       if (!L.tight) continue;
       const prev = byN.get(c.n - 1), next = byN.get(c.n + 1);
       let ok = true;
-      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) { c.joinPrev = prev.n; c.joinPrevText = prev.text; } else ok = false; }
+      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) { c.joinPrev = prev.n; c.joinPrevText = prev.text; c.joinPrevInQuote = !!prev.inQuote; } else ok = false; }
       if (L.tightEnd) { const N = sameParagraph(c, next) ? await cutOf(next) : null; if (N && !N.error && !N.tightEnd) c.joinNext = next.n; else ok = false; }
       if (!ok) { c.cut = L.tight; delete c.joinPrev; delete c.joinPrevText; delete c.joinNext; aside.push(c.n); }
     }

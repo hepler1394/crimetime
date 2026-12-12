@@ -67,7 +67,10 @@ export function quotesOnMaterial(text, printed) {
 export function coverLine({ hook, frame, printed = "", lines = [] }) {
   for (const c of [hook, frame?.line, ...lines].filter(Boolean)) {
     const t = coverText(c);
-    if (quotesOnMaterial(t, printed)) return { text: t, from: c };
+    // A line with a quotation mark it never opens or closes is the tail of someone's words
+    // (Petito's "So why not try to make it as a career?\""), though coverText drops the stray mark.
+    const partQuote = ((String(c).match(/["“”]/g) || []).length % 2) === 1;
+    if (quotesOnMaterial(partQuote ? `"${t.replace(/["“”]/g, "")}"` : t, printed)) return { text: t, from: c };
   }
   return null;
 }

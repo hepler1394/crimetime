@@ -7,7 +7,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
-import { candidates, checkSelection, sentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
+import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
@@ -206,4 +206,15 @@ test("court boilerplate is not a reuse restriction; a real one still is", () => 
   assert.ok(republicationRestriction("Counsel (not intended for publication with opinion). This video may not be republished without written consent."));
   for (const u of ["https://www.weldda.com/News/x", "https://www.stanislaus-da.org/pdf/a.pdf", "https://www.lapdonline.org/newsroom/x/", "https://firstda.co/news-update/x/"]) assert.ok(officialSource(u).ok, u);
   assert.equal(officialSource("https://hudoc.echr.coe.int/fre?i=001-189422").ok, false);
+});
+
+test("someone's words are never the first thing heard, nor a cover over a picture that does not print them", () => {
+  const par = "Her stepmother said she always loved taking photos. \"She would take videos of us doing things. So I think that's something she always really enjoyed to do. So why not try to make it as a career?\" She left for the trip in July 2021.";
+  const s = scriptSentences([par]);
+  assert.deepEqual(s.map((x) => x.inQuote), [false, true, true, true, false]);
+  const material = { documents: [DOC], footage: [], refused: [], notUsed: [] };
+  const c = candidates([par, ...SCRIPT], material, []);
+  const quoted = c.find((x) => /^So I think/.test(x.text)), status = c.find((x) => x.status), round = c.find((x) => x.docs.length);
+  assert.ok(checkSelection({ lines: [quoted.n, round.n, status.n], hookText: "" }, c).some((b) => /quotation/.test(b)));
+  assert.equal(coverLine({ hook: "So why not try to make it as a career?\"", frame: {}, printed: "" }), null);
 });
