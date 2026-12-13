@@ -2,6 +2,13 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-12",
+      "where": "Episode: The Doomsday Mom",
+      "url": "/episodes/the-doomsday-mom.html",
+      "wrong": "The episode put J.J.'s unexcused absence from school on the day after Monday, September 23, 2019, and said that by September 24 Lori had told the school she was taking him out to homeschool him, as if the record agreed on that.",
+      "fixed": "The passage was re-voiced. It now says J.J. had an unexcused absence on Monday, September 23, that Lori contacted the school district the next day, and that the police affidavits disagree on what she said: the February 2020 affidavit says she told the school she would homeschool him; the June 2020 affidavit says she said he was going to Louisiana with his grandparents, and that the district was told on October 29 that he would be homeschooled."
+    },
+    {
       "date": "2026-12-09",
       "where": "Kohberger blog and Murders in Moscow: The Plea show notes",
       "url": "/episodes/murders-in-moscow-the-plea.html",
