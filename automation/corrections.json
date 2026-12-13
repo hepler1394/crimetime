@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-12",
+      "where": "Episode: The Interrogation of Chris Watts",
+      "url": "/episodes/the-interrogation-of-chris-watts.html",
+      "wrong": "The episode named the Frederick police officer who made the welfare check as Scott Coonts, and said prosecutors charged Watts on August 21, 2018.",
+      "fixed": "The passages were re-voiced. The officer is named as the arrest affidavit and the court's complaint spell it, Scott Coonrod, and the charging date is August 20, 2018, as the Weld County District Attorney's office gives it. August 21 was the day he was advised of the charges in court."
+    },
+    {
+      "date": "2026-12-12",
       "where": "Episode: The Doomsday Mom",
       "url": "/episodes/the-doomsday-mom.html",
       "wrong": "The episode put J.J.'s unexcused absence from school on the day after Monday, September 23, 2019, and said that by September 24 Lori had told the school she was taking him out to homeschool him, as if the record agreed on that.",
