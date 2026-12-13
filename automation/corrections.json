@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-12",
+      "where": "Episode: The Disappearance of Laci Peterson",
+      "url": "/episodes/the-disappearance-of-laci-peterson.html",
+      "wrong": "The episode gave the name of Laci's stepfather, who called 911, as Ron Gratski.",
+      "fixed": "The sentence was re-voiced with his name as the California Supreme Court's opinion in People v. Peterson spells it: Ron Grantski."
+    },
+    {
+      "date": "2026-12-12",
       "where": "Episode: The Touch DNA of JonBenet",
       "url": "/episodes/the-touch-dna-of-jonbenet.html",
       "wrong": "The episode said Detective Arndt asked John Ramsey and Fleet White to search the house at 1:00 p.m. That time comes from Arndt's later account; the Boulder Police Department's release of December 27, 1996 gives approximately 2 p.m. for the discovery, and the federal court's 2003 opinion gives no time.",
