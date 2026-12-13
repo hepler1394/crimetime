@@ -657,3 +657,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 591. [auto 2026-12-11] Published blog post from research notes: "The intersection of true crime media and the legal system" (1794 words, 6 sources)
 592. [auto 2026-12-11] Published new quiz: "Inside Offender Profiling" (5 questions)
 593. [auto 2026-12-13] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:10)
+594. [auto 2026-12-13] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:21)
