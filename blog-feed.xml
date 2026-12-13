@@ -6,7 +6,15 @@
     <atom:link href="https://www.crimetimesnacks.com/blog-feed.xml" rel="self" type="application/rss+xml"/>
     <description>True crime case updates, analysis, and the stories behind the headlines.</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 13 Dec 2026 01:05:54 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 02:19:00 GMT</lastBuildDate>
+    <item>
+      <title>The intersection of true crime media and the legal system</title>
+      <link>https://www.crimetimesnacks.com/blog-posts/the-intersection-of-true-crime-media-and-the-legal-system.html</link>
+      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/the-intersection-of-true-crime-media-and-the-legal-system.html</guid>
+      <category>Analysis</category>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <description>True crime media can lead to investigative breakthroughs, but the involvement of the public requires a strict reliance on documented facts over.</description>
+    </item>
     <item>
       <title>The Zodiac Ciphers and Suspects</title>
       <link>https://www.crimetimesnacks.com/blog-posts/the-zodiac-ciphers-and-suspects.html</link>
@@ -238,14 +246,6 @@
       <category>Analysis</category>
       <pubDate>Fri, 17 Jul 2026 12:00:00 GMT</pubDate>
       <description>How investigators turn crime scene DNA into a family tree, which databases they may search, and the rules written since the Golden State Killer arrest.</description>
-    </item>
-    <item>
-      <title>Why the JonBenét Ramsey Case Is Still Open After Nearly 30 Years</title>
-      <link>https://www.crimetimesnacks.com/blog-posts/jonbenet-ramsey-why-the-case-stays-open.html</link>
-      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/jonbenet-ramsey-why-the-case-stays-open.html</guid>
-      <category>Analysis</category>
-      <pubDate>Thu, 08 Jan 2026 12:00:00 GMT</pubDate>
-      <description>Unknown DNA, a grand jury vote that never became a charge, and what Boulder police say they are doing now in the JonBenét Ramsey case.</description>
     </item>
   </channel>
 </rss>

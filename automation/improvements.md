@@ -654,4 +654,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 588. [auto 2026-12-08] Published blog post from research notes: "The Zodiac Ciphers and Suspects" (1025 words, 6 sources)
 589. [auto 2026-12-08] Published new quiz: "Bloodstain Pattern Analysis" (5 questions)
 590. [auto 2026-12-09] Published podcast episode from the studio: "The Delphi Murders" (00:24:47)
-591. [auto 2026-12-13] Published podcast episode from the studio: "The Doomsday Mom" (00:28:57)
+591. [auto 2026-12-11] Published blog post from research notes: "The intersection of true crime media and the legal system" (1794 words, 6 sources)
+592. [auto 2026-12-11] Published new quiz: "Inside Offender Profiling" (5 questions)
