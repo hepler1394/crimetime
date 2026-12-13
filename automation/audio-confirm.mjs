@@ -163,10 +163,13 @@ export async function confirmFindings(voice, findings, paras, spans, { work, pyt
   await mkdir(work, { recursive: true });
   const cuts = [];
   for (const pi of flagged) {
-    // The cut covers every finding in the paragraph as well as the paragraph: speech nobody
-    // transcribed can sit past the last word the paragraph's span was read from.
+    // The cut also covers any extra passage in the paragraph: speech nobody transcribed can sit
+    // past the last word the paragraph's span was read from. Only those: widened for every
+    // finding, a MISHEARD whose seconds ran into the next paragraph took the start of it into
+    // the cut, and turbo decoded the longer clip differently (Kohberger paragraph 5, 2026-12-13,
+    // confirmed a "Goncalves" that the same audio had cleared on 12-04).
     let [s, e] = spans[pi];
-    for (const f of findings) if (f.pi === pi && f.seconds) { s = Math.min(s, f.seconds[0]); e = Math.max(e, f.seconds[1]); }
+    for (const f of findings) if (f.pi === pi && f.seconds && (f.kind === "REPEATED" || f.kind === "UNHEARD")) { s = Math.min(s, f.seconds[0]); e = Math.max(e, f.seconds[1]); }
     const out = join(work, `p${String(pi).padStart(3, "0")}.wav`);
     const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-ss", Math.max(0, s - pad).toFixed(3), "-to", (e + pad).toFixed(3), "-i", voice, "-ac", "1", "-ar", "16000", out],
       { encoding: "utf8", windowsHide: true });
