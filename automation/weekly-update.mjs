@@ -62,13 +62,26 @@ const dirty = () => {
   }
   return paths;
 };
+// Files every run rebuilds from JSON. A leftover copy is thrown away before the pull: on
+// 2026-12-11 the autostash of five stale generated files conflicted with CI's sync, the run
+// built a blog post and a quiz on top of the conflict, failed to commit, and still logged
+// CONTENT OK. Nothing published until 2026-12-12.
+const GENERATED = ["automation/cases-live.json", "automation/search-index.json", "automation/status.json", "blog-feed.xml", "feed.xml", "sitemap.xml"];
+const unmerged = () => (spawnSync("git", ["diff", "--name-only", "--diff-filter=U"], { cwd: ROOT, encoding: "utf8" }).stdout || "").trim();
+if (unmerged()) {
+  console.error(`\nABORTED: the checkout has unmerged files from an earlier git step:\n${unmerged()}\nResolve them (or restore them with git checkout HEAD -- <file>), then re-run.`);
+  process.exit(1);
+}
+const staleGenerated = GENERATED.filter((g) => [...dirty()].includes(g));
+if (staleGenerated.length) spawnSync("git", ["checkout", "--", ...staleGenerated], { cwd: ROOT, stdio: "inherit" });
 const dirtyAtStart = dirty();
 
 // 0: start from the latest published state. The CI feed sync
 // (.github/workflows/sync.yml) pushes every 6 hours, so building on a stale
 // tree regenerates the whole site from old JSON and reverts its work.
-if (doPush && !git(["pull", "--rebase", "--autostash"])) {
-  console.error("\nABORTED: could not sync with origin. Fix the tree, then re-run.");
+// git exits 0 when the pull itself worked but putting the autostash back conflicted, so check.
+if (doPush && (!git(["pull", "--rebase", "--autostash"]) || unmerged())) {
+  console.error(`\nABORTED: could not sync with origin cleanly. ${unmerged() ? "Unmerged after the autostash: " + unmerged().split("\n").join(", ") + ". Your changes are in git stash list." : ""} Fix the tree, then re-run.`);
   process.exit(1);
 }
 
@@ -100,7 +113,12 @@ if (doCommit) {
   if (left.length) console.log(`\nLeaving ${left.length} file(s) changed before this run started: ${left.slice(0, 8).join(", ")}${left.length > 8 ? ", ..." : ""}`);
   if (mine.length) git(["add", "--", ...mine]);
   const stamp = new Date().toISOString().slice(0, 10);
-  const committed = git(["commit", "-m", `Weekly auto-update (${stamp}): episodes, videos, blog, quiz`]);
+  const staged = spawnSync("git", ["diff", "--cached", "--quiet"], { cwd: ROOT }).status !== 0;
+  const committed = staged && git(["commit", "-m", `Weekly auto-update (${stamp}): episodes, videos, blog, quiz`]);
+  if (staged && !committed) {
+    console.error("\nCOMMIT FAILED: this run's changes are built but not committed. Nothing was published.");
+    process.exit(1);
+  }
   if (committed && doPush) {
     // Rebase onto anything CI pushed while this run was building. Without this
     // the push is rejected and the commit strands here forever.
