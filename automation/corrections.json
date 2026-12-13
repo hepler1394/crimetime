@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-12",
+      "where": "Episode: JonBenet Ramsey: Thirty Years",
+      "url": "/episodes/jonbenet-ramsey-thirty-years.html",
+      "wrong": "The episode said Detective Arndt asked John Ramsey and Fleet White to search the house at one in the afternoon. That time comes from Arndt's later account; the Boulder Police Department's release of December 27, 1996 gives approximately 2 p.m. for the discovery, and the federal court's 2003 opinion gives no time.",
+      "fixed": "The sentence was re-voiced to say it was early that afternoon, which every record supports."
+    },
+    {
+      "date": "2026-12-12",
       "where": "Episode: The Disappearance of Gabby Petito",
       "url": "/episodes/the-disappearance-of-gabby-petito.html",
       "wrong": "The episode said the federal arrest warrant for Brian Laundrie was issued on September 23, 2021, six days into the search of the Carlton Reserve, and its quotation of the FBI's closing statement was not word for word.",
