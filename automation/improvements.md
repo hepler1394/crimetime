@@ -661,3 +661,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 595. [auto 2026-12-13] Published podcast episode from the studio: "JonBenet Ramsey: Thirty Years" (00:20:41)
 596. [auto 2026-12-13] Published podcast episode from the studio: "The Touch DNA of JonBenet" (00:25:32)
 597. [auto 2026-12-13] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:29:18)
+598. [auto 2026-12-13] Published podcast episode from the studio: "Amanda Knox and the Murder of Meredith Kercher" (00:24:27)
