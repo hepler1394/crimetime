@@ -2,6 +2,13 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-13",
+      "where": "Episode: Amanda Knox and the Murder of Meredith Kercher",
+      "url": "/episodes/amanda-knox-and-the-murder-of-meredith-kercher.html",
+      "wrong": "The episode said the 2011 appeal court raised Knox's sentence for slandering Patrick Lumumba from one year to three years and eleven days.",
+      "fixed": "The sentence was re-voiced. The Perugia appeal court's judgment of October 3, 2011 set it at three years' imprisonment, and the episode now says three years."
+    },
+    {
       "date": "2026-12-12",
       "where": "Episode: The Disappearance of Laci Peterson",
       "url": "/episodes/the-disappearance-of-laci-peterson.html",
