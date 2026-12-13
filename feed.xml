@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Sun, 13 Dec 2026 03:46:40 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 13 Dec 2026 04:09:48 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -341,10 +341,10 @@ Alex Murdaugh told investigators he had been napping at the house and then left 
 <p><a href="https://www.crimetimesnacks.com/cases/jonbenet-ramsey-the-facts-96-22.html">Follow this case by email</a>: court dates, rulings and arrests, each checked against the article that reports it.</p>]]></content:encoded>
       <itunes:summary>Thirty years on, two investigations are still running: Boulder police, and a volunteer team working from the spreadsheet a dead detective left behind. Hey everyone, it&apos;s Cory. This time on CrimeTimeSnacks: what the record in the JonBenet Ramsey case actually shows at thirty years. The morning the scene was lost, the ransom note two courts read two ways, the grand jury vote that stayed secret for fourteen years, the unknown male DNA, and where both investigations stand now. No one has ever been charged.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:20:43</itunes:duration>
+      <itunes:duration>00:20:41</itunes:duration>
       <itunes:episode>15</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/jonbenet-ramsey-thirty-years-r3.mp3" length="19882057" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/jonbenet-ramsey-thirty-years-r4.mp3" length="19854472" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/jonbenet-ramsey-thirty-years.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/jonbenet-ramsey-thirty-years.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>

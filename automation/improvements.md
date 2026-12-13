@@ -658,3 +658,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 592. [auto 2026-12-11] Published new quiz: "Inside Offender Profiling" (5 questions)
 593. [auto 2026-12-13] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:10)
 594. [auto 2026-12-13] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:21)
+595. [auto 2026-12-13] Published podcast episode from the studio: "JonBenet Ramsey: Thirty Years" (00:20:41)
