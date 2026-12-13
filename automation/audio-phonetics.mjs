@@ -78,6 +78,10 @@ export function soundKeys(word) {
     if (ch === "v") { push(["f"]); i++; continue; }                   // Stephen / Steven
     if (ch === "z") { push(["s"]); i++; continue; }                   // Coonts / Koontz
     if (ch === "x") { push(["ks"]); i++; continue; }
+    // A t between n and s is not heard as its own sound: "prints" and "prince" are one word in
+    // speech. 2026-12-12: a correction naming Laci Peterson's stepfather, Ron Grantski, failed
+    // three takes because the transcriber wrote every one "Gransky".
+    if (ch === "t" && w[i - 1] === "n" && nxt === "s") { push(["t", ""]); i++; continue; }
     if (ch === "d") { push(["t"]); i++; continue; }                   // the flap in "writer" / "rider"
     if ("aeiouyhw".includes(ch)) { i++; continue; }
     push([ch]); i++;

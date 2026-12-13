@@ -48,6 +48,8 @@ test("names the transcriber spells its own way are not findings", () => {
   assert.deepEqual(kinds("Officer Scott Coonts arrived at the house that afternoon", "Officer Scott Koontz arrived at the house that afternoon"), []);
   assert.deepEqual(kinds("They arrived at the Cervi 319 worksite that night", "They arrived at the Servi 319 worksite that night"), []);
   assert.deepEqual(kinds("he had driven them from the house to the site", "he had driven them for the house to the site"), []);
+  assert.deepEqual(kinds("It was Sharon's partner, Ron Grantski, who ultimately dialed 911.", "It was Sharon's partner, Ron Gransky, who ultimately dialed 911."), []);
+  assert.deepEqual(kinds("It was Sharon's partner, Ron Grantski, who ultimately dialed 911.", "It was Sharon's partner, Ron Gratsky, who ultimately dialed 911."), ["MISHEARD"]);
 });
 test("a run of names is judged word by word", () => {
   const script = "Ethan Chapin, Madison Mogen, Xana Kernodle, and Kaylee Goncalves were all killed in the attack";
