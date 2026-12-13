@@ -7,9 +7,9 @@ import { mkdtempSync, mkdirSync, writeFileSync, utimesSync, rmSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { officialSource, republicationRestriction, kindOf } from "./reel-real/allowlist.mjs";
-import { candidates, checkSelection, sentences, matchOnPage, indexPage, shortHook, repairHookText } from "./reel-real/select.mjs";
+import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS, modelSelection, heuristicSelection } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
-import { chooseCover, coverText, coverSources } from "./reel-real/cover.mjs";
+import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine, coverDocs } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 
@@ -110,6 +110,14 @@ test("a selection must be the script's own sentences, real material under each, 
   assert.ok(checkSelection(pad([999]), c).some((b) => /not in the script/.test(b)));
   const back = candidates(["That happened in a rented house in Moscow, Idaho, late that night.", ...SCRIPT], material, []);
   assert.ok(checkSelection({ lines: [back[0].n], hookText: "" }, back).some((b) => /points back/.test(b)));
+  const about = candidates(["You've probably heard the headline version of what happened in Moscow, Idaho.", ...SCRIPT], material, []);
+  assert.ok(checkSelection({ lines: [about[0].n], hookText: "" }, about).some((b) => /talks about the story/.test(b)));
+  // A hook cut together with the sentence before it is heard from that sentence.
+  const joined = candidates(SCRIPT, material, []).map((x) => (x.n === q.n ? { ...x, joinPrevText: "You’ve probably heard the headline version of what happened." } : x));
+  assert.ok(checkSelection({ lines: [q.n, round.n, status.n], hookText: "" }, joined).some((b) => /talks about the story/.test(b)));
+  // The script's own typographic apostrophe, as in The Plea.
+  const curly = candidates(["You’ve probably heard the headline version of what happened in Moscow, Idaho.", ...SCRIPT], material, []);
+  assert.ok(checkSelection({ lines: [curly[0].n], hookText: "" }, curly).some((b) => /talks about the story/.test(b)));
 });
 
 test("the status line is the one the episode ends on, not an earlier one", () => {
@@ -152,7 +160,9 @@ test("a cover is not the same kind or colour as the one beside it", () => {
   assert.notEqual(only.style, "bottom");
 });
 test("cover text is the hook's own words, short enough for a thumbnail", () => {
-  assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "All four murders happened between 4:00 and 4:25 a.m.");
+  // A belief stays a belief: the attribution is kept, never cut to a bare claim.
+  assert.equal(coverText("Detectives believe all four murders happened between 4:00 and 4:25 a.m."), "Detectives believe all four murders happened between 4:00 and 4:25 a.m.");
+  assert.ok(!/^Was the one/.test(coverText("Prosecutors alleged in a filing on Tuesday, after months of hearings, that he was the one who did it")));
   assert.equal(coverText("So why did it take five years?"), "So why did it take five years?");
   const t = coverText("He told police he was on the trail that afternoon, so why did it take five years?");
   assert.ok(t.length <= 90 && "he told police he was on the trail that afternoon, so why did it take five years?".includes(t.replace(/\.\.\.$/, "").toLowerCase()));
@@ -173,4 +183,132 @@ test("the cover credit says what the picture is, so a quote over a page is not r
   assert.equal(s.footage, "Video: Indiana State Police");
   assert.equal(s.aerial, "Aerial: King Road");
   assert.deepEqual(coverSources({}), { footage: "", document: "", aerial: "" });
+});
+
+test("a cover shows words in quotation marks only when its picture prints them", () => {
+  const affidavitPage = "the homicides occurred between 4:00 a.m. and 4:25 a.m. Investigators found a latent shoe print";
+  const quote = "Fry said: \"We cannot say that there is no threat to the community.\"";
+  assert.equal(quotesOnMaterial("\"We cannot say that there is no threat to the community.\"", affidavitPage), false);
+  assert.equal(quotesOnMaterial("\"The homicides occurred between 4:00 a.m. and 4:25 a.m.\"", affidavitPage), true);
+  assert.equal(quotesOnMaterial("So why did it take five years?", ""), true);
+  // Over the affidavit, the quote gives way to the sentence heard under that page.
+  const doc = coverLine({ hook: quote, frame: { line: "Detectives believe all four murders happened between 4:00 and 4:25 a.m." }, printed: affidavitPage });
+  assert.equal(doc.text, "Detectives believe all four murders happened between 4:00 and 4:25 a.m.");
+  // Footage and aerial frames print nothing, so a quotation never goes over them.
+  assert.equal(coverLine({ hook: "\"No threat.\"", frame: {}, printed: "" }), null);
+  // A page that prints the quoted words may carry them.
+  assert.equal(coverLine({ hook: "\"We cannot say that there is no threat to the community.\"", frame: {}, printed: "Chief Fry: We cannot say that there is no threat to the community." }).from, "\"We cannot say that there is no threat to the community.\"");
+});
+
+test("court boilerplate is not a reuse restriction; a real one still is", () => {
+  assert.equal(republicationRestriction("Counsel who argued in Supreme Court (not intended for publication with opinion): John Doe."), null);
+  assert.equal(republicationRestriction("Affidavits or declarations may not be used in evidence unless the court orders it."), null);
+  assert.ok(republicationRestriction("Counsel (not intended for publication with opinion). This video may not be republished without written consent."));
+  for (const u of ["https://www.weldda.com/News/x", "https://www.stanislaus-da.org/pdf/a.pdf", "https://www.lapdonline.org/newsroom/x/", "https://firstda.co/news-update/x/"]) assert.ok(officialSource(u).ok, u);
+  assert.equal(officialSource("https://hudoc.echr.coe.int/fre?i=001-189422").ok, false);
+});
+
+test("someone's words are never the first thing heard, nor a cover over a picture that does not print them", () => {
+  const par = "Her stepmother said she always loved taking photos. \"She would take videos of us doing things. So I think that's something she always really enjoyed to do. So why not try to make it as a career?\" She left for the trip in July 2021.";
+  const s = scriptSentences([par]);
+  assert.deepEqual(s.map((x) => x.inQuote), [false, true, true, true, false]);
+  const material = { documents: [DOC], footage: [], refused: [], notUsed: [] };
+  const c = candidates([par, ...SCRIPT], material, []);
+  const quoted = c.find((x) => /^So I think/.test(x.text)), status = c.find((x) => x.status), round = c.find((x) => x.docs.length);
+  assert.ok(checkSelection({ lines: [quoted.n, round.n, status.n], hookText: "" }, c).some((b) => /quotation/.test(b)));
+  assert.equal(coverLine({ hook: "So why not try to make it as a career?\"", frame: {}, printed: "" }), null);
+});
+
+test("a selection that is only too long is trimmed to fit, keeping the hook and the status line", () => {
+  const mk = (n, words, extra = {}) => ({ n, words, text: `s${n}`, docs: [{ score: n / 10, distinctive: 0, title: "t", page: 1 }], footage: [], places: [], material: true, status: false, ...extra });
+  const cands = [mk(1, 20), mk(2, 30), mk(3, 30), mk(4, 30), mk(5, 30), mk(6, 20, { status: true })];
+  const sel = trimToFit({ lines: [1, 2, 3, 4, 5, 6], hookText: "" }, cands);
+  const words = sel.lines.reduce((a, n) => a + cands[n - 1].words, 0);
+  assert.ok(words <= WORDS.max && words >= WORDS.min, String(words));
+  assert.equal(sel.lines[0], 1);
+  assert.ok(sel.lines.includes(6));
+  assert.ok(!sel.lines.includes(2), "the weakest middle line goes first");
+});
+
+test("a hook that opens on So carries on from a line never heard", () => {
+  const cands = candidates(["So what did that DNA show, and what did it not show?", "The lab report on the long johns was filed in 2008 by the Bode Technology Group."], { documents: [], footage: [] }, []);
+  assert.ok(checkSelection({ lines: [cands[0].n], hookText: "" }, cands).some((b) => /points back/.test(b)));
+});
+
+test("titles keep an apostrophe and its lower-case s", () => {
+  assert.equal(tidyTitle("detectives looking for young woman's disappearance"), "Detectives Looking For Young Woman's Disappearance");
+  assert.ok(!linksIn('<a href="/a.pdf">Young Woman&#039;s Alert</a>', "https://www.lapdonline.org/x").some((l) => /&#/.test(l.text)));
+});
+
+test("the on-screen hook never opens on a clause that leans on what came before", () => {
+  const line = "Courtney Taylor Clenney was born in Midland, Texas, in April 1996, and her family moved to Austin when she was seven.";
+  assert.equal(shortHook(line), line);
+  assert.equal(repairHookText("and her family moved to Austin when she was seven.", line), line);
+  assert.equal(repairHookText("in April 1996, and her family moved to Austin when she was seven.", line), line);
+});
+
+test("a long hook is never cut to a run of words mid-clause, on screen or on the cover", () => {
+  const watts = "At approximately 1:48 in the morning, her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.";
+  assert.equal(shortHook(watts), "her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.");
+  assert.ok(!/^(In April|Texas|And her)/.test(coverText("Courtney Taylor Clenney was born in Midland, Texas, in April 1996, and her family moved to Austin when she was seven.")));
+});
+
+test("a clause after a comma opens the on-screen hook only when it opens on its subject", () => {
+  const line = "She got out, moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"";
+  assert.equal(repairHookText("moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"", line), line);
+});
+
+test("a model pick that opens on a leaning line or runs long is repaired, not thrown away", async () => {
+  const mk = (n, words, text, extra = {}) => ({ n, words, text, docs: [{ score: 0.5, distinctive: 0, title: "t", page: 1, excerpt: "" }], footage: [], places: [], material: true, status: false, question: false, ...extra });
+  const cands = [
+    mk(1, 12, "But the case never reached a courtroom, and the grand jury's vote stayed sealed."),
+    mk(2, 14, "The Boulder Police Department says the investigation into JonBenet Ramsey's death is still open."),
+    mk(3, 30, "x"), mk(4, 30, "x"), mk(5, 30, "x"), mk(6, 30, "x"),
+    mk(7, 20, "No one has been charged in her death.", { status: true }),
+  ];
+  const chat = async () => ({ text: JSON.stringify({ lines: [1, 2, 3, 4, 5, 6, 7], hookText: "But the case never reached a courtroom," }), provider: "test" });
+  const sel = await modelSelection({ title: "t" }, cands, { chat, loadConfig: async () => ({}), say: () => {} });
+  assert.ok(sel, "repaired");
+  assert.equal(sel.lines[0], 2);
+  assert.ok(sel.lines.includes(7));
+  assert.deepEqual(checkSelection(sel, cands), []);
+});
+
+test("the heuristic pick takes the shortest status line when none is short", () => {
+  const mk = (n, words, text, extra = {}) => ({ n, words, text, docs: [{ score: 0.5, distinctive: 0 }], footage: [], places: [], material: true, status: false, question: false, ...extra });
+  const cands = [mk(1, 14, "The Boulder Police Department says the investigation is still open."), mk(2, 30, "a"), mk(3, 30, "b"), mk(4, 30, "c"), mk(5, 40, "d", { status: true, material: false }), mk(6, 34, "e", { status: true, material: false })];
+  const sel = heuristicSelection(cands);
+  assert.ok(sel.lines.includes(6));
+});
+
+test("the kicker over the hook is a title, never a slug", async () => {
+  const { kickerOf } = await import("./reel-real/build.mjs");
+  assert.equal(kickerOf({ caseTitle: "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", title: "The Miami Apartment Stabbing" }), "The Miami Apartment Stabbing");
+  assert.equal(kickerOf({ caseTitle: "The Delphi Murders", title: "x" }), "The Delphi Murders");
+});
+
+test("the cover credit names the document in the picture, not the first in the list", () => {
+  const docs = [{ title: "Complaint And Information", office: "Weld County District Court", sha256: "10fa325cd537aaaa" }, { title: "Chris Watts Admits To Killing", office: "Weld County District Attorney", sha256: "62d91c46c030bbbb" }];
+  const frame = { words: "D:\\drafts\\x\\reel-real\\work\\docs\\62d91c46c030\\words.json" };
+  assert.equal(coverSources({ documents: coverDocs(docs, frame) }).document, "Document: Chris Watts Admits To Killing, Weld County District Attorney");
+  assert.equal(coverDocs(docs, null)[0], docs[0]);
+});
+
+test("the cover takes a whole line from the reel before one cut with an ellipsis", () => {
+  const hook = "At approximately 1:48 in the morning, her friend and colleague Nickole Utoft Atkinson drove her home from the airport and dropped her at the house in Frederick.";
+  const r = coverLine({ hook, frame: { line: "Shanann Watts was fifteen weeks pregnant." }, printed: "", lines: [] });
+  assert.equal(r.text, "Shanann Watts was fifteen weeks pregnant.");
+  assert.ok(coverLine({ hook, frame: {}, printed: "", lines: [] }).text.endsWith("..."));
+});
+
+test("a cover from a joined line is its closing whole sentences, never a clause cut at a date", () => {
+  const t = coverText("Here is the detail I cannot get past. She was arrested on August 10, 2022. Her sentencing was August 10, 2026.");
+  assert.equal(t, "She was arrested on August 10, 2022. Her sentencing was August 10, 2026.");
+  assert.equal(shortHook("Here is the detail I cannot get past, which is a long way of saying it. She was arrested on August 10, 2022. Her sentencing was August 10, 2026, four years later."), "Her sentencing was August 10, 2026, four years later.");
+});
+
+test("a cover line other than the hook has to read cold", () => {
+  const hook = "In early 1997, the Boulder County District Attorney's office brought a veteran homicide detective named Lou Smit out of retirement to look at the case fresh.";
+  const r = coverLine({ hook, frame: { line: "By then a new District Attorney, Mary Lacy, had taken the case away from the police." }, printed: "", lines: ["Lou Smit believed an intruder killed JonBenet."] });
+  assert.equal(r.text, "Lou Smit believed an intruder killed JonBenet.");
 });

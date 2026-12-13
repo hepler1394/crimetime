@@ -43,6 +43,13 @@ export const OFFICIAL_HOSTS = {
   "sdcda.org": "San Diego County District Attorney",
   "weldgov.com": "Weld County, Colorado",
   "miamisao.com": "Miami-Dade State Attorney's Office",
+  // Checked 2026-12-11: each is linked from its government's own .gov page.
+  "weldda.com": "Weld County District Attorney (Colorado)", // weld.gov's District Attorney page redirects here
+  "stanislaus-da.org": "Stanislaus County District Attorney (California)", // linked from stancounty.com
+  "sedgwickcounty.org": "Sedgwick County, Kansas", // hosted the 18th Judicial District DA's Rader pages
+  "firstda.co": "Colorado First Judicial District Attorney", // linked from jeffco.us
+  "lapdonline.org": "Los Angeles Police Department", // linked from lacity.gov's directory
+  "hawaiipolice.com": "Hawaii Police Department (media archive)", // links its successor, hawaiipolice.gov
 };
 
 // File hosts an official page may link its releases to. Never accepted on their own.
@@ -88,9 +95,16 @@ const RESTRICTIONS = [
   /(no|not for) (commercial|media) (use|reproduction)/i,
 ];
 
+// Court boilerplate that is not about reuse, taken out before the check: a California Supreme
+// Court opinion's "Counsel who argued in Supreme Court (not intended for publication with
+// opinion)", a brief's "Affidavits or declarations may not be used in evidence" (People v.
+// Peterson filings, 2026-12-11).
+const COURT_BOILERPLATE = /not intended for publication with (the )?opinion|may not be used (in|as) evidence|may not be used against/gi;
+
 // The sentence that restricts, or null.
 export function republicationRestriction(text) {
-  const plain = String(text || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ");
+  const plain = String(text || "").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/&nbsp;|&#160;/g, " ").replace(/\s+/g, " ")
+    .replace(COURT_BOILERPLATE, " ");
   for (const re of RESTRICTIONS) {
     const m = re.exec(plain);
     if (!m) continue;

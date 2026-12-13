@@ -28,9 +28,19 @@ export function sentences(par) {
   return out;
 }
 
+// inQuote: the sentence starts inside someone's quotation ("She would take videos of us doing
+// things. So I think that's something ..." in Petito: the second sentence is Tara Petito's words,
+// though it carries no quotation mark of its own).
 export function scriptSentences(script) {
   const all = [];
-  script.forEach((par, p) => sentences(par).forEach((text, s) => all.push({ n: all.length, p, s, text, words: text.split(/\s+/).length })));
+  script.forEach((par, p) => {
+    let open = false;
+    sentences(par).forEach((text, s) => {
+      const inQuote = open || /^["“]/.test(text.trim());
+      for (const ch of text) { if (ch === "“") open = true; else if (ch === "”") open = false; else if (ch === '"') open = !open; }
+      all.push({ n: all.length, p, s, text, words: text.split(/\s+/).length, inQuote });
+    });
+  });
   return all;
 }
 
@@ -170,7 +180,11 @@ export function checkSelection(sel, cands) {
   const hook = by.get(sel.lines[0]);
   if (hook.words < 6) bad.push("the hook is a fragment; it has to make sense heard first, with nothing before it");
   // "That happened in a rented house..." points back at a sentence the viewer never heard.
-  else if (POINTS_BACK.test(hook.text.trim())) bad.push(`the hook starts with "${hook.text.trim().split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
+  // What is heard first: a hook cut together with the sentence before it opens on that one
+  // (The Plea, 2026-12-11: "In the early morning hours..." came with "You've probably heard...").
+  else if (openingQuoted(hook)) bad.push("the hook starts inside someone's quotation, heard before anyone says whose words they are");
+  else if (ABOUT_THE_STORY.test(opening(hook))) bad.push("the hook talks about the story instead of telling it; open on a concrete fact or an open question");
+  else if (POINTS_BACK.test(opening(hook))) bad.push(`the hook starts with "${opening(hook).split(/\s+/)[0]}", which points back at something the viewer never heard; it has to name who or what it is about`);
   if (sel.hookText) {
     const flat = (s) => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
     if (!sel.lines.some((n) => flat(by.get(n).text).includes(flat(sel.hookText)))) bad.push("the on-screen hook is not words of the script");
@@ -182,15 +196,49 @@ export function checkSelection(sel, cands) {
 // A selection without a model: the hook is the first open question with material near it (or
 // the strongest line), then the strongest lines in the episode's order, then the status line.
 // A first sentence that leans on one before it: "That happened...", "But then...".
-const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+// "You've probably heard the headline version of what happened in Moscow, Idaho." opened The Plea's
+// reel on 2026-12-10: true of the episode, and nothing to stop for.
+// Scripts use the typographic apostrophe (You’ve), so both are matched.
+const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|likely)\b|you (probably|may|might) (know|have heard|remember)\b|(most|many) (people|of you)\b|if you(['’]ve| have)?\b|let['’]s\b|let me\b|we(['’]ll| will| are going to)\b|today\b|in this episode\b|this is the story\b|here['’]s (the|what)\b)/i;
+// "So what did that DNA show..." opened Touch DNA of JonBenet on 2026-12-11: "So" carries on from a line the viewer never heard.
+const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|so|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+
+// A line read cold, as a cover is: not one that opens by pointing back or talking about the story,
+// nor on a time that only means something after the line before ("By then a new District Attorney...",
+// JonBenet Thirty Years, 2026-12-11).
+export const readsCold = (t) => { const x = String(t).replace(/^["“]/, "").trim(); return !POINTS_BACK.test(x) && !ABOUT_THE_STORY.test(x) && !/^(by then|after that|at that point|since then|from then on|later|soon after|until then|by that time)\b/i.test(x); };
+
+// The first words heard when a sentence opens the reel: its own, or those of the sentence it is
+// cut together with (joinPrevText, set where the voice track has no pause to cut between them).
+const opening = (c) => String(c.joinPrevText || c.text).trim();
+const openingQuoted = (c) => (c.joinPrevText ? !!c.joinPrevInQuote : !!c.inQuote);
+
+// A selection that breaks no rule but length is cut to fit: the weakest lines between the hook and the
+// status line go first, never below the minimum (JonBenet Thirty Years, 2026-12-11: the model gave
+// 158 and then 176 words, and the reel was held as if the episode had too little material).
+export function trimToFit(sel, cands) {
+  const by = new Map(cands.map((c) => [c.n, c]));
+  if (!Array.isArray(sel.lines) || sel.lines.some((n) => !by.has(n))) return sel;
+  const lines = [...sel.lines];
+  const total = () => lines.reduce((a, n) => a + by.get(n).words, 0);
+  while (total() > WORDS.max) {
+    const body = lines.slice(1).filter((n) => !by.get(n).status);
+    if (!body.length) break;
+    const weakest = body.reduce((w, n) => (strength(by.get(n)) < strength(by.get(w)) ? n : w));
+    if (total() - by.get(weakest).words < WORDS.min) break;
+    lines.splice(lines.indexOf(weakest), 1);
+  }
+  return { ...sel, lines };
+}
 
 export function heuristicSelection(cands) {
   const withM = cands.filter((c) => c.material);
   const scored = [...withM].sort((a, b) => strength(b) - strength(a));
-  const standsAlone = (c) => c.words >= 6 && !POINTS_BACK.test(c.text.trim());
+  const standsAlone = (c) => c.words >= 6 && !openingQuoted(c) && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
   const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
   if (!hook) return null;
-  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28);
+  // The shortest status line when none is short (JonBenet Thirty Years: every one was over 28 words).
+  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28) || [...cands].filter((c) => c.status && c.words <= 45).sort((a, b) => a.words - b.words)[0];
   const reserve = status && status !== hook ? status.words : 0;
   const picked = [hook];
   let words = hook.words;
@@ -211,14 +259,30 @@ export function heuristicSelection(cands) {
 // starting where a sentence or clause starts. Up to 110 characters before falling back to the last
 // twelve words: "students were fatally stabbed in their off-campus rental house on King Road." went
 // over The Plea's reel on 2026-12-10 when the clause it belongs to was 101 characters.
+// A piece that starts after a comma is a clause only if it opens on a lower-case word that does not
+// lean on what came before: not "and her family moved to Austin when she was seven.", not "in April
+// 1996, and ...", not "Texas, in April ..." (all Miami, 2026-12-11). "four University of Idaho students
+// were fatally stabbed ..." is. A piece that starts a sentence always may.
+const LEANS = /^(and|but|or|nor|so|then|which|who|whom|whose|that|because|while|when|where|as|if|in|on|at|of|for|from|with|by|after|before|during|since|until|to|into|than)\b/i;
+
+// ...and only one that opens on its subject: an article, a number, a pronoun or the police. "moved over into
+// the passenger's seat so he could drive, ..." (Petito, 2026-12-11) is the second half of a sentence.
+const SUBJECT = /^(a|an|the|he|she|they|we|i|you|his|her|their|its|my|our|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|police|officers|detectives|investigators|prosecutors|jurors)\b/; // never a digit: after a comma it is the year of a date ("August 10, 2026, four years later.")
+// Not a number that ends the sentence before it: "2022. Her sentencing was..." (Miami, 2026-12-11).
+export const clauseStart = (x) => /^[a-z0-9]/.test(x) && !LEANS.test(x) && SUBJECT.test(x) && !/^[\d,:]+[.?!]["”’]?(\s|$)/.test(x);
+
 export function shortHook(text) {
   const t = text.replace(/\s+/g, " ").trim();
   if (t.length <= 80) return t;
   const parts = t.split(/(?<=[,;:—.?!])\s+/);
-  for (const max of [80, 110]) {
-    for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20) return tail; }
+  for (const max of [80, 110, 130]) {
+    for (let i = parts.length - 1; i >= 0; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= max && tail.length >= 20 && (i === 0 || /[.?!]["”'’]?$/.test(parts[i - 1]) || clauseStart(tail))) return tail; }
   }
-  return t.split(/\s+/).slice(-12).join(" ");
+  // Else the opening whole sentence or clause, when the line is several.
+  for (const max of [80, 110]) for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" "); if (head.length <= max && head.length >= 20 && /[.?!:;—]$/.test(head)) return head; }
+  // Never a run of words cut mid-clause (Watts, 2026-12-11: "home from the airport and dropped her at
+  // the house in Frederick."): the whole line, however long, wraps.
+  return t;
 }
 
 // The model's on-screen hook is kept only if it is words of the hook sentence that start where a
@@ -228,7 +292,7 @@ export function repairHookText(hookText, sentence) {
   const h = flat(hookText), s = flat(sentence);
   if (!h || h === s) return h;
   const at = s.indexOf(h);
-  const startsClean = at === 0 || (at > 0 && /[,;:—.?!]["”']?\s$/.test(s.slice(0, at)));
+  const startsClean = at === 0 || (at > 0 && /[.?!]["”'’]?\s$/.test(s.slice(0, at))) || (at > 0 && /[,;:—]\s$/.test(s.slice(0, at)) && clauseStart(h));
   const endsClean = /[.?!,;:]["”']?$/.test(h);
   const quotesClosed = (h.match(/["“”]/g) || []).length % 2 === 0;
   return startsClean && endsClean && quotesClosed ? h : shortHook(s);
@@ -245,7 +309,7 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
     "- The first sentence is the hook: the strangest OPEN question the episode raises, the thing that makes someone stop scrolling. It is heard in the first two seconds. A sentence that ends in a question mark is ideal; otherwise a sentence that sets up an unexplained fact.",
     "- Every other sentence must have material listed in brackets (document, video, audio or place), so what is said is what is on screen.",
     "- For a document, the words it reads are shown. Pick the sentence only if that document text says the same thing as the sentence (same fact, same names or numbers), not merely shares a few words. A court's charging papers and sworn statements are the strongest material.",
-    "- The hook must make sense heard first, with nothing before it: a full sentence that names who or what it is about, never a fragment like \"That man?\", and never starting with a word that points back (That, This, It, They, But, And).",
+    "- The hook must make sense heard first, with nothing before it: a full sentence that names who or what it is about, never a fragment like \"That man?\", and never starting with a word that points back (That, This, It, They, But, And), and never one that talks about the story instead of telling it (\"You've probably heard...\", \"Today we...\").",
     "- Order the rest so the story makes sense told in that order. Prefer specific, concrete sentences (names, times, numbers, what a document or video shows) over general ones.",
     "- Presumption of innocence: never pick a sentence that states or implies guilt of someone not convicted, a defence theory as settled fact, or an accusation against anyone never charged. If any sentence is marked STATUS, end with the one that best says where the accused stands now (convicted, pleaded, acquitted, awaiting trial, appeal).",
     `- Total length ${WORDS.min} to ${WORDS.max} words; aim for about ${WORDS.target}. Six to ten sentences.`,
@@ -253,10 +317,11 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
     'Reply with one JSON object only: {"lines":[hook number, then the others in order],"hookText":"..."}',
   ].join("\n");
   const user = `Episode: ${ep.title}\n\n` + pool.map((c) => `[${c.n}] (${tag(c) || "no material"}) ${c.text}`).join("\n");
+  let lastBad = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
       const cfg = { ...(await loadConfig()), jsonMode: true, timeoutMs: 120000 };
-      const { text, provider } = await chat(system, user + (attempt > 1 ? "\n\nYour last answer broke a rule; follow every rule exactly." : ""), cfg);
+      const { text, provider } = await chat(system, user + (attempt > 1 ? `\n\nYour last answer broke these rules: ${(lastBad || ["unknown"]).join("; ")}. Follow every rule exactly.` : ""), cfg);
       const j = JSON.parse(String(text).replace(/^[^{]*/, "").replace(/[^}]*$/, ""));
       const sel = { lines: (j.lines || []).map(Number), hookText: String(j.hookText || ""), by: provider };
       // The model's status line may be missing: add the best one, as the rule requires.
@@ -270,9 +335,20 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       // So does one that starts mid-clause ("students were fatally stabbed ...").
       const h = by.get(sel.lines[0]);
       if (h && sel.hookText) sel.hookText = repairHookText(sel.hookText, h.text);
-      const bad = checkSelection(sel, cands);
+      let bad = checkSelection(sel, cands);
+      // Too long, or a hook that leans on a line before it (JonBenet Thirty Years opened on "But" twice):
+      // drop up to two lines from the front, so the next one opens, and cut the rest to fit.
+      if (bad.length && bad.every((b) => / is too long for a 60-second reel$|^the hook /.test(b))) {
+        for (let k = 0; k <= 2 && k < sel.lines.length - 3; k++) {
+          const from = { ...sel, lines: sel.lines.slice(k) };
+          if (k) from.hookText = shortHook(by.get(from.lines[0]).text);
+          const cut = trimToFit(from, cands);
+          if (!checkSelection(cut, cands).length) { say(`  model selection (${provider}) repaired: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
+        }
+      }
       if (!bad.length) return sel;
       say(`  model selection (${provider}) refused: ${bad.join("; ")}`);
+      lastBad = bad;
     } catch (e) { say(`  model selection failed: ${e.message}`); }
   }
   return null;

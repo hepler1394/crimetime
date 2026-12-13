@@ -169,9 +169,9 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       if (!L.tight) continue;
       const prev = byN.get(c.n - 1), next = byN.get(c.n + 1);
       let ok = true;
-      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) c.joinPrev = prev.n; else ok = false; }
+      if (L.tightStart) { const P = sameParagraph(prev, c) ? await cutOf(prev) : null; if (P && !P.error && !P.tightStart) { c.joinPrev = prev.n; c.joinPrevText = prev.text; c.joinPrevInQuote = !!prev.inQuote; } else ok = false; }
       if (L.tightEnd) { const N = sameParagraph(c, next) ? await cutOf(next) : null; if (N && !N.error && !N.tightEnd) c.joinNext = next.n; else ok = false; }
-      if (!ok) { c.cut = L.tight; delete c.joinPrev; delete c.joinNext; aside.push(c.n); }
+      if (!ok) { c.cut = L.tight; delete c.joinPrev; delete c.joinPrevText; delete c.joinNext; aside.push(c.n); }
     }
     if (aside.length) say(`  ${aside.length} sentence(s) set aside, no clean pause to cut them on: ${aside.slice(0, 20).join(", ")}${aside.length > 20 ? ", ..." : ""}`);
     // Sentences an earlier audit of this reel caught (a word heard wrong twice, a join on sound)
@@ -186,8 +186,15 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
 
     const { chat, loadConfig } = await import("./llm.mjs");
     let sel = args.includes("--no-model") ? null : await modelSelection(ep, cands, { chat, loadConfig, say });
-    if (!sel) { sel = heuristicSelection(cands); if (sel && checkSelection(sel, cands).length) sel = null; }
-    if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, `the material matches too little of the script for a 30-second reel (${cands.filter((c) => c.material).length} sentence(s) with something real under them).`); }
+    let selWhy = [];
+    if (!sel) {
+      sel = heuristicSelection(cands);
+      const bad = sel ? checkSelection(sel, cands) : ["no sentence can open the reel on its own"];
+      if (bad.length) { say(`  heuristic selection refused: ${bad.join("; ")}`); sel = null; selWhy = bad; }
+    }
+    // "Too little" only when it is: with enough lines under material, say which rule no pick could meet.
+    const usable = cands.filter((c) => c.material).length;
+    if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, usable >= 8 && selWhy.length ? `no cut of the ${usable} sentence(s) with something real under them met the reel's rules: ${selWhy.join("; ")}.` : `the material matches too little of the script for a 30-second reel (${usable} sentence(s) with something real under them).`); }
     const by = new Map(cands.map((c) => [c.n, c]));
     // Bring along the neighbours a sentence cannot be cut away from.
     const withNeighbours = (lines) => {
@@ -366,6 +373,8 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
         const dir = join(DRAFTS, x.id), epPath = join(dir, "episode.json");
         try {
           const ep = await readJson(epPath);
+          // A cover already posted stays as it went out (coverInfo.locked says when and where).
+          if (ep.reelReal?.coverInfo?.locked) { results.push({ ok: true, id: x.id, message: `${x.id}: cover kept, ${ep.reelReal.coverInfo.locked}` }); say(results[results.length - 1].message); continue; }
           const cover = await refreshCover({ draftDir: dir, ep, automationDir: here, say });
           const fresh = await readJson(epPath);
           fresh.reelReal.coverInfo = cover; fresh.reelReal.coverRefreshedAt = new Date().toISOString();

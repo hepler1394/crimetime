@@ -12,7 +12,7 @@ import { VOICE_CHAIN, ensureBeds } from "../episode-music.mjs";
 import { tokens } from "../audio-compare.mjs";
 import { shotsFor, PW } from "./places.mjs";
 import { takes } from "./footage.mjs";
-import { makeCover, coverSources } from "./cover.mjs";
+import { makeCover, coverSources, coverDocs } from "./cover.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(here, "..", "..");
@@ -82,6 +82,10 @@ function chunk(ws) {
  *   items: in reel order. Voice: { id, kind: "voice", text, start, end, words, cand }.
  *          Recording: { id, kind: "audio", footageId, start, end, quote, capWords }.
  */
+// The line over the hook: the case's title, never its slug (Miami and Bradley carried
+// "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi" as caseTitle, 2026-12-11).
+export const kickerOf = (ep) => (ep.caseTitle && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ep.caseTitle) ? ep.caseTitle : ep.title);
+
 export async function build({ draftDir, ep, items, material, places, hookText, prevCovers, say = console.log }) {
   const REEL = join(draftDir, "reel-real");
   const WORK = join(REEL, "work");
@@ -170,7 +174,12 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const [clip, m] = order[k % 3]; const secs = m === "rise" ? 4.2 : 3.4; const half = k >= 3;
     return { clip, from: half ? secs / 2 : 0, to: half ? secs : Math.min(secs, secs * 0.6 + 0.4) };
   };
-  const primaryDoc = material.documents[0] || null;
+  // The document a line with nothing of its own falls back on: the one the reel's narration matches
+  // most, not the first found (Petito's hook opened over a Utah Supreme Court argument calendar, 2026-12-11).
+  const docUse = new Map();
+  for (const it of items) for (const m of it.cand?.docs || []) docUse.set(m.doc, (docUse.get(m.doc) || 0) + 1);
+  if (items.some((it) => it.doc)) for (const it of items) if (it.doc) docUse.set(it.doc.doc, (docUse.get(it.doc.doc) || 0) + 1);
+  const primaryDoc = [...material.documents].sort((x, y) => (docUse.get(y.id) || 0) - (docUse.get(x.id) || 0))[0] || null;
   const primaryPlace = places[0] || null;
   const fUse = new Map();
   const VARIANTS = [{ z: [1.0, 1.07], c: [0.5, 0.5] }, { z: [1.35, 1.48], c: [0.5, 0.45] }, { z: [1.6, 1.75], c: [0.5, 0.4] }];
@@ -213,6 +222,8 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   await rm(SHOTS, { recursive: true, force: true });
   await mkdir(SHOTS, { recursive: true });
   const credits = [];
+  // The sentence heard under a shot: the cover may use it when the hook cannot go over that picture.
+  const lineOf = (v) => items.find((it) => it.id === v.item)?.text || null;
   for (const [i, v] of vis.entries()) {
     const out = join(SHOTS, `${String(i).padStart(2, "0")}-${v.type}.mp4`); v.file = out;
     const n = frames(v.dur);
@@ -225,7 +236,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
       const zx = `${va.z[0]}+(${(va.z[1] - va.z[0]).toFixed(3)})*on/${n}`;
       ff(["-ss", at.toFixed(3), "-i", take.file, "-vf", `tpad=stop_mode=clone:stop_duration=4,zoompan=z='${zx}':x='max(0,min(iw-iw/zoom,${va.c[0]}*iw-iw/zoom/2))':y='max(0,min(ih-ih/zoom,${va.c[1]}*ih-ih/zoom/2))':d=1:s=1080x1920:fps=${FPS},${v.dark ? DARK : GRADE},trim=end_frame=${n},setpts=PTS-STARTPTS`,
         "-an", "-frames:v", String(n), ...enc, out], `footage shot ${i}`);
-      v.kind = "footage"; v.still = { file: take.file, at: Math.min(take.secs - 0.1, at + v.dur / 2) };
+      v.kind = "footage"; v.still = { file: take.file, at: Math.min(take.secs - 0.1, at + v.dur / 2), line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: `Video: ${f.officeName}${f.label ? `. ${f.label}` : ""}`.slice(0, 120) });
     } else if (v.type === "doc" || v.type === "title") {
       const d = dById.get(v.doc);
@@ -240,13 +251,13 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
       if (r.status !== 0) throw new Error(`document shot ${i}: ${(r.stderr || "").slice(-500)}`);
       await rm(join(WORK, "docframes", String(i)), { recursive: true, force: true });
       if (v.dark) { const tmp = out.replace(/\.mp4$/, "-d.mp4"); ff(["-i", out, "-vf", "eq=brightness=-0.16:saturation=0.5", ...enc, tmp], "darken"); await rm(out); await rename(tmp, out); }
-      v.kind = "document"; v.still = { file: out, at: Math.max(0, v.dur - 0.25) };
+      v.kind = "document"; v.still = { file: out, at: Math.max(0, v.dur - 0.25), words: join(d.dir, "words.json"), page, line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: `${d.title}. ${d.officeName}`.slice(0, 120) });
     } else if (v.type === "map") {
       const seg = mapSeg(v.place);
       const f = (v.dur / (seg.to - seg.from)).toFixed(4);
       ff(["-ss", String(seg.from), "-t", String(seg.to - seg.from), "-i", join(WORK, "map", `${seg.clip}.mp4`), "-vf", `setpts=${f}*(PTS-STARTPTS),fps=${FPS},noise=alls=5:allf=t+u,tpad=stop_mode=clone:stop_duration=2`, "-frames:v", String(n), "-an", ...enc, out], `map shot ${i}`);
-      v.kind = "aerial"; v.still = { file: out, at: v.dur / 2 };
+      v.kind = "aerial"; v.still = { file: out, at: v.dur / 2, line: lineOf(v) };
       credits.push({ a: v.a, b: v.a + v.dur, text: CREDIT_MAP });
     } else {
       ff(["-f", "lavfi", "-i", `color=c=0x050505:s=1080x1920:r=${FPS}`, "-vf", "noise=alls=6:allf=t+u", "-frames:v", String(n), ...enc, out], "end");
@@ -280,7 +291,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const peak = Math.max(...env) || 1;
     return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: `Released recording: ${f.officeName}`.slice(0, 70) };
   });
-  const overlay = { hook: { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker: ep.caseTitle || ep.title, text: hookText }, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title };
+  const overlay = { hook: { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker: kickerOf(ep), text: hookText }, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title };
   await writeFile(join(WORK, "overlay.json"), JSON.stringify(overlay, null, 1));
   const OV = join(WORK, "ov");
   await rm(OV, { recursive: true, force: true });
@@ -317,7 +328,8 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const pickStill = (k) => { const vs = vis.filter((v) => v.kind === k); const v = k === "document" ? vs.find((x) => x.type === "doc" && x.hl?.length) || vs[0] : k === "aerial" ? vs.find((x) => /orbit/.test(x.file)) || vs[0] : vs[0]; return v?.still || null; };
   const frameSrc = Object.fromEntries(kinds.map((k) => [k, pickStill(k)]).filter(([, v]) => v));
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
-    sources: coverSources({ documents: material.documents, footage: material.footage, place: primaryPlace }) });
+    lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
+    sources: coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }) });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start, srcEnd: it.end, text: it.text || it.quote, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };
   await writeFile(join(WORK, "timeline.json"), JSON.stringify(timeline, null, 2));

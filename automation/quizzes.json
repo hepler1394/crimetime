@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-08T15:01:42.525Z"
+    "updated": "2026-12-11T15:02:23.904Z"
   },
   "quizzes": [
+    {
+      "slug": "inside-offender-profiling",
+      "title": "Inside Offender Profiling",
+      "tag": "Detective Skills",
+      "description": "Forget the Hollywood mind-reading tricks. Here is how behavioral profilers actually work the case file.",
+      "created": "2026-12-11",
+      "sourceTopic": "How Behavioral Profilers Build a Sketch of an Offender",
+      "questions": [
+        {
+          "q": "Which FBI unit formally pioneered modern criminal investigative analysis in the 1970s?",
+          "options": [
+            "Behavioral Science Unit",
+            "Critical Incident Response Group",
+            "Special Operations Division",
+            "National Center for Missing Children"
+          ],
+          "answer": 0,
+          "explain": "Agents John Douglas and Robert Ressler launched the modern profiling era inside the FBI's Behavioral Science Unit, conducting prison interviews to spot recurring patterns."
+        },
+        {
+          "q": "In criminal profiling terminology, what is the crucial difference between 'modus operandi' (MO) and 'signature'?",
+          "options": [
+            "MO never changes, while signature evolves constantly",
+            "MO is necessary to commit the crime; signature fulfills an emotional need",
+            "MO refers only to financial crimes; signature applies to violent crimes",
+            "MO is left accidentally; signature is always intentionally broadcast to press"
+          ],
+          "answer": 1,
+          "explain": "An offender changes their MO as they get smarter about avoiding capture. The signature is the static emotional calling card they cannot help leaving behind."
+        },
+        {
+          "q": "What does a profiler mean when they classify a crime scene as 'disorganized'?",
+          "options": [
+            "The suspect returned to clean up evidence",
+            "Multiple suspects were clearly involved",
+            "The offense was impulsive, chaotic, and showed little pre-planning",
+            "The physical evidence was compromised by weather"
+          ],
+          "answer": 2,
+          "explain": "The case file shows disorganized offenders typically act on sudden impulse under stress, often leaving weapons and key physical evidence directly at the scene."
+        },
+        {
+          "q": "Geographic profiling focuses primarily on which element of a suspect's behavior?",
+          "options": [
+            "Their handwriting and spelling quirks",
+            "The spatial locations and anchor points connected to crime sites",
+            "Their digital footprint across social platforms",
+            "The timeline of their financial transactions"
+          ],
+          "answer": 1,
+          "explain": "Geographic profiling maps crime locations to calculate an offender's likely comfort zone or anchor point, often their residence or workplace."
+        },
+        {
+          "q": "Which 1956 case is widely considered the earliest famous demonstration of modern criminal profiling in the US?",
+          "options": [
+            "The Mad Bomber case",
+            "The Zodiac killings",
+            "The Boston Strangler search",
+            "The Lindbergh kidnapping"
+          ],
+          "answer": 0,
+          "explain": "Psychiatrist James Brussel reviewed the bombing pattern in New York City and accurately predicted George Metesky would be wearing a buttoned double-breasted suit when arrested."
+        }
+      ]
+    },
     {
       "slug": "bloodstain-pattern-analysis",
       "title": "Bloodstain Pattern Analysis",
