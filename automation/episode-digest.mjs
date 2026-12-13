@@ -44,7 +44,7 @@ const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStar
 // Rank: a confirmed defect first, then a seam, then the places the reading or the writing is
 // worth an ear, then - on an episode with nothing flagged at all - wherever the transcriber was
 // least certain, which is the best available guess at where the render is weakest.
-const WEIGHT = { MISHEARD: 100, DROPPED: 104, ARTIFACT: 96, SEAM: 80, "DEAD AIR": 78, LEVEL: 70, REPEATS: 40, FLAT: 30, PACE: 25, UNSTABLE: 50, QUIET: 10 };
+const WEIGHT = { MISHEARD: 100, DROPPED: 104, REPEATED: 104, ARTIFACT: 96, UNHEARD: 96, SEAM: 80, "DEAD AIR": 78, LEVEL: 70, REPEATS: 40, FLAT: 30, PACE: 25, UNSTABLE: 50, QUIET: 10 };
 
 export async function buildDigest(dir, { seconds = 75, say: log = () => {} } = {}) {
   const ep = JSON.parse(await readFile(join(dir, "episode.json"), "utf8"));

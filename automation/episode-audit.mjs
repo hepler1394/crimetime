@@ -16,9 +16,13 @@
 //        ARTIFACT  a word the script never had: a stutter or a stray sound
 //        DROPPED   three or more script words in a row that were never heard
 //        MISHEARD  a word that does not sound like the script's: a likely mispronunciation
+//        REPEATED  the same words heard twice in a row where the script has them once
+//        UNHEARD   a second or more of sound with no word on it: often a passage read twice
+//                  that the transcriber decoded once
 //   3. A SECOND LISTEN to every flagged paragraph on its own (audio-confirm.mjs). Anything that
 //      does not come back the same way is the transcriber's, not the render's, and is recorded
-//      as unstable rather than held.
+//      as unstable rather than held - except REPEATED and UNHEARD, which a decoder can drop on
+//      the second listen too; those stand or fall on their timing (audio-confirm.mjs).
 //   4. Delivery and writing (audio-delivery.mjs): pace, pitch movement, splice seams, and
 //      whether the script tells a scene twice.
 //
@@ -48,8 +52,8 @@ import { existsSync } from "node:fs";
 import { VOICE_STARTS_AT } from "./episode-music.mjs";
 import { compareWords } from "./audio-compare.mjs";
 import { spoken, pronounceOk } from "./pronounce.mjs";
-import { paragraphSpans, paragraphAt } from "./audio-paragraphs.mjs";
-import { confirmFindings } from "./audio-confirm.mjs";
+import { paragraphSpans, paragraphAt, silences, probe } from "./audio-paragraphs.mjs";
+import { confirmFindings, untranscribed, SPEECH_DB } from "./audio-confirm.mjs";
 import { measure, delivery, repeats, LIMITS } from "./audio-delivery.mjs";
 import { buildDigest } from "./episode-digest.mjs";
 
@@ -132,6 +136,20 @@ let candidates = cmp.findings.map((f) => {
   const inside = sp.spans[owner] && f.seconds[0] >= sp.spans[owner][0] && f.seconds[0] <= sp.spans[owner][1];
   return inside && owner !== f.pi ? { ...f, pi: owner, movedFrom: f.pi } : f;
 });
+
+// Sound the transcript has no words for. A passage read twice is often decoded once - a language
+// model expects a sentence one time - and then the second reading is not a difference in the
+// words at all, only seconds of speech with nothing written on them (2026-12-13; see
+// audio-confirm.mjs). The second listen and the timing test below decide whether it stands.
+if (sp.spans.length) {
+  for (const g of untranscribed(asrWords, silences(voice, SPEECH_DB, 0.1), probe(voice))) {
+    const pi = paragraphAt(sp.spans, g.seconds[0]);
+    candidates.push({ kind: "UNHEARD", at: g.seconds[0], pi, seconds: g.seconds, said: "", heard: "", confidence: null,
+      text: g.stretched
+        ? `"${g.stretched}" runs ${(g.seconds[1] - g.seconds[0]).toFixed(1)} s past the time it takes to say, over sound: a passage read twice that was written down once, or a sound that is not a word`
+        : `${g.speech.toFixed(1)} s of sound between "${g.before}" and "${g.after}" with no words on it: a passage read twice, or a sound that is not a word` });
+  }
+}
 
 /* ------------------------------------------------- 3. the same spots, heard again */
 let unstable = [];

@@ -491,9 +491,13 @@ Four passes:
 1. **Levels** on `episode.mp3`: integrated loudness, true peak, length, dead air.
 2. **Words** on `voice.wav`: a faster-whisper medium.en transcript with per-word
    time and confidence, aligned against the script. It proposes ARTIFACT (a word
-   the script never had), DROPPED (three or more script words never heard) and
-   MISHEARD (a word that does not sound like the script's).
+   the script never had), DROPPED (three or more script words never heard),
+   MISHEARD (a word that does not sound like the script's), REPEATED (the same
+   words heard twice in a row where the script has them once) and UNHEARD (a
+   second or more of sound with no word on it). See "A passage read twice" below.
 3. **A second listen** to every flagged paragraph, on its own (`audio-confirm.mjs`).
+   REPEATED and UNHEARD are settled by their timing when the second listen does
+   not reproduce them, never by its text alone.
 4. **Delivery and writing** (`audio-delivery.mjs`): pace, pitch movement, splice
    seams, and whether the script tells a scene twice.
 
@@ -529,6 +533,69 @@ wrong sounds wrong both times, which is why "Capra One" survives this.
 
 It costs about a minute. Nothing is suppressed silently: what a second listen threw
 out is written to `audio-audit.md` under "Heard once, not twice", with the reason.
+
+### A passage read twice (2026-12-13)
+
+The Baseline Brief audit (the-baseline PR #51) found large-v3-turbo leaving out of
+its transcript a stretch the voice had read twice. Here that would have let a real
+repeat through as "unstable". Testing it found a bigger hole in front of that one.
+The audit could not catch a repeat at all, because compareWords reported extra words
+only when one was under 0.2 confidence, and a clone reading a sentence twice is heard
+clearly both times.
+
+The test: one sentence of the Knox episode spliced in twice, in eight paragraphs, and
+the first four words of a sentence restarted, in sixteen. Each clip was transcribed
+with medium.en and large-v3-turbo the way the audit runs them. **The old audit held 0
+of the 24. The new one holds 19.**
+
+- **REPEATED** (`audio-compare.mjs`, `doubledRuns`). The transcript is searched
+  directly for a run of two or more words heard twice in a row that the script has
+  once. Words are compared by sound, so "Silenzi" and "Silenzie" are one name. The
+  aligner is not involved: on Knox paragraph 5 a dropped possessive ("Meredith" for
+  "Meredith's") took the alignment through the copy, and the repeat came out as a
+  MISHEARD that the second listen then cleared. Runs that do not count: small words
+  only ("the the"), numbers only (a transcriber writes "$4,000" as "4 000"; those
+  were the only three hits on every published transcript), and anything the script
+  itself says twice.
+- **UNHEARD** (`audio-confirm.mjs`, `untranscribed`). Both models drop copies.
+  Of the 16 restarts, medium.en wrote the copy down in 7 and turbo in 6. A dropped
+  copy leaves a mark on the timings. Either there is a gap, as with a repeat at the
+  end of a paragraph: 2.6 s of speech and no word for it. Or a short word is
+  stretched over the copy: "of" lasting 1.44 s, "you're" 1.10 s, "there's" 1.32 s.
+  The audit flags two things, each only where most of the stretch is sound above
+  -30 dB:
+  - a gap of 1 s or more inside a sentence, or 2 s or more after a full stop;
+  - a word, mid-sentence, that runs 0.5 s or more past its length (0.1 s plus 70 ms
+    a letter).
+
+  Numbers, acronyms and short abbreviations are never measured: "2019" takes four
+  syllables to say and "Sr." is said "senior". The clone breathes between
+  sentences, loud enough to clear any level test, and whisper leaves that breath
+  as a gap or pulls the next word back over it. Checked against the second listen,
+  looser rules held nine published episodes on breaths, and pYIN voicing could not
+  tell those breaths from real copies. With these rules the back catalogue raises
+  11 timing candidates in 23 episodes, and turbo clears all 11 (measured on a
+  window around each one, not the full paragraph cut).
+- **The second listen cannot clear either one on its text.** A REPEATED the second
+  listen does not hear again stands if the copy lasts 0.6 to 1.67 times as long
+  as the first reading, if most of it is speech, and if the second listen did not
+  put the words that follow the copy into those seconds. A copy a transcriber
+  invents gets squeezed, sits on silence, or sits on the next sentence. An UNHEARD
+  stands if the second listen leaves the same time unaccounted for as well. Knox
+  paragraph 110 is the case Baseline described: medium.en wrote the restart down,
+  turbo dropped it, and it is now held on its timing.
+
+Still missed (5 of 24):
+- three restarts under a second whose time neither model's timings mark;
+- one restart the alignment turned into a MISHEARD, which the second listen cleared;
+- one where turbo spread its own words over the copy.
+
+A clean audit still means nothing was caught.
+
+`test-audio-repeat.mjs` covers all of it, including an end-to-end run through
+`confirmFindings` with a stand-in second listen that drops the copy. The old code
+cleared that case; the new code holds it, and clears the same transcripts laid over
+silence.
 
 ### What holds an episode and what does not
 

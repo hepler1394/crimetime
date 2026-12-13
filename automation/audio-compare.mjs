@@ -46,6 +46,35 @@ const skel = (w) => w.replace(/x/g, "ks").replace(/c(?=[eiy])/g, "s").replace(/z
 // kept: skel is the cheap first answer and the one the older cases were tuned against.
 const same = (a, b) => skel(a) === skel(b) || sameSound(a, b);
 
+// The same words heard twice in a row where the script has them once: the clone reading a
+// passage twice. Found on the transcript itself rather than through the alignment below, because
+// the aligner hides it - on 2026-12-13, with one sentence of the Knox episode spliced in twice, a
+// possessive heard without its s ("Meredith" for "Meredith's") sent the alignment through the
+// copy and the repeat came out as a MISHEARD, which a second listen then cleared. Words are
+// compared by sound, so a name spelled two ways in two readings is still one name. Two small
+// words ("the the") are the model's business, as they always were, and so is a run of nothing
+// but numbers: a transcriber splits "$4,000" into "4 000" and "a thousand dollars" into
+// "1000 1000", which is how the only three hits on every published transcript came about.
+const REPEAT_MAX = 40;
+function doubledRuns(A, B) {
+  const like = (x, y) => x === y || (x.length > 3 && y.length > 3 && same(x, y));
+  const twiceIn = (L, k, n) => { for (let m = 0; m < n; m++) if (!like(L[k + m].w, L[k + n + m].w)) return false; return true; };
+  // The script says it twice too ("very, very"): then so should the voice.
+  const scriptDoubles = (run) => { const n = run.length;
+    for (let i = 0; i + 2 * n <= A.length; i++) { let ok = true; for (let m = 0; m < n && ok; m++) ok = like(A[i + m].w, run[m]) && like(A[i + n + m].w, run[m]); if (ok) return true; }
+    return false; };
+  const out = [];
+  for (let k = 0; k < B.length; k++) {
+    for (let n = Math.min(REPEAT_MAX, Math.floor((B.length - k) / 2)); n >= 2; n--) {
+      if (!twiceIn(B, k, n)) continue;
+      const run = B.slice(k, k + n).map((x) => x.w);
+      if (run.every((w) => SMALL.has(w) || NUMBERISH.test(w)) || scriptDoubles(run)) continue;
+      out.push({ k, n }); k += 2 * n - 1; break;
+    }
+  }
+  return out;
+}
+
 // paras: the script's paragraphs. heardWords: [{ w, s, p }] (word, start second, confidence).
 // Returns findings as { kind, at (seconds into the voice track), pi (paragraph index), text }.
 export function compareWords(paras, heardWords, audioOk = []) {
@@ -72,9 +101,9 @@ export function compareWords(paras, heardWords, audioOk = []) {
   const paraTimes = paras.map(() => null);
   const mark = (pi, s, e) => { const p = paraTimes[pi] || (paraTimes[pi] = { first: s, last: e }); if (s < p.first) p.first = s; if (e > p.last) p.last = e; };
 
-  const diffs = []; let i = 0, j = 0;
+  const diffs = [], bPi = new Array(B.length).fill(null); let i = 0, j = 0;
   while (i < A.length && j < B.length) {
-    if (A[i].w === B[j].w) { mark(A[i].pi, B[j].s, B[j].e || B[j].s); i++; j++; continue; }
+    if (A[i].w === B[j].w) { mark(A[i].pi, B[j].s, B[j].e || B[j].s); bPi[j] = A[i].pi; i++; j++; continue; }
     // Resync on the nearest run of k matching words. Three is safe in running text; near the
     // end of a paragraph there is no room for three, so fall back to two, then one. Without
     // that, a harmless "the the" five words before the end read as a mispronounced last line.
@@ -179,5 +208,21 @@ export function compareWords(paras, heardWords, audioOk = []) {
     if (d.script.length === 1 && d.heard.length === 1 && SMALL.has(sJoin) && SMALL.has(hJoin)) continue;  // from/for, that/it: the model's own coin flips
     findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${d.heard.map((x) => x.w).join(" ")}"` });
   }
-  return { findings, scriptWords: A.length, heardWordCount: B.length, paraTimes };
+  // Every repeat, and nothing the alignment said about the same stretch: the repeat is what
+  // happened there, and the MISHEARD or ARTIFACT it caused would only be cleared by a second
+  // listen and take the repeat's place in the record.
+  const reps = doubledRuns(A, B).map(({ k, n }) => {
+    const first = B[k], end1 = B[k + n - 1], second = B[k + n], end2 = B[k + 2 * n - 1];
+    let pi = null; for (let q = k + n; q >= 0 && pi == null; q--) pi = bPi[q];
+    if (pi == null) for (let q = k + n; q < B.length && pi == null; q++) pi = bPi[q];
+    const heard = B.slice(k + n, k + 2 * n).map((x) => x.w).join(" ");
+    return { kind: "REPEATED", at: second.s, pi: pi ?? 0,
+      seconds: [+second.s.toFixed(2), +(end2.e ?? end2.s).toFixed(2)], original: [+first.s.toFixed(2), +(end1.e ?? end1.s).toFixed(2)],
+      after: B.slice(k + 2 * n, k + 2 * n + 4).map((x) => x.w),
+      confidence: +Math.min(...B.slice(k + n, k + 2 * n).map((x) => x.p ?? 1)).toFixed(2), said: "", heard,
+      text: `"${heard}" was heard twice in a row; the script has it once` };
+  });
+  const inside = (f, r) => f.seconds && f.seconds[1] >= r.original[0] && f.seconds[0] <= r.seconds[1];
+  const kept = findings.filter((f) => !reps.some((r) => inside(f, r)));
+  return { findings: [...kept, ...reps].sort((a, b) => a.at - b.at), scriptWords: A.length, heardWordCount: B.length, paraTimes };
 }
