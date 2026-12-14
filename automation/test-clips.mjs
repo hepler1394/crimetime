@@ -1303,3 +1303,25 @@ test("the clip step never throws, and a held Monday runs it before exit 3", asyn
   assert.match(src, /if \(e\.held\) \{[\s\S]{0,120}await clipsStep\(null\);\s*process\.exit\(3\)/, "the held path runs the clip step, with no new episode, then exits 3");
   assert.doesNotMatch(src, /const msg = `CrimeTimeSnacks: the weekly episode job failed[\s\S]{0,200}clipsStep/, "a crash does not");
 });
+
+import { clipsStep } from "./clips-step.mjs";
+test("the clip step resolves, reports and sends one line when its module cannot load, and never throws", async () => {
+  const sent = [], said = [];
+  const bad = () => Promise.reject(new SyntaxError("Unexpected token"));
+  assert.equal(await clipsStep(null, { importer: bad, notify: async (t) => sent.push(t), say: (m) => said.push(m) }), false);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /could not load.*Unexpected token/);
+  assert.match(said[0], /could not load/);
+  assert.equal(await clipsStep(null, { importer: bad, notify: async () => { throw new Error("relay down"); }, say: () => {} }), false, "a failing notify cannot throw either");
+  assert.equal(await clipsStep(null, { dry: true, importer: bad, notify: async (t) => sent.push(t), say: () => {} }), false);
+  assert.equal(sent.length, 1, "dry sends nothing");
+  assert.equal(await clipsStep(null, { importer: async () => ({ runClipsStep: async () => { throw new Error("x"); } }), say: () => {} }), false, "a throwing step is caught too");
+  assert.equal(await clipsStep("e1", { importer: async () => ({ runClipsStep: async (o) => o.newEpisode === "e1" }), say: () => {} }), true);
+});
+
+test("episode-weekly.mjs --dry alone exits 2 before anything runs or is sent", () => {
+  const r = spawnSync(process.execPath, [new URL("./episode-weekly.mjs", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"), "--dry"], { encoding: "utf8", timeout: 20000 });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /--dry is only for --clips-only/);
+  assert.doesNotMatch(r.stdout + r.stderr, /relay|Telegram|waiting|===/i, "nothing was started or sent");
+});

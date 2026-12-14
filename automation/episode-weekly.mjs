@@ -173,14 +173,15 @@ async function waitForIdle(maxHours = 14) {
 
 // The week's short clips (clips-week.mjs): its own message, after the episode's. A failure here is a
 // log line and one short message, never a change to the episode's exit code. True when it ran.
-async function clipsStep(newEpisode, { dry = false } = {}) {
-  const { runClipsStep } = await import("./clips-week.mjs");
-  return runClipsStep({ newEpisode, dry, notify });
-}
+const clipsStep = async (newEpisode, o = {}) => {
+  try { return await (await import("./clips-step.mjs")).clipsStep(newEpisode, { ...o, notify }); } catch (e) { console.error(`clips: ${e.message}`); return false; }
+};
+
+// A typo in the flags is not a failed job: say so and stop before anything is sent.
+if (args.includes("--dry") && !args.includes("--clips-only")) { console.error("--dry is only for --clips-only: it would otherwise run the whole episode job"); process.exit(2); }
 
 const t0 = Date.now();
 try {
-  if (args.includes("--dry") && !args.includes("--clips-only")) throw new Error("--dry is only for --clips-only: it would otherwise run the whole episode job");
   // --clips-only: no retry pass and no episode work, only the week's clips.
   if (args.includes("--clips-only")) process.exit((await clipsStep(null, { dry: args.includes("--dry") })) ? 0 : 1);
   if (!process.argv.includes("--draft")) await waitForIdle();
