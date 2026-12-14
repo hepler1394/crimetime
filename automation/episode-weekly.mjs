@@ -16,6 +16,11 @@
 //   node automation/episode-weekly.mjs --no-publish    build it, do not publish whatever the gate says
 //   node automation/episode-weekly.mjs --retry-only    only give held drafts another go at the gates
 //   node automation/episode-weekly.mjs --no-retry      skip that and go straight to the next case
+//   node automation/episode-weekly.mjs --clips-only    only build the week's short clips and write the queue
+//   node automation/episode-weekly.mjs --clips-only --dry   print the 14-day plan; hunt, build, write and send nothing
+//
+// After the episode's own message the job builds the next 14 days of short clips (clips-week.mjs) and
+// sends a second message with the week's seven slots. That step never changes the exit code below.
 //
 // Exit codes: 0 published (or nothing asked for), 3 built but held, 1 the run failed.
 //
@@ -166,8 +171,25 @@ async function waitForIdle(maxHours = 14) {
   }
 }
 
+// The week's short clips (clips-week.mjs): its own message, after the episode's. A failure here is a
+// log line and one short message, never a change to the episode's exit code. True when it ran.
+async function clipsStep(newEpisode, { dry = false } = {}) {
+  try {
+    const { buildWeek } = await import("./clips-week.mjs");
+    await buildWeek({ today: new Date().toISOString().slice(0, 10), say: console.log, notify: dry ? null : notify, newEpisode, dry });
+    return true;
+  } catch (e) {
+    console.error(`\nclips: the weekly clip build failed. ${e.message}`);
+    if (!dry) await notify(`CrimeTimeSnacks: the weekly clip build failed. ${e.message}`.slice(0, 400));
+    return false;
+  }
+}
+
 const t0 = Date.now();
 try {
+  if (args.includes("--dry") && !args.includes("--clips-only")) throw new Error("--dry is only for --clips-only: it would otherwise run the whole episode job");
+  // --clips-only: no retry pass and no episode work, only the week's clips.
+  if (args.includes("--clips-only")) process.exit((await clipsStep(null, { dry: args.includes("--dry") })) ? 0 : 1);
   if (!process.argv.includes("--draft")) await waitForIdle();
   if (!process.argv.includes("--draft") && !args.includes("--no-retry")) {
     const retried = await retryHeld();
@@ -354,6 +376,8 @@ try {
         `\nThe full list is in automation/studio/drafts/${draft.id}/fact-check.md. Clear them in the studio and press Publish, or tell Claude to. Took ${mins} min.`;
   console.log(`\n${msg}${reelLine}`);
   await notify(msg + reelLine);
+  // The week's clips, whether or not the episode published; its series only when it did.
+  await clipsStep(pub ? draft.id : null);
   // Built and held is not a success. This used to exit 0, so Task Scheduler showed Last Result 0
   // and cron.log said EPISODE OK for seven Mondays in which nothing was published.
   if (publish && !pub) process.exit(3);

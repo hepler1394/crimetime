@@ -1,0 +1,128 @@
+// The weekly clip build, run by episode-weekly.mjs after the episode (or alone with --clips-only):
+// hunt footage for the new episode, build the clips the next 14 days need (this week's episode first,
+// then the back catalog by views), one at a time and only while nothing else is rendering, then plan
+// the queue and write it. Spec: "Building the week" in
+// docs/superpowers/specs/2026-12-13-short-video-formats-design.md.
+//
+//   buildWeek({ today, say, notify, newEpisode, dry }) -> { built, held, skipped, queue }
+//
+// newEpisode is this week's episode id and is passed only when it published: its series (Monday,
+// Wednesday and Friday of next week) is built only then, and the footage hunt runs only for it. The back
+// catalog is built either way and never builds a series. Everything that touches the PC or Telegram is a
+// parameter (makeClip, busyWith, hunt, notify, readPool, ...), so a test needs no drafts and no network.
+// A failed build is a line in the Monday message; buildWeek throws only when the queue or views file
+// cannot be read, before anything is built.
+import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+import { canonicalSlug } from "./case-canon.mjs";
+import { busyWith as idleBusyWith } from "./reel-real/idle.mjs";
+import { DAYS, DRAFTS_DIR, QUEUE_FILE, buildPool, planSlots, readPosted, readQueue, readViews, slotsFrom, staleReasons, writeQueue } from "./clips-plan.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const MAX_BUILDS = 20;       // attempts in one run, so a run that holds everything still ends
+const NEVER_BUILT_HERE = new Set(["episode", "update"]); // the reel has its own script; an update is built when a case update is approved
+const MIN_QUEUED_DAYS = 10;
+const MESSAGE_SLOTS = 7;
+
+const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
+const filled = (q, today) => q.slots.filter((s) => s.date >= today && s.status && s.status !== "skipped").length;
+
+function defaultRead(today) {
+  const { pool, episodes } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
+  return { pool, episodes };
+}
+const defaultStale = (episodes) => staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
+const defaultRecorded = (id) => {
+  try { return new Map((JSON.parse(readFileSync(join(DRAFTS_DIR, id, "episode.json"), "utf8")).clips || []).map((c) => [c.key, c])); } catch { return new Map(); }
+};
+async function defaultListVariants(id) {
+  const { eligible } = await import("./episode-clip.mjs");
+  const r = await eligible(id);
+  return r.formats.flatMap((f) => (f.variants || []).map((key) => ({ format: f.format, key })));
+}
+// The footage hunt is its own script (a later task creates it); without it the hunt is skipped.
+function defaultHunt(script, say) {
+  return async (id) => {
+    if (!existsSync(script)) { say("footage hunt skipped: footage-hunt.mjs does not exist yet"); return; }
+    const r = spawnSync(process.execPath, [script, id], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+    say(`footage hunt for ${id}: ${r.status === 0 ? "done" : `exit ${r.status}`}`);
+  };
+}
+
+export function mondayMessage({ today, queue, built = [], held = [], skipped = [] }) {
+  const day = new Map(queue.slots.map((s) => [s.date, s]));
+  const lines = [`CrimeTimeSnacks clips, week of ${today}:`];
+  for (const w of slotsFrom(today, MESSAGE_SLOTS)) {
+    const s = day.get(w.date);
+    lines.push(s && s.status && s.status !== "skipped" ? `- ${w.date} ${s.format} ${s.case}${s.status === "held" ? ` (HELD: ${s.held})` : ""}` : `- ${w.date} nothing queued${s?.reason ? ` (${s.reason})` : ""}`);
+  }
+  lines.push(`Built this run: ${built.length}.`);
+  if (held.length) lines.push("Held or failed:", ...held.map((h) => `- ${h.format} ${h.id}: ${h.reason}`));
+  if (skipped.length) lines.push(`Not built (${skipped.length}): ${skipped[0].reason}. The next run picks them up.`);
+  const queued = filled(queue, today);
+  if (queued < MIN_QUEUED_DAYS) lines.push(`Only ${queued} of the next ${DAYS} days have a clip queued; fewer than ${MIN_QUEUED_DAYS} are covered.`);
+  return lines.join("\n");
+}
+
+export async function buildWeek({ today, say = console.log, notify = null, newEpisode = null, dry = false,
+  queueFile = QUEUE_FILE, makeClip = null, busyWith = idleBusyWith, hunt = null, huntScript = join(here, "footage-hunt.mjs"),
+  readPool = null, readStale = null, views = null, listVariants = null, recorded = defaultRecorded } = {}) {
+  if (!today) throw new Error("buildWeek needs today (YYYY-MM-DD)");
+  const read = readPool || (() => defaultRead(today));
+  const stale = (episodes) => (readStale || defaultStale)(episodes);
+  const viewsOf = views || readViews();
+  const plan = (queue, { pool, episodes }) => planSlots(queue, pool, { today, views: viewsOf, stale: stale(episodes) });
+  const built = [], held = [], skipped = [];
+  const existing = readQueue(queueFile); // a queue that cannot be read stops the run before anything is built
+
+  if (dry) {
+    const queue = plan(existing, read());
+    say(`Dry run for ${today}: nothing hunted, built, written or sent.`);
+    for (const s of queue.slots.filter((x) => x.date >= today)) say(`${s.date} ${String(s.status).padEnd(8)} ${s.status === "skipped" ? s.reason : `${String(s.format).padEnd(10)} ${s.case}  ${s.path}`}`);
+    for (const n of queue.notes || []) say(`note: ${n}`);
+    return { built, held, skipped, queue };
+  }
+
+  if (newEpisode) { try { await (hunt || defaultHunt(huntScript, say))(newEpisode); } catch (e) { say(`footage hunt failed for ${newEpisode}: ${e.message}`); } }
+
+  const world = read();
+  const caseViews = (e) => viewsOf[canonicalSlug(e.caseSlug)] || 0;
+  const order = [...(newEpisode ? [world.episodes.find((e) => e.id === newEpisode) || { id: newEpisode }] : []),
+    ...world.episodes.filter((e) => e.id !== newEpisode).sort((a, b) => caseViews(b) - caseViews(a) || String(b.publishDate).localeCompare(String(a.publishDate)) || a.id.localeCompare(b.id))];
+  const make = makeClip || (await import("./episode-clip.mjs")).makeClip;
+  const list = listVariants || defaultListVariants;
+  let attempts = 0, stopped = null;
+
+  outer: for (const ep of order) {
+    if (filled(plan(existing, read()), today) >= DAYS) break;
+    let variants;
+    try { variants = await list(ep.id); } catch (e) { held.push({ id: ep.id, format: "-", key: null, reason: `could not list its variants: ${e.message}` }); continue; }
+    const have = recorded(ep.id);
+    const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && !have.has(v.key));
+    for (let i = 0; i < todo.length; i++) {
+      const v = todo[i];
+      if (attempts >= MAX_BUILDS || filled(plan(existing, read()), today) >= DAYS) break outer;
+      const b = busyWith();
+      if (b) { stopped = b; skipped.push(...todo.slice(i).map((x) => ({ id: ep.id, format: x.format, key: x.key, reason: `a render or audit started (${b})` }))); break outer; }
+      attempts++;
+      try {
+        const r = await make(v.format, ep.id, { key: v.key, say, busyWith });
+        if (r?.busy) { stopped = r.busy; skipped.push(...todo.slice(i).map((x) => ({ id: ep.id, format: x.format, key: x.key, reason: `a render or audit started (${r.busy})` }))); break outer; }
+        if (r?.skipped) continue;
+        if (r?.held) held.push({ id: ep.id, format: v.format, key: v.key, reason: r.reason });
+        else if (r?.built && r.ready) built.push({ id: ep.id, format: v.format, key: v.key });
+        else held.push({ id: ep.id, format: v.format, key: v.key, reason: r?.message || "the build returned nothing" });
+      } catch (e) { held.push({ id: ep.id, format: v.format, key: v.key, reason: `the build failed: ${e.message}` }); }
+    }
+  }
+  if (stopped) say(`building stopped: ${stopped}; ${skipped.length} clip(s) left for the next run`);
+
+  const after = read();
+  const queue = writeQueue(queueFile, (q) => plan(q, after));
+  const text = mondayMessage({ today, queue, built, held, skipped });
+  say(text);
+  if (notify) await notify(text);
+  return { built, held, skipped, queue };
+}

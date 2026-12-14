@@ -1160,3 +1160,105 @@ test("an update pushes the queue back one day", () => {
   const r2 = insertUpdate({ slots: slotsFrom("2026-12-14", 4).map((s, i) => ({ ...s, status: i === 2 ? "skipped" : "queued", key: `k${i}`, format: "tape" })) }, upd, "2026-12-14");
   assert.deepEqual(daysOf(r2).map((s) => s.key), ["k0", "update-1", "k1", "k3"]);
 });
+
+// ---- the weekly build and the Monday message (Task 15) -----------------------------------------------
+import { buildWeek, mondayMessage } from "./clips-week.mjs";
+
+// A fake world: three episodes, each able to build tape and clock clips; a built clip joins the pool.
+function weekWorld({ busyAfter = Infinity, failKey = null, holdKey = null } = {}) {
+  const calls = [], said = [], sent = [];
+  const pool = [];
+  const dir = mkdtempSync(join(tmpdir(), "week-"));
+  const episodes = ["dA", "dB", "dC"].map((id, i) => ({ id, caseSlug: `case-${id}`, publishDate: `2026-11-0${i + 1}` }));
+  const deps = {
+    today: "2026-12-14", say: (m) => said.push(m), notify: async (t) => sent.push(t), queueFile: join(dir, "clips-queue.json"),
+    hunt: async () => ({ skipped: "footage-hunt.mjs is not built yet" }),
+    readPool: () => ({ pool: pool.slice(), episodes }), readStale: () => new Map(), views: { "case-dC": 30, "case-dB": 20, "case-dA": 10 },
+    listVariants: async () => [{ format: "tape", key: "tape-1" }, { format: "clock", key: "clock-1" }],
+    recorded: () => new Map(),
+    busyWith: () => (calls.length >= busyAfter ? "render.lock held by pid 4242" : ""),
+    makeClip: async (format, id, o) => {
+      calls.push(`${format}:${id}`);
+      if (format === failKey) throw new Error("boom");
+      if (format === holdKey) return { ok: true, id, key: `${format}-1`, held: true, reason: "no footage" };
+      pool.push({ draft: id, key: `${format}-1`, format, caseSlug: `case-${id}`, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${calls.length}`, centre: `c${calls.length}`, path: `${id}/clips/${format}-1` });
+      return { ok: true, id, key: `${format}-1`, built: true, clean: true, ready: true };
+    },
+  };
+  return { deps, calls, said, sent, dir, pool };
+}
+
+test("buildWeek stops building when a render starts", async () => {
+  const w = weekWorld({ busyAfter: 1 });
+  const r = await buildWeek(w.deps);
+  assert.equal(w.calls.length, 1, "one build, then the render that started is left alone");
+  assert.equal(r.built.length, 1);
+  assert.ok(r.skipped.length >= 1 && r.skipped.every((s) => /render.lock held by pid 4242/.test(s.reason)), "the rest are deferred with the reason");
+  assert.ok(w.sent[0].includes("render.lock held by pid 4242"), "and the message says so");
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("buildWeek builds the newest episode first, then the back catalog by views, and writes the queue", async () => {
+  const w = weekWorld();
+  const r = await buildWeek({ ...w.deps, newEpisode: "dA" });
+  assert.deepEqual(w.calls.slice(0, 2), ["tape:dA", "clock:dA"], "this week's episode first");
+  assert.deepEqual(w.calls.slice(2, 4), ["tape:dC", "clock:dC"], "then the case with the most views");
+  assert.ok(r.queue.slots.length > 0 && existsSync(w.deps.queueFile), "the queue is written");
+  assert.equal(JSON.parse(readFileSync(w.deps.queueFile, "utf8")).slots.length, r.queue.slots.length);
+  assert.equal(w.sent.length, 1, "one clips message");
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("buildWeek without a published episode builds only the back catalog, and a held or failed clip is listed with its reason", async () => {
+  const w = weekWorld({ holdKey: "tape", failKey: "clock" });
+  const r = await buildWeek(w.deps);
+  assert.ok(r.held.some((h) => h.reason === "no footage"), "a hold is recorded with its reason");
+  assert.ok(r.held.some((h) => /boom/.test(h.reason)), "a throw is held with its message, not fatal");
+  assert.match(w.sent[0], /no footage/);
+  assert.match(w.sent[0], /boom/);
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("buildWeek never builds the new episode's series unless the episode published", async () => {
+  for (const newEpisode of [null, "dA"]) {
+    const w = weekWorld();
+    w.deps.listVariants = async () => [{ format: "series", key: "series-1" }, { format: "tape", key: "tape-1" }];
+    await buildWeek({ ...w.deps, newEpisode });
+    assert.equal(w.calls.includes("series:dA"), newEpisode === "dA", `newEpisode=${newEpisode}`);
+    assert.ok(!w.calls.some((c) => c === "series:dB" || c === "series:dC"), "back catalog never builds a series");
+    rmSync(w.dir, { recursive: true, force: true });
+  }
+});
+
+test("buildWeek --dry hunts, builds, writes and sends nothing", async () => {
+  const w = weekWorld();
+  let hunted = false;
+  const r = await buildWeek({ ...w.deps, dry: true, newEpisode: "dA", hunt: async () => { hunted = true; } });
+  assert.equal(w.calls.length, 0);
+  assert.equal(hunted, false);
+  assert.equal(existsSync(w.deps.queueFile), false);
+  assert.equal(w.sent.length, 0);
+  assert.ok(w.said.some((l) => /2026-12-14/.test(l)), "the plan is printed");
+  assert.ok(Array.isArray(r.queue.slots));
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("buildWeek says once that the hunt was skipped when footage-hunt.mjs is missing", async () => {
+  const w = weekWorld();
+  delete w.deps.hunt;
+  await buildWeek({ ...w.deps, newEpisode: "dA", huntScript: join(w.dir, "no-such-hunt.mjs") });
+  assert.equal(w.said.filter((l) => /footage hunt skipped/i.test(l)).length, 1);
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("the Monday message lists seven slots and warns when fewer than 10 days are queued", () => {
+  const slots = slotsFrom("2026-12-14", 14).map((s, i) => (i < 3 ? { ...s, status: "queued", format: "clock", case: "case-x" } : { ...s, status: "skipped", reason: "no clip" }));
+  const text = mondayMessage({ today: "2026-12-14", queue: { slots }, built: [], held: [{ format: "tape", id: "dB", reason: "no footage" }], skipped: [] });
+  assert.equal((text.match(/^- 2026-/gm) || []).length, 7);
+  assert.match(text, /2026-12-14 clock case-x/);
+  assert.match(text, /2026-12-17 nothing queued/);
+  assert.match(text, /tape dB: no footage/);
+  assert.match(text, /Only 3 of the next 14 days/);
+  const full = mondayMessage({ today: "2026-12-14", queue: { slots: slots.map((s) => ({ ...s, status: "queued", format: "tape", case: "c" })) }, built: [], held: [], skipped: [] });
+  assert.doesNotMatch(full, /Only \d+ of the next/);
+});

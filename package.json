@@ -34,7 +34,7 @@
     "test:reel": "node --test automation/test-reel-real.mjs",
     "test:clips": "node --test automation/test-clips.mjs",
     "reel": "node automation/episode-reel-real.mjs",
-    "test:undef": "npx --yes eslint@8.57.0 --no-eslintrc --env node,es2024,browser --parser-options=ecmaVersion:2024,sourceType:module --rule \"no-undef: error\" \"automation/episode-*.mjs\" \"automation/audio-*.mjs\" \"automation/script-*.mjs\" automation/pronounce.mjs automation/llm.mjs automation/reel-audit.mjs automation/clips-plan.mjs automation/test-clips.mjs \"automation/reel-real/*.mjs\" \"automation/reel-real/formats/*.mjs\"",
+    "test:undef": "npx --yes eslint@8.57.0 --no-eslintrc --env node,es2024,browser --parser-options=ecmaVersion:2024,sourceType:module --rule \"no-undef: error\" \"automation/episode-*.mjs\" \"automation/audio-*.mjs\" \"automation/script-*.mjs\" automation/pronounce.mjs automation/llm.mjs automation/reel-audit.mjs automation/clips-plan.mjs automation/clips-week.mjs automation/test-clips.mjs \"automation/reel-real/*.mjs\" \"automation/reel-real/formats/*.mjs\"",
     "test:links": "node --test automation/test-check-links.mjs",
     "test:cases": "node --test automation/test-case-canon.mjs",
     "test:fbi": "node --test automation/test-fbi-status.mjs",
