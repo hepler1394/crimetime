@@ -3674,3 +3674,9 @@ test("R84 OS4: a channel's office is the public name only; the provenance sits i
   assert.equal(f.office, "Boulder County, Colorado");
   assert.doesNotMatch(JSON.stringify(f), /government channel/);
 });
+
+test("R84 STUDIO.md says makeClip returns busy and exits 4 rather than waiting", () => {
+  const studio = readR82(join(import.meta.dirname, "STUDIO.md"), "utf8").replace(/\r?\n/g, " ");
+  assert.doesNotMatch(studio, /It waits while a render or an audit runs/);
+  assert.match(studio, /It does not wait: while a render or an audit runs it returns busy without starting, the command line exits 4, and the run carries on/);
+});

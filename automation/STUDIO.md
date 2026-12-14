@@ -974,8 +974,9 @@ node automation/episode-clip.mjs <format> <episode-id> [--key k]  # build and au
 
 It writes `studio/drafts/<id>/clips/<key>/` (`clip.mp4`, `clip-upload.mp4` under 10 MB for TikTok's web
 uploader, `cover.jpg`, `cover-grid.jpg`, `caption.txt`, `sources.json`, `work/timeline.json`, `audit.md`)
-and records the clip under `clips` in `episode.json`. It waits while a render or an audit runs and holds
-`render.lock` while it builds; one at a time on this PC (exit 4 when it would not wait). A clip that
+and records the clip under `clips` in `episode.json`. It does not wait: while a render or an audit runs it returns
+busy without starting, the command line exits 4, and the run carries on without that clip (the next run tries
+again). It holds `render.lock` while it builds; one at a time on this PC. A clip that
 cannot meet its format's rules is held with the reason, as the reel is, and is never replaced by
 anything else. A build that crashes is held "build failed: ..." and a clip whose audit is not clean is
 held with the findings; neither is left "building" or "built". The audit is the reel's, generalised:
