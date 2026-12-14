@@ -24,7 +24,13 @@
           "label": "Sacramento County DA, April 25, 2018",
           "x": 0.5,
           "source": "DmmK9LQNkoM",
-          "cut": "2026-09-07T01:42:17.830Z"
+          "kind": "recording",
+          "faces": "blur",
+          "distress": null,
+          "child": null,
+          "uncharged": null,
+          "sourceFps": 29.97,
+          "cut": "2026-12-14T20:11:28.046Z"
         },
         {
           "id": "DmmK9LQNkoM-586",
@@ -36,7 +42,13 @@
           "label": "Sacramento County Sheriff, April 25, 2018",
           "x": 0.5,
           "source": "DmmK9LQNkoM",
-          "cut": "2026-09-07T01:43:22.920Z"
+          "kind": "recording",
+          "faces": "blur",
+          "distress": null,
+          "child": null,
+          "uncharged": null,
+          "sourceFps": 29.97,
+          "cut": "2026-12-14T20:11:57.975Z"
         },
         {
           "id": "DmmK9LQNkoM-1027",
@@ -48,7 +60,13 @@
           "label": "Sacramento County DA, April 25, 2018",
           "x": 0.5,
           "source": "DmmK9LQNkoM",
-          "cut": "2026-09-07T01:44:04.052Z"
+          "kind": "recording",
+          "faces": "blur",
+          "distress": null,
+          "child": null,
+          "uncharged": null,
+          "sourceFps": 29.97,
+          "cut": "2026-12-14T20:12:26.080Z"
         }
       ]
     }
