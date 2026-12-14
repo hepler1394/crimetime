@@ -1,0 +1,23 @@
+{
+  "_README": "TikTok views per case, the back-catalog order for clips-plan.mjs. Keys are canonical case slugs (case-canon.mjs). Seeded 2026-12-13 from the spec's table (Cory's TikTok Studio screenshot); the posting task refreshes it when it reads TikTok Studio. A case with two reels carries their sum.",
+  "asOf": "2026-12-13",
+  "views": {
+    "murders-in-moscow": 723,
+    "the-delphi-murder-case-2017": 365,
+    "jonbenet-ramsey-the-facts-96-22": 231,
+    "watts-family-murders": 219,
+    "maura-murray": 187,
+    "the-murders-of-paul-and-paris-bradley": 134,
+    "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi": 96
+  },
+  "reels": {
+    "Idaho Four, \"We cannot say that there is no threat\"": { "case": "murders-in-moscow", "views": 500 },
+    "Moscow: the plea": { "case": "murders-in-moscow", "views": 223 },
+    "Delphi (Indiana State Police video and audio)": { "case": "the-delphi-murder-case-2017", "views": 365 },
+    "JonBenet: the DNA": { "case": "jonbenet-ramsey-the-facts-96-22", "views": 231 },
+    "Chris Watts: the interrogation": { "case": "watts-family-murders", "views": 219 },
+    "Maura Murray": { "case": "maura-murray", "views": 187 },
+    "Paul and Paris Bradley": { "case": "the-murders-of-paul-and-paris-bradley", "views": 134 },
+    "Miami apartment stabbing": { "case": "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", "views": 96 }
+  }
+}

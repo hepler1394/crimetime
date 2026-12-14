@@ -907,3 +907,164 @@ d.save(sys.argv[1])`, join(dir, "f.pdf"));
   for (const x of rows) assert.ok(Math.abs(x.score - (3 * x.redaction + 2 * x.ink + (x.page === 1 ? 0.2 : 0))) < 0.002, JSON.stringify(x));
   rmSync(dir, { recursive: true, force: true });
 });
+
+// ---- Queue and rotation (clips-plan.mjs) ----
+import { slotsFrom, planSlots, staleCases, staleReasons, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
+import { readFileSync } from "node:fs";
+
+const FORMATS6 = ["tape", "footage", "clock", "twostories", "file", "episode"];
+const COVERS = [["document", "top"], ["footage", "block"], ["map", "bottom"], ["titlecard", "titlecard"], ["document", "block"]];
+// A pool of n clips over ten cases, six formats, five cover looks.
+function fixturePool(n = 30) {
+  return Array.from({ length: n }, (_, i) => ({
+    draft: `d${i % 10}`, key: `${FORMATS6[i % 6]}-${i}`, format: FORMATS6[i % 6], caseSlug: `case-${i % 10}`,
+    publishDate: "2026-11-01", coverKind: COVERS[i % 5][0], coverStyle: COVERS[i % 5][1], centre: `m${i}`, path: `d${i % 10}/clips/${i}`,
+  }));
+}
+const emptyQ = () => ({ slots: [] });
+const live = (q) => q.slots.filter((s) => s.status !== "skipped");
+const daysOf = (q) => q.slots.slice().sort((a, b) => a.date.localeCompare(b.date));
+
+test("slots land at 18:00 Chicago across the DST change", () => {
+  const s = slotsFrom("2026-03-07", 3);
+  assert.deepEqual(s.map((x) => x.date), ["2026-03-07", "2026-03-08", "2026-03-09"]);
+  assert.deepEqual(s.map((x) => x.at), ["2026-03-08T00:00:00Z", "2026-03-08T23:00:00Z", "2026-03-09T23:00:00Z"]);
+});
+
+test("no format two days running and no case two days running", () => {
+  const q = planSlots(emptyQ(), fixturePool(30), { today: "2026-12-14", views: {} });
+  const d = daysOf(q);
+  assert.equal(d.length, 14);
+  assert.ok(d.every((s) => s.status === "queued"), "a pool of 30 fills all 14 days");
+  for (let i = 1; i < d.length; i++) {
+    assert.notEqual(d[i].format, d[i - 1].format, `format repeats on ${d[i].date}`);
+    assert.notEqual(d[i].case, d[i - 1].case, `case repeats on ${d[i].date}`);
+  }
+  // No format more than twice in any 7 days.
+  for (let i = 0; i + 7 <= d.length; i++) {
+    const n = {};
+    for (const s of d.slice(i, i + 7)) n[s.format] = (n[s.format] || 0) + 1;
+    assert.ok(Math.max(...Object.values(n)) <= 2, JSON.stringify(n));
+  }
+  assert.equal(new Set(d.map((s) => s.centre)).size, 14, "no material is the centre of two clips");
+});
+
+test("series parts go Monday, Wednesday, Friday of the week after it publishes", () => {
+  const pool = fixturePool(30).concat([1, 2, 3].map((i) => ({ draft: "dS", key: `series-${i}`, format: "series", caseSlug: "case-s", publishDate: "2026-12-09", index: i, of: 3, part: `Part ${i} of 3`, coverKind: "titlecard", coverStyle: `s${i}`, centre: `sc${i}`, path: `dS/clips/series-${i}` })));
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views: {} });
+  const ser = daysOf(q).filter((s) => s.format === "series");
+  assert.deepEqual(ser.map((s) => s.date), ["2026-12-14", "2026-12-16", "2026-12-18"]);
+  assert.deepEqual(ser.map((s) => s.key), ["series-1", "series-2", "series-3"]);
+  // A series with a part missing goes out as nothing.
+  const q2 = planSlots(emptyQ(), pool.filter((c) => c.key !== "series-2"), { today: "2026-12-14", views: {} });
+  assert.equal(q2.slots.filter((s) => s.format === "series").length, 0);
+  // And an older episode's series does not take a slot.
+  const q3 = planSlots(emptyQ(), pool.map((c) => (c.format === "series" ? { ...c, publishDate: "2026-11-01" } : c)), { today: "2026-12-14", views: {} });
+  assert.equal(q3.slots.filter((s) => s.format === "series").length, 0, "its week after is past");
+});
+
+test("a queued back-catalog slot gives its day to the series, and the clip goes back to the pool", () => {
+  const base = planSlots(emptyQ(), fixturePool(30), { today: "2026-12-14", views: {} });
+  const bumped = base.slots.find((s) => s.date === "2026-12-14");
+  const series = [1, 2].map((i) => ({ draft: "dS", key: `series-${i}`, format: "series", caseSlug: "case-s", publishDate: "2026-12-09", index: i, of: 2, coverKind: "titlecard", coverStyle: `s${i}`, centre: `sc${i}`, path: `x${i}` }));
+  const q = planSlots(base, fixturePool(30).concat(series), { today: "2026-12-14", views: {} });
+  // Two parts go on two of the three days only if all three days exist: 2 parts take Monday and Wednesday.
+  assert.equal(q.slots.find((s) => s.date === "2026-12-14").key, "series-1");
+  assert.ok(bumped.key !== "series-1");
+});
+
+test("neighbours never share cover kind and style", () => {
+  const pool = fixturePool(30).map((c, i) => (i % 2 ? { ...c, coverKind: "document", coverStyle: "top" } : c));
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views: {} });
+  const d = daysOf(q).filter((s) => s.status === "queued");
+  assert.ok(d.length >= 10);
+  for (let i = 1; i < d.length; i++) {
+    const a = d[i - 1], b = d[i];
+    assert.ok(!(a.coverKind === b.coverKind && a.coverStyle === b.coverStyle), `${a.date} and ${b.date} share ${a.coverKind}/${a.coverStyle}`);
+  }
+});
+
+test("a day with nothing eligible is skipped, never filled with a repeat", () => {
+  // Three clips of one format: never two days running, so a plan cannot use them on adjacent days.
+  const pool = [0, 1, 2].map((i) => ({ draft: `d${i}`, key: `tape-${i}`, format: "tape", caseSlug: `c${i}`, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${i}`, centre: `m${i}`, path: `p${i}` }));
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views: {} });
+  const d = daysOf(q);
+  assert.equal(d.length, 14);
+  assert.equal(d.filter((s) => s.status === "queued").length, 3, "all three are used once, never adjacent, and every other day is skipped");
+  for (let i = 1; i < d.length; i++) assert.ok(!(d[i].status === "queued" && d[i - 1].status === "queued"));
+  assert.ok(d.some((s) => s.status === "skipped" && s.reason));
+  // Nothing at all: every day skipped.
+  assert.ok(daysOf(planSlots(emptyQ(), [], { today: "2026-12-14" })).every((s) => s.status === "skipped"));
+  // A clip never goes in twice.
+  const one = planSlots(emptyQ(), pool.slice(0, 1), { today: "2026-12-14" });
+  assert.equal(live(one).length, 1);
+});
+
+test("back catalog goes by views, then the case's next clip", () => {
+  const pool = fixturePool(30);
+  const views = { "case-7": 500, "case-3": 300 };
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views });
+  const d = daysOf(q);
+  assert.equal(d[0].case, "case-7");
+  assert.equal(d[1].case, "case-3");
+});
+
+test("writeQueue keeps a slot another writer changed", () => {
+  const dir = mkdtempSync(join(tmpdir(), "queue-"));
+  const f = join(dir, "clips-queue.json");
+  writeQueue(f, () => ({ slots: [{ date: "2026-12-14", status: "queued", key: "a" }, { date: "2026-12-15", status: "queued", key: "b" }] }));
+  const stale = readQueue(f); // a writer that read the file earlier
+  writeQueue(f, (q) => { q.slots.find((s) => s.key === "b").status = "held"; return q; });
+  writeQueue(f, (q) => { q.slots.find((s) => s.key === "a").status = "posted"; return q; });
+  const now = JSON.parse(readFileSync(f, "utf8"));
+  assert.deepEqual(now.slots.map((s) => s.status), ["posted", "held"]);
+  assert.equal(stale.slots[1].status, "queued", "the earlier snapshot is not what was written");
+  assert.ok(!existsSync(`${f}.${process.pid}.tmp`), "the temp file was renamed away");
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("a stale case's clips are held, and keep their day", () => {
+  const eps = [{ id: "d1", slug: "ep-one", title: "Ep One", caseSlug: "case-1", publishDate: "2026-12-01" }];
+  const updates = [{ case_slug: "case-1", happened_on: "2026-12-10", title: "Man sentenced to life", summary: "A judge sentenced him." }];
+  assert.deepEqual([...staleCases(updates, [], eps)], ["case-1"]);
+  // An update that changes nothing about where the accused stands is not stale.
+  assert.equal(staleCases([{ case_slug: "case-1", happened_on: "2026-12-10", title: "Family holds vigil", summary: "Friends gathered." }], [], eps).size, 0);
+  // Before the episode, it is already in the script.
+  assert.equal(staleCases([{ ...updates[0], happened_on: "2026-11-20" }], [], eps).size, 0);
+  // A correction to that episode that changes the verdict.
+  const corr = [{ date: "2026-12-12", url: "/episodes/ep-one.html", where: "Episode: Ep One", wrong: "He was convicted.", fixed: "The verdict was vacated." }];
+  assert.deepEqual([...staleCases([], corr, eps)], ["case-1"]);
+  // An episode re-voiced after the event has caught up.
+  assert.equal(staleCases(updates, [], [{ ...eps[0], audioAudit: { at: "2026-12-11T05:00:00Z" } }]).size, 0);
+
+  const pool = fixturePool(30);
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views: {} });
+  const mine = q.slots.find((s) => s.case === "case-1");
+  const held = holdStale(q, staleReasons(updates, [], eps));
+  const after = held.slots.find((s) => s.date === mine.date);
+  assert.equal(after.status, "held");
+  assert.match(after.held, /sentenced/i);
+  // Re-planning does not refill the held day, and the held clip is not queued on another.
+  const again = planSlots(held, pool, { today: "2026-12-14", views: {}, stale: staleReasons(updates, [], eps) });
+  assert.equal(again.slots.find((s) => s.date === mine.date).status, "held");
+  assert.ok(!again.slots.some((s) => s.status === "queued" && s.case === "case-1"));
+  // When the case is no longer stale its clips come back.
+  const back = holdStale(again, new Map());
+  assert.equal(back.slots.find((s) => s.date === mine.date).status, "queued");
+});
+
+test("an update pushes the queue back one day", () => {
+  const q = planSlots(emptyQ(), fixturePool(30), { today: "2026-12-14", views: {} });
+  const before = daysOf(q).map((s) => s.key);
+  const upd = { draft: "dU", key: "update-1", format: "update", caseSlug: "case-u", coverKind: "titlecard", coverStyle: "u", path: "dU/clips/update-1" };
+  const r = insertUpdate(q, upd, "2026-12-14");
+  const d = daysOf(r);
+  assert.equal(d.find((s) => s.date === "2026-12-15").key, "update-1");
+  assert.equal(d[0].key, before[0], "today is untouched");
+  assert.deepEqual(d.slice(2).map((s) => s.key), before.slice(1), "everything after moves back one day");
+  assert.equal(d.find((s) => s.date === "2026-12-16").at, "2026-12-17T00:00:00Z", "and each keeps 18:00 Chicago");
+  assert.equal(q.slots.find((s) => s.date === "2026-12-15").key, before[1], "the input is not changed");
+  // A skipped day absorbs the push.
+  const r2 = insertUpdate({ slots: slotsFrom("2026-12-14", 4).map((s, i) => ({ ...s, status: i === 2 ? "skipped" : "queued", key: `k${i}`, format: "tape" })) }, upd, "2026-12-14");
+  assert.deepEqual(daysOf(r2).map((s) => s.key), ["k0", "update-1", "k1", "k3"]);
+});

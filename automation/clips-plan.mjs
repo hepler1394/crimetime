@@ -1,0 +1,275 @@
+#!/usr/bin/env node
+// The queue and rotation for the short-video clips: one slot a day at 18:00 Central, filled from the
+// clips that have passed the gate (clipReady / reelReady), under the rotation rules in
+// docs/superpowers/specs/2026-12-13-short-video-formats-design.md ("Rotation and the queue",
+// "When a case moves on").
+//
+//   node automation/clips-plan.mjs [--today YYYY-MM-DD] [--json]   print the next 14 days (writes nothing)
+//
+// The queue is clips-queue.json: { slots: [{ date, at, status, draft, key, path, format, case, ... }] }
+// with status queued | scheduled | posted | held | skipped. planSlots, holdStale and insertUpdate are
+// pure (they return a new queue); writeQueue is the only thing that touches the file.
+
+import { readFileSync, writeFileSync, renameSync, existsSync, readdirSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { canonicalSlug } from "./case-canon.mjs";
+import { clipReady, reelReady, setOf } from "./reel-real/gate.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+export const QUEUE_FILE = join(here, "clips-queue.json");
+export const VIEWS_FILE = join(here, "clips-views.json");
+export const DRAFTS_DIR = join(here, "studio", "drafts");
+export const DAYS = 14;
+const SERIES_DAYS = [0, 2, 4]; // Monday, Wednesday, Friday as offsets from the Monday
+const HISTORY_DAYS = 7; // posted days kept so the rules see the week behind today
+
+const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dayOf = (v) => String(v || "").slice(0, 10);
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const emptyQueue = () => ({ slots: [] });
+
+// The UTC instant of 18:00 America/Chicago on a date (CST is UTC-6, CDT UTC-5; the zone says which).
+const CHI = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit" });
+export function chicagoAt(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  for (const off of [5, 6]) {
+    const t = new Date(Date.UTC(y, m - 1, d, 18 + off));
+    const p = Object.fromEntries(CHI.formatToParts(t).map((x) => [x.type, x.value]));
+    if (p.hour === "18" && p.day === String(d).padStart(2, "0")) return t.toISOString().replace(".000Z", "Z");
+  }
+  throw new Error(`no 18:00 Chicago on ${date}`);
+}
+
+export function slotsFrom(dateIso, days) {
+  return Array.from({ length: days }, (_, i) => { const date = addDays(dateIso, i); return { date, at: chicagoAt(date) }; });
+}
+
+// ---- slots -----------------------------------------------------------------------------------------
+
+const caseOf = (item) => canonicalSlug(item.caseSlug || item.case);
+function slotFor(item, w, extra = {}) {
+  return {
+    date: w.date, at: w.at, status: "queued", draft: item.draft, key: item.key, path: item.path, format: item.format,
+    case: caseOf(item), caseSlug: item.caseSlug, ...(item.part ? { part: item.part } : {}), hook: item.hook || undefined,
+    coverKind: item.coverKind || null, coverStyle: item.coverStyle || null, centre: item.centre || null, ...extra,
+  };
+}
+const taken = (s) => s && s.status !== "skipped" && s.status != null; // a day that holds a clip
+const idOf = (s) => `${s.draft}/${s.key}`;
+
+// ---- stale cases ------------------------------------------------------------------------------------
+
+// A development that changes where the accused stands: a verdict, plea, sentence, charge, release...
+const STATUS_CHANGE = /\b(sentenc\w*|convict\w*|acquit\w*|guilty|verdict|pleaded|pleads|plea|charged|indict\w*|arrest\w*|releas\w*|freed|vacat\w*|overturn\w*|dismiss\w*|exonerat\w*|retrial|mistrial|parole\w*|commut\w*|pardon\w*|died|dies|execut\w*|extradit\w*|appeal (?:granted|denied|rejected|upheld))\b/i;
+
+// -> Map<canonical case slug, reason>. updates: approved case updates ({ case_slug, happened_on | approved_at,
+// title, summary }); corrections: corrections.json's entries; episodes: { id, slug, title, caseSlug,
+// publishDate, audioAudit? }. A case is stale when such an update or correction is dated after its
+// episode was published and after the episode's audio was last audited (a re-voiced episode has
+// caught up with it).
+export function staleReasons(updates, corrections, episodes) {
+  const out = new Map();
+  for (const ep of episodes || []) {
+    if (!ep.caseSlug) continue;
+    const base = [dayOf(ep.publishDate || ep.publishedAt), dayOf(ep.audioAudit?.at)].filter(Boolean).sort().pop() || "";
+    const group = canonicalSlug(ep.caseSlug);
+    const events = [];
+    for (const u of updates || []) {
+      if (canonicalSlug(u.case_slug) !== group) continue;
+      const text = `${u.title || ""} ${u.summary || ""}`;
+      if (STATUS_CHANGE.test(text)) events.push({ day: dayOf(u.approved_at || u.happened_on), why: `update "${u.title || text.slice(0, 60)}"` });
+    }
+    for (const c of corrections || []) {
+      const mine = (c.url && ep.slug && String(c.url).includes(`/${ep.slug}.html`)) || (c.where && ep.title && String(c.where).includes(ep.title));
+      if (mine && STATUS_CHANGE.test(`${c.wrong || ""} ${c.fixed || ""}`)) events.push({ day: dayOf(c.date), why: `correction of ${c.date}` });
+    }
+    const late = events.filter((e) => e.day && e.day > base).sort((a, b) => b.day.localeCompare(a.day))[0];
+    if (late && !out.has(group)) out.set(group, `${ep.title || ep.slug}: ${late.why} on ${late.day} changes where the accused stands; held until the episode is corrected and the clip rebuilt`);
+  }
+  return out;
+}
+export const staleCases = (updates, corrections, episodes) => new Set(staleReasons(updates, corrections, episodes).keys());
+
+// Queued clips of a stale case go to held with the reason and keep their day; the update format is
+// exempt (it carries the new status). A slot held by this rule comes back when the case is no longer stale.
+export function holdStale(queue, stale) {
+  const q = clone(queue || emptyQueue());
+  const why = (c) => (stale instanceof Map ? stale.get(c) : stale?.has(c) ? "its case has a newer development than the episode" : undefined);
+  for (const s of q.slots) {
+    if (s.status === "queued" && s.format !== "update" && why(s.case)) { s.status = "held"; s.held = why(s.case); s.staleHold = true; }
+    else if (s.status === "held" && s.staleHold && !why(s.case)) { s.status = "queued"; delete s.held; delete s.staleHold; }
+  }
+  return q;
+}
+
+// ---- planning ---------------------------------------------------------------------------------------
+
+// Mondays count from the week after the publish date: the first Monday strictly after it.
+function mondayAfter(iso) {
+  const d = new Date(`${iso}T00:00:00Z`).getUTCDay(); // 0 Sunday
+  return addDays(iso, ((8 - d) % 7) || 7);
+}
+
+// The newest episode's complete series, or null: parts 1..of all in the pool.
+function newestSeries(pool) {
+  const by = new Map();
+  for (const c of pool) if (c.format === "series") by.set(c.draft, [...(by.get(c.draft) || []), c]);
+  const sets = [...by.values()].sort((a, b) => String(b[0].publishDate).localeCompare(String(a[0].publishDate)) || String(b[0].draft).localeCompare(String(a[0].draft)));
+  const parts = sets[0];
+  if (!parts) return null;
+  const of = parts[0].of;
+  const byIndex = new Map(parts.map((p) => [p.index, p]));
+  const all = Array.from({ length: of }, (_, i) => byIndex.get(i + 1));
+  return of > 1 && of <= SERIES_DAYS.length && all.every(Boolean) ? all : { incomplete: parts };
+}
+
+// queue + the clips that passed the gate -> the queue with the next 14 days filled. Slots already
+// posted, scheduled or held are never touched; a queued slot stays as it is; a skipped day is tried again.
+// pool items: { draft, key, format, caseSlug, publishDate, index?, of?, part?, coverKind, coverStyle, centre, path }.
+// opts.stale: Map or Set of canonical case slugs whose queued clips are held first.
+export function planSlots(queue, pool, { today, views = {}, stale = null, days = DAYS } = {}) {
+  let q = clone(queue || emptyQueue());
+  q.slots = (q.slots || []).filter((s) => s.date >= addDays(today, -HISTORY_DAYS));
+  if (stale) q = holdStale(q, stale);
+  const notes = [];
+  const by = new Map(q.slots.map((s) => [s.date, s]));
+  const win = slotsFrom(today, days);
+  for (const w of win) if (!by.has(w.date) || by.get(w.date).status === "skipped") by.set(w.date, { date: w.date, at: w.at, status: null });
+  const isOpen = (d) => by.has(d) && by.get(d).status == null;
+  const staleCase = (c) => (stale instanceof Map ? stale.has(c) : stale?.has(c));
+
+  // The newest episode's series: Monday, Wednesday and Friday of the week after it publishes. All or none.
+  const series = newestSeries(pool);
+  if (series && series.incomplete) notes.push(`series of ${series.incomplete[0].draft} is incomplete in the pool (${series.incomplete.length} of ${series.incomplete[0].of} parts) and was not queued`);
+  else if (series && !q.slots.some((s) => s.draft === series[0].draft && s.format === "series")) {
+    const monday = mondayAfter(dayOf(series[0].publishDate));
+    const dates = series.map((_, i) => addDays(monday, SERIES_DAYS[i]));
+    const ok = dates.every((d) => by.has(d) && (by.get(d).status == null || by.get(d).status === "queued"));
+    if (staleCase(caseOf(series[0]))) notes.push(`series of ${series[0].draft} is not queued: its case is stale`);
+    else if (!ok) { if (dates.some((d) => d >= today)) notes.push(`series of ${series[0].draft} not queued: ${dates.join(", ")} are not all free in the window`); }
+    else series.forEach((p, i) => by.set(dates[i], slotFor(p, { date: dates[i], at: chicagoAt(dates[i]) }, { series: true })));
+  }
+
+  const slots = () => [...by.values()].filter(taken);
+  const used = () => new Set(slots().map(idOf));
+  const centres = () => new Set(slots().map((s) => s.centre).filter(Boolean));
+  const casePool = pool.filter((c) => c.format !== "series" && c.format !== "update" && !staleCase(caseOf(c)));
+
+  for (const w of win) {
+    if (!isOpen(w.date)) continue;
+    const prev = by.get(addDays(w.date, -1)), next = by.get(addDays(w.date, 1));
+    const around = [prev, next].filter(taken);
+    const all = slots();
+    const usedIds = used(), usedCentres = centres();
+    const ok = (c) => {
+      if (usedIds.has(`${c.draft}/${c.key}`)) return false;
+      if (c.centre && usedCentres.has(c.centre)) return false;
+      const cs = caseOf(c);
+      if (around.some((s) => s.format === c.format || s.case === cs)) return false;
+      if (c.coverKind && around.some((s) => s.coverKind === c.coverKind && s.coverStyle === c.coverStyle)) return false;
+      for (let k = 0; k < 7; k++) { // every 7-day window that holds this day
+        const from = addDays(w.date, k - 6), to = addDays(w.date, k);
+        if (all.filter((s) => s.format === c.format && s.date >= from && s.date <= to).length + 1 > 2) return false;
+      }
+      return true;
+    };
+    const uses = (cs) => all.filter((s) => s.case === cs).length;
+    const had = (c) => all.filter((s) => s.case === caseOf(c) && s.format === c.format).length;
+    const pick = casePool.filter(ok).sort((a, b) =>
+      uses(caseOf(a)) - uses(caseOf(b)) || (views[caseOf(b)] || 0) - (views[caseOf(a)] || 0) || had(a) - had(b)
+      || caseOf(a).localeCompare(caseOf(b)) || `${a.draft}/${a.key}`.localeCompare(`${b.draft}/${b.key}`))[0];
+    by.set(w.date, pick ? slotFor(pick, w) : { date: w.date, at: w.at, status: "skipped", reason: casePool.length ? "nothing in the pool fits the rotation rules that day" : "no clip has passed the gate" });
+  }
+
+  q.slots = [...by.values()].filter((s) => s.status != null).sort((a, b) => a.date.localeCompare(b.date));
+  q.planned = new Date().toISOString();
+  q.notes = notes;
+  return q;
+}
+
+// An approved update's clip takes the first day from tomorrow that is not pinned (a series day, or one
+// already posted or scheduled); every movable slot from there moves back one movable day, and a skipped
+// day absorbs the push. -> a new queue.
+export function insertUpdate(queue, clip, today) {
+  const q = clone(queue || emptyQueue());
+  const by = new Map(q.slots.map((s) => [s.date, s]));
+  const pinned = (s) => s && (s.series || s.status === "posted" || s.status === "scheduled");
+  let carry = slotFor({ ...clip, format: "update" }, { date: "", at: "" });
+  for (let d = addDays(today, 1); ; d = addDays(d, 1)) {
+    const here = by.get(d);
+    if (pinned(here)) continue;
+    by.set(d, { ...carry, date: d, at: chicagoAt(d) });
+    if (!here || here.status === "skipped") break;
+    carry = here;
+  }
+  q.slots = [...by.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return q;
+}
+
+// ---- the file ---------------------------------------------------------------------------------------
+
+export function readQueue(file = QUEUE_FILE) {
+  try { return JSON.parse(readFileSync(file, "utf8")); } catch { return emptyQueue(); }
+}
+// Re-read the file, apply the change, write a temp file and rename it over the queue, so a slot another
+// writer changed since the caller last looked survives.
+export function writeQueue(file, mutate) {
+  const next = mutate(readQueue(file)) ?? null;
+  if (!next) throw new Error("writeQueue: mutate returned nothing");
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, `${JSON.stringify(next, null, 2)}\n`);
+  renameSync(tmp, file);
+  return next;
+}
+
+export function readViews(file = VIEWS_FILE) {
+  try { return JSON.parse(readFileSync(file, "utf8")).views || {}; } catch { return {}; }
+}
+
+// ---- the pool ---------------------------------------------------------------------------------------
+
+// Every clip that has passed the gate, from the drafts' episode.json records: the format clips and the
+// episode reels not yet posted to TikTok. Read-only.
+export function buildPool(draftsDir = DRAFTS_DIR, { today } = {}) {
+  const pool = [], episodes = [];
+  if (!existsSync(draftsDir)) return { pool, episodes };
+  for (const id of readdirSync(draftsDir)) {
+    let ep;
+    try { ep = JSON.parse(readFileSync(join(draftsDir, id, "episode.json"), "utf8")); } catch { continue; }
+    if (!ep.publishDate || (today && ep.publishDate > today)) continue;
+    const dir = join(draftsDir, id);
+    episodes.push({ id, slug: ep.slug, title: ep.title, caseSlug: ep.caseSlug, publishDate: ep.publishDate, audioAudit: ep.audioAudit });
+    const base = { draft: id, caseSlug: ep.caseSlug, publishDate: ep.publishDate };
+    for (const c of ep.clips || []) {
+      if (c.postedTikTok || !clipReady(dir, ep, c).ok) continue;
+      const set = setOf(c);
+      pool.push({ ...base, key: c.key, format: c.format, path: `${id}/${c.dir}`, ...(set ? { index: set.index, of: set.of, part: c.part } : {}), hook: c.hook,
+        coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null, builtAt: c.builtAt });
+    }
+    const R = ep.reelReal;
+    if (R && !R.postedTikTok && reelReady(dir, ep).ok) {
+      pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
+    }
+  }
+  return { pool, episodes };
+}
+
+// ---- CLI --------------------------------------------------------------------------------------------
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const args = process.argv.slice(2);
+  const opt = (n) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : null; };
+  const today = opt("--today") || new Date().toISOString().slice(0, 10);
+  const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
+  const { pool, episodes } = buildPool(DRAFTS_DIR, { today });
+  const stale = staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
+  const q = planSlots(readQueue(), pool, { today, views: readViews(), stale });
+  const win = q.slots.filter((s) => s.date >= today);
+  if (args.includes("--json")) console.log(JSON.stringify({ today, pool: pool.length, stale: Object.fromEntries(stale), notes: q.notes, slots: win }, null, 2));
+  else {
+    console.log(`${pool.length} clips in the pool; ${stale.size} stale case(s)`);
+    for (const s of win) console.log(`${s.date} ${s.status.padEnd(8)} ${s.status === "skipped" ? s.reason : `${s.format.padEnd(10)} ${s.case}  ${s.path}${s.status === "held" ? `  HELD: ${s.held}` : ""}`}`);
+    for (const n of q.notes) console.log(`note: ${n}`);
+  }
+}
