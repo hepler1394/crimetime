@@ -32,14 +32,14 @@ const DARK = "eq=contrast=1.18:saturation=0.35:brightness=-0.13,unsharp=5:5:0.7,
 const VARIANTS = [{ z: [1.0, 1.07], c: [0.5, 0.5] }, { z: [1.35, 1.48], c: [0.5, 0.45] }, { z: [1.6, 1.75], c: [0.5, 0.4] }];
 
 /**
- * Footage whose faces are marked "blur" (the footage library's default) is rendered from a copy
- * with every face blurred (faces.py); anything else is returned as it is, which is the weekly
- * reel's footage, whose items carry no faces field. Throws when faces.py cannot run (exit 2: the
- * YuNet model or OpenCV is missing, or the model's hash is wrong), so the clip holds and nothing
- * with faces in it is rendered. run is for tests.
+ * Footage is rendered from a copy with every face blurred (faces.py) unless it carries an explicit
+ * faces: "keep", which is only ever set by hand. A missing, misspelled or any other value blurs
+ * (R66), the weekly reel's footage included. Throws when faces.py cannot run (exit 2: the YuNet
+ * model or OpenCV is missing, or the model's hash is wrong), so the clip holds and nothing with
+ * faces in it is rendered; there is no fallback to the unblurred take. run is for tests.
  */
 export function facesBlurred(item, work, { srcRoot = join(work, ".."), run = spawnSync } = {}) {
-  if (!item || item.faces !== "blur") return item;
+  if (!item || item.faces === "keep") return item;
   const src = item.external ? item.file : join(srcRoot, "src", item.file);
   const out = join(work, `blur-${String(item.id || basename(item.file)).replace(/\W+/g, "-").slice(0, 40)}.mp4`);
   if (!existsSync(out)) {

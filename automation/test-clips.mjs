@@ -1789,17 +1789,20 @@ test("captionRecording says so when large-v3-turbo is not installed rather than 
   assert.match(r.why, /large-v3-turbo/);
 });
 
-test("facesBlurred leaves a clip alone unless its faces are marked blur, and holds when faces.py cannot run", () => {
+test("facesBlurred blurs unless faces is exactly keep, and holds when faces.py cannot run", () => {
+  const never = () => { throw new Error("must not run"); };
   const f = { id: "a", file: "C:/x/a.mp4", external: true, faces: "keep" };
-  assert.equal(facesBlurred(f, "W", { run: () => { throw new Error("must not run"); } }), f);
-  const noFlag = { id: "b", file: "C:/x/b.mp4", external: true };
-  assert.equal(facesBlurred(noFlag, "W", { run: () => { throw new Error("must not run"); } }), noFlag, "the weekly reel's footage has no faces field and is unchanged");
-  const calls = [];
-  const blurred = facesBlurred({ id: "c", file: "C:/x/c.mp4", external: true, faces: "blur" }, join(tmpdir(), "w-x"), { run: (cmd, args) => { calls.push(args); return { status: 0 }; } });
-  assert.equal(blurred.external, true);
-  assert.notEqual(blurred.file, "C:/x/c.mp4");
-  assert.ok(calls[0].includes("blur") && calls[0].includes("C:/x/c.mp4"));
-  assert.throws(() => facesBlurred({ id: "d", file: "C:/x/d.mp4", external: true, faces: "blur" }, join(tmpdir(), "w-y"), { run: () => ({ status: 2, stderr: "model missing" }) }), /faces\.py.*model/);
+  assert.equal(facesBlurred(f, "W", { run: never }), f, "an explicit keep is shown as it is");
+  for (const [n, faces] of [["missing", undefined], ["blur", "blur"], ["misspelled", "Keep"], ["other", "no"], ["null", null], ["empty", ""]]) {
+    const calls = [];
+    const item = { id: `c-${n}`, file: "C:/x/c.mp4", external: true, ...(faces === undefined ? {} : { faces }) };
+    const out = facesBlurred(item, join(tmpdir(), `w-${n}`), { run: (cmd, args) => { calls.push(args); return { status: 0 }; } });
+    assert.equal(calls.length, 1, `${n}: goes through the blur`);
+    assert.ok(calls[0].includes("blur") && calls[0].includes("C:/x/c.mp4"));
+    assert.equal(out.external, true);
+    assert.notEqual(out.file, "C:/x/c.mp4");
+  }
+  assert.throws(() => facesBlurred({ id: "d", file: "C:/x/d.mp4", external: true }, join(tmpdir(), "w-y"), { run: () => ({ status: 2, stderr: "model missing" }) }), /faces\.py.*model/, "a missing faces field holds when the blur cannot run");
 });
 
 test("faces.py exits 2 when the model is missing or its hash is wrong", () => {
