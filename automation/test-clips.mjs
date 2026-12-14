@@ -3115,3 +3115,23 @@ test("R82 I3: a tape or footage caption says the narration is the episode's and 
   const series = captionR82({ fmt: FORMATS.series, ep, items: [items[0]], res: { credits: ["Opinion. Utah Supreme Court"] }, plan: {} });
   assert.match(series, /Every word is from the episode\./, "a clip of narration alone still says so");
 });
+
+import { seriesHook as hookR82 } from "./reel-real/lines.mjs";
+import { shortHook as shortHookR82 } from "./reel-real/select.mjs";
+
+test("R82 I4: seriesHook never drops a head clause that attributes the claim", () => {
+  const three = [
+    "Prosecutors say that, on the night of the murders, he drove to the house and killed four students.",
+    "According to the charging documents filed last week, the defendant strangled her in the garage.",
+    "A new motion filed Tuesday claims that, contrary to earlier testimony, the suspect bought the knife in March.",
+  ];
+  for (const s of three) {
+    const h = hookR82(s);
+    assert.ok(s.startsWith(h.replace(/\.\.\.$/, "")), `"${h}" is the head of the sentence or the whole of it, never its tail`);
+    assert.ok(/^(Prosecutors|According|A new motion)/.test(h), h);
+  }
+  // A tail whose dropped head attributes nothing is still used, and the weekly reel's own shortHook is unchanged.
+  const plain = "On the night of November 13, 2022, in the small college town of Moscow, Idaho, four students were fatally stabbed.";
+  assert.equal(hookR82(plain), "four students were fatally stabbed.");
+  assert.equal(shortHookR82(three[0]), "he drove to the house and killed four students.", "shortHook is not changed here (Cory's sign-off)");
+});

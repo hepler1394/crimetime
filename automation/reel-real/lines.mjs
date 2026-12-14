@@ -3,6 +3,7 @@
 // series.mjs so the clock format uses the same rules; series re-exports them under the same names.
 import { sentences, shortHook, clauseStart, readsCold, standsAlone } from "./select.mjs";
 import { statusLine } from "./status.mjs";
+import { ATTRIBUTED } from "./cover.mjs";
 
 // The sentence with every sentence it is cut together with, in script order.
 export const chainOf = (n, by) => { const c = [n]; while (by.get(c[0]).joinPrev != null && by.has(by.get(c[0]).joinPrev) && !c.includes(by.get(c[0]).joinPrev)) c.unshift(by.get(c[0]).joinPrev); while (by.get(c[c.length - 1]).joinNext != null && by.has(by.get(c[c.length - 1]).joinNext) && !c.includes(by.get(c[c.length - 1]).joinNext)) c.push(by.get(c[c.length - 1]).joinNext); return c; };
@@ -37,13 +38,22 @@ export function usable(cands, by) {
 // in the 846px between its margins, so 80 characters is two lines). Never a later sentence of the part.
 export const HOOK_LINES = 2;
 export const HOOK_CHARS = 80;
+// A clause that says whose claim the rest of the sentence is ("Prosecutors say that", "According to the
+// charging documents", "A new motion claims that"). Every short-video format's hook and cover come from
+// seriesHook; a hook that kept only the tail would print an allegation as fact (review I4, R82). The weekly
+// reel's shortHook keeps its own behaviour: changing it needs Cory's sign-off.
+const ATTRIBUTES = (head) => ATTRIBUTED.test(head) || /\b(allegedly|reportedly|argue[sd]?|arguing|contend(s|ed)?|maintain(s|ed)?|insist(s|ed)?|suggest(s|ed)?|according|accus\w*)\b/i.test(head);
+// True when t is the end of the sentence and what it leaves off attributes it.
+export const attributedTail = (whole, t) => t !== whole && whole.endsWith(t) && ATTRIBUTES(whole.slice(0, whole.length - t.length));
+
 export function seriesHook(text) {
   // The first sentence only: a line cut together with the next one is heard from its first words.
   const whole = (sentences(String(text).replace(/\s+/g, " ").trim())[0] || String(text)).trim();
   const t = shortHook(whole);
-  if (t.length <= HOOK_CHARS) return t;
+  // A tail is never kept without the head that attributes it: the head cut or the first words below instead.
+  if (t.length <= HOOK_CHARS && !attributedTail(whole, t)) return t;
   const parts = whole.split(/(?<=[,;:\u2014])\s+/);
-  for (let i = parts.length - 1; i >= 1; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= HOOK_CHARS && tail.length >= 20 && clauseStart(tail)) return tail; }
+  for (let i = parts.length - 1; i >= 1; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= HOOK_CHARS && tail.length >= 20 && clauseStart(tail) && !attributedTail(whole, tail)) return tail; }
   for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" ").replace(/[,;:\u2014]$/, ""); if (head.length <= HOOK_CHARS && head.length >= 40) return head; }
   // No clause fits (one long sentence with no comma): the first words heard, cut where a phrase begins
   // and marked as cut, never more than the two lines the overlay has room for.
