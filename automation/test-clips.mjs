@@ -315,6 +315,8 @@ test("the end card's status is the whole chain when it stands alone, else a stan
 test("a series hook is the first line heard, or a clause of it, and fits two lines", () => {
   const line = "Detectives believe all four murders happened between 4:00 and 4:25 a.m.";
   assert.equal(seriesHook(line), line);
+  // A first line joined to the next is heard from its first sentence.
+  assert.equal(seriesHook("Fewer than eight miles west of Moscow sits Pullman, Washington. It's home to Washington State University."), "Fewer than eight miles west of Moscow sits Pullman, Washington.");
   const long = "When officers arrived at the house on King Road that morning, they found a scene that the department later described as the worst in its history, and a county coroner who had never seen one.";
   const h = seriesHook(long);
   assert.ok(long.includes(h) && h.length <= HOOK_CHARS, h);

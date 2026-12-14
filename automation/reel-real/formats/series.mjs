@@ -90,7 +90,8 @@ export function usable(cands, by) {
 export const HOOK_LINES = 2;
 export const HOOK_CHARS = 80;
 export function seriesHook(text) {
-  const whole = String(text).replace(/\s+/g, " ").trim();
+  // The first sentence only: a line cut together with the next one is heard from its first words.
+  const whole = (sentences(String(text).replace(/\s+/g, " ").trim())[0] || String(text)).trim();
   const t = shortHook(whole);
   if (t.length <= HOOK_CHARS) return t;
   const parts = whole.split(/(?<=[,;:\u2014])\s+/);
@@ -172,6 +173,10 @@ export default {
       mid.sort((a, b) => strength(a.it.cand) - strength(b.it.cand));
       items.splice(mid[0].i, 1);
     }
+
+    // The audit holds a part under the format's length, so a plan that falls short is held before it renders (the
+    // filter for lines that stand alone can leave an episode too little to fill a part).
+    if (lengthOf(items) < 45) return { hold: `${part} would run ${lengthOf(items).toFixed(1)} s from the lines that stand alone and have something to show; a series part is 45 to 62 s.` };
 
     // Whatever the cuts did, the part's first piece is heard cold.
     if (!opensCold(items[0].text)) return { hold: `${part} would open on "${items[0].text.slice(0, 60)}", which needs a line before it.` };
