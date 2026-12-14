@@ -141,8 +141,9 @@ export function cacheKey(file, start, end, transcript = null) {
   return JSON.stringify({ file, size: s.size, mtime: s.mtimeMs, start, end, transcript: transcript || null });
 }
 const cachePath = (prep, f, file) => (f.library ? `${file}.captions.json` : join(prep.REEL || "", "work", `captions-${String(f.id).replace(/[^A-Za-z0-9-]+/g, "-")}.json`));
-// A failure that is about this PC at this moment (a render running, a model not installed), not about the recording, is not kept.
-const transient = (r) => /render or audit is running|not installed/.test(r?.why || "");
+// Kept: a result, or a content verdict (captionRecording marks it `verdict`). A crashed pass, a failed cut, a
+// busy PC or a missing model are about this PC now, not about the recording, and are never kept.
+const keepable = (r) => !!r && (r.ok === true || r.verdict === true);
 
 /**
  * The captions of an eligible recording: the kept ones when the file is unchanged; else, only when
@@ -158,7 +159,7 @@ export async function captionsFor(prep, r, ctx = {}) {
   const busy = (ctx.busy || busyWith)();
   if (busy) return { ok: false, pending: true, words: [], mute: [], why: `captions pending: ${busy}` };
   const res = await (ctx.captionRecording || captionRecording)(file, r.start, r.end, { transcript });
-  if (key && res && !transient(res)) { try { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify({ key, result: res })); } catch { /* the next run listens again */ } }
+  if (key && keepable(res)) { try { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify({ key, result: res })); } catch { /* the next run listens again */ } }
   return res;
 }
 

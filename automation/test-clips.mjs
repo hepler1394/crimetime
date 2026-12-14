@@ -1542,8 +1542,13 @@ test("every recorded channel is linked from an official page, dated, and not res
 });
 
 test("the hunt drops distress, child and uncharged picks", () => {
-  const ok = { in: 10, out: 24, kind: "bodycam", why: "the officer reaches the door" };
+  const ok = { in: 10, out: 24, kind: "bodycam", why: "the officer reaches the door", distress: false, child: false, uncharged: false };
   assert.equal(keepPick(ok), true);
+  for (const f of ["distress", "child", "uncharged"]) {
+    const { [f]: _gone, ...lacks } = ok;
+    assert.equal(keepPick(lacks), false, `a pick with no ${f} flag is dropped`);
+    assert.equal(keepPick({ ...ok, [f]: null }), false);
+  }
   assert.equal(keepPick({ ...ok, distress: true }), false);
   assert.equal(keepPick({ ...ok, child: true }), false);
   assert.equal(keepPick({ ...ok, uncharged: true }), false);
@@ -1559,13 +1564,14 @@ test("parsePicks reads the model's JSON and keeps the sensitive flags so they ca
   assert.equal(picks.length, 2);
   assert.equal(picks[0].in, 12.5);
   assert.equal(picks[0].child, true);
-  assert.equal(picks[1].distress, false);
+  assert.equal(picks[1].distress, null, "a flag the model left out stays unanswered");
+  assert.equal(parsePicks('{"picks":[{"in":1,"out":9,"kind":"court","distress":"no","child":false,"uncharged":"yes"}]}')[0].uncharged, true);
   assert.deepEqual(parsePicks("no json here"), []);
   assert.deepEqual(parsePicks('{"picks":"nope"}'), []);
 });
 
 test("a new clip defaults to faces blur, and keep is only ever set on purpose", () => {
-  assert.deepEqual(clipFields({}), { kind: "recording", faces: "blur", distress: false, child: false, uncharged: false });
+  assert.deepEqual(clipFields({}), { kind: "recording", faces: "blur", distress: null, child: null, uncharged: null }, "a flag nobody set is null, never false");
   assert.equal(clipFields({ kind: "bodycam" }).faces, "blur");
   assert.equal(clipFields({ kind: "bodycam", faces: "keep" }).faces, "keep");
   assert.equal(clipFields({ faces: "anything else" }).faces, "blur");
@@ -2194,11 +2200,68 @@ test("R69: a failure that is about this PC is not kept; one about the recording 
     const r = recordingsIn({ footage: [libAt(file)] }).eligible[0];
     await captionsFor(prep, r, { captionRecording: async () => ({ ok: false, words: [], mute: [], why: "a render or audit is running (x)" }), busy: () => "" });
     assert.equal(existsSync(file + ".captions.json"), false);
-    await captionsFor(prep, r, { captionRecording: async () => ({ ok: false, words: [], mute: [], why: "the two passes differ on a name" }), busy: () => "" });
+    await captionsFor(prep, r, { captionRecording: async () => ({ ok: false, words: [], mute: [], why: "the two passes differ on a name", verdict: true }), busy: () => "" });
     assert.equal(JSON.parse(rfile(file + ".captions.json", "utf8")).result.why, "the two passes differ on a name");
     mkdirSync(join(d, "work"));
     const a = { id: "audio1", kind: "audio", seconds: 14, file, officeName: "ISP", external: true, distress: false, child: false, uncharged: false };
     await captionsFor(prep, recordingsIn({ footage: [a] }).eligible[0], { captionRecording: async () => heardWords(), busy: () => "" });
     assert.ok(existsSync(join(d, "work", "captions-audio1.json")));
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// ---- Task 10, fix round 1 (R71): an unchecked flag is null; a crashed pass is never cached ----
+import { flagOf, flagArg } from "./footage.mjs";
+
+test("R71: a flag is true for yes, false for no, and null for anything else", () => {
+  for (const v of [true, "true", "yes", "YES", " Yes "]) assert.equal(flagOf(v), true, String(v));
+  for (const v of [false, "false", "no", "No"]) assert.equal(flagOf(v), false, String(v));
+  for (const v of [undefined, null, "", "maybe", 1, 0, "unknown"]) assert.equal(flagOf(v), null, String(v));
+  assert.deepEqual(clipFields({ distress: "no", child: "yes", uncharged: false }), { kind: "recording", faces: "blur", distress: false, child: true, uncharged: false });
+});
+
+test("R71: --distress yes|no, a bare --distress means yes, and a flag not given is null", () => {
+  const a = ["--clip", "x", "--distress", "yes", "--child", "no", "--uncharged"];
+  assert.equal(flagArg(a, "--distress"), true);
+  assert.equal(flagArg(a, "--child"), false);
+  assert.equal(flagArg(a, "--uncharged"), true, "bare at the end");
+  assert.equal(flagArg(["--distress", "--child", "no"], "--distress"), true, "bare before another option");
+  assert.equal(flagArg(a, "--missing"), null);
+  assert.equal(flagArg(["--child", "maybe"], "--child"), null, "an answer that is neither yes nor no is not an answer");
+});
+
+test("R71: captionRecording marks a content verdict and not a crash", async () => {
+  const cut = async () => "x.wav", busy = () => "", turboDir = turboOk;
+  const bad = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({ medium: W2("we found Gabby inside"), turbo: W2("we found Gabe inside") }), cut, busy, turboDir });
+  assert.equal(bad.verdict, true);
+  const quiet = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({ medium: [], turbo: [] }), cut, busy, turboDir });
+  assert.equal(quiet.verdict, true);
+  const crash = await captionRecording("f.mp4", 0, 3, { asr: async () => { throw new Error("medium pass failed: killed"); }, cut, busy, turboDir });
+  assert.equal(crash.ok, false);
+  assert.equal(crash.verdict, undefined);
+  assert.equal((await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({}), cut: async () => { throw new Error("cannot cut the piece"); }, busy, turboDir })).verdict, undefined);
+  assert.equal((await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({}), cut, busy: () => "tts_clone.py", turboDir })).verdict, undefined);
+});
+
+test("R71: a disagreement is cached; a crashed pass is not, and the next call runs the captioner again", async () => {
+  const { d, file } = capFile();
+  try {
+    const prep = { REEL: d, material: {} };
+    const r = recordingsIn({ footage: [libAt(file)] }).eligible[0];
+    const idle = () => "";
+    const verdict = { ok: false, words: [], mute: [], why: "the two passes heard Smith and Smyth, which differ on a name", verdict: true };
+    let n = 0;
+    await captionsFor(prep, r, { captionRecording: async () => { n++; return verdict; }, busy: idle });
+    const again = await captionsFor(prep, r, { captionRecording: async () => { n++; return heardWords(); }, busy: idle });
+    assert.equal(n, 1, "the verdict is kept");
+    assert.equal(again.ok, false);
+    rmSync(file + ".captions.json");
+    let m = 0;
+    const crash = { ok: false, words: [], mute: [], why: "medium pass failed: killed" };
+    await captionsFor(prep, r, { captionRecording: async () => { m++; return crash; }, busy: idle });
+    assert.equal(existsSync(file + ".captions.json"), false, "a crash is not written");
+    const ok = await captionsFor(prep, r, { captionRecording: async () => { m++; return heardWords(); }, busy: idle });
+    assert.equal(m, 2, "the captioner ran again");
+    assert.equal(ok.ok, true);
+    assert.equal(existsSync(file + ".captions.json"), true, "a result is kept");
   } finally { rmSync(d, { recursive: true, force: true }); }
 });

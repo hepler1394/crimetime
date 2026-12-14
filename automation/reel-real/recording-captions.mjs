@@ -217,7 +217,10 @@ const PAD = 0.08;
  * asr, cut, busy, turboDir are for tests.
  */
 export async function captionRecording(file, start, end, { transcript = null, asr = listen, cut = cutPiece, busy = busyWith, turboDir = TURBO } = {}) {
-  const no = (why) => ({ ok: false, words: [], mute: [], source: transcript ? "agency-transcript" : "transcription", why });
+  // verdict: the failure is about the recording's content (a disagreement, no speech, a transcript that
+  // is not this recording's), so it holds for this file as long as it is unchanged. Any other failure
+  // (busy, a missing model, a crashed pass, a failed cut) is about this PC now and is not a verdict.
+  const no = (why, verdict = false) => ({ ok: false, words: [], mute: [], source: transcript ? "agency-transcript" : "transcription", why, ...(verdict ? { verdict: true } : {}) });
   const b = busy();
   if (b) return no(`a render or audit is running (${b}); the piece is not transcribed now`);
   const hasTurbo = existsSync(join(turboDir, "model.bin"));
@@ -229,13 +232,13 @@ export async function captionRecording(file, start, end, { transcript = null, as
     if (transcript) {
       const heard = await asr(wav, hasTurbo ? "turbo" : "medium");
       const T = timeTranscript(transcript, heard, end - start);
-      if (!T.words.length || T.ratioT < 0.6 || T.ratioA < 0.5) return no(`the agency transcript does not match this recording: ${T.matched} of its ${T.words.length} words were heard in ${heard.length} heard`);
+      if (!T.words.length || T.ratioT < 0.6 || T.ratioA < 0.5) return no(`the agency transcript does not match this recording: ${T.matched} of its ${T.words.length} words were heard in ${heard.length} heard`, true);
       words = T.words; source = "agency-transcript";
     } else {
       const [A, B] = [await asr(wav, "medium"), await asr(wav, "turbo")];
       const g = agree(A, B);
-      if (!g.ok) return no(g.why);
-      if (!g.words.length) return no("no speech was heard");
+      if (!g.ok) return no(g.why, true);
+      if (!g.words.length) return no("no speech was heard", true);
       words = g.words; source = "transcription";
     }
     const spans = privateSpans(words);

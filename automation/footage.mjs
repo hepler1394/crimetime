@@ -11,7 +11,9 @@
 //   node automation/footage.mjs --clip <sourceId> --in 464 --out 476 \
 //        --label "Sacramento County DA, April 25, 2018" [--x 0.5] [--json] \
 //        [--kind bodycam|dashcam|interview|recording|court|press] [--faces blur|keep]
-//        [--distress] [--child] [--uncharged]
+//        [--distress yes|no] [--child yes|no] [--uncharged yes|no]
+//   A flag you do not give is recorded as null (not checked); a tape plays only a clip whose three flags
+//   are all false. A bare --distress means yes.
 //   node automation/footage.mjs --restore --case <slug>   (re-cut missing clips)
 //
 // --add fetches metadata and the auto captions only, never the video. --find
@@ -62,8 +64,22 @@ const say = (m) => { if (!asJson) console.log(m); };
 export function clipFields(o = {}) {
   const kind = o.kind || "recording";
   if (!KINDS.includes(kind)) die("kind", `kind must be one of: ${KINDS.join(", ")}`);
-  const flag = (v) => v === true || v === "true";
-  return { kind, faces: o.faces === "keep" ? "keep" : "blur", distress: flag(o.distress), child: flag(o.child), uncharged: flag(o.uncharged) };
+  return { kind, faces: o.faces === "keep" ? "keep" : "blur", distress: flagOf(o.distress), child: flagOf(o.child), uncharged: flagOf(o.uncharged) };
+}
+// A flag is true for true, "true" or "yes", false for false, "false" or "no", and null for anything else,
+// a missing one included: nobody having looked is not the same as having looked and found nothing.
+export function flagOf(v) {
+  const s = typeof v === "string" ? v.trim().toLowerCase() : v;
+  if (s === true || s === "true" || s === "yes") return true;
+  if (s === false || s === "false" || s === "no") return false;
+  return null;
+}
+// The command line's reading of --distress yes|no: absent is null, bare (nothing or another option after it) is yes.
+export function flagArg(argv, name) {
+  const i = argv.indexOf(name);
+  if (i < 0) return null;
+  const next = argv[i + 1];
+  return next == null || next.startsWith("--") ? true : flagOf(next);
 }
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
@@ -234,7 +250,7 @@ export async function cutClip({ id, case: caseSlug = "", in: inArg = -1, out: ou
   return { ok: true, ...rec, message: `Clip ${rec.id} ${rec.seconds.toFixed(1)}s (${(bytes / 1048576).toFixed(1)} MB) from ${meta.width}x${meta.height} - "${label}"` };
 }
 const clip = async () => out(await cutClip({ id: opt("--clip"), case: opt("--case", ""), in: opt("--in", "-1"), out: opt("--out", "-1"), label: opt("--label", ""), x: opt("--x", "0.5"),
-  kind: opt("--kind"), faces: opt("--faces"), distress: has("--distress"), child: has("--child"), uncharged: has("--uncharged") }));
+  kind: opt("--kind"), faces: opt("--faces"), distress: flagArg(args, "--distress"), child: flagArg(args, "--child"), uncharged: flagArg(args, "--uncharged") }));
 
 /* ------------------------------------------------------------------- restore */
 // Clips are gitignored, so a fresh clone has sources.json and no video. This cuts

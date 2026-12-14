@@ -19,7 +19,7 @@ import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OFFICIAL_CHANNELS, officialChannel } from "./reel-real/channels.mjs";
-import { KINDS, addSource, cutClip } from "./footage.mjs";
+import { KINDS, addSource, cutClip, flagOf } from "./footage.mjs";
 import { canonicalSlug } from "./case-canon.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
@@ -30,7 +30,8 @@ const MIN_S = 4, MAX_S = 40;
 // carries a victim's or a family's distress, a child, or someone who was never charged.
 export function keepPick(p) {
   if (!p || typeof p !== "object") return false;
-  if (p.distress || p.child || p.uncharged) return false;
+  // A pick is cut only when all three flags were answered and none is set; a missing one is not a no.
+  if (p.distress !== false || p.child !== false || p.uncharged !== false) return false;
   const a = Number(p.in), b = Number(p.out);
   if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0) return false;
   const len = b - a;
@@ -46,10 +47,9 @@ export function parsePicks(text) {
   let j;
   try { j = JSON.parse(m[0]); } catch { return []; }
   if (!Array.isArray(j?.picks)) return [];
-  const flag = (v) => v === true || v === "true";
   return j.picks.filter((p) => p && typeof p === "object").map((p) => ({
     in: Number(p.in), out: Number(p.out), kind: String(p.kind || ""), why: String(p.why || ""),
-    distress: flag(p.distress), child: flag(p.child), uncharged: flag(p.uncharged),
+    distress: flagOf(p.distress), child: flagOf(p.child), uncharged: flagOf(p.uncharged),
   }));
 }
 
@@ -149,7 +149,7 @@ export async function huntEpisode(episodeId, { plan = false, say = console.log, 
         const picks = await deps.picks(u.title, deps.readCues(caseSlug, added.id));
         for (const p of picks) {
           if (!keepPick(p)) { result.dropped.push({ id: added.id, pick: p }); continue; }
-          const c = await deps.cutClip({ id: added.id, case: caseSlug, in: p.in, out: p.out, label: `${ch.office}, ${u.title}`.slice(0, 120), kind: p.kind, faces: "blur" });
+          const c = await deps.cutClip({ id: added.id, case: caseSlug, in: p.in, out: p.out, label: `${ch.office}, ${u.title}`.slice(0, 120), kind: p.kind, faces: "blur", distress: p.distress, child: p.child, uncharged: p.uncharged });
           result.cut.push(c.id);
         }
       } catch (e) { say(`    ${u.id}: ${e.message}`); }
