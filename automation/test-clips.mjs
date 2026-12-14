@@ -3787,11 +3787,11 @@ test("R84 STUDIO.md says makeClip returns busy and exits 4 rather than waiting",
 
 test("materialCentre resolves a document or footage centre to its bytes", () => {
   const sha = "7af58f357069" + "1".repeat(52);
-  const src = { documents: [{ id: "doc3", sha256: sha }], footage: [{ id: "lib-x", sha256: "ab12cd34ef56ab78" + "0".repeat(48) }, { id: "nosha" }] };
+  const src = { documents: [{ id: "doc3", sha256: sha }], footage: [{ id: "clip-x", sha256: "ab12cd34ef56ab78" + "0".repeat(48) }, { id: "nosha" }] };
   assert.equal(materialCentre("doc:doc3", src), `sha:${sha.slice(0, 16)}`);
   assert.equal(sha.slice(0, 16).length, 16);
   assert.equal(materialCentre("doc:doc3:p4", src), `sha:${sha.slice(0, 16)}:p4`);
-  assert.equal(materialCentre("footage:lib-x", src), "sha:ab12cd34ef56ab78");
+  assert.equal(materialCentre("footage:clip-x", src), "sha:ab12cd34ef56ab78");
   assert.equal(materialCentre("doc:doc9", src), "doc:doc9");
   assert.equal(materialCentre("footage:nosha", src), "footage:nosha");
   assert.equal(materialCentre("doc:doc3", null), "doc:doc3");
@@ -3806,4 +3806,23 @@ test("a centre resolved to a file's bytes blocks across a case's episodes; raw c
   assert.equal(run([mk("d1", "c1", A), mk("d2", "c1", "sha:bbbbbbbbbbbbbbbb")]).length, 2, "different files");
   assert.equal(run([mk("d1", "c1", A), mk("d2", "c2", A)]).length, 2, "different cases");
   assert.equal(run([mk("d1", "c1", "doc:doc1"), mk("d2", "c1", "doc:doc1")]).length, 2, "raw centres are per draft");
+});
+
+test("a footage-library centre is case-wide material", () => {
+  assert.equal(materialCentre("footage:lib-abc-12", { footage: [] }), "lib:abc-12");
+  assert.equal(materialCentre("footage:lib-abc-12", null), "lib:abc-12");
+  const mk = (draft, caseSlug, centre) => ({ draft, key: `footage-${draft}`, format: "footage", caseSlug, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${draft}`, path: `${draft}/p`, centre });
+  assert.equal(live(planSlots(emptyQ(), [mk("d1", "c1", "lib:abc-12"), mk("d2", "c1", "lib:abc-12")], { today: "2026-12-14" })).length, 1);
+});
+
+test("a queued slot takes the pool's current centre on a replan; a posted slot keeps its own", () => {
+  const A = "sha:aaaaaaaaaaaaaaaa";
+  const mk = (draft, centre) => ({ draft, key: `clock-${draft}`, format: "clock", caseSlug: "c1", publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${draft}`, path: `${draft}/p`, centre });
+  const queued = { slots: [{ date: "2026-12-21", at: "2026-12-21T00:00:00Z", status: "queued", draft: "d1", key: "clock-d1", format: "clock", case: "c1", caseSlug: "c1", centre: "doc:doc3", path: "d1/p" }] };
+  const q = planSlots(queued, [mk("d1", A), mk("d2", A)], { today: "2026-12-14" });
+  assert.equal(live(q).length, 1, "the second clip of the same file is not added");
+  assert.equal(q.slots.find((s) => s.draft === "d1").centre, A, "the queued slot's centre is refreshed");
+  const posted = { slots: [{ date: "2026-12-13", status: "posted", draft: "d1", key: "clock-d1", format: "clock", case: "c1", centre: "doc:doc3" }] };
+  const q2 = planSlots(posted, [mk("d1", A)], { today: "2026-12-14" });
+  assert.equal(q2.slots.find((s) => s.status === "posted").centre, "doc:doc3");
 });

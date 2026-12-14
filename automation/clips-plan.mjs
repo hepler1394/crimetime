@@ -161,6 +161,13 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
   if (stale) q = holdStale(q, stale);
   const notes = [];
   const by = new Map(q.slots.map((s) => [s.date, s]));
+  // A queued or scheduled slot takes the pool's current centre, so a queue made before centres were resolved
+  // to the file's bytes heals on its next replan. Only the recorded centre moves; posted and held never change.
+  const poolBy = new Map(pool.map((c) => [`${c.draft}/${c.key}`, c]));
+  for (const sl of q.slots) {
+    const pc = (sl.status === "queued" || sl.status === "scheduled") ? poolBy.get(`${sl.draft}/${sl.key}`) : null;
+    if (pc) sl.centre = pc.centre || null;
+  }
   const win = slotsFrom(today, days);
   for (const w of win) if (!by.has(w.date) || by.get(w.date).status === "skipped") by.set(w.date, { date: w.date, at: w.at, status: null });
   const isOpen = (d) => by.has(d) && by.get(d).status == null;
@@ -181,8 +188,8 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
   const slots = () => [...by.values()].filter(taken);
   const used = () => new Set(slots().map(idOf));
   // The same material of the same episode (a raw centre like doc:doc1 only means something inside one draft), or,
-  // for a centre resolved to the file's bytes (sha:...), the same material of the same case from any episode.
-  const centreKey = (x) => (x.centre ? (String(x.centre).startsWith("sha:") ? `${caseOf(x)}|${x.centre}` : `${x.draft}|${x.centre}`) : null);
+  // for a centre resolved to the file's bytes (sha:...) or a footage-library clip (lib:..., global to its case), the same material of the same case from any episode.
+  const centreKey = (x) => (x.centre ? (/^(sha|lib):/.test(String(x.centre)) ? `${caseOf(x)}|${x.centre}` : `${x.draft}|${x.centre}`) : null);
   const centres = () => new Set(slots().map(centreKey).filter(Boolean));
   const casePool = pool.filter((c) => c.format !== "series" && c.format !== "update" && !staleCase(caseOf(c)));
 
@@ -271,11 +278,12 @@ export function readPosted(file = VIEWS_FILE) {
 // ---- the pool ---------------------------------------------------------------------------------------
 
 // A clip's centre in terms of the file itself, so two episodes that use the same PDF share it. doc:<id> becomes
-// sha:<16 hex>, doc:<id>:p<n> sha:<16 hex>:p<n>, footage:<id> sha:<16 hex>; what cannot be resolved is unchanged.
+// sha:<16 hex>, doc:<id>:p<n> sha:<16 hex>:p<n>, footage:lib-<id> lib:<id>, other footage:<id> sha:<16 hex>; what cannot be resolved is unchanged.
 export function materialCentre(centre, sources) {
   if (centre == null) return null;
   const m = /^(doc|footage):([^:]+)(:p\d+)?$/.exec(String(centre));
   if (!m) return centre;
+  if (m[1] === "footage" && m[2].startsWith("lib-")) return `lib:${m[2].slice(4)}`;
   const e = (sources?.[m[1] === "doc" ? "documents" : "footage"] || []).find((x) => x?.id === m[2]);
   const sha = typeof e?.sha256 === "string" ? e.sha256.slice(0, 16) : "";
   return sha.length === 16 ? `sha:${sha}${m[1] === "doc" ? m[3] || "" : ""}` : centre;
