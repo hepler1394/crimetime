@@ -13,6 +13,7 @@ import { PW } from "./places.mjs";
 import { makeCover, coverSources, coverDocs } from "./cover.mjs";
 import { makeShotCtx, renderShot, ff, enc, frames, FPS } from "./shots.mjs";
 import { clipFiles } from "./gate.mjs";
+import { muteFilter } from "./recording-captions.mjs";
 
 export { FPS };
 const here = dirname(fileURLToPath(import.meta.url));
@@ -188,7 +189,7 @@ export function defaultPicture(items, ctx) {
  * build({ draftDir, ep, items, material, places, hookText, prevCovers, say, outDir, picture, overlay, endStatus, kicker, aerialMax, coverKinds })
  *   items: in clip order.
  *     voice   { id, kind: "voice", text, start, end, words, cand }: cut from the draft's voice.wav
- *     audio   { id, kind: "audio", footageId, start, end, quote, capWords }: a released recording
+ *     audio   { id, kind: "audio", footageId, start, end, quote, capWords, mute? }: a released recording; mute is the spans captionRecording says to silence (a tone covers them)
  *     beat    { id, kind: "beat", dur }: silence, the bed plays
  *     camera  { id, kind: "camera", src, start, end, text, words, bottom? }: a piece of another
  *             file with its own audio, captioned and word-checked like voice
@@ -240,8 +241,13 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const f = join(WORK, "aud", `${String(k).padStart(2, "0")}-${it.id}.wav`);
     const fades = `afade=t=in:st=0:d=${it.fadeIn.toFixed(3)},afade=t=out:st=${(it.dur - it.fadeOut).toFixed(3)}:d=${it.fadeOut.toFixed(3)}`;
     const src = it.kind === "voice" ? VOICE : it.kind === "camera" ? it.src : srcOf(fById.get(it.footageId));
-    const chain = it.kind === "voice" ? `${VOICE_CHAIN},${fades}` : `highpass=f=90,lowpass=f=7000,loudnorm=I=-17:TP=-2,${fades}`;
-    ff(["-ss", it.start.toFixed(3), "-t", it.dur.toFixed(3), "-i", src, "-af", `asetpts=PTS-STARTPTS,${chain}`, "-ac", "2", "-ar", "48000", f], `cut ${it.id}`);
+    const recNorm = "highpass=f=90,lowpass=f=7000,loudnorm=I=-17:TP=-2";
+    const chain = it.kind === "voice" ? `${VOICE_CHAIN},${fades}` : `${recNorm},${fades}`;
+    // A released recording's private spans (an address, a telephone number: recording-captions.mjs)
+    // are silenced and covered with a tone before anything else touches the sound.
+    const mute = it.kind === "audio" ? muteFilter(it.mute || [], { pre: `asetpts=PTS-STARTPTS,${recNorm}`, post: fades }) : null;
+    if (mute) ff(["-ss", it.start.toFixed(3), "-t", it.dur.toFixed(3), "-i", src, "-filter_complex", mute, "-map", "[o]", "-ac", "2", "-ar", "48000", f], `cut ${it.id}`);
+    else ff(["-ss", it.start.toFixed(3), "-t", it.dur.toFixed(3), "-i", src, "-af", `asetpts=PTS-STARTPTS,${chain}`, "-ac", "2", "-ar", "48000", f], `cut ${it.id}`);
     pieces.push({ f, at: it.at, kind: it.kind });
   }
   // The narration alone, for the audit: the spoken pieces (the voice and a camera's own words) on the clip's clock.

@@ -1640,3 +1640,177 @@ test("caseTerms leaves out generic words and the words of the agency's own name"
   assert.deepEqual(caseTerms(src, "Idaho State Police"), ["bryan", "kohberger", "moscow"]);
   assert.deepEqual(caseTerms(["The Idaho Murders"], "Idaho State Police"), ["idaho"], "the case's own words stand when nothing else is left");
 });
+
+// ---- Task 9: captions of real recordings and face blurring ----
+import { agree, privateSpans, captionRecording, muteFilter, applyPrivate } from "./reel-real/recording-captions.mjs";
+import { facesBlurred } from "./reel-real/shots.mjs";
+import { spawnSync as spawnPy } from "node:child_process";
+
+test("agree ignores case and punctuation", () => {
+  const r = agree(["Hello,", "officer."], ["hello", "Officer"]);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.words, ["Hello,", "officer."]);
+});
+
+test("agree fails on a name", () => {
+  const r = agree(["I", "saw", "Gabby", "there"], ["I", "saw", "Gabe", "there"]);
+  assert.equal(r.ok, false);
+  assert.match(r.why, /Gabby/);
+  assert.match(r.why, /Gabe/);
+});
+
+test("agree fails on a negation, in either direction", () => {
+  assert.equal(agree(["he", "did", "it"], ["he", "didn't", "it"]).ok, false);
+  assert.equal(agree(["he", "never", "left"], ["he", "ever", "left"]).ok, false);
+  assert.equal(agree(["it", "was", "not", "him"], ["it", "was", "him"]).ok, false);
+});
+
+test("agree fails on a number, whether written or spoken", () => {
+  assert.equal(agree(["at", "10", "pm"], ["at", "11", "pm"]).ok, false);
+  assert.equal(agree(["at", "ten", "pm"], ["at", "eleven", "pm"]).ok, false);
+  assert.equal(agree(["at", "10", "pm"], ["at", "ten", "pm"]).ok, true, "10 and ten are one number");
+});
+
+test("agree marks a plain word inaudible", () => {
+  const r = agree(["the", "car", "stopped"], ["a", "car", "stopped"]);
+  assert.equal(r.ok, true);
+  assert.equal(r.words[0], "[inaudible]");
+  assert.equal(r.words[1], "car");
+});
+
+test("agree keeps the timing of the first pass and a capitalised function word is not a name", () => {
+  const A = [{ w: "The", t: 0.2 }, { w: "car", t: 0.6 }, { w: "stopped", t: 1.0 }];
+  const B = [{ w: "A", t: 0.25 }, { w: "car", t: 0.65 }, { w: "stopped", t: 1.1 }];
+  const r = agree(A, B);
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.words, [{ w: "[inaudible]", t: 0.2 }, { w: "car", t: 0.6 }, { w: "stopped", t: 1.0 }]);
+});
+
+test("agree: a word only one pass heard is inaudible, unless it is a name or a not", () => {
+  assert.deepEqual(agree(["well", "um", "yes"], ["well", "yes"]).words, ["well", "[inaudible]", "yes"]);
+  assert.equal(agree(["well", "yes"], ["well", "not", "yes"]).ok, false);
+  assert.equal(agree(["well", "yes"], ["well", "Denver", "yes"]).ok, false);
+});
+
+test("privateSpans finds an address and a phone number", () => {
+  const words = "she lives at 1122 King Road call 208 555 0134".split(" ");
+  const s = privateSpans(words);
+  assert.equal(s.length, 2);
+  assert.deepEqual(s.map((x) => x.why), ["address", "phone"]);
+});
+
+test("privateSpans: written and spoken phone numbers, and what is not one", () => {
+  assert.equal(privateSpans("call 208-555-0134 now".split(" ")).length, 1);
+  assert.equal(privateSpans("call 555-0134 now".split(" ")).length, 1, "seven digits");
+  assert.equal(privateSpans("call two zero eight five five five zero one three four now".split(" ")).length, 1);
+  assert.equal(privateSpans("call 2085550134 now".split(" ")).length, 1);
+  assert.equal(privateSpans("it happened in 2019 at 3 pm".split(" ")).length, 0);
+  assert.equal(privateSpans("call 555 0134 or 208 555 0134".split(" ")).length, 2);
+});
+
+test("privateSpans: an address needs a street word within four words of its number", () => {
+  assert.equal(privateSpans("he lived at 14 Oak Avenue then".split(" ")).length, 1);
+  assert.equal(privateSpans("he lived at 14 Oak Park Hills Avenue".split(" ")).length, 1, "four words after the number");
+  assert.equal(privateSpans("he lived at 14 Oak Park Hills Heights Avenue".split(" ")).length, 0, "five words after it");
+  assert.equal(privateSpans("about 3 ways to look at it".split(" ")).length, 0, "an ordinary word 'way' is not a street");
+  assert.equal(privateSpans("at 3 Maple Way tonight".split(" ")).length, 1);
+});
+
+test("privateSpans carries the times of the words", () => {
+  const ws = [{ w: "at", t: 1 }, { w: "1122", t: 1.4 }, { w: "King", t: 1.9 }, { w: "Road", t: 2.3, e: 2.7 }, { w: "then", t: 3 }];
+  const [s] = privateSpans(ws);
+  assert.equal(s.from, 1.4);
+  assert.equal(s.to, 2.7);
+});
+
+test("applyPrivate swaps the words of a span for one label", () => {
+  const ws = [{ w: "at", t: 1 }, { w: "1122", t: 1.4 }, { w: "King", t: 1.9 }, { w: "Road", t: 2.3 }, { w: "then", t: 3 }];
+  const out = applyPrivate(ws, privateSpans(ws));
+  assert.deepEqual(out.map((w) => w.w), ["at", "[address removed]", "then"]);
+  assert.equal(out[1].t, 1.4);
+});
+
+test("muteFilter gates the recording and lays a 1 kHz tone at -20 dB over the spans", () => {
+  const f = muteFilter([{ from: 1.4, to: 2.7 }]);
+  assert.match(f, /between\(t,1\.400,2\.700\)/);
+  assert.match(f, /0\.1\*sin\(2\*PI\*1000\*t\)/, "1 kHz at a peak of 0.1, which is -20 dBFS");
+  assert.equal(muteFilter([]), null);
+});
+
+const turboOk = mkdtempSync(join(tmpdir(), "turbo-"));
+writeFileSync(join(turboOk, "model.bin"), "x");
+const fakeAsr = (byModel) => async (_file, model) => byModel[model];
+const W2 = (s) => s.split(" ").map((w, i) => ({ w, t: +(i * 0.4).toFixed(2) }));
+
+test("captionRecording with a transcript times the agency's words to one ASR pass", async () => {
+  const asr = fakeAsr({ turbo: W2("hello officer we are on scene") });
+  const r = await captionRecording("f.mp4", 0, 3, { transcript: "Hello, Officer. We're on scene.", asr, cut: async () => "x.wav", busy: () => "", turboDir: turboOk });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.words.map((w) => w.w), ["Hello,", "Officer.", "We're", "on", "scene."]);
+  assert.equal(r.words[1].t, 0.4);
+  assert.ok(r.words.every((w, i, a) => i === 0 || w.t >= a[i - 1].t), "times never go backwards");
+});
+
+test("captionRecording refuses a transcript that does not belong to the recording", async () => {
+  const asr = fakeAsr({ turbo: W2("hello officer we are on scene") });
+  const r = await captionRecording("f.mp4", 0, 3, { transcript: "completely different words about something else entirely", asr, cut: async () => "x.wav", busy: () => "", turboDir: turboOk });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /transcript/);
+});
+
+test("captionRecording without a transcript needs both passes to agree", async () => {
+  const cut = async () => "x.wav", busy = () => "", turboDir = turboOk;
+  const good = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({ medium: W2("we found Gabby inside"), turbo: W2("we found Gabby inside") }), cut, busy, turboDir });
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.words.map((w) => w.w), ["we", "found", "Gabby", "inside"]);
+  const bad = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({ medium: W2("we found Gabby inside"), turbo: W2("we found Gabe inside") }), cut, busy, turboDir });
+  assert.equal(bad.ok, false);
+  assert.match(bad.why, /Gabby/);
+});
+
+test("captionRecording replaces an address and reports the span to mute", async () => {
+  const same = W2("she lives at 1122 King Road tonight");
+  const r = await captionRecording("f.mp4", 0, 4, { asr: fakeAsr({ medium: same, turbo: same }), cut: async () => "x.wav", busy: () => "", turboDir: turboOk });
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.words.map((w) => w.w), ["she", "lives", "at", "[address removed]", "tonight"]);
+  assert.equal(r.mute.length, 1);
+  assert.equal(r.mute[0].why, "address");
+});
+
+test("captionRecording holds while a render or audit is running", async () => {
+  const r = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({}), cut: async () => "x.wav", busy: () => "tts_clone.py", turboDir: turboOk });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /running/);
+});
+
+test("captionRecording says so when large-v3-turbo is not installed rather than listening twice to one model", async () => {
+  const r = await captionRecording("f.mp4", 0, 3, { asr: fakeAsr({}), cut: async () => "x.wav", busy: () => "", turboDir: join(tmpdir(), "no-such-model-dir") });
+  assert.equal(r.ok, false);
+  assert.match(r.why, /large-v3-turbo/);
+});
+
+test("facesBlurred leaves a clip alone unless its faces are marked blur, and holds when faces.py cannot run", () => {
+  const f = { id: "a", file: "C:/x/a.mp4", external: true, faces: "keep" };
+  assert.equal(facesBlurred(f, "W", { run: () => { throw new Error("must not run"); } }), f);
+  const noFlag = { id: "b", file: "C:/x/b.mp4", external: true };
+  assert.equal(facesBlurred(noFlag, "W", { run: () => { throw new Error("must not run"); } }), noFlag, "the weekly reel's footage has no faces field and is unchanged");
+  const calls = [];
+  const blurred = facesBlurred({ id: "c", file: "C:/x/c.mp4", external: true, faces: "blur" }, join(tmpdir(), "w-x"), { run: (cmd, args) => { calls.push(args); return { status: 0 }; } });
+  assert.equal(blurred.external, true);
+  assert.notEqual(blurred.file, "C:/x/c.mp4");
+  assert.ok(calls[0].includes("blur") && calls[0].includes("C:/x/c.mp4"));
+  assert.throws(() => facesBlurred({ id: "d", file: "C:/x/d.mp4", external: true, faces: "blur" }, join(tmpdir(), "w-y"), { run: () => ({ status: 2, stderr: "model missing" }) }), /faces\.py.*model/);
+});
+
+test("faces.py exits 2 when the model is missing or its hash is wrong", () => {
+  const dir = mkdtempSync(join(tmpdir(), "faces-"));
+  try {
+    const py = join(import.meta.dirname, "reel-real", "faces.py");
+    const none = spawnPy("python", ["-I", py, "blur", "in.mp4", join(dir, "o.mp4")], { encoding: "utf8", env: { ...process.env, CTS_YUNET_MODEL: join(dir, "nope.onnx") } });
+    assert.equal(none.status, 2, none.stderr);
+    writeFileSync(join(dir, "bad.onnx"), "not the model");
+    const bad = spawnPy("python", ["-I", py, "blur", "in.mp4", join(dir, "o.mp4")], { encoding: "utf8", env: { ...process.env, CTS_YUNET_MODEL: join(dir, "bad.onnx") } });
+    assert.equal(bad.status, 2, bad.stderr);
+    assert.match(bad.stderr, /sha-?256/i);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

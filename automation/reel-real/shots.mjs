@@ -12,7 +12,7 @@
 import { writeFile, rm, rename } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { join, dirname } from "node:path";
+import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tokens } from "../audio-compare.mjs";
 import { takes } from "./footage.mjs";
@@ -32,6 +32,24 @@ const DARK = "eq=contrast=1.18:saturation=0.35:brightness=-0.13,unsharp=5:5:0.7,
 const VARIANTS = [{ z: [1.0, 1.07], c: [0.5, 0.5] }, { z: [1.35, 1.48], c: [0.5, 0.45] }, { z: [1.6, 1.75], c: [0.5, 0.4] }];
 
 /**
+ * Footage whose faces are marked "blur" (the footage library's default) is rendered from a copy
+ * with every face blurred (faces.py); anything else is returned as it is, which is the weekly
+ * reel's footage, whose items carry no faces field. Throws when faces.py cannot run (exit 2: the
+ * YuNet model or OpenCV is missing, or the model's hash is wrong), so the clip holds and nothing
+ * with faces in it is rendered. run is for tests.
+ */
+export function facesBlurred(item, work, { srcRoot = join(work, ".."), run = spawnSync } = {}) {
+  if (!item || item.faces !== "blur") return item;
+  const src = item.external ? item.file : join(srcRoot, "src", item.file);
+  const out = join(work, `blur-${String(item.id || basename(item.file)).replace(/\W+/g, "-").slice(0, 40)}.mp4`);
+  if (!existsSync(out)) {
+    const r = run("python", ["-I", join(here, "faces.py"), "blur", src, out], { encoding: "utf8", windowsHide: true, maxBuffer: 64e6 });
+    if (r.status !== 0) throw new Error(`faces.py ${r.status === 2 ? "cannot run" : "failed"} on ${item.id || item.file}: ${(r.stderr || "").trim().slice(-300)}`);
+  }
+  return { ...item, external: true, file: out };
+}
+
+/**
  * The helpers every shot of one clip shares: the footage takes (prepared once), page images,
  * the document camera, the map segment rotation and the running credits. Nothing here writes
  * outside `work`; `srcRoot` is where the downloaded material lives.
@@ -41,7 +59,7 @@ export function makeShotCtx({ material, work, srcRoot, items = [] }) {
   const dById = new Map(material.documents.map((d) => [d.id, d]));
   const srcOf = (f) => (f.external ? f.file : join(srcRoot, "src", f.file));
   const takeCache = new Map();
-  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(fById.get(id), work, srcRoot)); return takeCache.get(id); };
+  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(facesBlurred(fById.get(id), work, { srcRoot }), work, srcRoot)); return takeCache.get(id); };
   // covered: the page with personal identifiers (date of birth, Social Security number) blacked out, for a shot that shows the whole page.
   const pageImg = (d, page, covered = false) => {
     const png = join(d.dir, covered ? `page${page}-covered.png` : `page${page}.png`);
