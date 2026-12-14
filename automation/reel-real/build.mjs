@@ -82,9 +82,11 @@ function chunk(ws) {
  *   items: in reel order. Voice: { id, kind: "voice", text, start, end, words, cand }.
  *          Recording: { id, kind: "audio", footageId, start, end, quote, capWords }.
  */
-// The line over the hook: the case's title, never its slug (Miami and Bradley carried
+// The line over the hook: the episode's title. Never the case title, which is usually the
+// accused's name ("Scott Peterson" over the Laci reel, 2026-12-13; Cory's rule since 12-12 is that
+// a lead names the victims or the place), and never a slug (Miami and Bradley carried
 // "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi" as caseTitle, 2026-12-11).
-export const kickerOf = (ep) => (ep.caseTitle && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ep.caseTitle) ? ep.caseTitle : ep.title);
+export const kickerOf = (ep) => ep.title;
 
 export async function build({ draftDir, ep, items, material, places, hookText, prevCovers, say = console.log }) {
   const REEL = join(draftDir, "reel-real");
