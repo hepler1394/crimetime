@@ -901,45 +901,68 @@ at 18:00 Central on TikTok and Instagram. Spec:
 `docs/superpowers/specs/2026-12-13-short-video-formats-design.md`. Every clip is 1080x1920 at
 30 fps, -14 LUFS with a true peak under -1 dB, carries the case's kicker (victims first, `ep.clipKicker`)
 over the hook, credits whatever is on screen, and ends on "Full episode: CrimeTimeSnacks.com". The
-satellite zoom appears at most once in a clip and never in the tape, the footage or the on-camera
-clip. Narration is whole sentences of the episode's script cut from the audited `voice.wav`; only
-the update voices a new sentence, and that sentence is audited. On screen is only the record: the
-allowlist hosts of `reel-real/allowlist.mjs` and the footage library's `agency` and `court` tiers,
-never news.
+satellite zoom appears at most once in a clip, and only in the episode reel and the series: a format
+that plans its own picture (every other one) never renders or credits an aerial. Narration is whole
+sentences of the episode's script cut from the audited `voice.wav`; only the update voices a new
+sentence, and that sentence is audited. On screen is only the record: the allowlist hosts of
+`reel-real/allowlist.mjs` and the footage library's `agency` and `court` tiers, never news.
 
-**The formats** (key in `episode-clip.mjs`, length target):
+**What exists (2026-12-14).** Three formats have built a clip: the episode reel, the clock (Kohberger)
+and the update (Petito). The tape, the footage, two stories, the file and the series have no clip yet:
+the series parts tried so far are held, each with its reason in the draft's `episode.json`, and the other
+four have no build on record. The on-camera clip has no route (below). Every weekly reel built before 2026-12-14 is out of the daily rotation until it is
+rebuilt (see "The gates").
+
+**The formats** (key in `episode-clip.mjs`, length range the audit holds it to):
 
 - **The episode reel** (`episode`, 30 to 60 s): the weekly reel above, built by `episode-reel-real.mjs`.
-- **The tape** (`tape`, 20 to 50 s): a released recording (a 911 call, an interview, police radio, a
+  Built.
+- **The tape** (`tape`, 20 to 52 s): a released recording (a 911 call, an interview, police radio, a
   jail call) plays as itself over a waveform with its words as spoken; one script sentence before
   it and one after. The tape is at least 60 percent of the time. Captions come from the agency's
   transcript, or from two transcriptions (medium.en and large-v3-turbo) that agree; the rest is
-  `[inaudible]`.
+  `[inaudible]`. A street address, a telephone number and any run of seven digits or more (a Social
+  Security or account number) are muted under a tone and captioned "[address removed]" or "[number
+  removed]". No clip yet.
 - **The footage** (`footage`, 30 to 60 s): released video with its own sound (body camera, dash
   camera, interview room, court stream, press conference last), three or four pieces of 4 to 12 s
   with burned captions and the agency's credit; a hook sentence first, a closing sentence last, no
-  narration over people talking.
-- **Minute by minute** (`clock`, 30 to 50 s): one day or night as a clock, a large time over the
-  document page that records it with the line highlighted, the beats coming faster. Needs four
-  distinct times in a 48-hour span, each with a document line.
-- **Two stories** (`twostories`, 30 to 50 s): split screen, "What was said" over "What the record
+  narration over people talking. Each piece shows its own frames from where its sound starts, faces
+  blurred, stabilised, never slowed or pushed in; takes of the footage are used only under the first
+  and last sentences. No clip yet.
+- **Minute by minute** (`clock`, 30 to 52 s): one night as a clock, a large time over the document page
+  that records it with the line highlighted, the beats coming faster. Needs a document with four
+  distinct times; the clock tells the six hours that hold the most of them, in the order the night
+  went, past midnight when it runs on. Built.
+- **Two stories** (`twostories`, 30 to 52 s): split screen, "What was said" over "What the record
   shows", each half credited. Used only where a court found the contradiction, the accused pleaded
   or was convicted, or the document sets it out; with no verdict, the record side is attributed and
-  the status line is in the clip.
-- **The file, opened** (`file`, 30 to 50 s): for older cases with a released file (Zodiac, Bundy, BTK,
+  the status line is in the clip. No clip yet.
+- **The file, opened** (`file`, 30 to 52 s): for older cases with a released file (Zodiac, Bundy, BTK,
   the Golden State Killer): whole pages from `vault.fbi.gov` or the National Archives, held two to three
-  seconds each, the narrated line highlighted. Needs five pages or more that the research names.
-- **The update** (`update`, 15 to 25 s): a case moved. An approved case update (dated within 7 days,
+  seconds each, the narrated line highlighted. Needs five pages or more that the research names. No
+  clip yet.
+- **The update** (`update`, 15 to 27 s): a case moved. An approved case update (dated within 7 days,
   case with a published episode) gets a clip the next day ahead of the queue: the date large, the kicker,
   the filing or the episode's own material, the update sentence voiced and audited. At most two
-  a week.
-- **Series** (`series`, three parts of 45 to 60 s): one episode in three parts, each ending on an open
-  question, "Part 1 of 3" on the covers. Made once per episode. It goes out Monday, Wednesday and Friday
-  of the week after the episode, and only whole: a part is ready only when every part is.
-- **On camera** (`camera`, 20 to 40 s): Cory reads three to five sentences from the new episode into his
-  phone and sends the video back in Telegram. It is transcribed and diffed against the sentences; a
-  changed claim holds it. No cloned voice, so TikTok's AI-generated label is off for it only. If he does
-  not send one that week, the slot goes to another format and nothing is chased.
+  a week, one per case. Built.
+- **Series** (`series`, two or three parts of 45 to 62 s): one episode in parts, each ending on an open
+  question, "Part 1 of 3" on the covers. Built only for the newest episode. It goes out Monday,
+  Wednesday and Friday of the week after the episode, and only whole: a part is ready only when every
+  part is. No clip yet.
+- **On camera** (`camera`, 20 to 42 s): Cory reads three to five sentences from the new episode into his
+  phone. It has no route: nothing on this PC receives a video from Telegram (the relay carries text, and
+  Hermes's gateway saves no video), so `ROUTE_LANDS` in `reel-real/formats/camera.mjs` is false, he is
+  never asked, and the format lists "no route for Cory's video yet". A video put by hand in
+  `studio/oncamera/<episode id>/` is still used: transcribed and diffed against the sentences, a changed
+  claim holds it, and no cloned voice means TikTok's AI-generated label is off for it only.
+
+Every hook a format puts on screen keeps the clause that attributes its claim ("Prosecutors say that",
+"According to the charging documents"): a hook is never the tail of a sentence whose head says whose
+claim it is. A caption says what is on screen ("the court record itself", "footage and audio released
+by the court" or "by the investigators"), says "Every word is from the episode" only where it is true
+(the tape and the footage say the narration is the episode's and the recordings are heard as released),
+and ends with the clip's own reference, `Ref: cts-xxxxxx`.
 
 **Building one by hand.**
 
@@ -950,18 +973,24 @@ node automation/episode-clip.mjs <format> <episode-id> [--key k]  # build and au
 ```
 
 It writes `studio/drafts/<id>/clips/<key>/` (`clip.mp4`, `clip-upload.mp4` under 10 MB for TikTok's web
-uploader, `cover.jpg`, `cover-grid.jpg`, `caption.txt`, `sources.json`, `audit.md`) and records the clip
-under `clips` in `episode.json`. It waits while a render or an audit runs and holds `render.lock` while
-it builds; one at a time on this PC. A clip that cannot meet its format's rules is held with the reason,
-as the reel is, and is never replaced by anything else. The audit is the reel's, generalised:
+uploader, `cover.jpg`, `cover-grid.jpg`, `caption.txt`, `sources.json`, `work/timeline.json`, `audit.md`)
+and records the clip under `clips` in `episode.json`. It waits while a render or an audit runs and holds
+`render.lock` while it builds; one at a time on this PC (exit 4 when it would not wait). A clip that
+cannot meet its format's rules is held with the reason, as the reel is, and is never replaced by
+anything else. A build that crashes is held "build failed: ..." and a clip whose audit is not clean is
+held with the findings; neither is left "building" or "built". The audit is the reel's, generalised:
 narration diffed against the script, recordings checked for levels and joins, every cut in a pause, the
 format's length range, and any status sentence the script has carried in the clip.
 
-**The gates.** `reel-real/gate.mjs` is the only rule any poster uses. `clipReady` (and `reelReady` for the
-reel) passes a clip only when it was audited clean after it was built, was built after the episode's
-audio was last audited, and, for a series part, when every part is itself ready. A clip is never posted
-that has not passed since it was built; a repaired or re-voiced episode makes its old clips fail until
-they are rebuilt.
+**The gates.** `reel-real/gate.mjs` is the only rule any poster uses. `clipReady` passes a clip only
+when its status is `built`, its `clip.mp4` exists, it was built after the episode's audio was last
+audited, it was audited after its files were last written, and that audit was clean; a series part
+passes only when every part of the set does. `reelReady` asks the same of the weekly reel (`reel.mp4`,
+`reelReal.builtAt` or else the file's time, `reelReal.audit`). The daily rotation also takes a weekly
+reel only when `reelReal.rules` is 2, which `episode-reel-real.mjs` records since blur-by-default and the
+caption rule; an older one is left out with "built before blur-by-default and the caption rule; rebuild
+with episode-reel-real.mjs" and listed in the Monday message. A clip is never posted that has not passed
+since it was built; a repaired or re-voiced episode makes its old clips fail until they are rebuilt.
 
 **The queue** (`clips-queue.json`, `clips-views.json`, `clips-plan.mjs`). The queue holds the next 14
 days of slots, `queued`, `scheduled`, `posted`, `held` or `skipped`. Posted slots are never trimmed:
@@ -972,34 +1001,44 @@ material is never the centre of two clips. The back catalog goes most-viewed cas
 `skipped`, never filled; under ten days queued is a line in the Monday message. A case with an approved
 update or a correction dated after its episode that changes where the accused stands is stale and its
 queued clips are held until the episode is corrected and they are rebuilt. `clips-views.json` `posted`
-lists the episodes whose weekly reel is already on TikTok, which keeps them out of the pool. See the plan
-with `node automation/clips-plan.mjs [--json]` (writes nothing).
+lists the episodes whose weekly reel is already on TikTok, which keeps them out of the pool; it only
+grows. See the plan with `node automation/clips-plan.mjs [--json]` (writes nothing). Every clips "today"
+is the Chicago date.
 
 **The week.** `episode-weekly.mjs` builds the next fortnight's clips after the Monday episode (`clips-week.mjs`;
-`--clips-only` runs just that, `--dry` prints the plan) and sends its own Telegram message: the seven
-slots, the clips held and why. The clip step never changes the job's exit code.
+`--clips-only` runs just that, `--dry` prints the plan and the reels left out, and writes and sends
+nothing) and sends its own Telegram message: the seven slots, the clips held and why, and the weekly
+reels left out of the rotation. The footage hunt runs first for the new episode and is stopped after
+45 minutes; each of its yt-dlp calls has its own limit. Series parts are listed only for the new
+episode. A held clip is tried again when what it was built from changes, and a "build failed" hold
+once a week, at most 20 builds a run. The clip step never changes the job's exit code.
 
 **The daily task.** A Claude desktop scheduled task on mainpc at 17:30 Central, owned by that task alone
-(`cron/README.md`); its prompt is committed as `automation/cron/clips-post-task.md`. It builds any
-approved update (`episode-clip.mjs --updates`), asks `node automation/clips-post.mjs today --json` what
-is due, posts through Chrome, and writes the result back with `clips-post.mjs mark`.
+(`cron/README.md`); its prompt is committed as `automation/cron/clips-post-task.md` and the task itself
+is created at merge. It builds any approved update (`episode-clip.mjs --updates`; exit 4 means a render
+or audit is running, and it carries on), asks `node automation/clips-post.mjs today --json` what is
+due, posts through Chrome, and writes the result back with `clips-post.mjs mark`.
 
 - `today` lists a slot from the last 7 days whose post failed (only the platforms still owed) before
-  today's, each with `ready` from the gate, `upload`, `cover`, `caption` and `aiLabel`. Exit 2 means
-  nothing is ready. Nothing is posted that `today` did not mark ready.
-- TikTok: the active handle must be `crimetimesnacks` (read with `fetch('/passport/web/account/info/')`;
-  two accounts share the profile, and the task never switches or signs out; a wrong handle stops the run
-  and tells Cory). AI-generated content is on for cloned narration. The post is confirmed by the "Video
-  published" toast and by Studio's post list, which is also checked before any retry, so a clip is never
-  posted twice (2026-12-09).
+  today's, each with `ready` from the gate, `upload`, `cover`, `caption`, `aiLabel`, `ref` and
+  `notified`. Exit 2 means nothing is ready; exit 1 means it could not read the queue, and the task stops
+  and tells Cory. Nothing is posted that `today` did not mark ready. An item that is not ready is told to
+  Cory once, then marked `mark <date> --notified`.
+- TikTok: the active handle must be `crimetimesnacks` (`data.username` from
+  `fetch('/passport/web/account/info/')`; two accounts share the profile, and the task never switches or
+  signs out; a wrong handle stops the run and tells Cory). AI-generated content is on for cloned
+  narration. The post is confirmed by the "Video published" toast and by Studio's post list, which is
+  also checked before any retry for a caption carrying the item's `ref`, so a clip is never posted twice
+  (2026-12-09).
 - Instagram: the Chrome window is made visible first (a video attach fails when it is minimized), the
   active profile is checked with the `instagram-profiles` skill, and the reel goes up with its cover
   and caption. If it fails, TikTok's post stands, Cory gets one line, and the next run tries it again
   before anything new. The Graph API stays optional.
 - `mark <date> --tiktok <url|failed:reason> --instagram <url|failed:reason>` writes onto the queue slot
-  and nothing else; a posted episode reel's id also goes into `clips-views.json` `posted`. No draft is
-  written by posting. On Mondays the task reads TikTok Studio's view counts and runs
-  `clips-post.mjs views --json <file>`, which rewrites `views` and `posted` there.
+  and nothing else; a stop is marked `failed:<reason>` so the next run tries again, and `mark` will not
+  write `failed:` over a recorded link without `--force`. A posted episode reel's id also goes into
+  `clips-views.json` `posted`. No draft is written by posting. On Mondays the task reads TikTok Studio's
+  view counts and runs `clips-post.mjs views --json <file>`, which rewrites `views` and adds to `posted`.
 
 ## The trailer reel
 

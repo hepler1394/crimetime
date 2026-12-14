@@ -9,7 +9,7 @@ schedule.
 | Content run | **This PC** — `cts-content.ps1` | Tue + Fri 09:00 | New blog post, merch design, quiz (all in Cory's voice), feed + YouTube + FBI refresh, rebuild, publish |
 | Feed sync | **GitHub Actions** — `.github/workflows/sync.yml` | Every 6 hours | New podcast episodes + FBI live board, publish only if changed |
 | Episode draft | **This PC** — `cts-episode.ps1` | Mon 08:00 | Next case from `cases.json`: script, voice, art, Instagram kit, then a Telegram note. Publish stays a click in the studio (see `../STUDIO.md`) |
-| Clip posting | **The Claude desktop scheduled task on mainpc** — prompt `clips-post-task.md` | Daily 17:30 Central | Posts the day's clip from `clips-queue.json` to TikTok and Instagram through Chrome (slot 18:00), records links with `clips-post.mjs mark`, refreshes view counts on Mondays. Its only build is an approved update; the Monday job builds the week and writes the queue. Not a `schtasks` job, and nothing else on this PC or in CI posts clips (see `../STUDIO.md`, "Short clips") |
+| Clip posting | **The Claude desktop scheduled task on mainpc** — prompt `clips-post-task.md`; the task is created at merge and does not exist before it | Daily 17:30 Central | Posts the day's clip from `clips-queue.json` to TikTok and Instagram through Chrome (slot 18:00), records links with `clips-post.mjs mark`, refreshes view counts on Mondays. Its only build is an approved update; the Monday job builds the week and writes the queue. Not a `schtasks` job, and nothing else on this PC or in CI posts clips (see `../STUDIO.md`, "Short clips") |
 
 ## Every job waits for the network first
 
