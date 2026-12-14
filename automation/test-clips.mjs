@@ -1162,7 +1162,8 @@ test("an update pushes the queue back one day", () => {
 });
 
 // ---- the weekly build and the Monday message (Task 15) -----------------------------------------------
-import { buildWeek, mondayMessage } from "./clips-week.mjs";
+import { buildWeek, mondayMessage, inputsChanged, runClipsStep } from "./clips-week.mjs";
+import { utimesSync } from "node:fs";
 
 // A fake world: three episodes, each able to build tape and clock clips; a built clip joins the pool.
 function weekWorld({ busyAfter = Infinity, failKey = null, holdKey = null } = {}) {
@@ -1261,4 +1262,44 @@ test("the Monday message lists seven slots and warns when fewer than 10 days are
   assert.match(text, /Only 3 of the next 14 days/);
   const full = mondayMessage({ today: "2026-12-14", queue: { slots: slots.map((s) => ({ ...s, status: "queued", format: "tape", case: "c" })) }, built: [], held: [], skipped: [] });
   assert.doesNotMatch(full, /Only \d+ of the next/);
+});
+
+test("a held clip is rebuilt when its voice track is newer than the hold, and left alone when nothing is", async () => {
+  const w = weekWorld();
+  const drafts = join(w.dir, "drafts");
+  for (const id of ["dA", "dB", "dC"]) mkdirSync(join(drafts, id), { recursive: true });
+  const hold = { key: "tape-1", status: "held", held: "no footage", at: "2026-12-10T12:00:00Z" };
+  const stamp = (f, iso) => { writeFileSync(f, "x"); const t = new Date(iso); utimesSync(f, t, t); };
+  stamp(join(drafts, "dA", "voice.wav"), "2026-12-11T12:00:00Z");   // newer than the hold
+  stamp(join(drafts, "dB", "voice.wav"), "2026-12-09T12:00:00Z");   // older
+  w.deps.listVariants = async () => [{ format: "tape", key: "tape-1" }];
+  w.deps.recorded = () => new Map([["tape-1", hold]]);
+  await buildWeek({ ...w.deps, draftsDir: drafts });
+  assert.deepEqual(w.calls.sort(), ["tape:dA"], "only the draft whose voice.wav changed is retried");
+  rmSync(w.dir, { recursive: true, force: true });
+});
+
+test("inputsChanged: material, research and a rewritten script count; a clip record's own write does not", () => {
+  const dir = mkdtempSync(join(tmpdir(), "inp-"));
+  mkdirSync(join(dir, "reel-real"));
+  const hold = { at: "2026-12-10T12:00:00Z" };
+  const stamp = (f, iso) => { writeFileSync(join(dir, f), "x"); const t = new Date(iso); utimesSync(join(dir, f), t, t); };
+  stamp("episode.json", "2026-12-10T12:00:03Z"); // the hold's own record write
+  assert.equal(inputsChanged(dir, hold, [hold]), "", "nothing newer");
+  stamp("reel-real/material-add.json", "2026-12-11T00:00:00Z");
+  assert.equal(inputsChanged(dir, hold, [hold]), "reel-real/material-add.json");
+  rmSync(join(dir, "reel-real/material-add.json"));
+  stamp("episode.json", "2026-12-12T00:00:00Z");
+  assert.match(inputsChanged(dir, hold, [hold]), /script/);
+  assert.equal(inputsChanged(dir, hold, [hold, { at: "2026-12-12T00:00:01Z" }]), "", "a later clip record explains the newer episode.json");
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("the clip step never throws, and a held Monday runs it before exit 3", async () => {
+  const sent = [];
+  assert.equal(await runClipsStep({ today: "2026-12-14", queueFile: "/nonexistent-dir/q.json", readPool: () => { throw new Error("pool unreadable"); }, say: () => {}, notify: async (t) => sent.push(t) }), false);
+  assert.match(sent[0], /pool unreadable/);
+  const src = readFileSync(new URL("./episode-weekly.mjs", import.meta.url), "utf8");
+  assert.match(src, /if \(e\.held\) \{[\s\S]{0,120}await clipsStep\(null\);\s*process\.exit\(3\)/, "the held path runs the clip step, with no new episode, then exits 3");
+  assert.doesNotMatch(src, /const msg = `CrimeTimeSnacks: the weekly episode job failed[\s\S]{0,200}clipsStep/, "a crash does not");
 });

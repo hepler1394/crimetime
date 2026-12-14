@@ -12,7 +12,7 @@
 // parameter (makeClip, busyWith, hunt, notify, readPool, ...), so a test needs no drafts and no network.
 // A failed build is a line in the Monday message; buildWeek throws only when the queue or views file
 // cannot be read, before anything is built.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,6 +42,32 @@ async function defaultListVariants(id) {
   const r = await eligible(id);
   return r.formats.flatMap((f) => (f.variants || []).map((key) => ({ format: f.format, key })));
 }
+// A held clip comes back when what it was built from changed after the hold: the voice track, the
+// research or the added material (a hold for missing material names material-add.json), or the script
+// (episode.json is rewritten by every clip record, so it counts only when newer than the latest one).
+// -> what changed, or "".
+export function inputsChanged(dir, hold, records = []) {
+  const at = Date.parse(hold?.at);
+  if (!Number.isFinite(at)) return "";
+  const m = (f) => { try { return statSync(join(dir, f)).mtimeMs; } catch { return 0; } };
+  for (const f of ["voice.wav", "research.md", "reel-real/material-add.json", "reel-real/material-cache.json"]) if (m(f) > at + 1000) return f;
+  const lastRecord = Math.max(...records.map((r) => Date.parse(r.at)).filter(Number.isFinite), at);
+  return m("episode.json") > lastRecord + 5000 ? "the script in episode.json" : "";
+}
+
+// The step episode-weekly.mjs runs after the episode's own message, on a published, held or
+// held-before-voicing Monday alike. It never throws: a failure is a log line and one short message.
+export async function runClipsStep({ newEpisode = null, dry = false, notify = null, say = console.log, today = new Date().toISOString().slice(0, 10), ...deps } = {}) {
+  try {
+    await buildWeek({ today, say, notify: dry ? null : notify, newEpisode, dry, ...deps });
+    return true;
+  } catch (e) {
+    say(`clips: the weekly clip build failed. ${e.message}`);
+    if (!dry && notify) { try { await notify(`CrimeTimeSnacks: the weekly clip build failed. ${e.message}`.slice(0, 400)); } catch { /* never fatal */ } }
+    return false;
+  }
+}
+
 // The footage hunt is its own script (a later task creates it); without it the hunt is skipped.
 function defaultHunt(script, say) {
   return async (id) => {
@@ -68,7 +94,7 @@ export function mondayMessage({ today, queue, built = [], held = [], skipped = [
 
 export async function buildWeek({ today, say = console.log, notify = null, newEpisode = null, dry = false,
   queueFile = QUEUE_FILE, makeClip = null, busyWith = idleBusyWith, hunt = null, huntScript = join(here, "footage-hunt.mjs"),
-  readPool = null, readStale = null, views = null, listVariants = null, recorded = defaultRecorded } = {}) {
+  readPool = null, readStale = null, views = null, listVariants = null, recorded = defaultRecorded, draftsDir = DRAFTS_DIR } = {}) {
   if (!today) throw new Error("buildWeek needs today (YYYY-MM-DD)");
   const read = readPool || (() => defaultRead(today));
   const stale = (episodes) => (readStale || defaultStale)(episodes);
@@ -100,7 +126,7 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
     let variants;
     try { variants = await list(ep.id); } catch (e) { held.push({ id: ep.id, format: "-", key: null, reason: `could not list its variants: ${e.message}` }); continue; }
     const have = recorded(ep.id);
-    const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && !have.has(v.key));
+    const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && (!have.has(v.key) || (have.get(v.key).status === "held" && inputsChanged(join(draftsDir, ep.id), have.get(v.key), [...have.values()]))));
     for (let i = 0; i < todo.length; i++) {
       const v = todo[i];
       if (attempts >= MAX_BUILDS || filled(plan(existing, read()), today) >= DAYS) break outer;

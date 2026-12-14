@@ -174,15 +174,8 @@ async function waitForIdle(maxHours = 14) {
 // The week's short clips (clips-week.mjs): its own message, after the episode's. A failure here is a
 // log line and one short message, never a change to the episode's exit code. True when it ran.
 async function clipsStep(newEpisode, { dry = false } = {}) {
-  try {
-    const { buildWeek } = await import("./clips-week.mjs");
-    await buildWeek({ today: new Date().toISOString().slice(0, 10), say: console.log, notify: dry ? null : notify, newEpisode, dry });
-    return true;
-  } catch (e) {
-    console.error(`\nclips: the weekly clip build failed. ${e.message}`);
-    if (!dry) await notify(`CrimeTimeSnacks: the weekly clip build failed. ${e.message}`.slice(0, 400));
-    return false;
-  }
+  const { runClipsStep } = await import("./clips-week.mjs");
+  return runClipsStep({ newEpisode, dry, notify });
 }
 
 const t0 = Date.now();
@@ -385,7 +378,8 @@ try {
   // A draft held before voicing (already sent to Telegram above) is a hold, not a crash: exit 3
   // so the wrapper logs EPISODE HELD. On 2026-11-30 it logged EPISODE ERROR for a script that
   // only needed sentence edits.
-  if (e.held) { console.error(`\n${e.message}`); process.exit(3); }
+  // The back catalog still builds on a held Monday (no new episode id: nothing published).
+  if (e.held) { console.error(`\n${e.message}`); await clipsStep(null); process.exit(3); }
   const msg = `CrimeTimeSnacks: the weekly episode job failed. ${e.message}`.slice(0, 600);
   console.error(`\n${msg}`);
   await notify(msg);
