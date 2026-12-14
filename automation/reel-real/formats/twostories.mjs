@@ -24,7 +24,7 @@ const RECORD = /\b(but|however|records?|data|showed|found|evidence|in fact|actua
 // A conviction is a completed verdict (R45): past tense or present perfect ("was convicted", "has been found
 // guilty", "pleaded guilty", "was sentenced"), in a clause with no negation, condition or future. Anything else
 // is not read as a conviction, so the record's sentence must be attributed.
-const CONVICTED = /\b((was|were|has been|have been|had been|been)\s+(\w+\s+)?(convicted|found guilty|sentenced)|(pleaded|pled)\s+guilty|entered a guilty plea|guilty plea)\b/i;
+const CONVICTED = /\b((was|were|has been|have been|had been|been)\s+(\w+\s+)?(convicted|found guilty|sentenced)|(pleaded|pled)\s+guilty|entered a guilty plea)\b/i;
 const NOT_A_VERDICT = /\b(not|never|no|yet to|if|unless|could|would|may|might|will|faces?|facing|seeks?|seeking)\b/i;
 const convictedIn = (t) => CONVICTED.test(t) && !NOT_A_VERDICT.test(t);
 const UNDONE = /\b(vacated|overturned|reversed|set aside|withdrawn|withdrew|acquit\w*|mistrial|new trial|not guilty)\b/i;

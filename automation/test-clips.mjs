@@ -694,10 +694,12 @@ test("a statement on footage with no document pairs with a later document line, 
 
 test("two stories reads only a completed verdict as a conviction", () => {
   const shows = "His car was at the house in fact.";
-  for (const st of ["He has not been convicted of any crime.", "He faces life in prison if convicted.", "He could be sentenced to death.", "He is yet to be convicted.", "Prosecutors are seeking a conviction."]) {
+  for (const st of ["He has not been convicted of any crime.", "He faces life in prison if convicted.", "He could be sentenced to death.", "He is yet to be convicted.", "Prosecutors are seeking a conviction.", "He is expected to accept a guilty plea.", "He rejected a guilty plea offer.", "A guilty plea is under discussion."]) {
     const cs = tsCands(st, { shows });
     assert.equal(typeof fairEnough(pairs(cs)[0], cs), "string", st);
   }
   const done = tsCands("He was convicted of first-degree murder in 2019.", { shows });
   assert.equal(fairEnough(pairs(done)[0], done), null);
+  const plea = tsCands("He entered a guilty plea in 2025.", { shows });
+  assert.equal(fairEnough(pairs(plea)[0], plea), null);
 });
