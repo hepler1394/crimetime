@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (series and clock are built)", async () => {
+test("the format registry names every format, and each stub says it is not built (series, clock and twostories are built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (name !== "episode" && name !== "series" && name !== "clock") assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (name !== "episode" && name !== "series" && name !== "clock" && name !== "twostories") assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -585,4 +585,88 @@ test("clock's picture shows each beat's page with its time highlighted, and the 
   assert.deepEqual(ov.clock.map((c) => c.text), ["4:00 AM", "4:04 AM", "4:10 AM", "4:17 AM"]);
   assert.equal(ov.clockBig, true);
   assert.equal(ov.clock[1].from, 240);
+});
+
+// Format 4: two stories (what was said, what the record shows).
+import twostories, { statementSides, pairs, fairEnough, clipPairs } from "./reel-real/formats/twostories.mjs";
+
+const dk = (doc, page) => [{ doc, page, from: 1, to: 6, score: 3, distinctive: 1, title: doc, excerpt: "x" }];
+const tsCands = (status, { said = "Watts told investigators his wife had left with the girls.", shows = "But phone records showed her phone never left the house.", extra = [] } = {}) => {
+  const cs = [];
+  for (let n = 0; n < 24; n++) cs.push(cand(n, { text: `Police found item ${n} near the river.`, material: false, docs: [] }));
+  cs[10] = cand(10, { text: said, docs: dk("aff", 2) });
+  cs[14] = cand(14, { text: shows, docs: dk("aff", 5) });
+  for (const [n, o] of extra) cs[n] = cand(n, o);
+  cs[20] = cand(20, { text: status, status: true });
+  return cs;
+};
+
+test("pairs finds a statement and what the record shows", () => {
+  const cs = tsCands("Watts has pleaded not guilty.");
+  assert.deepEqual(statementSides(cs).map((c) => c.n), [10]);
+  const ps = pairs(cs);
+  assert.equal(ps.length, 1);
+  assert.deepEqual([ps[0].said.n, ps[0].shows.n], [10, 14]);
+  // The record side must be a different page, and within eight sentences.
+  assert.equal(pairs(tsCands("x", { extra: [[14, { text: "But phone records showed her phone never left the house.", docs: dk("aff", 2) }]] })).length, 0);
+  assert.equal(pairs(tsCands("x", { extra: [[14, { text: "Police saw item 14 near the river.", docs: dk("aff", 5) }], [19, { text: "But phone records showed her phone never left the house.", docs: dk("aff", 5) }]] })).length, 0);
+});
+
+test("fairEnough refuses an unattributed record side when nobody is convicted", () => {
+  const cs = tsCands("He has pleaded not guilty.", { shows: "His car was at the house in fact.", });
+  const p = pairs(cs)[0];
+  assert.equal(typeof fairEnough(p, cs), "string");
+  const ok = tsCands("He has pleaded not guilty.", { shows: "Investigators said his car was at the house in fact." });
+  assert.equal(fairEnough(pairs(ok)[0], ok), null);
+});
+
+test("fairEnough accepts the same pair after a guilty plea", () => {
+  const cs = tsCands("Watts pleaded guilty and was sentenced to life.", { shows: "His car was at the house in fact." });
+  assert.equal(fairEnough(pairs(cs)[0], cs), null);
+});
+
+test("fairEnough does not count a conviction that was vacated", () => {
+  const cs = tsCands("He was convicted in 2023.", { shows: "His car was at the house in fact." });
+  cs[21] = cand(21, { text: "The convictions were vacated in 2025." });
+  assert.equal(typeof fairEnough(pairs(cs)[0], cs), "string");
+  const plain = tsCands("He was convicted in 2023.", { shows: "His car was at the house in fact." });
+  assert.equal(fairEnough(pairs(plain)[0], plain), null);
+  const inStatus = tsCands("He was convicted in 2023, but the verdict was overturned.", { shows: "His car was at the house in fact." });
+  assert.equal(typeof fairEnough(pairs(inStatus)[0], inStatus), "string");
+});
+
+test("the said line names its speaker; the shows line may open on But but not on a bare pronoun", () => {
+  const by = (cs) => new Map(cs.map((c) => [c.n, c]));
+  const pron = tsCands("Watts has pleaded not guilty.", { said: "He told investigators his wife had left with the girls." });
+  assert.equal(pairs(pron).length, 1, "the brief's pairs() does not judge the speaker");
+  assert.equal(clipPairs(pron, by(pron)).length, 0);
+  const pronShows = tsCands("Watts has pleaded not guilty.", { shows: "He showed in fact that her phone never left the house." });
+  assert.equal(clipPairs(pronShows, by(pronShows)).length, 0);
+  const kept = tsCands("Watts has pleaded not guilty.");
+  assert.deepEqual(clipPairs(kept, by(kept)).map((p) => [p.said.n, p.shows.n]), [[10, 14]]);
+  // A pronoun-led shows line that is the said line's script successor has its antecedent.
+  const next = tsCands("Watts has pleaded not guilty.", { extra: [[11, { text: "Police said his phone records showed it never left the house.", docs: dk("aff", 5) }]] });
+  assert.ok(clipPairs(next, by(next)).some((p) => p.shows.n === 11));
+});
+
+test("twostories plans said, shows and the status over a split picture with both labels", async () => {
+  const cs = tsCands("Watts has pleaded not guilty.", { shows: "But investigators said phone records showed her phone never left the house.", extra: [[11, { text: "Police said he was home all night.", docs: [] }], [13, { text: "Police said the phone was never moved.", docs: [] }]] });
+  const prep = { cands: cs, byN: new Map(cs.map((c) => [c.n, c])), ep: { title: "Test case" }, dir: "none", material: { documents: [{ id: "aff", title: "aff", wordsByPage: {} }], footage: [] }, places: [] };
+  const ctx = planCtx(() => 8);
+  ctx.chat = async () => ({ text: '{"pick":0}', provider: "test" });
+  const vs = await twostories.variants(prep, ctx);
+  assert.deepEqual(vs.map((v) => v.key), ["twostories-10-14"]);
+  const plan = await twostories.plan(prep, vs[0], ctx);
+  assert.ok(plan.items, JSON.stringify(plan));
+  assert.deepEqual([twostories.seconds, twostories.aerialMax, twostories.clone], [[30, 52], 0, true]);
+  const text = plan.items.map((i) => i.text).join(" ");
+  assert.match(text, /Watts told investigators/); assert.match(text, /phone records showed/); assert.match(text, /pleaded not guilty/);
+  assert.match(plan.hookText, /^Watts told investigators/);
+  let at = 0.08; for (const it of plan.items) { it.dur = it.end - it.start; it.at = at; at += it.dur; }
+  const shots = plan.picture(plan.items, { material: prep.material, places: [], endAt: at + 0.25 });
+  assert.ok(shots.every((s) => s.type === "split"));
+  assert.equal(shots[0].a, 0);
+  assert.deepEqual([shots[0].top.page, shots[0].bottom.page], [2, 5]);
+  const ov = plan.overlay(plan.items, { endAt: at + 0.25 });
+  assert.deepEqual([ov.split.top, ov.split.bottom], ["What was said", "What the record shows"]);
 });

@@ -49,7 +49,7 @@ export function chooseCover(available, prev) {
   return best;
 }
 
-const ATTRIBUTED = /\b(believes?|believed|says?|said|alleges?|alleged|accused|according to|told|claims?|claimed|testified|thinks?|thought)\b/i;
+export const ATTRIBUTED = /\b(believes?|believed|says?|said|alleges?|alleged|accused|according to|told|claims?|claimed|testified|thinks?|thought)\b/i;
 
 // Words in quotation marks go on a cover only when they are printed on the material in its
 // picture. 2026-12-10: Kohberger's cover set the police chief's "We cannot say that there is no
