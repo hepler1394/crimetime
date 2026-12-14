@@ -3460,3 +3460,11 @@ test("R82: a doc or title shot is drawn on the covered page image", async () => 
     assert.ok(specs.every((s) => s.image.endsWith("page1-covered.png")));
   } finally { rmSync(work, { recursive: true, force: true }); }
 });
+
+import { CONVICTED as CONVICTED82 } from "./reel-real/formats/twostories.mjs";
+
+test("R82 ledger 200: CONVICTED ignores the noun sentences and a judge who convicts only when", () => {
+  for (const s of ["Court sentences are public record in Idaho.", "Jury sentences in capital cases are rare.", "Under the rule, the judge convicts only when the evidence is beyond doubt."]) assert.equal(CONVICTED82.test(s), false, s);
+  for (const s of ["The jury convicted him of four counts of murder.", "The judge sentenced Kohberger to life.", "The court sentences him to life without parole.", "The jury convicts the defendant on all counts.",
+    "A judge sentences Smith to 20 years.", "The court sentences her to ten years.", "He was found guilty.", "She pleaded guilty in July."]) assert.equal(CONVICTED82.test(s), true, s);
+});
