@@ -14,7 +14,7 @@ test("withNeighbours brings a joined neighbour along", () => {
   assert.deepEqual(withNeighbours([5, 9], by), [5, 6, 8, 9]);
 });
 
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uploadBitrateK, defaultPicture } from "./reel-real/build.mjs";
@@ -169,4 +169,29 @@ test("every published episode has a kicker that fits the line", async () => {
     assert.ok(k, `no kicker for ${e.slug}`);
     assert.ok(k.length <= 60, `${e.slug}: "${k}" is ${k.length} characters`);
   }
+});
+
+test("makeClip holds a plan with no items or the wrong length, before any render", async () => {
+  const { readFileSync, mkdtempSync: mk, mkdirSync: md, writeFileSync: wf, rmSync: rm } = await import("node:fs");
+  const drafts = mk(join(tmpdir(), "clip-drafts-"));
+  md(join(drafts, "d1"));
+  wf(join(drafts, "d1", "episode.json"), JSON.stringify({ title: "T", slug: "t" }));
+  const prep = { ep: { title: "T", slug: "t" }, material: { documents: [], footage: [] }, cands: [], byN: new Map(), aside: [], places: [], hadStatus: false, dir: join(drafts, "d1"), REEL: join(drafts, "d1", "reel-real") };
+  const fake = (plan) => ({ name: "fake", seconds: [30, 60], aerialMax: 0, clone: true, variants: async () => [{ key: "fake-1" }], plan: async () => plan });
+  const opts = (f) => ({ formats: { fake: f }, drafts, prepare: async () => prep, audited: async () => {}, lock: () => () => {}, say: () => {}, busyWith: () => "" });
+  const empty = await makeClip("fake", "d1", opts(fake({ items: [], hookText: "x" })));
+  assert.equal(empty.held, true);
+  assert.match(empty.reason, /no items/);
+  const short = await makeClip("fake", "d1", opts(fake({ items: [{ id: "line1", kind: "voice", start: 0, end: 16.2 }], hookText: "x" })));
+  assert.equal(short.held, true);
+  assert.match(short.reason, /20\.0 s.*30 to 60/);
+  const ep = JSON.parse(readFileSync(join(drafts, "d1", "episode.json"), "utf8"));
+  assert.equal(ep.clips[0].status, "held");
+  assert.ok(!existsSync(join(drafts, "d1", "clips", "fake-1", "clip.mp4")));
+  rm(drafts, { recursive: true, force: true });
+});
+
+test("the shared busy pattern covers every script weekly used to wait for, and the new ones", () => {
+  for (const s of ["tts_clone.py", "episode-voice.mjs", "episode-audit.mjs", "episode-repair.mjs", "episode-reel-real.mjs", "reel-audit.mjs", "episode-weekly.mjs x --draft y", "episode-clip.mjs", "footage-hunt.mjs", "voice-line.mjs"]) assert.match(s, new RegExp(BUSY_PATTERN), s);
+  assert.doesNotMatch("episode-weekly.mjs", new RegExp(BUSY_PATTERN));
 });

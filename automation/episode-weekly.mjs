@@ -145,14 +145,14 @@ async function retryHeld() {
 async function waitForIdle(maxHours = 14) {
   if (process.platform !== "win32") return;
   const { existsSync, readFileSync } = await import("node:fs");
-  const lock = join(here, "studio", "render.lock");
+  const { LOCK: lock, BUSY_PATTERN } = await import("./reel-real/idle.mjs"); // one lock path and one list of busy scripts for every job
   const busy = () => {
     try {
       const pid = Number(JSON.parse(readFileSync(lock, "utf8")).pid);
       if (pid && pid !== process.pid) { process.kill(pid, 0); return `render.lock held by pid ${pid}`; }
     } catch { /* no lock, or the process that wrote it is gone */ }
     const ps = "Get-CimInstance Win32_Process | Where-Object { $_.Name -notmatch 'powershell|pwsh' -and $_.ProcessId -ne " + process.pid +
-      " -and $_.CommandLine -match 'tts_clone[.]py|episode-(voice|audit|repair|reel-real)[.]mjs|reel-audit[.]mjs|episode-weekly[.]mjs.+--draft' } | ForEach-Object { $_.CommandLine }";
+      " -and $_.CommandLine -match '" + BUSY_PATTERN + "' } | ForEach-Object { $_.CommandLine }";
     const r = spawnSync("powershell", ["-NoProfile", "-NonInteractive", "-Command", ps], { encoding: "utf8", windowsHide: true });
     const first = (r.stdout || "").trim().split(/\r?\n/).filter(Boolean)[0];
     return first ? first.replace(/\s+/g, " ").slice(-90) : "";

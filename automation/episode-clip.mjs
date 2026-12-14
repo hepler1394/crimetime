@@ -82,20 +82,22 @@ async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
   await writeFile(join(outDir, "caption.txt"), lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n");
 }
 
-export async function makeClip(format, id, { key = null, force = false, plan: dry = false, wait = true, say = console.log, busyWith = idleBusyWith, retried = false } = {}) {
-  const fmt = typeof format === "string" ? FORMATS[format] : format;
+// formats, drafts, prepare, audited and lock are injectable so a test needs no real draft or lock.
+export async function makeClip(format, id, { key = null, force = false, plan: dry = false, wait = true, say = console.log, busyWith = idleBusyWith, retried = false,
+  formats = FORMATS, drafts = DRAFTS, prepare = prepareEpisode, audited = checkAudited, lock = takeLock } = {}) {
+  const fmt = typeof format === "string" ? formats[format] : format;
   if (!fmt) throw new Error(`no format "${format}"; the formats are ${Object.keys(FORMATS).join(", ")}`);
   if (fmt.name === "episode") return { ok: false, id, message: "the episode reel is built by episode-reel-real.mjs, not episode-clip.mjs" };
   // Before anything is read: nothing starts while a render or an audit runs.
   if (wait) { const b = busyWith(); if (b) return { ok: false, id, busy: b, message: `Not started: ${b}. One render or audit at a time.` }; }
-  const dir = join(DRAFTS, id), epPath = join(dir, "episode.json");
+  const dir = join(drafts, id), epPath = join(dir, "episode.json");
   const ep0 = await readJson(epPath);
   if (!ep0) throw new Error(`no draft ${id}`);
-  await checkAudited(dir, ep0, id);
+  await audited(dir, ep0, id);
 
-  const release = dry ? () => {} : takeLock(`episode-clip ${fmt.name} ${id}`);
+  const release = dry ? () => {} : lock(`episode-clip ${fmt.name} ${id}`);
   try {
-    const prep = await prepareEpisode(id, { say });
+    const prep = await prepare(id, { say });
     const { ep, material } = prep;
     const vs = await fmt.variants(prep);
     if (!Array.isArray(vs)) return { ok: false, id, message: `No ${fmt.name} clip for "${ep.title}": ${vs.none}` };
@@ -118,8 +120,11 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     const { chat, loadConfig } = await import("./llm.mjs");
     const plan = await fmt.plan(prep, variant, { chat, loadConfig, say });
     if (plan.hold) return await holdIt(plan.hold);
-    const items = plan.items;
-    const total = estimate(items);
+    const items = plan.items || [];
+    const total = items.length ? estimate(items) : 0;
+    // A clip without enough real material is held, never padded, whatever the format planned.
+    if (!items.length) return await holdIt(`the ${fmt.name} format planned no items, so there is nothing real to cut a clip from`);
+    if (total < fmt.seconds[0] - 2 || total > fmt.seconds[1] + 2) return await holdIt(`the planned clip runs about ${total.toFixed(1)} s; a ${fmt.name} clip is ${fmt.seconds[0]} to ${fmt.seconds[1]} s`);
     if (dry) return { ok: true, id, key: k, plan: true, items: items.map((it) => ({ id: it.id, kind: it.kind, dur: +(it.kind === "beat" ? it.dur : it.end - it.start).toFixed(2), text: it.text || it.quote, docs: it.cand?.docs?.map((d) => `${d.doc} p${d.page} ${d.score}`), footage: it.cand?.footage?.map((f) => f.id), places: it.cand?.places })), hook: plan.hookText, seconds: +total.toFixed(1), message: `Plan for "${ep.title}" (${k}): ${items.length} pieces, about ${total.toFixed(0)} s. Nothing rendered.` };
 
     await mkdir(outDir, { recursive: true });
@@ -159,7 +164,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
         await writeFile(join(outDir, "exclude.json"), JSON.stringify({ note: "Sentences the clip audit caught; the clip is made without them.", sentences }, null, 2));
         say(`  audit caught ${audit.findings} thing(s) in sentence(s) ${[...hit.keys()].join(", ")}; making the clip again without them`);
         release();
-        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true });
+        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock });
       }
     }
     const clip = fresh.clips.find((c) => c.key === k);
