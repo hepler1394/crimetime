@@ -55,6 +55,16 @@ export function inputsChanged(dir, hold, records = []) {
   return m("episode.json") > lastRecord + 5000 ? "the script in episode.json" : "";
 }
 
+// A build that crashed (makeClip records it held, "build failed: ...") or one a crash left "building" is tried
+// again once a week: when the record is six days old or more on the day of the run. Any other hold waits for
+// its inputs to change (inputsChanged).
+const WEEK_MS = 6 * 86400000;
+export function failedLastWeek(rec, today) {
+  if (!rec || !(rec.status === "building" || (rec.status === "held" && /^build failed/.test(String(rec.held || ""))))) return false;
+  const at = Date.parse(rec.at);
+  return !Number.isFinite(at) || at <= Date.parse(`${today}T00:00:00Z`) - WEEK_MS;
+}
+
 // The step episode-weekly.mjs runs after the episode's own message, on a published, held or
 // held-before-voicing Monday alike. It never throws: a failure is a log line and one short message.
 export async function runClipsStep({ newEpisode = null, dry = false, notify = null, say = console.log, today = new Date().toISOString().slice(0, 10), ...deps } = {}) {
@@ -136,7 +146,8 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
     let variants;
     try { variants = await list(ep.id); } catch (e) { held.push({ id: ep.id, format: "-", key: null, reason: `could not list its variants: ${e.message}` }); continue; }
     const have = recorded(ep.id);
-    const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && (!have.has(v.key) || (have.get(v.key).status === "held" && inputsChanged(join(draftsDir, ep.id), have.get(v.key), [...have.values()]))));
+    const retry = (rec) => failedLastWeek(rec, today) || (rec.status === "held" && inputsChanged(join(draftsDir, ep.id), rec, [...have.values()]));
+    const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && (!have.has(v.key) || retry(have.get(v.key))));
     for (let i = 0; i < todo.length; i++) {
       const v = todo[i];
       if (attempts >= MAX_BUILDS || filled(plan(existing, read()), today) >= DAYS) break outer;

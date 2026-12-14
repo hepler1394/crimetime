@@ -105,9 +105,11 @@ async function writeCaption(outDir, args) {
   await writeFile(join(outDir, "caption.txt"), captionText(args));
 }
 
-// formats, drafts, prepare, audited and lock are injectable so a test needs no real draft or lock.
+// formats, drafts, prepare, audited, lock, builder and auditor are injectable so a test needs no real draft, lock or render.
+// A throw once the clip's key is known records it held, "build failed: ...", and an audit that is not clean records it
+// held with the findings: nothing is left "building" or "built" that the Monday build would never look at again.
 export async function makeClip(format, id, { key = null, force = false, plan: dry = false, wait = true, say = console.log, busyWith = idleBusyWith, retried = false,
-  formats = FORMATS, drafts = DRAFTS, prepare = prepareEpisode, audited = checkAudited, lock = takeLock, extra = {} } = {}) {
+  formats = FORMATS, drafts = DRAFTS, prepare = prepareEpisode, audited = checkAudited, lock = takeLock, extra = {}, builder = build, auditor = auditReel } = {}) {
   const fmt = typeof format === "string" ? formats[format] : format;
   if (!fmt) throw new Error(`no format "${format}"; the formats are ${Object.keys(FORMATS).join(", ")}`);
   if (fmt.name === "episode") return { ok: false, id, message: "the episode reel is built by episode-reel-real.mjs, not episode-clip.mjs" };
@@ -119,6 +121,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
   await audited(dir, ep0, id);
 
   const release = dry ? () => {} : lock(`episode-clip ${fmt.name} ${id}`);
+  let k = key, holdIt = null;
   try {
     const prep = await prepare(id, { say });
     const { ep, material } = prep;
@@ -127,14 +130,14 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     if (!Array.isArray(vs)) return { ok: false, id, message: `No ${fmt.name} clip for "${ep.title}": ${vs.none}` };
     const variant = key ? vs.find((v) => v.key === key) : vs[0];
     if (!variant) return { ok: false, id, message: `No ${fmt.name} variant "${key}" for "${ep.title}"; the variants are ${vs.map((v) => v.key).join(", ")}` };
-    const k = variant.key;
-    if (!KEY.test(k)) throw new Error(`clip key "${k}" is not a folder name`);
+    k = variant.key;
+    if (!KEY.test(k)) { k = null; throw new Error(`clip key "${variant.key}" is not a folder name`); }
     const rel = `clips/${k}`, outDir = join(dir, rel);
     const prior = (ep0.clips || []).find((c) => c.key === k);
     if (!dry && !force && prior?.status === "built" && clipReady(dir, ep0, prior).ok) return { ok: true, id, key: k, skipped: true, message: `"${ep.title}" already has an audited ${fmt.name} clip ${rel}. --force rebuilds it.` };
 
     const base = { key: k, format: fmt.name, ...(variant.part ? { part: variant.part } : {}), ...(variant.of > 1 ? { of: variant.of } : {}), dir: rel, clone: fmt.clone };
-    const holdIt = async (reason) => {
+    holdIt = async (reason) => {
       if (!dry) {
         await record(epPath, { ...base, status: "held", held: reason, at: new Date().toISOString() });
         if (base.of > 1) await holdSiblings(epPath, base, base.of, reason);
@@ -167,7 +170,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     }
     const prev = await previousCovers(here, ep.slug);
     const overlay = typeof plan.overlay === "function" ? (its, c) => ({ ...plan.overlay(its, c), ...(plan.part ? { part: plan.part } : {}) }) : { ...(plan.overlay || {}), ...(plan.part ? { part: plan.part } : {}) };
-    const res = await build({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: plan.hookText, prevCovers: prev, say, outDir,
+    const res = await builder({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: plan.hookText, prevCovers: prev, say, outDir,
       ...(plan.picture ? { picture: plan.picture } : {}), overlay, endStatus, aerialMax: fmt.aerialMax, coverKinds: plan.coverKinds || null,
       ...(plan.coverHook ? { coverHook: plan.coverHook } : {}), ...(plan.coverFrame ? { coverFrame: plan.coverFrame } : {}), ...(plan.hookLines ? { hookLines: plan.hookLines } : {}) });
     const builtAt = new Date().toISOString();
@@ -177,7 +180,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
       material: { documents: material.documents.length, footage: material.footage.length, places: usedPlaces.map((p) => p.label) } };
     await record(epPath, rec);
     say(`  built: ${res.seconds.toFixed(1)} s, ${res.mb} MB (upload copy ${res.uploadMb} MB). Auditing.`);
-    const audit = await auditReel(dir, ep, { say, dir: outDir, seconds: fmt.seconds });
+    const audit = await auditor(dir, ep, { say, dir: outDir, seconds: fmt.seconds });
     const fresh = await record(epPath, { ...rec, audit });
 
     // A finding inside one narration line: that line's sentences go into exclude.json and the clip
@@ -196,15 +199,30 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
         await writeFile(join(outDir, "exclude.json"), JSON.stringify({ note: "Sentences the clip audit caught; the clip is made without them.", sentences }, null, 2));
         say(`  audit caught ${audit.findings} thing(s) in sentence(s) ${[...hit.keys()].join(", ")}; making the clip again without them`);
         release();
-        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock, extra });
+        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock, extra, builder, auditor });
       }
     }
-    // An audit that holds this part holds the whole set.
-    if (!audit.clean && base.of > 1) await holdSiblings(epPath, base, base.of, `its audit found ${audit.findings ?? "something"} thing(s) to fix`);
+    // An audit that is not clean holds the clip, with what it found, so the Monday build and --updates see a hold
+    // (retried when its inputs change) rather than a built clip that is never ready. It holds the whole set.
+    if (!audit.clean) {
+      const reason = `its audit found ${audit.findings ?? "something"} thing(s) to fix: ${(audit.list || []).join("; ") || "see audit.md"}`.slice(0, 500);
+      await record(epPath, { ...rec, audit, status: "held", held: reason, at: new Date().toISOString() });
+      if (base.of > 1) await holdSiblings(epPath, base, base.of, `its audit found ${audit.findings ?? "something"} thing(s) to fix`);
+      return { ok: true, id, key: k, built: true, held: true, clean: false, ready: false, reason, clip: join(outDir, "clip.mp4"), seconds: res.seconds,
+        message: `${fmt.name} clip for "${ep.title}" (${k}) HELD: ${res.seconds.toFixed(1)} s, ${reason}. ${join(outDir, "clip.mp4")}` };
+    }
     const clip = fresh.clips.find((c) => c.key === k);
     const g = clipReady(dir, fresh, clip);
-    return { ok: true, id, key: k, built: true, clean: audit.clean, ready: g.ok, clip: join(outDir, "clip.mp4"), seconds: res.seconds,
-      message: `${fmt.name} clip for "${ep.title}" (${k}): ${res.seconds.toFixed(1)} s, ${audit.clean ? "audited clean" : `audit found ${audit.findings} thing(s): ${audit.list.join("; ")}`}. ${join(outDir, "clip.mp4")}` };
+    return { ok: true, id, key: k, built: true, clean: true, ready: g.ok, clip: join(outDir, "clip.mp4"), seconds: res.seconds,
+      message: `${fmt.name} clip for "${ep.title}" (${k}): ${res.seconds.toFixed(1)} s, audited clean. ${join(outDir, "clip.mp4")}` };
+  } catch (e) {
+    // A crash is a hold the Monday build tries again a week later (clips-week.mjs), never a clip left "building".
+    if (dry || !k) throw e;
+    const reason = `build failed: ${e.message}`.replace(/\s+/g, " ").slice(0, 500);
+    say(`  ${reason}`);
+    if (holdIt) return { ...(await holdIt(reason)), failed: true };
+    await record(epPath, { key: k, format: fmt.name, dir: `clips/${k}`, clone: fmt.clone, status: "held", held: reason, at: new Date().toISOString() });
+    return { ok: true, id, key: k, held: true, failed: true, reason, message: `Clip HELD for ${id} (${k}): ${reason}` };
   } finally { release(); }
 }
 

@@ -260,23 +260,26 @@ export async function buildUpdates({ today = todayIso(), fetchRows, listDrafts, 
   const casesUsed = new Set(inWeek.map((s) => canonicalSlug(s.caseSlug || s.case)));
   for (const row of rows) {
     const key = `update-${row.id}`;
-    const draft = drafts.filter((d) => canonicalSlug(d.caseSlug) === canonicalSlug(row.case_slug)).sort((a, b) => String(b.publishDate).localeCompare(String(a.publishDate)))[0];
-    if (!draft) { out.skipped.push({ id: row.id, key, why: "its case has no published episode" }); continue; }
-    const rec = (draft.clips || []).find((c) => c.key === key);
-    if (queued().has(`${draft.id}/${key}`)) { out.skipped.push({ id: row.id, key, draft: draft.id, why: "already in the queue" }); continue; }
-    if (rec?.status === "held") { out.held.push({ id: row.id, key, draft: draft.id, why: rec.held }); continue; }
-    if (casesUsed.has(canonicalSlug(row.case_slug))) { out.deferred.push({ id: row.id, key, draft: draft.id, why: "one update per case per 7 days, and this case has one" }); continue; }
-    if (used >= PER_WEEK) { out.deferred.push({ id: row.id, key, draft: draft.id, why: `two updates a week take a slot, and this week has them` }); continue; }
-    if (!(rec?.status === "built" && isReady(draft.id, rec))) {
-      say(`building update ${row.id} (${row.case_slug}, ${row.happened_on}) on ${draft.id}`);
-      const r = await make("update", draft.id, { key, say, extra: { updates: rows, today } });
-      if (r.busy) { out.busy = r.busy; break; }
-      if (!r.ready) { out.held.push({ id: row.id, key, draft: draft.id, why: r.reason || r.message }); continue; }
-      out.built.push({ id: row.id, key, draft: draft.id });
-    }
-    insert(clipInfo(draft.id, key), today);
-    used++; casesUsed.add(canonicalSlug(row.case_slug));
-    out.queued.push({ id: row.id, key, draft: draft.id });
+    // One row that throws is a hold with the reason; the rows after it are still built (review I5).
+    try {
+      const draft = drafts.filter((d) => canonicalSlug(d.caseSlug) === canonicalSlug(row.case_slug)).sort((a, b) => String(b.publishDate).localeCompare(String(a.publishDate)))[0];
+      if (!draft) { out.skipped.push({ id: row.id, key, why: "its case has no published episode" }); continue; }
+      const rec = (draft.clips || []).find((c) => c.key === key);
+      if (queued().has(`${draft.id}/${key}`)) { out.skipped.push({ id: row.id, key, draft: draft.id, why: "already in the queue" }); continue; }
+      if (rec?.status === "held") { out.held.push({ id: row.id, key, draft: draft.id, why: rec.held }); continue; }
+      if (casesUsed.has(canonicalSlug(row.case_slug))) { out.deferred.push({ id: row.id, key, draft: draft.id, why: "one update per case per 7 days, and this case has one" }); continue; }
+      if (used >= PER_WEEK) { out.deferred.push({ id: row.id, key, draft: draft.id, why: `two updates a week take a slot, and this week has them` }); continue; }
+      if (!(rec?.status === "built" && isReady(draft.id, rec))) {
+        say(`building update ${row.id} (${row.case_slug}, ${row.happened_on}) on ${draft.id}`);
+        const r = await make("update", draft.id, { key, say, extra: { updates: rows, today } });
+        if (r.busy) { out.busy = r.busy; break; }
+        if (!r.ready) { out.held.push({ id: row.id, key, draft: draft.id, why: r.reason || r.message }); continue; }
+        out.built.push({ id: row.id, key, draft: draft.id });
+      }
+      insert(clipInfo(draft.id, key), today);
+      used++; casesUsed.add(canonicalSlug(row.case_slug));
+      out.queued.push({ id: row.id, key, draft: draft.id });
+    } catch (e) { out.held.push({ id: row.id, key, why: `build failed: ${e.message}` }); }
   }
   return out;
 }

@@ -3135,3 +3135,80 @@ test("R82 I4: seriesHook never drops a head clause that attributes the claim", (
   assert.equal(hookR82(plain), "four students were fatally stabbed.");
   assert.equal(shortHookR82(three[0]), "he drove to the house and killed four students.", "shortHook is not changed here (Cory's sign-off)");
 });
+
+// A throwaway draft and the injectables makeClip takes, so nothing real is prepared, rendered or locked.
+function clipWorld82(fmt, { builder, auditor } = {}) {
+  const drafts = mkdtempSync(join(tmpdir(), "i5-"));
+  mkdirSync(join(drafts, "d1"));
+  writeFileSync(join(drafts, "d1", "episode.json"), JSON.stringify({ title: "T", slug: "t" }));
+  const prep = { ep: { title: "T", slug: "t" }, material: { documents: [], footage: [], refused: [], notUsed: [] }, cands: [], byN: new Map(), aside: [], places: [], hadStatus: false, dir: join(drafts, "d1"), REEL: join(drafts, "d1", "reel-real") };
+  const opts = { formats: { [fmt.name]: fmt }, drafts, prepare: async () => prep, audited: async () => {}, lock: () => () => {}, say: () => {}, busyWith: () => "", ...(builder ? { builder } : {}), ...(auditor ? { auditor } : {}) };
+  const rec = () => JSON.parse(readR82(join(drafts, "d1", "episode.json"), "utf8")).clips || [];
+  return { drafts, opts, rec };
+}
+const item40 = [{ id: "line1", kind: "voice", start: 0, end: 36.2, text: "A line." }];
+
+test("R82 I5: a makeClip that crashes records the clip held, build failed, never left building", async () => {
+  const boom = { name: "fake", seconds: [30, 60], aerialMax: 0, clone: true, variants: async () => [{ key: "fake-1" }], plan: async () => { throw new Error("no such page"); } };
+  const w = clipWorld82(boom);
+  try {
+    const r = await makeClip("fake", "d1", { ...w.opts, key: "fake-1" });
+    assert.equal(r.held, true);
+    assert.match(r.reason, /^build failed: no such page/);
+    assert.deepEqual(w.rec().map((c) => [c.key, c.status]), [["fake-1", "held"]]);
+    assert.match(w.rec()[0].held, /^build failed: no such page/);
+    // A throw after the record says "building" (inside the render) is held the same way.
+    const ok = { ...boom, plan: async () => ({ items: item40, hookText: "x" }) };
+    const w2 = clipWorld82(ok, { builder: async () => { throw new Error("faces.py cannot run"); } });
+    const r2 = await makeClip("fake", "d1", { ...w2.opts, key: "fake-1" });
+    assert.equal(r2.held, true);
+    assert.deepEqual(w2.rec().map((c) => c.status), ["held"]);
+    assert.match(w2.rec()[0].held, /^build failed: faces\.py cannot run/);
+    rmSync(w2.drafts, { recursive: true, force: true });
+  } finally { rmSync(w.drafts, { recursive: true, force: true }); }
+});
+
+test("R82 I5: a clip whose audit is not clean is recorded held with the findings", async () => {
+  const fmt = { name: "fake", seconds: [30, 60], aerialMax: 0, clone: true, variants: async () => [{ key: "fake-1" }], plan: async () => ({ items: item40.map((x) => ({ ...x })), hookText: "x" }) };
+  const builder = async ({ outDir }) => { mkdirSync(outDir, { recursive: true }); writeFileSync(join(outDir, "clip.mp4"), "x"); return { seconds: 40, mb: 1, uploadMb: 1, credits: [], cover: { kind: "document", style: "top" } }; };
+  const auditor = async () => ({ at: new Date(Date.now() + 5000).toISOString(), clean: false, findings: 1, list: ["LEVEL: integrated -19.2 LUFS"], where: [{ kind: "LEVEL" }] });
+  const w = clipWorld82(fmt, { builder, auditor });
+  try {
+    const r = await makeClip("fake", "d1", { ...w.opts, key: "fake-1" });
+    assert.equal(r.held, true);
+    assert.equal(r.ready, false);
+    const [c] = w.rec();
+    assert.equal(c.status, "held");
+    assert.match(c.held, /audit found 1 thing\(s\) to fix: LEVEL: integrated -19\.2 LUFS/);
+    assert.equal(c.audit.clean, false, "the audit stays on the record");
+  } finally { rmSync(w.drafts, { recursive: true, force: true }); }
+});
+
+test("R82 I5: the Monday build retries a build-failed hold once a week, and leaves any other hold alone", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "i5week-"));
+  try {
+    const calls = [];
+    const at = (days) => new Date(Date.parse("2026-12-14T14:00:00Z") - days * 86400000).toISOString();
+    const recs = new Map([
+      ["tape-1", { key: "tape-1", status: "held", held: "build failed: faces.py cannot run", at: at(7) }],
+      ["tape-2", { key: "tape-2", status: "held", held: "build failed: boom", at: at(1) }],
+      ["clock-1", { key: "clock-1", status: "held", held: "no document records four times", at: at(30) }],
+      ["file-1", { key: "file-1", status: "building", at: at(8) }],
+    ]);
+    await buildWeekR82({ today: "2026-12-14", say: () => {}, queueFile: join(dir, "q.json"), readPool: () => ({ pool: [], episodes: [{ id: "dA", caseSlug: "c", publishDate: "2026-11-01" }] }), readStale: () => new Map(), views: {},
+      listVariants: async () => ["tape-1", "tape-2", "clock-1", "file-1"].map((key) => ({ format: key.replace(/-\d+$/, ""), key })), recorded: () => recs, busyWith: () => "", draftsDir: dir,
+      makeClip: async (format, id, o) => { calls.push(o.key); return { ok: true, held: true, reason: "still failing" }; } });
+    assert.deepEqual(calls.sort(), ["file-1", "tape-1"], "a week-old build failure (or a crash left building) is tried again; yesterday's and a rule hold are not");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("R82 I5: --updates goes on past a row that throws", async () => {
+  const drafts = [{ id: "e1", caseSlug: "gabby-petito", status: "published", publishDate: "2026-09-07", clips: [] }, { id: "e2", caseSlug: "amanda-knox", status: "published", publishDate: "2026-09-08", clips: [] }];
+  const rows = [row12({ id: 1 }), row12({ id: 2, case_slug: "amanda-knox" })];
+  const inserted = [];
+  const r = await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => rows, listDrafts: () => drafts, queue: () => ({ slots: [] }), say: () => {},
+    clipInfo: (id, key) => ({ draft: id, key }), insert: (clip) => inserted.push(clip.key),
+    make: async (f, id, o) => { if (o.key === "update-1") throw new Error("voice-line crashed"); return { ready: true }; } });
+  assert.ok(r.held.some((h) => h.key === "update-1" && /build failed: voice-line crashed/.test(h.why)), JSON.stringify(r.held));
+  assert.deepEqual(inserted, ["update-2"], "the next row is still built and queued");
+});
