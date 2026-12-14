@@ -3659,3 +3659,18 @@ test("R84 New Breakage 2: an office name with an abbreviation is not cut at its 
   // A court's name is not matched inside a label.
   assert.deepEqual(showsR84([], ["Video: Idaho State Police. Court hearing outside"], [{ id: "f3", officeName: "Idaho State Police", rights: "agency" }]), ["footage and audio released by the investigators"]);
 });
+
+test("R84 OS4: a channel's office is the public name only; the provenance sits in note", () => {
+  for (const [url, e] of Object.entries(OFFICIAL_CHANNELS)) {
+    assert.doesNotMatch(e.office, /[()]/, `${url}: office "${e.office}" is a name, not a name with a note`);
+    if (e.note) assert.match(e.note, /^\(.*\)$/, `${url}: a note is parenthetical`);
+    assert.equal(officialChannel(url).office, e.office, "officialChannel gives the name");
+  }
+  assert.equal(OFFICIAL_CHANNELS["https://www.youtube.com/user/BoulderCounty"].office, "Boulder County, Colorado");
+  assert.match(OFFICIAL_CHANNELS["https://www.youtube.com/user/BoulderCounty"].note, /government channel, linked from the District Attorney's page/);
+  // What a credit or caption prints for a library clip never carries the note.
+  const src = { id: "SRC2", url: "https://youtu.be/y", channel: "BoulderCounty", channelUrl: "https://www.youtube.com/user/BoulderCounty", rights: "agency" };
+  const f = libraryFootage(src, { id: "y-1", label: "l", abs: "C:/lib/y-1.mp4", seconds: 9, kind: "bodycam" });
+  assert.equal(f.office, "Boulder County, Colorado");
+  assert.doesNotMatch(JSON.stringify(f), /government channel/);
+});
