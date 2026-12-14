@@ -35,12 +35,12 @@ const frameFilter = (portrait) => portrait
   : `split[a][b];[a]scale=${OW}:${OH}:force_original_aspect_ratio=increase,crop=${OW}:${OH},boxblur=40:2,eq=brightness=-0.18:saturation=0.6[bg];[b]scale=${OW}:-2:flags=lanczos[fg];[bg][fg]overlay=0:(H-h)/2`;
 
 /**
- * takes(item, work) -> [{ file, secs }]: oversized, stabilized pieces of the footage to cut from.
+ * takes(item, work, srcRoot?) -> [{ file, secs }]: oversized, stabilized pieces of the footage to cut from.
  * A clip under eight seconds becomes one take of its clean run, slowed by real interpolation to at
  * least 2.8 s; a longer one gives up to three 3-second takes from its sharpest steady stretches.
  */
-export function takes(item, work) {
-  const src = item.external ? item.file : join(work, "..", "src", item.file);
+export function takes(item, work, srcRoot = join(work, "..")) {
+  const src = item.external ? item.file : join(srcRoot, "src", item.file);
   const tag = basename(item.file).replace(/\W+/g, "-").slice(0, 40);
   const sharpFile = join(work, `sharp-${tag}.json`);
   const long = item.seconds > 8;

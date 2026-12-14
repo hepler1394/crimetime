@@ -397,3 +397,11 @@ test("a status the last part narrates as the fallback sentence is not repeated o
   assert.equal(endStatusFor([{ kind: "voice", n: [3] }, { kind: "voice", n: [9] }], [alone, long, petition]), null);
   assert.equal(typeof endStatusFor([{ kind: "voice", n: [3] }], [alone, long, petition]), "string");
 });
+
+test("a long first sentence with no comma is cut to the first words heard, within two lines", () => {
+  const line = "Officers from the Moab City Police Department identified the van driving erratically near the entrance to Arches National Park and conducted a traffic stop.";
+  const h = seriesHook(line);
+  assert.ok(h.length <= HOOK_CHARS && h.endsWith("...") && line.startsWith(h.slice(0, -3)), h);
+  const dated = seriesHook("Around 11:30 at night, Paul's girlfriend sees Paris at her father's house on Gould Avenue.");
+  assert.ok(dated.length <= HOOK_CHARS && dated.length > 40, dated);
+});

@@ -113,9 +113,16 @@ export function seriesHook(text) {
   if (t.length <= HOOK_CHARS) return t;
   const parts = whole.split(/(?<=[,;:\u2014])\s+/);
   for (let i = parts.length - 1; i >= 1; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= HOOK_CHARS && tail.length >= 20 && clauseStart(tail)) return tail; }
-  for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" ").replace(/[,;:\u2014]$/, ""); if (head.length <= HOOK_CHARS && head.length >= 20) return head; }
-  return t;
+  for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" ").replace(/[,;:\u2014]$/, ""); if (head.length <= HOOK_CHARS && head.length >= 40) return head; }
+  // No clause fits (one long sentence with no comma): the first words heard, cut where a phrase begins
+  // and marked as cut, never more than the two lines the overlay has room for.
+  const words = whole.split(" ");
+  let cut = 0, len = 0;
+  for (let i = 0; i < words.length; i++) { len += words[i].length + (i ? 1 : 0); if (len > HOOK_CHARS - 3) break; if (i >= 3 && PHRASE_STARTS.test(words[i + 1] || "")) cut = i + 1; }
+  if (cut < 4) { len = 0; for (let i = 0; i < words.length; i++) { len += words[i].length + (i ? 1 : 0); if (len > HOOK_CHARS - 3) break; cut = i + 1; } }
+  return words.slice(0, cut).join(" ").replace(/[,;:\u2014]$/, "") + "...";
 }
+const PHRASE_STARTS = /^(near|and|in|at|on|to|from|with|after|before|while|when|as|during|for|by|into|outside|inside|of)$/i;
 
 const totalOf = (prep) => (prep.byN?.size ? Math.max(...prep.byN.keys()) + 1 : null);
 const byOf = (prep) => { const by = new Map(prep.cands.map((c) => [c.n, c])); for (const c of prep.cands) for (const k of ["joinPrev", "joinNext"]) if (c[k] != null && !by.has(c[k]) && prep.byN?.has(c[k])) by.set(c[k], prep.byN.get(c[k])); return by; };

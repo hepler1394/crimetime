@@ -41,7 +41,7 @@ export function makeShotCtx({ material, work, srcRoot, items = [] }) {
   const dById = new Map(material.documents.map((d) => [d.id, d]));
   const srcOf = (f) => (f.external ? f.file : join(srcRoot, "src", f.file));
   const takeCache = new Map();
-  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(fById.get(id), work)); return takeCache.get(id); };
+  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(fById.get(id), work, srcRoot)); return takeCache.get(id); };
   const pageImg = (d, page) => {
     const png = join(d.dir, `page${page}.png`);
     if (!existsSync(png)) { const r = spawnSync("python", ["-I", join(here, "docs.py"), "render", srcOf(d), d.dir, String(page)], { encoding: "utf8", windowsHide: true }); if (r.status !== 0) throw new Error(`page ${page}: ${r.stderr}`); }
