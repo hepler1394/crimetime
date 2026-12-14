@@ -3301,3 +3301,35 @@ test("R82 I7: the hunt is killed after 45 minutes, and its yt-dlp calls each hav
   for (const m of src.matchAll(/ytdlp\(\[[\s\S]*?\], "[^"]+", (\w+)\)/g)) assert.match(m[1], /^YTDLP_\w+_MS$/);
   assert.equal([...src.matchAll(/ytdlp\(\[/g)].length, 3, "metadata, captions and the section download");
 });
+
+import { CAPTIONER_VERSION } from "./reel-real/recording-captions.mjs";
+
+test("R82 I8: privateSpans mutes a Social Security number, any run of seven digits or more, and a hyphenated house number", () => {
+  const ssn = privateSpans("his number is 123-45-6789 on file".split(" "));
+  assert.equal(ssn.length, 1);
+  assert.deepEqual([ssn[0].i, ssn[0].j], [3, 3]);
+  assert.equal(privateSpans("his number is 123 45 6789 on file".split(" ")).length, 1, "said in three groups");
+  const eight = privateSpans("account 12345678 was closed".split(" "));
+  assert.equal(eight.length, 1, "an eight-digit run");
+  assert.equal(eight[0].why, "number");
+  assert.equal(applyPrivate("account 12345678 was closed".split(" "), eight).join(" "), "account [number removed] was closed");
+  assert.equal(privateSpans("one two three four five six seven eight nine".split(" ")).length, 1, "nine spoken digits, whole");
+  const house = privateSpans("she lived at twenty-three Elm Street then".split(" "));
+  assert.equal(house.length, 1);
+  assert.equal(house[0].why, "address");
+  assert.deepEqual([house[0].i, house[0].j], [3, 5]);
+  assert.equal(privateSpans("forty-two Maple Avenue".split(" ")).length, 1);
+  // Still not private: a year, a time, a six-digit run.
+  assert.equal(privateSpans("it happened in 2019 at 3 pm".split(" ")).length, 0);
+  assert.equal(privateSpans("case 123456 was filed".split(" ")).length, 0);
+});
+
+test("R82 I8: the caption cache key carries the captioner's version, so a change to what is muted listens again", () => {
+  const { d, file } = capFile();
+  try {
+    const k = cacheKey(file, 0, 12);
+    assert.equal(JSON.parse(k).captioner, CAPTIONER_VERSION);
+    assert.ok(CAPTIONER_VERSION >= 2);
+    assert.notEqual(cacheKey(file, 0, 12, null, CAPTIONER_VERSION - 1), k);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});

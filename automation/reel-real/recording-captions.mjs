@@ -83,6 +83,12 @@ export function agree(wordsA, wordsB) {
 
 /* ------------------------------------------------------------ what is private */
 
+// What the captioner mutes. Part of every kept caption's cache key (formats/tape.mjs cacheKey), so a change
+// to the rules below listens to every recording again rather than keeping captions made under the old ones.
+// 2 (2026-12-14, review I8): any run of seven digits or more, a Social Security number, "twenty-three" as a
+// house number.
+export const CAPTIONER_VERSION = 2;
+
 const STREET = new Set(["street", "st", "road", "rd", "avenue", "ave", "drive", "lane", "ln", "court", "ct", "way", "boulevard", "blvd"]);
 // Words that are also ordinary English: a street only when written as a name would be.
 const AMBIGUOUS = new Set(["drive", "lane", "court", "ct", "way"]);
@@ -97,7 +103,8 @@ function digitsOf(w) {
   if (/^[([]?\d[\d\-.)\]]*$/.test(s)) return s.replace(/\D/g, "").length;
   return SPOKEN_DIGIT[bare(w)] ? 1 : 0;
 }
-const isStreetNumber = (w) => /^\d{1,6}$/.test(bare(w)) || NUMBER_WORDS.has(bare(w));
+// A house number: digits, a number word, or a hyphenated one ("twenty-three", "one-hundred").
+const isStreetNumber = (w) => /^\d{1,6}$/.test(bare(w)) || NUMBER_WORDS.has(bare(w)) || (/^[a-z]+(-[a-z]+)+$/.test(bare(w)) && bare(w).split("-").every((p) => NUMBER_WORDS.has(p)));
 const startOf = (words, i) => (typeof words[i] === "object" && words[i].t != null ? words[i].t : i);
 const endOf = (words, i) => {
   const x = words[i];
@@ -108,20 +115,22 @@ const endOf = (words, i) => {
 const capital = (w) => /^\W*\p{Lu}/u.test(text(w));
 
 /**
- * Where a street address or a telephone number is said. words: strings or { w, t, e? }.
- * Returns [{ from, to, why: "address" | "phone", i, j }] in order: from and to are seconds (the
+ * Where a street address, a telephone number or any other long number is said. words: strings or { w, t, e? }.
+ * Returns [{ from, to, why: "address" | "phone" | "number", i, j }] in order: from and to are seconds (the
  * word's index when it has no time), i and j the first and last word.
  */
 export function privateSpans(words) {
   const spans = [];
   const used = new Set();
   const add = (i, j, why) => { spans.push({ from: startOf(words, i), to: endOf(words, j), why, i, j }); for (let k = i; k <= j; k++) used.add(k); };
-  // A telephone number: a run of digits, written or spoken, seven, ten or eleven in all.
+  // A run of digits, written or spoken, seven or more in all, is muted whole: a telephone number (seven, ten
+  // or eleven), a Social Security number ("123-45-6789", nine), an account or licence number. A year, a time
+  // or a six-digit case number is not.
   for (let i = 0; i < words.length;) {
     if (!digitsOf(words[i])) { i++; continue; }
     let j = i, n = 0;
     while (j < words.length && digitsOf(words[j])) n += digitsOf(words[j++]);
-    if (n === 7 || n === 10 || n === 11) add(i, j - 1, "phone");
+    if (n >= 7) add(i, j - 1, n === 7 || n === 10 || n === 11 ? "phone" : "number");
     i = j;
   }
   // A street address: a number, then within four words a street word.

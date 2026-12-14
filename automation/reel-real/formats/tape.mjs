@@ -18,7 +18,7 @@ import { pronounSubject, matchFootage } from "../select.mjs";
 import { makeItems } from "../items.mjs";
 import { standaloneStatus } from "../status.mjs";
 import { usable, opensCold, chainOf, seriesHook, HOOK_LINES, byOf } from "../lines.mjs";
-import { captionRecording } from "../recording-captions.mjs";
+import { captionRecording, CAPTIONER_VERSION } from "../recording-captions.mjs";
 import { busyWith } from "../idle.mjs";
 import { join, dirname } from "node:path";
 import { statSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
@@ -156,10 +156,11 @@ export async function cutLine(mk, { dir, by, material }, lines, id) {
 
 // A recording is transcribed once: the result is kept beside the clip (the library's clips/ folder is
 // gitignored) or, for the episode's own material, in the draft's work folder. The key is everything the
-// result depends on: the file's path, size and mtime, the span, and the agency transcript.
-export function cacheKey(file, start, end, transcript = null) {
+// result depends on: the file's path, size and mtime, the span, the agency transcript, and the version of the
+// captioner's muting rules (a kept result made under older rules is listened to again).
+export function cacheKey(file, start, end, transcript = null, version = CAPTIONER_VERSION) {
   const s = statSync(file);
-  return JSON.stringify({ file, size: s.size, mtime: s.mtimeMs, start, end, transcript: transcript || null });
+  return JSON.stringify({ file, size: s.size, mtime: s.mtimeMs, start, end, transcript: transcript || null, captioner: version });
 }
 const cachePath = (prep, f, file) => (f.library ? `${file}.captions.json` : join(prep.REEL || "", "work", `captions-${String(f.id).replace(/[^A-Za-z0-9-]+/g, "-")}.json`));
 // Kept: a result, or a content verdict (captionRecording marks it `verdict`). A crashed pass, a failed cut, a
