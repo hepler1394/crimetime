@@ -13,9 +13,15 @@ export const refLine = (ref) => `Ref: ${ref}`;
 
 const OTHER = /^(Video|Audio|Imagery):/;
 const COURT = /\bcourts?\b/i;
-const officeOf = (credit) => String(credit).split(". ").pop();
-// "Video: <office>. <label>" -> the office.
-const releaserOf = (credit) => String(credit).replace(/^(Video|Audio):\s*/, "").split(". ")[0].trim();
+const officeOf = (credit) => String(credit).split(/(?<!\b[A-Z])\. /).pop();
+// "Video: <office>. <label>" -> the office. The material's own office names come first (the credit is built from
+// one, so the longest that the credit starts with is the office); only without them is the text split, and then
+// never after a single capital letter ("U.S. District Court for the District of Idaho. Hearing": R84).
+const releaserOf = (credit, footage = []) => {
+  const body = String(credit).replace(/^(Video|Audio):\s*/, "").trim();
+  const named = footage.map((f) => f.officeName).filter((n) => n && (body === n || body.startsWith(`${n}. `))).sort((a, b) => b.length - a.length)[0];
+  return named || body.split(/(?<!\b[A-Z])\. /)[0].trim();
+};
 
 // footage: the clip's material.footage, for the tier of each recording (optional; without it the credits decide).
 export function showsOf(items, credits, footage = []) {
@@ -25,7 +31,7 @@ export function showsOf(items, credits, footage = []) {
   for (const it of items) if (it.kind === "audio") { const f = footage.find((x) => x.id === it.footageId); by.add(courtFootage(f) ? "court" : "investigators"); }
   for (const c of credits) {
     if (!/^(Video|Audio):/.test(c)) continue;
-    const office = releaserOf(c);
+    const office = releaserOf(c, footage);
     by.add(COURT.test(office) || footage.some((f) => f.officeName === office && f.rights === "court") ? "court" : "investigators");
   }
   if (by.size) shows.push(`footage and audio released by ${by.size === 2 ? "the investigators and the court" : by.has("court") ? "the court" : "the investigators"}`);

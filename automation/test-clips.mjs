@@ -3646,3 +3646,16 @@ test("R84 the posting prompt marks every platform a stop kept from posting, in o
     assert.equal(s.instagram, "failed:wrong account x");
   } finally { rmSync(f, { recursive: true, force: true }); }
 });
+
+import { showsOf as showsR84 } from "./reel-real/shows.mjs";
+
+test("R84 New Breakage 2: an office name with an abbreviation is not cut at its period", () => {
+  const credit = "Video: U.S. District Court for the District of Idaho. Sentencing hearing";
+  const footage = [{ id: "f1", officeName: "U.S. District Court for the District of Idaho", rights: "court" }];
+  assert.deepEqual(showsR84([], [credit], footage), ["footage and audio released by the court"], "from the material's own office name");
+  assert.deepEqual(showsR84([], [credit]), ["footage and audio released by the court"], "and from the text alone");
+  // An agency whose name carries an abbreviation stays an agency.
+  assert.deepEqual(showsR84([], ["Video: U.S. Marshals Service. Booking video"], [{ id: "f2", officeName: "U.S. Marshals Service", rights: "agency" }]), ["footage and audio released by the investigators"]);
+  // A court's name is not matched inside a label.
+  assert.deepEqual(showsR84([], ["Video: Idaho State Police. Court hearing outside"], [{ id: "f3", officeName: "Idaho State Police", rights: "agency" }]), ["footage and audio released by the investigators"]);
+});
