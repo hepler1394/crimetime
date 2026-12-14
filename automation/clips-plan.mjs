@@ -235,7 +235,7 @@ export function insertUpdate(queue, clip, today) {
 
 // A file that does not exist reads as the default; any other failure (a locked file, a corrupt one)
 // throws, so nothing is ever written over a queue or a posted list that could not be read.
-function readJsonFile(file, fallback) {
+export function readJsonFile(file, fallback) {
   let text;
   try { text = readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return fallback; throw e; }
   try { return JSON.parse(text); } catch (e) { throw new Error(`${file} is not valid JSON (${e.message}); left untouched`); }

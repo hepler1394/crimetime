@@ -1325,3 +1325,189 @@ test("episode-weekly.mjs --dry alone exits 2 before anything runs or is sent", (
   assert.match(r.stderr, /--dry is only for --clips-only/);
   assert.doesNotMatch(r.stdout + r.stderr, /relay|Telegram|waiting|===/i, "nothing was started or sent");
 });
+
+// ---- clips-post.mjs: the daily posting helpers --------------------------------------------------------
+
+import { readFileSync as readFileSyncP } from "node:fs";
+import { todaysItems, markSlot, writeViewsFrom, chicagoToday } from "./clips-post.mjs";
+
+// One draft with a built clip (audited clean after it was built) and one with a clip that never was audited.
+function postFixture() {
+  const root = mkdtempSync(join(tmpdir(), "post-"));
+  const drafts = join(root, "drafts");
+  const mk = (id, key, { audited = true, clone, reel = false } = {}) => {
+    const rel = reel ? "reel-real" : `clips/${key}`;
+    const dir = join(drafts, id, rel);
+    mkdirSync(dir, { recursive: true });
+    const F = reel ? ["reel.mp4", "reel-upload.mp4"] : ["clip.mp4", "clip-upload.mp4"];
+    writeFileSync(join(dir, F[0]), "x"); writeFileSync(join(dir, F[1]), "x"); writeFileSync(join(dir, "cover.jpg"), "x");
+    writeFileSync(join(dir, "caption.txt"), `caption of ${id}/${key}\n`);
+    const rec = { status: "built", builtAt: "2026-12-01T00:00:00Z", cover: `${rel}/cover.jpg`, ...(audited ? { audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true } } : {}) };
+    const ep = { id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01" };
+    if (reel) ep.reelReal = { ...rec, reel: `${rel}/reel.mp4`, upload: `${rel}/reel-upload.mp4` };
+    else ep.clips = [{ ...rec, key, format: "tape", dir: rel, ...(clone === undefined ? {} : { clone }) }];
+    writeFileSync(join(drafts, id, "episode.json"), JSON.stringify(ep));
+  };
+  mk("e-ok", "tape", { clone: true });
+  mk("e-oncam", "oncamera", { clone: false });
+  mk("e-bad", "tape", { audited: false });
+  mk("e-reel", "reel", { reel: true });
+  const slot = (date, draft, key, extra = {}) => ({ date, at: `${date}T00:00:00Z`, status: "queued", draft, key, path: `${draft}/clips/${key}`, format: key === "reel" ? "episode" : "tape", case: `c-${draft}`, ...extra });
+  return { root, drafts, slot, queueFile: join(root, "queue.json"), viewsFile: join(root, "views.json") };
+}
+
+test("today returns the ready clip with its files, caption and AI label", () => {
+  const f = postFixture();
+  const q = { slots: [f.slot("2026-12-14", "e-ok", "tape")] };
+  const r = todaysItems(q, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(r.length, 1);
+  assert.equal(r[0].ready, true);
+  assert.equal(r[0].episodeId, "e-ok");
+  assert.equal(r[0].key, "tape");
+  assert.match(r[0].upload, /clip-upload\.mp4$/);
+  assert.match(r[0].cover, /cover\.jpg$/);
+  assert.equal(r[0].caption, "caption of e-ok/tape\n");
+  assert.equal(r[0].aiLabel, true);
+  assert.deepEqual(r[0].platforms, ["tiktok", "instagram"]);
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("today: a clip that fails clipReady is ready false with the reason, and the on-camera clip has no AI label", () => {
+  const f = postFixture();
+  const bad = todaysItems({ slots: [f.slot("2026-12-14", "e-bad", "tape")] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(bad[0].ready, false);
+  assert.match(bad[0].reason, /has not been audited/);
+  assert.equal(bad[0].upload, null);
+  const cam = todaysItems({ slots: [f.slot("2026-12-14", "e-oncam", "oncamera")] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(cam[0].ready, true);
+  assert.equal(cam[0].aiLabel, false);
+  const gone = todaysItems({ slots: [f.slot("2026-12-14", "e-nope", "tape")] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(gone[0].ready, false);
+  assert.match(gone[0].reason, /no draft/);
+  const held = todaysItems({ slots: [f.slot("2026-12-14", "e-ok", "tape", { status: "held", held: "its case moved on" })] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(held[0].ready, false);
+  assert.match(held[0].reason, /its case moved on/);
+  const skipped = todaysItems({ slots: [{ date: "2026-12-14", status: "skipped", reason: "none" }] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.deepEqual(skipped, []);
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("today: the weekly reel is read through reelReady", () => {
+  const f = postFixture();
+  const r = todaysItems({ slots: [f.slot("2026-12-14", "e-reel", "reel")] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(r[0].ready, true);
+  assert.match(r[0].upload, /reel-upload\.mp4$/);
+  assert.equal(r[0].caption, "caption of e-reel/reel\n");
+  assert.equal(r[0].aiLabel, true);
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("today: a missed Instagram slot from yesterday comes back before today's, for Instagram only", () => {
+  const f = postFixture();
+  const q = { slots: [
+    f.slot("2026-12-13", "e-ok", "tape", { status: "posted", tiktok: "https://www.tiktok.com/@crimetimesnacks/video/1", instagram: "failed:upload timed out" }),
+    f.slot("2026-12-14", "e-oncam", "oncamera"),
+  ] };
+  const r = todaysItems(q, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.deepEqual(r.map((x) => x.date), ["2026-12-13", "2026-12-14"]);
+  assert.deepEqual(r[0].platforms, ["instagram"]);
+  assert.deepEqual(r[1].platforms, ["tiktok", "instagram"]);
+  // Posted on both, an old slot with no record, and a slot more than a week old are not offered.
+  const q2 = { slots: [
+    f.slot("2026-12-13", "e-ok", "tape", { status: "posted", tiktok: "https://t/1", instagram: "https://i/1" }),
+    f.slot("2026-12-12", "e-ok", "tape"),
+    f.slot("2026-12-01", "e-ok", "tape", { status: "posted", tiktok: "https://t/1", instagram: "failed:x" }),
+  ] };
+  assert.deepEqual(todaysItems(q2, { today: "2026-12-14", draftsDir: f.drafts }), []);
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("mark records the urls and failures on the slot, and only the platforms named", () => {
+  const f = postFixture();
+  writeFileSync(f.queueFile, JSON.stringify({ slots: [f.slot("2026-12-14", "e-ok", "tape"), f.slot("2026-12-15", "e-oncam", "oncamera")] }));
+  markSlot("2026-12-14", { tiktok: "https://tiktok/1", instagram: "failed:window minimized" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  let s = readQueue(f.queueFile).slots;
+  assert.equal(s[0].status, "posted");
+  assert.equal(s[0].tiktok, "https://tiktok/1");
+  assert.equal(s[0].instagram, "failed:window minimized");
+  assert.equal(s[1].status, "queued", "the other day is untouched");
+  // The retry marks Instagram alone; TikTok's url stays.
+  markSlot("2026-12-14", { instagram: "https://insta/1" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  s = readQueue(f.queueFile).slots;
+  assert.equal(s[0].tiktok, "https://tiktok/1");
+  assert.equal(s[0].instagram, "https://insta/1");
+  // Both failed: nothing posted, the slot stays queued with the reasons.
+  markSlot("2026-12-15", { tiktok: "failed:wrong handle", instagram: "failed:wrong profile" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  assert.equal(readQueue(f.queueFile).slots[1].status, "queued");
+  assert.throws(() => markSlot("2026-12-20", { tiktok: "https://x/1" }, { queueFile: f.queueFile, viewsFile: f.viewsFile }), /no slot for 2026-12-20/);
+  assert.throws(() => markSlot("2026-12-14", { tiktok: "posted ok" }, { queueFile: f.queueFile, viewsFile: f.viewsFile }), /url or failed:/);
+  assert.throws(() => markSlot("2026-12-14", {}, { queueFile: f.queueFile, viewsFile: f.viewsFile }), /nothing to record/);
+  assert.equal(existsSync(f.viewsFile), false, "a clip that is not a reel writes no views file");
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("mark adds a posted episode reel's id to clips-views.json posted, once, and keeps the rest of the file", () => {
+  const f = postFixture();
+  writeFileSync(f.queueFile, JSON.stringify({ slots: [f.slot("2026-12-14", "e-reel", "reel")] }));
+  writeFileSync(f.viewsFile, JSON.stringify({ _README: "keep", asOf: "2026-12-13", views: { a: 1 }, posted: ["old"] }));
+  markSlot("2026-12-14", { tiktok: "failed:x", instagram: "https://insta/1" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).posted, ["old"], "Instagram alone does not list it");
+  markSlot("2026-12-14", { tiktok: "https://tiktok/9" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  markSlot("2026-12-14", { tiktok: "https://tiktok/9" }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+  const v = JSON.parse(readFileSyncP(f.viewsFile, "utf8"));
+  assert.deepEqual(v.posted, ["old", "e-reel"]);
+  assert.equal(v._README, "keep");
+  assert.deepEqual(v.views, { a: 1 });
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("mark leaves a corrupt views file untouched and throws", () => {
+  const f = postFixture();
+  writeFileSync(f.queueFile, JSON.stringify({ slots: [f.slot("2026-12-14", "e-reel", "reel")] }));
+  writeFileSync(f.viewsFile, "{ not json");
+  assert.throws(() => markSlot("2026-12-14", { tiktok: "https://tiktok/9" }, { queueFile: f.queueFile, viewsFile: f.viewsFile }), /not valid JSON/);
+  assert.equal(readFileSyncP(f.viewsFile, "utf8"), "{ not json");
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("views rewrites views and posted from the scraped JSON, keeps the rest, and refuses a bad file or shape", () => {
+  const f = postFixture();
+  writeFileSync(f.viewsFile, JSON.stringify({ _README: "keep", asOf: "2026-12-13", views: { a: 1 }, posted: ["old"], reels: { r: 1 } }));
+  writeViewsFrom({ views: { a: 5, b: 7 }, posted: ["e1", "e2"] }, { viewsFile: f.viewsFile, today: "2026-12-21" });
+  const v = JSON.parse(readFileSyncP(f.viewsFile, "utf8"));
+  assert.deepEqual(v.views, { a: 5, b: 7 });
+  assert.deepEqual(v.posted, ["e1", "e2"]);
+  assert.equal(v.asOf, "2026-12-21");
+  assert.equal(v._README, "keep");
+  assert.deepEqual(v.reels, { r: 1 });
+  assert.equal(existsSync(`${f.viewsFile}.${process.pid}.tmp`), false, "the temp file was renamed away");
+  assert.throws(() => writeViewsFrom({ views: { a: "many" } }, { viewsFile: f.viewsFile, today: "2026-12-21" }), /views/);
+  assert.throws(() => writeViewsFrom({ views: {}, posted: "e1" }, { viewsFile: f.viewsFile, today: "2026-12-21" }), /posted/);
+  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).views, { a: 5, b: 7 }, "a refused write changes nothing");
+  writeViewsFrom({ views: { c: 1 } }, { viewsFile: f.viewsFile, today: "2026-12-22" });
+  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).posted, ["e1", "e2"], "a scrape with no posted list leaves posted alone");
+  writeFileSync(f.viewsFile, "{ not json");
+  assert.throws(() => writeViewsFrom({ views: {} }, { viewsFile: f.viewsFile, today: "2026-12-21" }), /not valid JSON/);
+  assert.equal(readFileSyncP(f.viewsFile, "utf8"), "{ not json");
+  rmSync(f.viewsFile);
+  writeViewsFrom({ views: { z: 2 } }, { viewsFile: f.viewsFile, today: "2026-12-21" });
+  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).views, { z: 2 }, "a missing file is created");
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("chicagoToday gives the Central date, not the UTC one", () => {
+  assert.equal(chicagoToday(new Date("2026-12-15T03:00:00Z")), "2026-12-14");
+  assert.equal(chicagoToday(new Date("2026-12-14T23:30:00Z")), "2026-12-14");
+});
+
+test("clips-post.mjs today exits 2 when nothing is ready, and its prompt file holds the standing rules", () => {
+  const f = postFixture();
+  writeFileSync(f.queueFile, JSON.stringify({ slots: [f.slot("2026-12-14", "e-bad", "tape")] }));
+  const r = spawnSync(process.execPath, [join(import.meta.dirname, "clips-post.mjs"), "today", "--json", "--today", "2026-12-14", "--queue", f.queueFile, "--drafts", f.drafts], { encoding: "utf8", timeout: 20000 });
+  assert.equal(r.status, 2);
+  assert.equal(JSON.parse(r.stdout).slots[0].ready, false);
+  const prompt = readFileSyncP(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
+  for (const must of [/episode-clip\.mjs --updates/, /clips-post\.mjs today/, /crimetimesnacks/, /passport\/web\/account\/info/, /AI-generated content/, /instagram-profiles/, /never switch/i, /Video published/, /post list/i, /clips-post\.mjs mark/, /clips-post\.mjs views/, /Monday/, /never post .*not mark/i, /no emojis/i, /minimized|visible/i]) assert.match(prompt, must);
+  assert.doesNotMatch(prompt, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
+  rmSync(f.root, { recursive: true, force: true });
+});
