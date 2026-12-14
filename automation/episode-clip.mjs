@@ -26,7 +26,7 @@ import { endStatusFor } from "./reel-real/status.mjs";
 import { showsOf } from "./reel-real/shows.mjs";
 import { FORMATS } from "./reel-real/formats/index.mjs";
 import { buildUpdates, approvedUpdates } from "./reel-real/formats/update.mjs";
-import { readQueue, writeQueue, insertUpdate, QUEUE_FILE } from "./clips-plan.mjs";
+import { readQueue, writeQueue, insertUpdate, QUEUE_FILE, chicagoToday } from "./clips-plan.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readJson = async (p) => { try { return JSON.parse(await readFile(p, "utf8")); } catch { return null; } };
@@ -85,10 +85,10 @@ async function writeSources(outDir, { fmt, key, ep, material, places, items, res
 }
 
 // The caption a clip goes out with: its first line, what is on screen, the status, the episode's page and the credits.
-export function captionText({ fmt, ep, items, res, plan }) {
+export function captionText({ fmt, ep, items, res, plan, material = null }) {
   const voice = items.filter((i) => i.kind === "voice" || i.kind === "camera");
   const status = voice.filter((i) => i.cand?.status).map((i) => i.text).pop();
-  const shows = showsOf(items, res.credits);
+  const shows = showsOf(items, res.credits, material?.footage || []);
   const first = voice[0]?.text || plan.hookText || ep.title;
   const extra = [].concat(plan.captionExtra || []).filter(Boolean);
   const credits = [...new Set(res.credits)].join(". ");
@@ -185,7 +185,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
       ...(plan.coverHook ? { coverHook: plan.coverHook } : {}), ...(plan.coverFrame ? { coverFrame: plan.coverFrame } : {}), ...(plan.hookLines ? { hookLines: plan.hookLines } : {}) });
     const builtAt = new Date().toISOString();
     await writeSources(outDir, { fmt, key: k, ep, material, places: usedPlaces, items, res, built: builtAt });
-    await writeCaption(outDir, { fmt, ep, items, res, plan });
+    await writeCaption(outDir, { fmt, ep, items, res, plan, material });
     const rec = { ...base, ...(plan.part ? { part: plan.part } : {}), status: "built", builtAt, seconds: res.seconds, hook: plan.hookText, centre: plan.centre ?? null, cover: `${rel}/cover.jpg`, coverGrid: `${rel}/cover-grid.jpg`, coverInfo: res.cover,
       material: { documents: material.documents.length, footage: material.footage.length, places: usedPlaces.map((p) => p.label) } };
     await record(epPath, rec);
@@ -269,7 +269,7 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
     } else if (args.includes("--updates")) {
       const b = idleBusyWith();
       if (b) { out({ ok: false, busy: b, message: `Not started: ${b}. One render or audit at a time.` }); process.exit(4); }
-      const today = new Date().toISOString().slice(0, 10);
+      const today = chicagoToday();
       const listDrafts = () => readdirSync(DRAFTS).flatMap((d) => { try { return [{ ...JSON.parse(readFileSync(join(DRAFTS, d, "episode.json"), "utf8")), id: d }]; } catch { return []; } });
       const r = await buildUpdates({
         today, fetchRows: approvedUpdates, listDrafts, queue: () => readQueue(), make: makeClip, say,

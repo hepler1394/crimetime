@@ -13,6 +13,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { officialSource, republicationRestriction, kindOf } from "./allowlist.mjs";
+import { officialChannel } from "./channels.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -215,8 +216,10 @@ export function documentTitle(firstPageText, fallback) {
 // A clip of the footage library as the formats see it. It is footage to the weekly reel; clipKind and the
 // three flags are what the clip records about itself (footage.mjs), so a format can refuse a clip on them.
 // The flags are passed as recorded, never made false: a clip cut before kinds were recorded has no clipKind
-// and no flags, so it is not taken for a recording and has not been checked.
-export const libraryFootage = (src, c) => ({ id: `lib-${c.id}`, kind: "video", url: src.url, via: src.channelUrl || null, office: src.channel, linkText: c.label, file: c.abs, external: true, seconds: c.seconds, library: true, hasAudio: true,
+// and no flags, so it is not taken for a recording and has not been checked. The office credited is the one
+// channels.mjs records for the channel (read from the office's own page), else the channel's own name.
+const officeOfChannel = (src) => { const o = src.channelUrl ? officialChannel(src.channelUrl) : null; return o?.ok ? o.office : src.channel; };
+export const libraryFootage = (src, c) => ({ id: `lib-${c.id}`, kind: "video", url: src.url, via: src.channelUrl || null, office: officeOfChannel(src), linkText: c.label, file: c.abs, external: true, seconds: c.seconds, library: true, hasAudio: true,
   rights: src.rights, clipKind: c.kind || null, distress: c.distress, child: c.child, uncharged: c.uncharged,
   // The clip's mp4 is the picture only; its sound is the .wav beside it. sourceId groups the clips of one upload.
   audioFile: c.audioAbs || null, sourceId: src.id || null });

@@ -164,7 +164,7 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       return { ok: true, id, built: true, dry: true, clean: audit.clean, audit, seconds: res.seconds, aerials, outDir, message: `Dry rebuild for "${ep.title}" into ${outDir}: ${res.seconds.toFixed(1)} s, ${aerials} aerial shot(s), ${audit.clean ? "audited clean" : `audit found ${audit.findings} thing(s): ${audit.list.join("; ")}`}.` };
     }
     await writeSources(dir, ep, material, usedPlaces, { items, res, sel });
-    await writeCaption(dir, ep, items, res);
+    await writeCaption(dir, ep, items, res, material);
     let fresh = JSON.parse(await readFile(epPath, "utf8"));
     // rules: what this reel was built under (gate.mjs REEL_RULES); the daily rotation takes no reel built under older ones.
     fresh.reelReal = { status: "built", builtAt, rules: REEL_RULES, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverGrid: "reel-real/cover-grid.jpg",
@@ -226,10 +226,10 @@ async function writeSources(dir, ep, material, places, made) {
   await writeFile(join(REEL, "sources.json"), JSON.stringify(S, null, 2));
 }
 
-async function writeCaption(dir, ep, items, res) {
+async function writeCaption(dir, ep, items, res, material = null) {
   const voice = items.filter((i) => i.kind === "voice");
   const status = voice.filter((i) => i.cand.status).map((i) => i.text).pop();
-  const shows = showsOf(items, res.credits);
+  const shows = showsOf(items, res.credits, material?.footage || []);
   const credits = [...new Set(res.credits.map((c) => c.replace(/^Imagery: /, "Imagery: ")))].join(". ");
   const text = [voice[0].text, "", `Everything you see in this reel is the record: ${shows.join(", ").replace(/, ([^,]*)$/, " and $1")}. Every word is from the episode.`, ...(status && status !== voice[0].text ? ["", status] : []), "",
     `Full episode: ${(ep.pageUrl || `https://www.crimetimesnacks.com/episodes/${ep.slug}.html`).replace(/^https:\/\//, "")}`, "", credits].join("\n");

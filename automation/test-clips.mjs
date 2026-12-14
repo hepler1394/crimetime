@@ -2771,8 +2771,8 @@ test("R77: documents are the court record only when every document credit names 
   assert.deepEqual(showsOf(none, ["Opinion. Utah Supreme Court", "Review. City of Moab"]), ["the documents themselves"], "a mix");
   assert.deepEqual(showsOf(none, ["Video: Moab Police", "Imagery: USGS / USDA NAIP"]), ["footage and audio released by the investigators", "the place from public aerial imagery"]);
   const src = (f) => readSrc(join(HERE12, f), "utf8");
-  assert.match(src("episode-clip.mjs"), /showsOf\(items, res\.credits\)/);
-  assert.match(src("episode-reel-real.mjs"), /showsOf\(items, res\.credits\)/);
+  assert.match(src("episode-clip.mjs"), /showsOf\(items, res\.credits, material\?\.footage \|\| \[\]\)/);
+  assert.match(src("episode-reel-real.mjs"), /showsOf\(items, res\.credits, material\?\.footage \|\| \[\]\)/);
   assert.doesNotMatch(src("episode-reel-real.mjs") + src("episode-clip.mjs"), /"the court record itself"/);
 });
 
@@ -3467,4 +3467,34 @@ test("R82 ledger 200: CONVICTED ignores the noun sentences and a judge who convi
   for (const s of ["Court sentences are public record in Idaho.", "Jury sentences in capital cases are rare.", "Under the rule, the judge convicts only when the evidence is beyond doubt."]) assert.equal(CONVICTED82.test(s), false, s);
   for (const s of ["The jury convicted him of four counts of murder.", "The judge sentenced Kohberger to life.", "The court sentences him to life without parole.", "The jury convicts the defendant on all counts.",
     "A judge sentences Smith to 20 years.", "The court sentences her to ten years.", "He was found guilty.", "She pleaded guilty in July."]) assert.equal(CONVICTED82.test(s), true, s);
+});
+
+test("R82: a court-tier recording is released by the court, not the investigators", () => {
+  const footage = [{ id: "lib-court", rights: "court", officeName: "Idaho Courts" }, { id: "lib-pd", rights: "agency", officeName: "Moscow Police Department" }];
+  const court = [{ id: "rec1", kind: "audio", footageId: "lib-court" }];
+  assert.deepEqual(showsOf(court, ["Audio: Idaho Courts"], footage), ["footage and audio released by the court"]);
+  assert.deepEqual(showsOf([], ["Video: Ada County District Court. Sentencing"], []), ["footage and audio released by the court"], "a credit naming a court");
+  assert.deepEqual(showsOf([{ id: "rec1", kind: "audio", footageId: "lib-pd" }], ["Audio: Moscow Police Department"], footage), ["footage and audio released by the investigators"]);
+  assert.deepEqual(showsOf([...court, { id: "rec2", kind: "audio", footageId: "lib-pd" }], ["Audio: Idaho Courts", "Audio: Moscow Police Department"], footage), ["footage and audio released by the investigators and the court"]);
+  assert.deepEqual(showsOf([], ["Video: Moab Police"]), ["footage and audio released by the investigators"], "no footage list: as before");
+  for (const f of ["episode-clip.mjs", "episode-reel-real.mjs"]) assert.match(SRC82(f), /showsOf\(items, res\.credits, material\?\.footage \|\| \[\]\)/, f);
+});
+
+test("R82: a library clip is credited to the office channels.mjs records, not the channel's display name", () => {
+  const src = { id: "SRC1", url: "https://youtu.be/x", channel: "ISP Idaho", channelUrl: "https://www.youtube.com/@theidahostatepolice", rights: "agency" };
+  assert.equal(libraryFootage(src, { id: "x-1", label: "l", abs: "C:/lib/x-1.mp4", seconds: 9, kind: "bodycam" }).office, "Idaho State Police");
+  assert.equal(libraryFootage({ ...src, channelUrl: "https://www.youtube.com/@someone-else" }, { id: "x-1", label: "l", abs: "C:/lib/x-1.mp4", seconds: 9 }).office, "ISP Idaho", "a channel the table does not know keeps its own name");
+  assert.equal(libraryFootage({ ...src, channelUrl: undefined }, { id: "x-1", label: "l", abs: "C:/lib/x-1.mp4", seconds: 9 }).office, "ISP Idaho");
+});
+
+test("R82: every clips today is the Chicago date, not the UTC one", async () => {
+  const late = new Date("2026-12-15T03:00:00Z"); // 9 p.m. on the 14th in Chicago
+  assert.equal(updateMod.todayIso(late), "2026-12-14");
+  const plan = await import("./clips-plan.mjs");
+  assert.equal(plan.chicagoToday(late), "2026-12-14");
+  assert.equal(chicagoToday, plan.chicagoToday, "one definition");
+  for (const f of ["clips-plan.mjs", "clips-week.mjs", "episode-clip.mjs", "clips-post.mjs", "reel-real/formats/update.mjs"]) assert.doesNotMatch(SRC82(f), /new Date\(\)\.toISOString\(\)\.slice\(0, 10\)/, f);
+  assert.match(SRC82("clips-week.mjs"), /today = chicagoToday\(\)/);
+  assert.match(SRC82("episode-clip.mjs"), /const today = chicagoToday\(\);/);
+  assert.match(SRC82("clips-plan.mjs"), /opt\("--today"\) \|\| chicagoToday\(\)/);
 });
