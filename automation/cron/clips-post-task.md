@@ -14,6 +14,10 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
   `reelReady`) is the only rule; do not work around it, rebuild a clip by hand, or pick another file.
 - TikTok: the Chrome profile holds two accounts. The active handle must be `crimetimesnacks`. If it is
   anything else, stop, tell Cory with notifyCory, and post nothing. Never switch accounts, never sign out.
+- A stop is recorded. Whenever a rule here stops a platform for an item (the wrong account or profile, a
+  sign-in page, a page that will not load), mark that item's platform `failed:<reason>` before you stop
+  (step 6), so the next run tries it again. A slot with nothing recorded is due on its own day only and
+  would otherwise be lost.
 - Instagram: the active profile must be the crimetimesnacks profile, checked with the
   `instagram-profiles` skill. If it is another profile, stop that platform, tell Cory, and never switch it.
 - Never retry a post without first looking at the platform's own list of posts (below). A clip is never
@@ -22,25 +26,36 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 
 ## Steps
 
-1. Case updates. Run `node automation/episode-clip.mjs --updates`. It builds a clip for each update
-   approved since yesterday, waits on any clone render or audit first, and builds nothing when none are
-   eligible. Do not run it twice, and do not start another render yourself. If it reports a hold, carry
-   on; the held clip is not in the queue.
+1. Case updates. Run `node automation/episode-clip.mjs --updates`. It builds a clip for each eligible
+   approved update, and builds nothing when none are eligible. Do not run it twice, and do not start
+   another render yourself. Exit 4 means a clone render or audit is running (the PC is busy): build
+   nothing more and carry on to step 2; the updates wait for the next run. Any other failure or a hold:
+   carry on; a held clip is not in the queue.
 2. Today's list. Run `node automation/clips-post.mjs today --json`. It lists, first, any slot from the
    last 7 days whose Instagram (or TikTok) post failed, with only the platforms still owed in
-   `platforms`, then today's slot with both. Exit 2 means nothing is ready: stop. If today's slot is not
-   ready, tell Cory once, with its `reason`, and post nothing for it. A missed slot that is ready is still
-   posted, for its owed platform only.
+   `platforms`, then today's slot with both.
+   - Exit 1 means the helper could not read the queue or the drafts: stop, post nothing, and tell Cory
+     the error line it printed.
+   - Exit 2 means nothing is ready. Still read the list: each item that is not ready and whose `notified`
+     is false is told to Cory once, in one line with its `date`, `key` and `reason`; then run
+     `node automation/clips-post.mjs mark <date> --notified` for it so no later run tells him again.
+     Post nothing, and stop.
+   - Exit 0: the same for any item in the list that is not ready (tell Cory once when `notified` is
+     false, then mark `--notified`), and post the ready ones. A missed slot that is ready is still
+     posted, for its owed platform only.
 3. For each ready item, in order, post to each platform in its `platforms`. The item gives `upload` (the
    file under 10 MB), `cover` (a jpg), `caption` (the text, which already names the episode and credits
-   the material) and `aiLabel`.
+   the material, and ends with the line `Ref: <ref>`), `aiLabel` and `ref`, the clip's own reference.
 4. TikTok, in Chrome.
    - Open tiktok.com/tiktokstudio/upload. On that page run
-     `fetch('/passport/web/account/info/').then(r => r.json())` and read the handle. It must be
-     `crimetimesnacks`; otherwise stop and notify Cory (never switch).
-   - Before uploading, open Studio's post list (tiktok.com/tiktokstudio/content). If a post with this
-     caption's first line already exists, today's clip is already up: do not post it again; take its link
-     and go to `mark`.
+     `fetch('/passport/web/account/info/').then(r => r.json())` and read the handle from the response's
+     `data.username` field. It must be `crimetimesnacks`; otherwise mark the item `--tiktok
+     failed:wrong account <handle>`, stop and notify Cory (never switch).
+   - Before uploading, open Studio's post list (tiktok.com/tiktokstudio/content) and look for the item's
+     `ref` in the captions of the posts from the last 8 days (open a post to read its whole caption when
+     the list cuts it short). The clip is already up only if a caption contains this `ref`; then do not
+     post it again: take that post's link and go to `mark`. Two clips of one episode can open on the same
+     sentence, so never match on the first line.
    - Attach `upload`, paste `caption`, and set the cover to `cover` if the page offers it.
    - When `aiLabel` is true, turn "AI-generated content" on in the post settings. When it is false (the
      on-camera clip, no cloned voice) leave it off.
@@ -51,15 +66,18 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
    - Make the Chrome window visible first (restore it if it is minimized, bring it to the front). A video
      attach fails in a minimized window.
    - Check the active profile with the `instagram-profiles` skill. It must be crimetimesnacks.
-   - Look at the profile's recent reels before any retry; if the clip is already there, take its link.
+   - Look at the profile's recent reels before any retry; if one's caption contains the item's `ref`, the
+     clip is already there: take its link.
    - Create a reel: attach `upload`, set `cover` as the cover, paste `caption`. Share.
    - The link is the reel's permalink. If it fails, TikTok's post stands: the failure is `failed:` and a
      short reason, and the next run tries Instagram again before it posts anything new.
 6. Mark each item as soon as its platforms are done, before the next item:
    `node automation/clips-post.mjs mark <date> --tiktok <url|failed:reason> --instagram <url|failed:reason>`
    Give only the platforms you attempted for that item (a retry of Instagram passes `--instagram` alone,
-   so TikTok's link stays). The date is the item's `date`. Send Cory one line only when something
-   failed, naming the clip and the reason.
+   so TikTok's link stays). The date is the item's `date`. A stop is marked the same way, with
+   `failed:` and the reason. `mark` refuses to write `failed:` over a link already recorded; never pass
+   `--force` unless Cory asked for it. Send Cory one line only when something failed, naming the clip
+   and the reason.
 7. Monday only. Read the view counts from TikTok Studio's content list (the account that is checked as
    above). Write one JSON file in the scratchpad: `{ "views": { "<canonical case slug>": <views> },
    "posted": ["<episode id>"] }`, views summed per case (a case with two reels carries their sum), and

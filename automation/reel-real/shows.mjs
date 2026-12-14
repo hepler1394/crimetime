@@ -4,6 +4,13 @@
 // every one of them names a court as its office, else "the documents themselves". Released footage and audio
 // is "released by the court" when it came from the court (the library's court tier, or a credit naming a
 // court), "by the investigators" when it came from an agency, and "by the investigators and the court" for both.
+import { createHash } from "node:crypto";
+
+// A short reference of the clip's own, the last line of its caption ("Ref: cts-1a2b3c"): the posting task finds
+// a clip already up by this, never by the first line, which two clips of one episode can share (ledger 229).
+export const clipRef = (draft, key) => `cts-${createHash("sha1").update(`${draft}/${key}`).digest("hex").slice(0, 6)}`;
+export const refLine = (ref) => `Ref: ${ref}`;
+
 const OTHER = /^(Video|Audio|Imagery):/;
 const COURT = /\bcourts?\b/i;
 const officeOf = (credit) => String(credit).split(". ").pop();

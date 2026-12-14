@@ -1366,7 +1366,7 @@ test("today returns the ready clip with its files, caption and AI label", () => 
   assert.equal(r[0].key, "tape");
   assert.match(r[0].upload, /clip-upload\.mp4$/);
   assert.match(r[0].cover, /cover\.jpg$/);
-  assert.equal(r[0].caption, "caption of e-ok/tape\n");
+  assert.equal(r[0].caption, `caption of e-ok/tape\n\nRef: ${clipRef("e-ok", "tape")}\n`, "the caption, with the clip's reference added (R82 ledger 229)");
   assert.equal(r[0].aiLabel, true);
   assert.deepEqual(r[0].platforms, ["tiktok", "instagram"]);
   rmSync(f.root, { recursive: true, force: true });
@@ -1397,7 +1397,7 @@ test("today: the weekly reel is read through reelReady", () => {
   const r = todaysItems({ slots: [f.slot("2026-12-14", "e-reel", "reel")] }, { today: "2026-12-14", draftsDir: f.drafts });
   assert.equal(r[0].ready, true);
   assert.match(r[0].upload, /reel-upload\.mp4$/);
-  assert.equal(r[0].caption, "caption of e-reel/reel\n");
+  assert.equal(r[0].caption, `caption of e-reel/reel\n\nRef: ${clipRef("e-reel", "reel")}\n`, "the caption, with the clip's reference added (R82 ledger 229)");
   assert.equal(r[0].aiLabel, true);
   rmSync(f.root, { recursive: true, force: true });
 });
@@ -3497,4 +3497,57 @@ test("R82: every clips today is the Chicago date, not the UTC one", async () => 
   assert.match(SRC82("clips-week.mjs"), /today = chicagoToday\(\)/);
   assert.match(SRC82("episode-clip.mjs"), /const today = chicagoToday\(\);/);
   assert.match(SRC82("clips-plan.mjs"), /opt\("--today"\) \|\| chicagoToday\(\)/);
+});
+
+import { clipRef } from "./reel-real/shows.mjs";
+
+test("R82 ledger 229: every caption carries a reference of its own, and the already-up check looks for it", () => {
+  const ref = clipRef("dA", "tape-1");
+  assert.match(ref, /^cts-[0-9a-f]{6}$/);
+  assert.equal(clipRef("dA", "tape-1"), ref);
+  assert.notEqual(clipRef("dA", "tape-2"), ref);
+  assert.notEqual(clipRef("dB", "tape-1"), ref);
+  const text = captionR82({ fmt: FORMATS.tape, ep: { title: "T", slug: "t" }, items: [{ id: "line1", kind: "voice", text: "A line.", cand: {} }], res: { credits: [] }, plan: {}, ref });
+  assert.equal(text.trimEnd().split("\n").pop(), `Ref: ${ref}`, "the last line of caption.txt");
+  // The posting list gives the ref, and the caption it hands over always carries it (a clip or reel built before the ref was recorded gets it added).
+  const f = postFixture();
+  try {
+    const items = todaysR82({ slots: [f.slot("2026-12-14", "e-ok", "tape"), f.slot("2026-12-13", "e-reel", "reel", { tiktok: "https://www.tiktok.com/@crimetimesnacks/video/9", instagram: "failed:window" })] }, { today: "2026-12-14", draftsDir: f.drafts });
+    for (const it of items) {
+      assert.equal(it.ref, clipRef(it.episodeId, it.key));
+      assert.ok(it.caption.includes(`Ref: ${it.ref}`), it.caption);
+      assert.equal(it.caption.split(`Ref: ${it.ref}`).length, 2, "once");
+    }
+    const cron = readR82(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
+    assert.match(cron, /`ref`/);
+    assert.doesNotMatch(cron, /caption's first line already exists/);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test("R82 ledger 230: a slot that cannot be posted is reported once: mark --notified, and today says so", () => {
+  const f = postFixture();
+  try {
+    writeFileSync(f.queueFile, JSON.stringify({ slots: [f.slot("2026-12-13", "e-bad", "tape", { tiktok: "https://www.tiktok.com/@crimetimesnacks/video/1", instagram: "failed:window" }), f.slot("2026-12-14", "e-bad", "tape")] }));
+    let items = todaysR82(readQueueR82(f.queueFile), { today: "2026-12-14", draftsDir: f.drafts });
+    assert.deepEqual(items.map((i) => [i.date, i.ready, i.notified]), [["2026-12-13", false, false], ["2026-12-14", false, false]]);
+    const s = markR82("2026-12-13", { notified: true }, { queueFile: f.queueFile, viewsFile: f.viewsFile });
+    assert.ok(s.notified, "the time it was reported");
+    assert.equal(s.instagram, "failed:window", "nothing else changes");
+    assert.equal(s.status, "posted");
+    items = todaysR82(readQueueR82(f.queueFile), { today: "2026-12-14", draftsDir: f.drafts });
+    assert.deepEqual(items.map((i) => [i.date, i.notified]), [["2026-12-13", true], ["2026-12-14", false]]);
+    assert.throws(() => markR82("2026-12-14", {}, { queueFile: f.queueFile, viewsFile: f.viewsFile }), /nothing to record/);
+    assert.match(SRC82("clips-post.mjs"), /notified: args\.includes\("--notified"\)/);
+  } finally { rmSync(f.root, { recursive: true, force: true }); }
+});
+
+test("R82 I9 and ledger 230: the docs say what exists, and the posting prompt says how to stop", () => {
+  const prompt = readR82(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
+  for (const must of [/`data\.username`/, /failed:<reason>/, /Exit 1 means .*stop/s, /Exit 4 means .*carry on/s, /--notified/, /`notified`\s+is false/, /`ref`/, /never match on the first line/, /--force/]) assert.match(prompt, must);
+  const studio = readR82(join(import.meta.dirname, "STUDIO.md"), "utf8").replace(/\r\n/g, "\n");
+  const section = studio.slice(studio.indexOf("## Short clips"), studio.indexOf("## The trailer reel"));
+  for (const must of [/What exists \(2026-12-14\)/, /no route/, /ROUTE_LANDS/, /reelReal\.rules` is 2/, /built after the episode's audio was last\s+audited/, /exit 4/i, /created at merge/, /work\/timeline\.json/, /two or three parts/, /`data\.username`/]) assert.match(section, must);
+  assert.doesNotMatch(section, /48-hour/, "the clock has no 48-hour rule");
+  for (const [fmt, len] of Object.entries({ tape: "20 to 52 s", clock: "30 to 52 s", update: "15 to 27 s", camera: "20 to 42 s", series: "45 to 62 s" })) assert.ok(section.includes(len), `${fmt}: ${len}`);
+  assert.match(readR82(join(import.meta.dirname, "cron", "README.md"), "utf8"), /Clip posting .*created at merge/);
 });

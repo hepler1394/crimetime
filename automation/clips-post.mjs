@@ -4,8 +4,10 @@
 //
 //   node automation/clips-post.mjs today [--json]        today's slot, and any Instagram post that failed
 //                                                        in the last 7 days, first. Exit 2 when nothing is ready.
-//   node automation/clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>] [--force]
-//                                                        refuses to write failed: over a link unless --force
+//   node automation/clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>] [--force] [--notified]
+//                                                        refuses to write failed: over a link unless --force;
+//                                                        --notified records that Cory was told the slot cannot be posted
+//   (today exits 1 when the queue cannot be read: the task stops and tells Cory)
 //   node automation/clips-post.mjs views --json <file>   rewrite clips-views.json's views from what TikTok Studio listed
 //                                                        and add its posted ids: { views: { caseSlug: n }, posted: [episodeId] }
 //
@@ -18,6 +20,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { QUEUE_FILE, VIEWS_FILE, DRAFTS_DIR, readQueue, writeQueue, readJsonFile, chicagoToday } from "./clips-plan.mjs";
 import { clipReady, reelReady, reelRulesWhy } from "./reel-real/gate.mjs";
+import { clipRef, refLine } from "./reel-real/shows.mjs";
 
 const RETRY_DAYS = 7;
 const PLATFORMS = ["tiktok", "instagram"];
@@ -41,11 +44,14 @@ function readJsonOrNull(file) {
   try { return JSON.parse(readFileSync(file, "utf8")); } catch { return null; }
 }
 
-// The clip a slot points at, through the gate that built it: -> { ready, reason, upload, cover, caption, aiLabel }.
+// The clip a slot points at, through the gate that built it: -> { ready, reason, upload, cover, caption, aiLabel, ref }.
+// ref is the clip's own reference; the caption handed over always ends with it (a clip or a weekly reel whose
+// caption.txt was written before references were recorded gets it added here), so the task can find the post.
 function resolveClip(slot, draftsDir) {
   const dir = join(draftsDir, slot.draft || "");
   const ep = readJsonOrNull(join(dir, "episode.json"));
-  const none = (reason) => ({ ready: false, reason, upload: null, cover: null, caption: null, aiLabel: null });
+  const ref = clipRef(slot.draft, slot.key);
+  const none = (reason) => ({ ready: false, reason, upload: null, cover: null, caption: null, aiLabel: null, ref });
   if (!ep) return none(`there is no draft ${slot.draft}`);
   if (slot.status === "held") return none(`the slot is held: ${slot.held || "no reason recorded"}`);
   const reel = slot.key === "reel";
@@ -58,26 +64,29 @@ function resolveClip(slot, draftsDir) {
   if (!r.ok) return none(r.reason);
   let caption = null;
   try { caption = readFileSync(join(dir, reel ? "reel-real" : clip.dir, "caption.txt"), "utf8"); } catch { return none("the clip has no caption.txt"); }
+  if (!caption.includes(refLine(ref))) caption = `${caption.trimEnd()}\n\n${refLine(ref)}\n`;
   // TikTok's AI-generated label is on for cloned narration; only the on-camera clip says clone: false.
-  return { ready: true, reason: null, upload: r.upload, cover: r.cover, caption, aiLabel: reel ? true : clip.clone !== false };
+  return { ready: true, reason: null, upload: r.upload, cover: r.cover, caption, aiLabel: reel ? true : clip.clone !== false, ref };
 }
 
 // The posting list for a run: an earlier slot's failed platforms first, then today's. Each item:
-// { date, key, episodeId, format, case, platforms, upload, cover, caption, aiLabel, ready, reason }.
+// { date, key, episodeId, format, case, platforms, upload, cover, caption, aiLabel, ref, ready, reason, notified }.
 export function todaysItems(queue, { today = chicagoToday(), draftsDir = DRAFTS_DIR } = {}) {
   return (queue.slots || []).slice().sort((a, b) => a.date.localeCompare(b.date)).flatMap((slot) => {
     const platforms = platformsDue(slot, today);
     if (!platforms.length) return [];
-    return [{ date: slot.date, key: slot.key ?? null, episodeId: slot.draft ?? null, format: slot.format ?? null, case: slot.case ?? null, platforms, ...resolveClip(slot, draftsDir) }];
+    // notified: Cory was already told this slot cannot be posted (mark --notified); he is told once, not daily.
+    return [{ date: slot.date, key: slot.key ?? null, episodeId: slot.draft ?? null, format: slot.format ?? null, case: slot.case ?? null, platforms, ...resolveClip(slot, draftsDir), notified: !!slot.notified }];
   });
 }
 
 // Write what the task saw. Only the platforms given are touched, so a retry of Instagram keeps TikTok's url.
 // A failure is never written over a posted link (a mistaken mark would offer the clip again and post it
-// twice) unless force is given; the whole mark is refused and nothing is written.
+// twice) unless force is given; the whole mark is refused and nothing is written. marks.notified records
+// that Cory was told the slot cannot be posted, so the next run does not tell him again.
 export function markSlot(date, marks, { queueFile = QUEUE_FILE, viewsFile = VIEWS_FILE, force = false } = {}) {
   const given = PLATFORMS.filter((p) => marks[p] != null);
-  if (!given.length) throw new Error("nothing to record: give --tiktok and/or --instagram");
+  if (!given.length && !marks.notified) throw new Error("nothing to record: give --tiktok and/or --instagram, or --notified");
   for (const p of given) if (!isUrl(marks[p]) && !isFailed(marks[p])) throw new Error(`--${p} must be a url or failed:reason, not "${marks[p]}"`);
   let slot;
   writeQueue(queueFile, (q) => {
@@ -86,6 +95,7 @@ export function markSlot(date, marks, { queueFile = QUEUE_FILE, viewsFile = VIEW
     for (const p of given) if (!force && isFailed(marks[p]) && isUrl(slot[p])) throw new Error(`${date} ${p} already has ${slot[p]}; not writing "${marks[p]}" over it. Nothing was recorded. Pass --force to overwrite a posted link.`);
     for (const p of given) slot[p] = marks[p];
     if (PLATFORMS.some((p) => isUrl(slot[p]))) slot.status = "posted";
+    if (marks.notified) slot.notified = new Date().toISOString();
     slot.markedAt = new Date().toISOString();
     return q;
   });
@@ -132,9 +142,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       process.exit(slots.some((s) => s.ready) ? 0 : 2);
     } else if (cmd === "mark") {
       const date = args[1];
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) throw new Error("usage: clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>]");
-      const s = markSlot(date, { tiktok: opt("--tiktok"), instagram: opt("--instagram") }, { queueFile, viewsFile, force: args.includes("--force") });
-      console.log(`${s.date} ${s.key}: ${s.status}; tiktok ${s.tiktok || "-"}; instagram ${s.instagram || "-"}`);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) throw new Error("usage: clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>] [--force] [--notified]");
+      const s = markSlot(date, { tiktok: opt("--tiktok"), instagram: opt("--instagram"), notified: args.includes("--notified") }, { queueFile, viewsFile, force: args.includes("--force") });
+      console.log(`${s.date} ${s.key}: ${s.status}; tiktok ${s.tiktok || "-"}; instagram ${s.instagram || "-"}${s.notified ? `; Cory told ${s.notified}` : ""}`);
     } else if (cmd === "views") {
       const file = opt("--json");
       if (!file) throw new Error("usage: clips-post.mjs views --json <file>");

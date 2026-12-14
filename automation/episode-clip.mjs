@@ -23,7 +23,7 @@ import { renderPlaces } from "./reel-real/places.mjs";
 import { busyWith as idleBusyWith, takeLock } from "./reel-real/idle.mjs";
 import { prepareEpisode, checkAudited, DRAFTS } from "./reel-real/prepare.mjs";
 import { endStatusFor } from "./reel-real/status.mjs";
-import { showsOf } from "./reel-real/shows.mjs";
+import { showsOf, clipRef, refLine } from "./reel-real/shows.mjs";
 import { FORMATS } from "./reel-real/formats/index.mjs";
 import { buildUpdates, approvedUpdates } from "./reel-real/formats/update.mjs";
 import { readQueue, writeQueue, insertUpdate, QUEUE_FILE, chicagoToday } from "./clips-plan.mjs";
@@ -84,8 +84,9 @@ async function writeSources(outDir, { fmt, key, ep, material, places, items, res
   await writeFile(join(outDir, "sources.json"), JSON.stringify(S, null, 2));
 }
 
-// The caption a clip goes out with: its first line, what is on screen, the status, the episode's page and the credits.
-export function captionText({ fmt, ep, items, res, plan, material = null }) {
+// The caption a clip goes out with: its first line, what is on screen, the status, the episode's page, the
+// credits, and last its reference (shows.mjs clipRef), which the posting task looks for before any retry.
+export function captionText({ fmt, ep, items, res, plan, material = null, ref = null }) {
   const voice = items.filter((i) => i.kind === "voice" || i.kind === "camera");
   const status = voice.filter((i) => i.cand?.status).map((i) => i.text).pop();
   const shows = showsOf(items, res.credits, material?.footage || []);
@@ -99,6 +100,7 @@ export function captionText({ fmt, ep, items, res, plan, material = null }) {
   lines.push(`Full episode: ${(ep.pageUrl || `https://www.crimetimesnacks.com/episodes/${ep.slug}.html`).replace(/^https:\/\//, "")}`, "");
   if (credits) lines.push(credits);
   if (fmt.clone) lines.push("", "AI-generated narration");
+  if (ref) lines.push("", refLine(ref));
   return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
 }
 async function writeCaption(outDir, args) {
@@ -185,7 +187,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
       ...(plan.coverHook ? { coverHook: plan.coverHook } : {}), ...(plan.coverFrame ? { coverFrame: plan.coverFrame } : {}), ...(plan.hookLines ? { hookLines: plan.hookLines } : {}) });
     const builtAt = new Date().toISOString();
     await writeSources(outDir, { fmt, key: k, ep, material, places: usedPlaces, items, res, built: builtAt });
-    await writeCaption(outDir, { fmt, ep, items, res, plan, material });
+    await writeCaption(outDir, { fmt, ep, items, res, plan, material, ref: clipRef(id, k) });
     const rec = { ...base, ...(plan.part ? { part: plan.part } : {}), status: "built", builtAt, seconds: res.seconds, hook: plan.hookText, centre: plan.centre ?? null, cover: `${rel}/cover.jpg`, coverGrid: `${rel}/cover-grid.jpg`, coverInfo: res.cover,
       material: { documents: material.documents.length, footage: material.footage.length, places: usedPlaces.map((p) => p.label) } };
     await record(epPath, rec);
