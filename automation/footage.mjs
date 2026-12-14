@@ -9,7 +9,9 @@
 //   node automation/footage.mjs --add <url> --case <slug> [--rights agency] [--note "..."]
 //   node automation/footage.mjs --find <sourceId> --q "needle in the haystack"
 //   node automation/footage.mjs --clip <sourceId> --in 464 --out 476 \
-//        --label "Sacramento County DA, April 25, 2018" [--x 0.5] [--json]
+//        --label "Sacramento County DA, April 25, 2018" [--x 0.5] [--json] \
+//        [--kind bodycam|dashcam|interview|recording|court|press] [--faces blur|keep]
+//        [--distress] [--child] [--uncharged]
 //   node automation/footage.mjs --restore --case <slug>   (re-cut missing clips)
 //
 // --add fetches metadata and the auto captions only, never the video. --find
@@ -26,25 +28,43 @@
 //            not a licence - Cory decides, and the label always names them.
 //   owned    Cory's own footage.
 // Anything else is refused.
+//
+// Each clip also records what it is (kind), what happens to the faces in it (faces) and three
+// flags the short-video formats refuse on. faces is "blur" unless a person decided otherwise:
+// "keep" is only for a clip in which every face is an on-duty official, a court officer or the
+// accused named in the agency's release. The functions below are exported for footage-hunt.mjs.
 
 import { readFile, writeFile, mkdir, readdir, rm, stat } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { republicationRestriction } from "./reel-real/allowlist.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const FOOTAGE = join(__dirname, "studio", "footage");
 const YTDLP = ["D:/Dev/GitHub/Glasswing/resources/bin/yt-dlp.exe", "yt-dlp"].find((p) => p === "yt-dlp" || existsSync(p));
 const TIERS = ["agency", "court", "public", "news", "owned"];
 
+export const KINDS = ["bodycam", "dashcam", "interview", "recording", "court", "press"];
+
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i > -1 && args[i + 1] ? args[i + 1] : d; };
 const has = (n) => args.includes(n);
 const asJson = has("--json");
 const out = (o) => console.log(asJson ? JSON.stringify(o) : (o.message || JSON.stringify(o)));
-const die = (step, message) => { out({ ok: false, step, message }); process.exit(2); };
+// The library functions throw a Die; the command line prints it and exits 2.
+class Die extends Error { constructor(step, message) { super(message); this.step = step; } }
+const die = (step, message) => { throw new Die(step, message); };
 const say = (m) => { if (!asJson) console.log(m); };
+
+// What a clip records about itself. faces is "blur" for anything but an explicit "keep".
+export function clipFields(o = {}) {
+  const kind = o.kind || "recording";
+  if (!KINDS.includes(kind)) die("kind", `kind must be one of: ${KINDS.join(", ")}`);
+  const flag = (v) => v === true || v === "true";
+  return { kind, faces: o.faces === "keep" ? "keep" : "blur", distress: flag(o.distress), child: flag(o.child), uncharged: flag(o.uncharged) };
+}
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
 const run = (cmd, a, label) => {
@@ -88,18 +108,22 @@ function parseVtt(txt) {
 }
 
 /* ----------------------------------------------------------------------- add */
-async function add() {
-  const url = opt("--add");
-  const c = slug(opt("--case", ""));
+export async function addSource({ url, case: caseSlug = "", rights: tier = "", note = "", log = () => {} }) {
+  const c = slug(caseSlug);
   if (!c) die("args", "--case <slug> is required");
-  const tier = opt("--rights", "");
   if (!TIERS.includes(tier)) die("rights", `--rights must be one of: ${TIERS.join(", ")}. Nothing goes in the library without one.`);
   const dir = join(caseDir(c), "sources");
   await mkdir(dir, { recursive: true });
 
   const meta = JSON.parse(run(YTDLP, ["--skip-download", "--no-warnings", "-J", url], "yt-dlp metadata"));
   const id = meta.id;
-  say(`  ${meta.channel || meta.uploader} - ${meta.title}`);
+  // An agency or court upload whose own description limits reuse is not used (the Indiana State
+  // Police channel says so of its videos); the sentence is the reason.
+  if (tier === "agency" || tier === "court") {
+    const said = republicationRestriction(`${meta.description || ""}`);
+    if (said) die("restricted", `${meta.channel || meta.uploader || id} limits reuse of ${id}: "${said}" Not added.`);
+  }
+  log(`  ${meta.channel || meta.uploader} - ${meta.title}`);
   // Captions are the index into an hour of video. Without them --find is blind
   // and the only way to place a clip is to watch the whole thing.
   let cues = [];
@@ -107,47 +131,51 @@ async function add() {
     run(YTDLP, ["--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*", "--sub-format", "vtt", "-o", join(dir, "%(id)s.%(ext)s"), url], "yt-dlp captions");
     const f = (await readdir(dir)).filter((n) => n.startsWith(id) && n.endsWith(".vtt")).sort()[0];
     if (f) cues = parseVtt(await readFile(join(dir, f), "utf8"));
-  } catch (e) { say(`  no captions (${e.message.slice(0, 60)})`); }
+  } catch (e) { log(`  no captions (${e.message.slice(0, 60)})`); }
   if (cues.length) await writeFile(join(dir, `${id}.cues.json`), JSON.stringify(cues), "utf8");
 
   const book = await readBook(c);
   const entry = {
     id, url, title: meta.title, channel: meta.channel || meta.uploader || "", channelUrl: meta.channel_url || "",
     uploaded: meta.upload_date || "", seconds: meta.duration || 0,
-    rights: tier, note: opt("--note", ""), captions: cues.length, added: new Date().toISOString(), clips: [],
+    rights: tier, note, captions: cues.length, added: new Date().toISOString(), clips: [],
   };
   const at = book.sources.findIndex((s) => s.id === id);
   if (at > -1) entry.clips = book.sources[at].clips || [];
   if (at > -1) book.sources[at] = entry; else book.sources.push(entry);
   await writeBook(c, book);
   const warn = tier === "news" ? " NOTE: news-organisation upload - their video, not a public-domain record. Label it and keep the excerpt short." : "";
-  out({ ok: true, id, captions: cues.length, message: `Added ${id} (${entry.channel}, ${Math.round(entry.seconds / 60)} min, ${cues.length} caption cues, rights: ${tier}).${warn}` });
+  return { ok: true, id, captions: cues.length, message: `Added ${id} (${entry.channel}, ${Math.round(entry.seconds / 60)} min, ${cues.length} caption cues, rights: ${tier}).${warn}` };
 }
+const add = async () => out(await addSource({ url: opt("--add"), case: opt("--case", ""), rights: opt("--rights", ""), note: opt("--note", ""), log: say }));
 
 /* ---------------------------------------------------------------------- find */
-async function find() {
-  const id = opt("--find");
-  const q = opt("--q", "").toLowerCase();
-  const c = slug(opt("--case", ""));
+export async function findInCaptions({ id, case: caseSlug = "", q: phrase = "" }) {
+  const q = String(phrase).toLowerCase();
+  const c = slug(caseSlug);
   if (!c || !q) die("args", "--find <sourceId> --case <slug> --q <phrase>");
   const f = join(caseDir(c), "sources", `${id}.cues.json`);
   if (!existsSync(f)) die("captions", `No captions stored for ${id}. Run --add first.`);
   const cues = JSON.parse(await readFile(f, "utf8"));
   const hits = cues.filter((x) => x.text.toLowerCase().includes(q));
+  return { ok: true, hits: hits.slice(0, 25), message: `${hits.length} match${hits.length === 1 ? "" : "es"}` };
+}
+async function find() {
+  const r = await findInCaptions({ id: opt("--find"), case: opt("--case", ""), q: opt("--q", "") });
   if (!asJson) {
-    if (!hits.length) console.log("  no match");
-    for (const h of hits.slice(0, 25)) {
+    if (!r.hits.length) console.log("  no match");
+    for (const h of r.hits) {
       const mm = String(Math.floor(h.t / 60)).padStart(2, "0"), ss = String(Math.floor(h.t % 60)).padStart(2, "0");
       console.log(`  ${mm}:${ss}  (${h.t}s)  ${h.text}`);
     }
   }
-  out({ ok: true, hits: hits.slice(0, 25), message: `${hits.length} match${hits.length === 1 ? "" : "es"}` });
+  out(r);
 }
 
 /* ---------------------------------------------------------------------- clip */
 // The cut itself, shared by --clip and --restore. Clips are not in git: they are
 // downloads, and sources.json holds everything needed to make them again.
-async function cut(c, src, { inS, outS, label, xf }) {
+async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   const id = src.id;
   const dur = Math.min(30, outS - inS);
 
@@ -185,27 +213,28 @@ async function cut(c, src, { inS, outS, label, xf }) {
   ff(["-ss", lead.toFixed(2), "-i", raw, "-t", dur.toFixed(2), "-vn", "-ac", "2", "-ar", "48000", wav], "clip audio");
   await rm(work, { recursive: true, force: true });
 
-  const rec = { id: clipId, file: `clips/${clipId}.mp4`, audio: `clips/${clipId}.wav`, in: inS, out: +(inS + dur).toFixed(2), seconds: +dur.toFixed(2), label, x: xf, source: id, cut: new Date().toISOString() };
+  const rec = { id: clipId, file: `clips/${clipId}.mp4`, audio: `clips/${clipId}.wav`, in: inS, out: +(inS + dur).toFixed(2), seconds: +dur.toFixed(2), label, x: xf, source: id, ...fields, cut: new Date().toISOString() };
   return { rec, bytes: (await stat(file)).size, meta };
 }
 
-async function clip() {
-  const id = opt("--clip");
-  const c = slug(opt("--case", ""));
-  const inS = parseFloat(opt("--in", "-1"));
-  const outS = parseFloat(opt("--out", "-1"));
-  const label = opt("--label", "");
-  const xf = Math.max(0, Math.min(1, parseFloat(opt("--x", "0.5")))); // horizontal crop centre, 0 left .. 1 right
+export async function cutClip({ id, case: caseSlug = "", in: inArg = -1, out: outArg = -1, label = "", x = 0.5, kind, faces, distress, child, uncharged }) {
+  const c = slug(caseSlug);
+  const inS = parseFloat(inArg);
+  const outS = parseFloat(outArg);
+  const xf = Math.max(0, Math.min(1, parseFloat(x))); // horizontal crop centre, 0 left .. 1 right
+  const fields = clipFields({ kind, faces, distress, child, uncharged });
   if (!c || !id || inS < 0 || outS <= inS) die("args", "--clip <sourceId> --case <slug> --in <sec> --out <sec>");
   if (!label) die("args", "--label is required: every clip carries its source on screen.");
   const book = await readBook(c);
   const src = book.sources.find((x) => x.id === id);
   if (!src) die("source", `${id} is not in the ${c} library. Run --add first.`);
-  const { rec, bytes, meta } = await cut(c, src, { inS, outS, label, xf });
-  src.clips = (src.clips || []).filter((x) => x.id !== rec.id).concat([rec]);
+  const { rec, bytes, meta } = await cut(c, src, { inS, outS, label, xf, fields });
+  src.clips = (src.clips || []).filter((y) => y.id !== rec.id).concat([rec]);
   await writeBook(c, book);
-  out({ ok: true, ...rec, message: `Clip ${rec.id} ${rec.seconds.toFixed(1)}s (${(bytes / 1048576).toFixed(1)} MB) from ${meta.width}x${meta.height} - "${label}"` });
+  return { ok: true, ...rec, message: `Clip ${rec.id} ${rec.seconds.toFixed(1)}s (${(bytes / 1048576).toFixed(1)} MB) from ${meta.width}x${meta.height} - "${label}"` };
 }
+const clip = async () => out(await cutClip({ id: opt("--clip"), case: opt("--case", ""), in: opt("--in", "-1"), out: opt("--out", "-1"), label: opt("--label", ""), x: opt("--x", "0.5"),
+  kind: opt("--kind"), faces: opt("--faces"), distress: has("--distress"), child: has("--child"), uncharged: has("--uncharged") }));
 
 /* ------------------------------------------------------------------- restore */
 // Clips are gitignored, so a fresh clone has sources.json and no video. This cuts
@@ -249,11 +278,17 @@ async function list() {
 }
 
 /* ---------------------------------------------------------------------- main */
-try {
-  if (!YTDLP) die("yt-dlp", "yt-dlp not found.");
-  if (has("--add")) await add();
-  else if (has("--find")) await find();
-  else if (has("--clip")) await clip();
-  else if (has("--restore")) await restore();
-  else await list();
-} catch (e) { die("run", e.message); }
+async function main() {
+  try {
+    if (!YTDLP) die("yt-dlp", "yt-dlp not found.");
+    if (has("--add")) await add();
+    else if (has("--find")) await find();
+    else if (has("--clip")) await clip();
+    else if (has("--restore")) await restore();
+    else await list();
+  } catch (e) {
+    out({ ok: false, step: e instanceof Die ? e.step : "run", message: e.message });
+    process.exit(2);
+  }
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await main();

@@ -1,0 +1,171 @@
+#!/usr/bin/env node
+// The footage hunt: for one published episode, find what each agency its research names has
+// itself released about the case, and cut the moments the short-video formats can use.
+//
+//   node automation/footage-hunt.mjs <episode-id> [--plan]
+//
+// Only channels recorded in reel-real/channels.mjs are touched (each one is linked from an
+// official site). --plan lists what it would add, from yt-dlp's metadata alone; it downloads
+// nothing and writes nothing. Without --plan, each upload whose title names the case is added to
+// the footage library at the channel's tier (metadata and captions only), a model reads the
+// captions and proposes 4 to 40 second sections, picks marked distress, child or uncharged are
+// dropped, and each remaining section is cut: the only step that downloads, and only that
+// section. Faces in every clip default to blur; this script never sets keep.
+//
+// Exit 0 when it ran, 2 when it could not (no such episode, nothing to do is still 0).
+
+import { readFileSync, existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { OFFICIAL_CHANNELS, officialChannel } from "./reel-real/channels.mjs";
+import { KINDS, addSource, cutClip } from "./footage.mjs";
+import { canonicalSlug } from "./case-canon.mjs";
+
+const here = fileURLToPath(new URL(".", import.meta.url));
+const DRAFTS = join(here, "studio", "drafts");
+const MIN_S = 4, MAX_S = 40;
+
+// A pick the formats may cut: a section of 4 to 40 seconds of a known kind, never one that
+// carries a victim's or a family's distress, a child, or someone who was never charged.
+export function keepPick(p) {
+  if (!p || typeof p !== "object") return false;
+  if (p.distress || p.child || p.uncharged) return false;
+  const a = Number(p.in), b = Number(p.out);
+  if (!Number.isFinite(a) || !Number.isFinite(b) || a < 0) return false;
+  const len = b - a;
+  if (len < MIN_S || len > MAX_S) return false;
+  return KINDS.includes(p.kind);
+}
+
+// The model's answer to picks, flags kept so keepPick can drop them. Anything unreadable is [].
+export function parsePicks(text) {
+  const s = String(text || "");
+  const m = /\{[\s\S]*\}/.exec(s);
+  if (!m) return [];
+  let j;
+  try { j = JSON.parse(m[0]); } catch { return []; }
+  if (!Array.isArray(j?.picks)) return [];
+  const flag = (v) => v === true || v === "true";
+  return j.picks.filter((p) => p && typeof p === "object").map((p) => ({
+    in: Number(p.in), out: Number(p.out), kind: String(p.kind || ""), why: String(p.why || ""),
+    distress: flag(p.distress), child: flag(p.child), uncharged: flag(p.uncharged),
+  }));
+}
+
+// Accepted channels whose agency the research names. An entry matches on its `match` phrases, or
+// its office name when it has none.
+export function channelsFor(research, table = OFFICIAL_CHANNELS) {
+  const text = String(research || "").toLowerCase().replace(/[\u2019']s\b/g, "").replace(/\s+/g, " ");
+  if (!text) return [];
+  const out = [];
+  for (const [url, e] of Object.entries(table)) {
+    if (!officialChannel(url, table).ok) continue;
+    const names = (e.match && e.match.length ? e.match : [e.office]).map((n) => String(n).toLowerCase());
+    if (names.some((n) => text.includes(n))) out.push({ url, office: e.office, rights: /court/i.test(e.office) ? "court" : "agency" });
+  }
+  return out;
+}
+
+const STOP = new Set(["the", "and", "murder", "murders", "case", "killer", "disappearance", "family", "years", "trial", "appeal", "appeals", "update", "with", "from", "that", "this", "what", "story", "night", "death", "killing", "facts", "file", "files", "thirty", "plea", "deal", "parole", "bridge", "guy", "touch", "floppy", "disk", "ciphers"]);
+const words = (s) => String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+// The words that name the case, for matching an upload's title. A word that is also in the
+// agency's own name is left out ("idaho" on the Idaho State Police channel names nothing); if that
+// leaves nothing, the case's own words stand.
+export function caseTerms(sources, officeName = "") {
+  const all = [...new Set(sources.flatMap(words))].filter((w) => !STOP.has(w));
+  const own = new Set(words(officeName));
+  const kept = all.filter((w) => !own.has(w));
+  return kept.length ? kept : all;
+}
+// An agency channel sometimes re-posts an interview it gave a network. That video is the network's.
+const NEWS_TITLE = /\b(newsmax|fox( news| carolina)?|cnn|msnbc|nbc|abc news|cbs|newsnation|good morning america|today show|dateline|48 hours|nancy grace|court tv|law ?(&|and) ?crime|interview with)\b/i;
+export const isNewsTitle = (title) => NEWS_TITLE.test(String(title || ""));
+export const titleNamesCase = (title, terms) => terms.some((t) => new RegExp(`\\b${t.replace(/[^a-z0-9]/g, "")}\\b`, "i").test(String(title || "")));
+
+
+
+
+/* ---------------------------------------------------------------- real dependencies */
+const YTDLP = ["D:/Dev/GitHub/Glasswing/resources/bin/yt-dlp.exe", "yt-dlp"].find((p) => p === "yt-dlp" || existsSync(p));
+
+// A channel's uploads from yt-dlp's flat listing: titles and ids, no video, no captions.
+function listUploads(channelUrl) {
+  const url = channelUrl.replace(/\/+$/, "") + "/videos";
+  const r = spawnSync(YTDLP, ["--flat-playlist", "--skip-download", "--no-warnings", "--playlist-end", "300", "-J", url], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+  if (r.status !== 0) throw new Error(`could not list ${channelUrl}: ${(r.stderr || r.stdout || "").trim().slice(-200)}`);
+  return (JSON.parse(r.stdout).entries || []).filter((e) => e?.id && e.title).map((e) => ({ id: e.id, title: e.title, url: e.url || `https://www.youtube.com/watch?v=${e.id}`, seconds: e.duration || 0 }));
+}
+
+const readCues = (caseSlug, id) => {
+  const f = join(here, "studio", "footage", caseSlug, "sources", `${id}.cues.json`);
+  return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : [];
+};
+
+const PICK_SYSTEM = `You choose short sections of an agency's own released video for a true-crime short. You get the video's title and its captions with times in seconds. Return ONLY a JSON object: {"picks":[{"in":seconds,"out":seconds,"kind":"bodycam|dashcam|interview|recording|court|press","why":"one plain sentence","distress":boolean,"child":boolean,"uncharged":boolean}]}. Each section is 4 to 40 seconds, starts and ends on a pause between sentences, and is something the agency said or showed about the case. Set distress true when a victim or a victim's family is in distress (a 911 call, a scene of grief), child true when a child is heard or seen, uncharged true when the section names or accuses someone who was never charged. Never invent a time that is not in the captions. Return {"picks":[]} when nothing qualifies.`;
+
+async function modelPicks(title, cues) {
+  const { chat, loadConfig } = await import("./llm.mjs");
+  const cfg = await loadConfig();
+  const lines = cues.map((c) => `[${Math.round(c.t)}] ${c.text}`).join("\n").slice(0, 60000);
+  const r = await chat(PICK_SYSTEM, `TITLE: ${title}\n\nCAPTIONS:\n${lines}`, { ...cfg, jsonMode: true, role: "checker" });
+  return parsePicks(r.text);
+}
+
+const realDeps = () => ({
+  readEpisode: (id) => {
+    const dir = join(DRAFTS, id);
+    if (!existsSync(join(dir, "research.md"))) throw new Error(`no research.md for ${id}`);
+    const ep = existsSync(join(dir, "episode.json")) ? JSON.parse(readFileSync(join(dir, "episode.json"), "utf8")) : {};
+    return { research: readFileSync(join(dir, "research.md"), "utf8"), title: ep.title || "", caseTitle: ep.caseTitle || "", caseSlug: ep.caseSlug || "", slug: ep.slug || "" };
+  },
+  listUploads, addSource, cutClip, readCues, picks: modelPicks,
+});
+
+/* ----------------------------------------------------------------------- the hunt */
+// plan: list and report only. Returns { episode, caseSlug, terms, channels: [{ url, office, terms, uploads, error? }], added, cut, dropped }.
+export async function huntEpisode(episodeId, { plan = false, say = console.log, deps = realDeps(), table = OFFICIAL_CHANNELS } = {}) {
+  const ep = deps.readEpisode(episodeId);
+  const caseSlug = canonicalSlug(ep.caseSlug || ep.slug);
+  const sources = [ep.title, ep.caseTitle, ep.caseSlug];
+  const result = { episode: episodeId, caseSlug, terms: caseTerms(sources), channels: [], added: [], cut: [], dropped: [] };
+  const channels = channelsFor(ep.research, table);
+  say(`${episodeId}: case ${caseSlug}; ${channels.length} accepted channel${channels.length === 1 ? "" : "s"} for the agencies its research names.`);
+  for (const ch of channels) {
+    if (!officialChannel(ch.url, table).ok) continue; // never touch a channel nobody recorded
+    const terms = caseTerms(sources, ch.office);
+    const entry = { url: ch.url, office: ch.office, terms, uploads: [] };
+    result.channels.push(entry);
+    let uploads;
+    try { uploads = deps.listUploads(ch.url); } catch (e) { entry.error = e.message; say(`  ${ch.office}: ${e.message}`); continue; }
+    entry.uploads = uploads.filter((u) => titleNamesCase(u.title, terms) && !isNewsTitle(u.title));
+    say(`  ${ch.office} (${ch.url}): ${uploads.length} uploads, ${entry.uploads.length} name the case (${terms.join(", ")})`);
+    for (const u of entry.uploads) say(`    ${u.id}  ${u.title}${u.seconds ? `  (${Math.round(u.seconds / 60)} min)` : ""}`);
+    if (plan) continue;
+    for (const u of entry.uploads) {
+      try {
+        const added = await deps.addSource({ url: u.url, case: caseSlug, rights: ch.rights, note: `${ch.office}, found by the footage hunt for ${episodeId}` });
+        result.added.push(added.id);
+        const picks = await deps.picks(u.title, deps.readCues(caseSlug, added.id));
+        for (const p of picks) {
+          if (!keepPick(p)) { result.dropped.push({ id: added.id, pick: p }); continue; }
+          const c = await deps.cutClip({ id: added.id, case: caseSlug, in: p.in, out: p.out, label: `${ch.office}, ${u.title}`.slice(0, 120), kind: p.kind, faces: "blur" });
+          result.cut.push(c.id);
+        }
+      } catch (e) { say(`    ${u.id}: ${e.message}`); }
+    }
+  }
+  if (plan) say("Plan only: nothing was added, downloaded or cut.");
+  else say(`${result.added.length} added, ${result.cut.length} cut, ${result.dropped.length} picks dropped.`);
+  return result;
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const id = args.find((a) => !a.startsWith("--"));
+  if (!id) { console.error("usage: node automation/footage-hunt.mjs <episode-id> [--plan]"); process.exit(2); }
+  if (!YTDLP) { console.error("yt-dlp not found."); process.exit(2); }
+  try { await huntEpisode(id, { plan: args.includes("--plan") }); }
+  catch (e) { console.error(`footage hunt: ${e.message}`); process.exit(2); }
+}
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) await main();

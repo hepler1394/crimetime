@@ -1511,3 +1511,132 @@ test("clips-post.mjs today exits 2 when nothing is ready, and its prompt file ho
   assert.doesNotMatch(prompt, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
   rmSync(f.root, { recursive: true, force: true });
 });
+
+/* ---------------------------------------------------- official channels and the footage hunt */
+import { OFFICIAL_CHANNELS, NOT_REACHED, REFUSED_CHANNELS, officialChannel } from "./reel-real/channels.mjs";
+import { keepPick, parsePicks, channelsFor, titleNamesCase } from "./footage-hunt.mjs";
+import { clipFields } from "./footage.mjs";
+import { officialSource, republicationRestriction } from "./reel-real/allowlist.mjs";
+
+test("officialChannel refuses a channel nobody recorded", () => {
+  const r = officialChannel("https://www.youtube.com/channel/UCnobodyrecordedthis");
+  assert.equal(r.ok, false);
+  assert.match(r.reason, /not recorded/);
+  assert.equal(officialChannel("").ok, false);
+  assert.equal(officialChannel("not a url").ok, false);
+  const table = { "https://www.youtube.com/channel/UCabc": { office: "Example DA", linkedFrom: "https://example.gov/media", checked: "2026-12-14" } };
+  assert.deepEqual(officialChannel("https://youtube.com/channel/UCabc/", table), { ok: true, office: "Example DA" });
+  assert.equal(officialChannel("https://www.youtube.com/channel/UCABC", table).ok, false, "a channel id is case sensitive");
+  assert.equal(officialChannel("https://www.youtube.com/@Handle/videos", { "https://www.youtube.com/@handle": table["https://www.youtube.com/channel/UCabc"] }).ok, true, "a handle is not case sensitive and /videos is the same channel");
+});
+
+test("every recorded channel is linked from an official page, dated, and not restricted", () => {
+  for (const [url, e] of Object.entries(OFFICIAL_CHANNELS)) {
+    assert.ok(e.office && e.linkedFrom && /^\d{4}-\d{2}-\d{2}$/.test(e.checked), url);
+    assert.equal(officialSource(e.linkedFrom).ok, true, `${url} is linked from ${e.linkedFrom}, which is not an official host`);
+    assert.equal(officialChannel(url).ok, true, url);
+  }
+  for (const r of REFUSED_CHANNELS) assert.ok(r.channel && r.sentence && r.page, "a refusal carries its sentence");
+  for (const n of NOT_REACHED) assert.ok(n.site && n.why && n.checked);
+  assert.equal(republicationRestriction("Videos are posted for the public."), null);
+});
+
+test("the hunt drops distress, child and uncharged picks", () => {
+  const ok = { in: 10, out: 24, kind: "bodycam", why: "the officer reaches the door" };
+  assert.equal(keepPick(ok), true);
+  assert.equal(keepPick({ ...ok, distress: true }), false);
+  assert.equal(keepPick({ ...ok, child: true }), false);
+  assert.equal(keepPick({ ...ok, uncharged: true }), false);
+  assert.equal(keepPick({ ...ok, out: 12 }), false, "under 4 s");
+  assert.equal(keepPick({ ...ok, out: 51 }), false, "over 40 s");
+  assert.equal(keepPick({ ...ok, kind: "tiktok" }), false, "an unknown kind");
+  assert.equal(keepPick({ ...ok, in: 30, out: 20 }), false);
+  assert.equal(keepPick(null), false);
+});
+
+test("parsePicks reads the model's JSON and keeps the sensitive flags so they can be dropped", () => {
+  const picks = parsePicks('Here you go:\n```json\n{"picks":[{"in":"12.5","out":30,"kind":"interview","why":"says where he was","child":true},{"in":1,"out":9,"kind":"court","why":"x"}]}\n```');
+  assert.equal(picks.length, 2);
+  assert.equal(picks[0].in, 12.5);
+  assert.equal(picks[0].child, true);
+  assert.equal(picks[1].distress, false);
+  assert.deepEqual(parsePicks("no json here"), []);
+  assert.deepEqual(parsePicks('{"picks":"nope"}'), []);
+});
+
+test("a new clip defaults to faces blur, and keep is only ever set on purpose", () => {
+  assert.deepEqual(clipFields({}), { kind: "recording", faces: "blur", distress: false, child: false, uncharged: false });
+  assert.equal(clipFields({ kind: "bodycam" }).faces, "blur");
+  assert.equal(clipFields({ kind: "bodycam", faces: "keep" }).faces, "keep");
+  assert.equal(clipFields({ faces: "anything else" }).faces, "blur");
+  assert.throws(() => clipFields({ kind: "tiktok" }), /kind/);
+  assert.equal(clipFields({ distress: true, child: "true" }).child, true);
+});
+
+test("channelsFor picks only the accepted channels of agencies the research names", () => {
+  const table = {
+    "https://www.youtube.com/@a": { office: "Alpha County Sheriff", linkedFrom: "https://alpha.gov", checked: "2026-12-14", match: ["alpha county sheriff"] },
+    "https://www.youtube.com/@b": { office: "Beta County District Attorney", linkedFrom: "https://beta.gov", checked: "2026-12-14" },
+    "https://www.youtube.com/@c": { office: "Gamma Police", linkedFrom: "https://gamma.gov", checked: "2026-12-14" },
+  };
+  const research = "The Alpha County Sheriff's Office searched. The beta county district attorney charged him.";
+  assert.deepEqual(channelsFor(research, table).map((c) => c.url), ["https://www.youtube.com/@a", "https://www.youtube.com/@b"]);
+  assert.deepEqual(channelsFor("", table), []);
+});
+
+test("titleNamesCase wants the case's own words in the upload title", () => {
+  assert.equal(titleNamesCase("Delphi Murders: ISP press conference", ["delphi"]), true);
+  assert.equal(titleNamesCase("Budget hearing", ["delphi"]), false);
+  assert.equal(titleNamesCase("Anything", []), false);
+  assert.equal(titleNamesCase("Profile of a trooper", ["file"]), false, "a whole word, not a piece of one");
+});
+
+import { huntEpisode, isNewsTitle, caseTerms } from "./footage-hunt.mjs";
+
+test("the hunt on --plan lists uploads and never adds, picks or cuts; it never lists an unrecorded channel", async () => {
+  const table = { "https://www.youtube.com/@sheriff": { office: "Alpha County Sheriff", linkedFrom: "https://alpha.gov", checked: "2026-12-14" } };
+  const calls = [];
+  const deps = {
+    readEpisode: () => ({ research: "The Alpha County Sheriff led it. The Omega Police did not.", title: "The Zebra Murders", caseTitle: "Zebra", caseSlug: "zebra", slug: "the-zebra-murders" }),
+    listUploads: (u) => { calls.push(["list", u]); return [{ id: "v1", title: "Zebra case press conference", url: "u1", seconds: 600 }, { id: "v2", title: "Budget", url: "u2", seconds: 60 }]; },
+    addSource: async () => { calls.push(["add"]); return { id: "v1" }; }, cutClip: async () => { calls.push(["cut"]); return { id: "c" }; },
+    readCues: () => [], picks: async () => { calls.push(["picks"]); return []; },
+  };
+  const lines = [];
+  const r = await huntEpisode("e1", { plan: true, say: (m) => lines.push(m), deps, table });
+  assert.deepEqual(calls, [["list", "https://www.youtube.com/@sheriff"]]);
+  assert.deepEqual(r.channels[0].uploads.map((u) => u.id), ["v1"]);
+  assert.match(lines.join("\n"), /Plan only: nothing was added/);
+  assert.deepEqual(r.added, []);
+});
+
+test("the hunt without --plan cuts only kept picks, at faces blur, and survives one upload failing", async () => {
+  const table = { "https://www.youtube.com/@court": { office: "Alpha County Superior Court", linkedFrom: "https://alpha.gov", checked: "2026-12-14" } };
+  const cuts = [];
+  const deps = {
+    readEpisode: () => ({ research: "Alpha County Superior Court heard it.", title: "Zebra", caseTitle: "Zebra", caseSlug: "zebra", slug: "zebra" }),
+    listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }, { id: "v2", title: "Zebra sentencing", url: "u2" }],
+    addSource: async ({ url, rights }) => { if (url === "u1") throw new Error("restricted"); assert.equal(rights, "court"); return { id: "v2" }; },
+    readCues: () => [{ t: 1, text: "x" }],
+    picks: async () => [{ in: 5, out: 20, kind: "court", why: "a", distress: false, child: false, uncharged: false }, { in: 30, out: 50, kind: "court", why: "b", distress: true, child: false, uncharged: false }],
+    cutClip: async (o) => { cuts.push(o); return { id: `${o.id}-${o.in}` }; },
+  };
+  const r = await huntEpisode("e1", { say: () => {}, deps, table });
+  assert.equal(cuts.length, 1);
+  assert.equal(cuts[0].faces, "blur");
+  assert.equal(cuts[0].kind, "court");
+  assert.equal(r.dropped.length, 1);
+});
+
+test("the hunt skips an upload that is a network's interview, and the Indiana State Police channel stays refused", () => {
+  assert.equal(isNewsTitle("Attorney General Alan Wilson on NEWSMAX (Full Interview)"), true);
+  assert.equal(isNewsTitle("Murdaugh sentencing statement"), false);
+  assert.equal(officialChannel("https://www.youtube.com/channel/UCu5Bg1KjBd7H1GxgkuV3YJA").ok, false);
+  assert.ok(REFUSED_CHANNELS.some((r) => r.channel.endsWith("UCu5Bg1KjBd7H1GxgkuV3YJA") && /not intended for republication/.test(r.sentence)));
+});
+
+test("caseTerms leaves out generic words and the words of the agency's own name", () => {
+  const src = ["Bryan Kohberger and the Moscow, Idaho Murders", "Moscow", "murders-in-moscow"];
+  assert.deepEqual(caseTerms(src, "Idaho State Police"), ["bryan", "kohberger", "moscow"]);
+  assert.deepEqual(caseTerms(["The Idaho Murders"], "Idaho State Police"), ["idaho"], "the case's own words stand when nothing else is left");
+});
