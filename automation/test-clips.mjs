@@ -3631,3 +3631,18 @@ test("R84 --updates retries a 'build failed' row inside its 7-day window and nev
   const old = await run("build failed: boom", [row12({ id: 1, happened_on: "2026-12-01" })]);
   assert.deepEqual(old.made, []);
 });
+
+test("R84 the posting prompt marks every platform a stop kept from posting, in one mark call", () => {
+  const prompt = readR82(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8").replace(/\s+/g, " ");
+  assert.match(prompt, /every platform the stop kept from posting/);
+  assert.match(prompt, /wrong-account stop before anything was posted marks both/);
+  assert.match(prompt, /one `mark` call/);
+  const f = (() => { const root = mkdtempSync(join(tmpdir(), "r84m-")); return root; })();
+  try {
+    const queueFile = join(f, "q.json"), viewsFile = join(f, "v.json");
+    writeFileSync(queueFile, JSON.stringify({ slots: [{ date: "2026-12-14", draft: "d", key: "k", format: "tape", status: "queued" }] }));
+    const s = markR82("2026-12-14", { tiktok: "failed:wrong account x", instagram: "failed:wrong account x" }, { queueFile, viewsFile });
+    assert.equal(s.tiktok, "failed:wrong account x");
+    assert.equal(s.instagram, "failed:wrong account x");
+  } finally { rmSync(f, { recursive: true, force: true }); }
+});

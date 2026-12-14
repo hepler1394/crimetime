@@ -15,9 +15,12 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 - TikTok: the Chrome profile holds two accounts. The active handle must be `crimetimesnacks`. If it is
   anything else, stop, tell Cory with notifyCory, and post nothing. Never switch accounts, never sign out.
 - A stop is recorded. Whenever a rule here stops a platform for an item (the wrong account or profile, a
-  sign-in page, a page that will not load), mark that item's platform `failed:<reason>` before you stop
-  (step 6), so the next run tries it again. A slot with nothing recorded is due on its own day only and
-  would otherwise be lost.
+  sign-in page, a page that will not load), mark `failed:<reason>` on every platform the stop kept from
+  posting, before you stop (step 6), so the next run tries them again. A stop that ends the item for both
+  platforms marks both, in one `mark` call (`--tiktok failed:<reason> --instagram failed:<reason>`): a
+  TikTok wrong-account stop before anything was posted marks both, because Instagram is not tried either.
+  A platform that was already posted keeps its link. A slot with nothing recorded is due on its own day
+  only and would otherwise be lost.
 - Instagram: the active profile must be the crimetimesnacks profile, checked with the
   `instagram-profiles` skill. If it is another profile, stop that platform, tell Cory, and never switch it.
 - Never retry a post without first looking at the platform's own list of posts (below). A clip is never
@@ -49,8 +52,9 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 4. TikTok, in Chrome.
    - Open tiktok.com/tiktokstudio/upload. On that page run
      `fetch('/passport/web/account/info/').then(r => r.json())` and read the handle from the response's
-     `data.username` field. It must be `crimetimesnacks`; otherwise mark the item `--tiktok
-     failed:wrong account <handle>`, stop and notify Cory (never switch).
+     `data.username` field. It must be `crimetimesnacks`; otherwise mark the item
+     `--tiktok failed:wrong account <handle> --instagram failed:wrong account <handle>` (one `mark` call; Instagram
+     is not tried either, so it is marked too, when it is in the item's `platforms`), stop and notify Cory (never switch).
    - Before uploading, open Studio's post list (tiktok.com/tiktokstudio/content) and look for the item's
      `ref` in the captions of the posts from the last 8 days (open a post to read its whole caption when
      the list cuts it short). The clip is already up only if a caption contains this `ref`; then do not
