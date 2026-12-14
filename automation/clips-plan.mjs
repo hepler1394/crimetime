@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync, renameSync, existsSync, readdirSync } from
 import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalSlug } from "./case-canon.mjs";
-import { clipReady, reelReady, setOf } from "./reel-real/gate.mjs";
+import { clipReady, reelReady, reelRulesWhy, setOf } from "./reel-real/gate.mjs";
 import { CONVICTED, NOT_A_VERDICT } from "./reel-real/formats/twostories.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -265,10 +265,12 @@ export function readPosted(file = VIEWS_FILE) {
 // ---- the pool ---------------------------------------------------------------------------------------
 
 // Every clip that has passed the gate, from the drafts' episode.json records: the format clips and the
-// episode reels not yet posted to TikTok. Read-only.
+// episode reels not yet posted to TikTok. A reel is taken only when it was built under the current rules
+// (gate.mjs REEL_RULES) and passes reelReady; a built reel left out for either is listed in `excluded`
+// ({ id, title, reason }) so the Monday message can say so. Read-only.
 export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
-  const pool = [], episodes = [];
-  if (!existsSync(draftsDir)) return { pool, episodes };
+  const pool = [], episodes = [], excluded = [];
+  if (!existsSync(draftsDir)) return { pool, episodes, excluded };
   for (const id of readdirSync(draftsDir)) {
     let ep;
     try { ep = JSON.parse(readFileSync(join(draftsDir, id, "episode.json"), "utf8")); } catch { continue; }
@@ -283,11 +285,13 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
         coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null, builtAt: c.builtAt });
     }
     const R = ep.reelReal;
-    if (R && !R.postedTikTok && !posted.includes(id) && reelReady(dir, ep).ok) {
-      pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
+    if (R && !R.postedTikTok && !posted.includes(id)) {
+      const why = reelRulesWhy(ep) || (() => { const g = reelReady(dir, ep); return g.ok ? null : g.reason; })();
+      if (!why) pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
+      else if (R.status === "built") excluded.push({ id, title: ep.title || id, reason: why });
     }
   }
-  return { pool, episodes };
+  return { pool, episodes, excluded };
 }
 
 // ---- CLI --------------------------------------------------------------------------------------------
@@ -297,14 +301,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const opt = (n) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : null; };
   const today = opt("--today") || new Date().toISOString().slice(0, 10);
   const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
-  const { pool, episodes } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
+  const { pool, episodes, excluded } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
   const stale = staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
   const q = planSlots(readQueue(), pool, { today, views: readViews(), stale });
   const win = q.slots.filter((s) => s.date >= today);
-  if (args.includes("--json")) console.log(JSON.stringify({ today, pool: pool.length, stale: Object.fromEntries(stale), notes: q.notes, slots: win }, null, 2));
+  if (args.includes("--json")) console.log(JSON.stringify({ today, pool: pool.length, stale: Object.fromEntries(stale), notes: q.notes, excluded, slots: win }, null, 2));
   else {
     console.log(`${pool.length} clips in the pool; ${stale.size} stale case(s)`);
     for (const s of win) console.log(`${s.date} ${s.status.padEnd(8)} ${s.status === "skipped" ? s.reason : `${s.format.padEnd(10)} ${s.case}  ${s.path}${s.status === "held" ? `  HELD: ${s.held}` : ""}`}`);
     for (const n of q.notes) console.log(`note: ${n}`);
+    for (const x of excluded) console.log(`reel left out: ${x.title} (${x.id}): ${x.reason}`);
   }
 }

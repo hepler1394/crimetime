@@ -1096,7 +1096,7 @@ test("a reel whose episode is listed as posted is not in the pool", () => {
   for (const id of ["e-new", "e-posted", "e-flag"]) {
     mkdirSync(join(dir, id, "reel-real"), { recursive: true });
     writeFileSync(join(dir, id, "reel-real", "reel.mp4"), "x");
-    const R = { status: "built", reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-flag" ? { postedTikTok: "2026-12-10" } : {}) };
+    const R = { status: "built", rules: 2, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-flag" ? { postedTikTok: "2026-12-10" } : {}) };
     writeFileSync(join(dir, id, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", reelReal: R }));
   }
   const ids = (o) => buildPool(dir, { today: "2026-12-14", ...o }).pool.map((c) => c.draft).sort();
@@ -1344,7 +1344,7 @@ function postFixture() {
     writeFileSync(join(dir, "caption.txt"), `caption of ${id}/${key}\n`);
     const rec = { status: "built", builtAt: "2026-12-01T00:00:00Z", cover: `${rel}/cover.jpg`, ...(audited ? { audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true } } : {}) };
     const ep = { id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01" };
-    if (reel) ep.reelReal = { ...rec, reel: `${rel}/reel.mp4`, upload: `${rel}/reel-upload.mp4` };
+    if (reel) ep.reelReal = { ...rec, rules: 2, reel: `${rel}/reel.mp4`, upload: `${rel}/reel-upload.mp4` };
     else ep.clips = [{ ...rec, key, format: "tape", dir: rel, ...(clone === undefined ? {} : { clone }) }];
     writeFileSync(join(drafts, id, "episode.json"), JSON.stringify(ep));
   };
@@ -2983,4 +2983,88 @@ test("cameraStep (the weekly job's guard) never throws: a module that will not l
   const w = readCam(join(HERE12, "episode-weekly.mjs"), "utf8");
   assert.match(w, /if \(pub\) await cameraAsk\(draft\.id\)/);
   assert.match(w, /cameraStep\(id\)/);
+});
+
+/* ---------------------------------------------------- R82: the final review's fixes */
+import { reelReady as reelReadyR82, REEL_RULES } from "./reel-real/gate.mjs";
+import { buildPool as buildPoolR82 } from "./clips-plan.mjs";
+import { todaysItems as todaysR82 } from "./clips-post.mjs";
+import { mondayMessage as mondayR82, buildWeek as buildWeekR82 } from "./clips-week.mjs";
+import { readFileSync as readR82 } from "node:fs";
+const SRC82 = (f) => readR82(join(import.meta.dirname, f), "utf8");
+
+// A draft with a weekly reel built 2026-12-12T06:00Z and audited clean half an hour later.
+function reelDraft82(root, id, R = {}, ep = {}) {
+  const dir = join(root, id);
+  mkdirSync(join(dir, "reel-real"), { recursive: true });
+  const file = join(dir, "reel-real", "reel.mp4");
+  writeFileSync(file, "x");
+  writeFileSync(join(dir, "reel-real", "caption.txt"), `caption of ${id}\n`);
+  const t = new Date("2026-12-12T06:00:00Z");
+  utimesSync(file, t, t);
+  writeFileSync(join(dir, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", ...ep,
+    reelReal: { status: "built", reel: "reel-real/reel.mp4", builtAt: "2026-12-12T06:00:00Z", audit: { at: "2026-12-12T06:30:00Z", clean: true }, ...R } }));
+  return dir;
+}
+const epOf82 = (dir) => JSON.parse(readR82(join(dir, "episode.json"), "utf8"));
+
+test("R82 C1: reelReady fails a reel built before the episode's audio was last audited, by builtAt or else the file's time", () => {
+  const root = mkdtempSync(join(tmpdir(), "c1-"));
+  try {
+    const ok = reelDraft82(root, "e-ok", { rules: REEL_RULES }, { audioAudit: { at: "2026-12-11T00:00:00Z" } });
+    assert.equal(reelReadyR82(ok, epOf82(ok)).ok, true);
+    const stale = reelDraft82(root, "e-stale", { rules: REEL_RULES }, { audioAudit: { at: "2026-12-13T03:39:00Z" } });
+    const r = reelReadyR82(stale, epOf82(stale));
+    assert.equal(r.ok, false);
+    assert.match(r.reason, /built before the episode's audio was last audited/);
+    const noStamp = reelDraft82(root, "e-nostamp", { builtAt: undefined }, { audioAudit: { at: "2026-12-13T03:39:00Z" } });
+    assert.equal(reelReadyR82(noStamp, epOf82(noStamp)).ok, false, "with no builtAt the reel file's time is the build time");
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("R82 C1: buildPool takes a reel only at the current rules version and lists the rest with the reason", () => {
+  const root = mkdtempSync(join(tmpdir(), "c1pool-"));
+  try {
+    reelDraft82(root, "e-old");
+    reelDraft82(root, "e-new", { rules: REEL_RULES });
+    reelDraft82(root, "e-stale", { rules: REEL_RULES }, { audioAudit: { at: "2026-12-13T03:39:00Z" } });
+    reelDraft82(root, "e-posted", {}, {});
+    const { pool, excluded } = buildPoolR82(root, { today: "2026-12-14", posted: ["e-posted"] });
+    assert.deepEqual(pool.filter((c) => c.key === "reel").map((c) => c.draft), ["e-new"]);
+    const why = Object.fromEntries((excluded || []).map((x) => [x.id, x.reason]));
+    assert.equal(REEL_RULES, 2);
+    assert.equal(why["e-old"], "built before blur-by-default and the caption rule; rebuild with episode-reel-real.mjs");
+    assert.match(why["e-stale"], /audio was last audited/);
+    assert.equal(why["e-posted"], undefined, "a reel already posted is not listed");
+    assert.equal(why["e-new"], undefined);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("R82 C1: the posting helper refuses a reel slot built under older rules", () => {
+  const root = mkdtempSync(join(tmpdir(), "c1post-"));
+  try {
+    reelDraft82(root, "e-old");
+    reelDraft82(root, "e-new", { rules: REEL_RULES });
+    const slot = (draft) => ({ date: "2026-12-14", at: "2026-12-15T00:00:00Z", status: "queued", draft, key: "reel", format: "episode", case: `c-${draft}` });
+    const [old] = todaysR82({ slots: [slot("e-old")] }, { today: "2026-12-14", draftsDir: root });
+    assert.equal(old.ready, false);
+    assert.match(old.reason, /built before blur-by-default and the caption rule; rebuild with episode-reel-real\.mjs/);
+    const [fresh] = todaysR82({ slots: [slot("e-new")] }, { today: "2026-12-14", draftsDir: root });
+    assert.equal(fresh.ready, true);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test("R82 C1: the Monday message and the dry run list the reels left out, with the reason", async () => {
+  const slots = slotsFrom("2026-12-14", 14).map((s) => ({ ...s, status: "queued", format: "clock", case: "case-x" }));
+  const excluded = [{ id: "e-old", title: "Petito", reason: "built before blur-by-default and the caption rule; rebuild with episode-reel-real.mjs" }];
+  const text = mondayR82({ today: "2026-12-14", queue: { slots }, excluded });
+  assert.match(text, /Petito/);
+  assert.match(text, /built before blur-by-default and the caption rule; rebuild with episode-reel-real\.mjs/);
+  const dir = mkdtempSync(join(tmpdir(), "c1dry-"));
+  const said = [];
+  await buildWeekR82({ today: "2026-12-14", dry: true, say: (m) => said.push(m), queueFile: join(dir, "q.json"), readPool: () => ({ pool: [], episodes: [], excluded }), readStale: () => new Map(), views: {} });
+  assert.ok(said.some((l) => /Petito/.test(l) && /rebuild with episode-reel-real\.mjs/.test(l)), said.join("\n"));
+  rmSync(dir, { recursive: true, force: true });
+  // makeReel records the rules a reel was built under.
+  assert.match(SRC82("episode-reel-real.mjs"), /rules: REEL_RULES/);
 });

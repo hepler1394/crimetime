@@ -5,6 +5,16 @@
 import { statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
+// The rules a weekly reel is built under, recorded by makeReel as reelReal.rules. 2: every face in its
+// footage blurred unless marked "keep" by hand (R66), and the caption's "shows" line from what the build
+// credited (R77, shows.mjs). A reel built before them may show a victim's face or call a city's documents
+// "the court record itself", so the daily rotation (clips-plan.mjs buildPool, clips-post.mjs) takes a reel
+// only at this version. reelReady does not ask: the weekly reel's own posting is unchanged.
+export const REEL_RULES = 2;
+export const REEL_RULES_WHY = "built before blur-by-default and the caption rule; rebuild with episode-reel-real.mjs";
+// null when the episode's reel was built under the current rules, else the reason it is left out.
+export const reelRulesWhy = (ep) => (ep?.reelReal?.rules === REEL_RULES ? null : REEL_RULES_WHY);
+
 // -> { ok, file, upload, cover, reason, legacy }
 export function reelReady(draftDir, ep) {
   const R = ep?.reelReal;
@@ -14,6 +24,9 @@ export function reelReady(draftDir, ep) {
   const file = join(draftDir, R.reel || "reel-real/reel.mp4");
   const upload = join(draftDir, R.upload || "reel-real/reel-upload.mp4");
   if (!existsSync(file)) return { ok: false, reason: `${R.reel} is missing` };
+  // Cut from voice.wav: a reel built before the audio's last audit may carry words a repair replaced.
+  const built = Date.parse(R.builtAt) || statSync(file).mtimeMs;
+  if (ep?.audioAudit?.at && !(built >= Date.parse(ep.audioAudit.at))) return { ok: false, reason: `the reel was built before the episode's audio was last audited. Run: node automation/episode-reel-real.mjs ${ep.id} --force` };
   const A = R.audit;
   if (!A?.at) return { ok: false, reason: "the reel has not been audited. Run: node automation/reel-audit.mjs " + ep.id };
   const audited = Date.parse(A.at);

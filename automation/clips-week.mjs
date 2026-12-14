@@ -30,8 +30,8 @@ const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f),
 const filled = (q, today) => q.slots.filter((s) => s.date >= today && s.status && s.status !== "skipped").length;
 
 function defaultRead(today) {
-  const { pool, episodes } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
-  return { pool, episodes };
+  const { pool, episodes, excluded } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
+  return { pool, episodes, excluded };
 }
 const defaultStale = (episodes) => staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
 const defaultRecorded = (id) => {
@@ -77,7 +77,14 @@ function defaultHunt(script, say) {
   };
 }
 
-export function mondayMessage({ today, queue, built = [], held = [], skipped = [] }) {
+// The weekly reels left out of the rotation (buildPool's `excluded`), one line per reason.
+function excludedLines(excluded = []) {
+  const by = new Map();
+  for (const x of excluded) by.set(x.reason, [...(by.get(x.reason) || []), x.title || x.id]);
+  return [...by].map(([reason, titles]) => `Episode reels left out (${reason}): ${titles.join("; ")}.`);
+}
+
+export function mondayMessage({ today, queue, built = [], held = [], skipped = [], excluded = [] }) {
   const day = new Map(queue.slots.map((s) => [s.date, s]));
   const lines = [`CrimeTimeSnacks clips, week of ${today}:`];
   for (const w of slotsFrom(today, MESSAGE_SLOTS)) {
@@ -87,6 +94,7 @@ export function mondayMessage({ today, queue, built = [], held = [], skipped = [
   lines.push(`Built this run: ${built.length}.`);
   if (held.length) lines.push("Held or failed:", ...held.map((h) => `- ${h.format} ${h.id}: ${h.reason}`));
   if (skipped.length) lines.push(`Not built (${skipped.length}): ${skipped[0].reason}. The next run picks them up.`);
+  lines.push(...excludedLines(excluded));
   const queued = filled(queue, today);
   if (queued < MIN_QUEUED_DAYS) lines.push(`Only ${queued} of the next ${DAYS} days have a clip queued; fewer than ${MIN_QUEUED_DAYS} are covered.`);
   return lines.join("\n");
@@ -104,10 +112,12 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
   const existing = readQueue(queueFile); // a queue that cannot be read stops the run before anything is built
 
   if (dry) {
-    const queue = plan(existing, read());
+    const world = read();
+    const queue = plan(existing, world);
     say(`Dry run for ${today}: nothing hunted, built, written or sent.`);
     for (const s of queue.slots.filter((x) => x.date >= today)) say(`${s.date} ${String(s.status).padEnd(8)} ${s.status === "skipped" ? s.reason : `${String(s.format).padEnd(10)} ${s.case}  ${s.path}`}`);
     for (const n of queue.notes || []) say(`note: ${n}`);
+    for (const l of excludedLines(world.excluded)) say(l);
     return { built, held, skipped, queue };
   }
 
@@ -147,7 +157,7 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
 
   const after = read();
   const queue = writeQueue(queueFile, (q) => plan(q, after));
-  const text = mondayMessage({ today, queue, built, held, skipped });
+  const text = mondayMessage({ today, queue, built, held, skipped, excluded: after.excluded || [] });
   say(text);
   if (notify) await notify(text);
   return { built, held, skipped, queue };

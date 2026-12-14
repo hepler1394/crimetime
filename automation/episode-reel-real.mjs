@@ -37,7 +37,7 @@ import { checkSelection, heuristicSelection, modelSelection } from "./reel-real/
 import { renderPlaces } from "./reel-real/places.mjs";
 import { build } from "./reel-real/build.mjs";
 import { auditReel } from "./reel-real/audit.mjs";
-import { reelReady } from "./reel-real/gate.mjs";
+import { reelReady, REEL_RULES } from "./reel-real/gate.mjs";
 import { previousCovers, refreshCover } from "./reel-real/cover.mjs";
 import { busyWith, takeLock } from "./reel-real/idle.mjs";
 import { showsOf } from "./reel-real/shows.mjs";
@@ -166,7 +166,8 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
     await writeSources(dir, ep, material, usedPlaces, { items, res, sel });
     await writeCaption(dir, ep, items, res);
     let fresh = JSON.parse(await readFile(epPath, "utf8"));
-    fresh.reelReal = { status: "built", builtAt, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverGrid: "reel-real/cover-grid.jpg",
+    // rules: what this reel was built under (gate.mjs REEL_RULES); the daily rotation takes no reel built under older ones.
+    fresh.reelReal = { status: "built", builtAt, rules: REEL_RULES, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverGrid: "reel-real/cover-grid.jpg",
       coverInfo: res.cover, seconds: res.seconds, lines: items.filter((i) => i.kind === "voice").length, recordings: items.filter((i) => i.kind === "audio").length,
       hook: sel.hookText, selectedBy: sel.by, stills: res.stills.map((s) => `reel-real/${s}`), material: { documents: material.documents.length, footage: material.footage.length, places: usedPlaces.map((p) => p.label) } };
     await writeFile(epPath, JSON.stringify(fresh, null, 2));

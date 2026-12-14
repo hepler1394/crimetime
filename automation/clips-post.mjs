@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { QUEUE_FILE, VIEWS_FILE, DRAFTS_DIR, readQueue, writeQueue, readJsonFile } from "./clips-plan.mjs";
-import { clipReady, reelReady } from "./reel-real/gate.mjs";
+import { clipReady, reelReady, reelRulesWhy } from "./reel-real/gate.mjs";
 
 const RETRY_DAYS = 7;
 const PLATFORMS = ["tiktok", "instagram"];
@@ -51,6 +51,9 @@ function resolveClip(slot, draftsDir) {
   const reel = slot.key === "reel";
   const clip = reel ? null : (ep.clips || []).find((c) => c.key === slot.key);
   if (!reel && !clip) return none(`the draft has no clip ${slot.key}`);
+  // A reel built before blur-by-default and the caption rule is never posted from the rotation (gate.mjs REEL_RULES).
+  const rules = reel ? reelRulesWhy(ep) : null;
+  if (rules) return none(rules);
   const r = reel ? reelReady(dir, ep) : clipReady(dir, ep, clip);
   if (!r.ok) return none(r.reason);
   let caption = null;
