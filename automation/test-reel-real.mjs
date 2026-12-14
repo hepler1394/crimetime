@@ -373,7 +373,7 @@ test("measure() reads a sine at a known level", { skip: !haveFfmpeg && "ffmpeg i
 });
 for (const [name, build] of [
   ["sparse (6 s of speech in 30 s over a quiet bed)", (d) => gen(d, "in.wav", `${speech(6, 2)}[s];${bed(30, -40)}[b];[s][b]amix=inputs=2:normalize=0:duration=longest[o]`, 30)],
-  ["dense (30 s of continuous pink noise)", (d) => gen(d, "in.wav", `${bed(30, -14)}[o]`, 30)],
+  ["dense (30 s of continuous pink noise)", (d) => gen(d, "in.wav", `${bed(30, 0)}[o]`, 30)],
   ["short (15 s, speech for 11 s then bed)", (d) => gen(d, "in.wav", `${speech(11, 0)}[s];${bed(15, -40)}[b];[s][b]amix=inputs=2:normalize=0:duration=longest[o]`, 15)],
 ]) {
   test(`master() lands a ${name} at -14 LUFS with true peak at or under -1`, { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
@@ -390,3 +390,25 @@ for (const [name, build] of [
     } finally { rmSync(dir, { recursive: true, force: true }); }
   });
 }
+
+test("a mastered dense mix stays at or under -1 dBTP after the mux's AAC 192k encode", { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "loud-"));
+  try {
+    const inp = gen(dir, "in.wav", `${bed(30, 0)}[o]`, 30), out = join(dir, "out.wav"), mp4 = join(dir, "out.mp4");
+    master(inp, out);
+    const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", "color=c=black:s=64x64:d=30", "-i", out, "-t", "30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", mp4], { encoding: "utf8", windowsHide: true });
+    assert.equal(r.status, 0, r.stderr);
+    const m = measure(mp4);
+    console.log(`# after AAC 192k in mp4: ${m.I} LUFS / ${m.TP} dBTP`);
+    assert.ok(m.TP <= -1.0, `TP ${m.TP}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test("master() refuses a bed-only mix that would need more than 20 dB of gain", { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "loud-"));
+  try {
+    const inp = gen(dir, "in.wav", `${bed(30, -24)}[o]`, 30);
+    const before = measure(inp);
+    console.log(`# bed-only input: ${before.I} LUFS`);
+    assert.throws(() => master(inp, join(dir, "out.wav")), /^Error: the mix measures -?[\d.]+ LUFS; reaching -14 would need \+[\d.]+ dB, so something in it is missing or silent$/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
