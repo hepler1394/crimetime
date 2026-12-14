@@ -857,6 +857,31 @@ test("joinGroups chains the shots a page turn joins, and turnFilter lines each t
   assert.equal(joinGroups([{ a: 0, dur: 2 }, { a: 2, dur: 2 }]).length, 2);
 });
 
+test("docs.py interest measures bars of different heights at staggered rows column by column", () => {
+  const dir = mkdtempSync(join(tmpdir(), "interest-bars-"));
+  const py = (...a) => spawnSync("python", ["-I", ...a], { encoding: "utf8", windowsHide: true });
+  // Two solid bars side by side, 128x80 pt and 180x20 pt: the tall one starts first and ends last, the short one sits inside its rows.
+  const mk = py("-c", `import pymupdf, sys
+d = pymupdf.open()
+p = d.new_page()
+for k in range(12): p.insert_text((72, 100 + k * 20), "the agents reviewed the file again today", fontsize=11)
+p.draw_rect(pymupdf.Rect(72, 300, 200, 380), color=None, fill=(0, 0, 0))
+p.draw_rect(pymupdf.Rect(220, 320, 400, 340), color=None, fill=(0, 0, 0))
+print(p.rect.width * p.rect.height)
+d.save(sys.argv[1])`, join(dir, "b.pdf"));
+  assert.equal(mk.status, 0, mk.stderr);
+  const area = (128 * 80 + 180 * 20) / Number(mk.stdout.trim());
+  const docs = join(import.meta.dirname, "reel-real", "docs.py");
+  assert.equal(py(docs, "extract", join(dir, "b.pdf"), dir, "1").status, 0);
+  const r = py(docs, "interest", join(dir, "b.pdf"), dir, "1");
+  assert.equal(r.status, 0, r.stderr);
+  const [row] = JSON.parse(r.stdout);
+  assert.ok(Math.abs(row.redaction - area) < 0.002, `redaction ${row.redaction}, the bars cover ${area.toFixed(4)}`);
+  // A bar is not ink: when a column is given another column's end row the bar's own pixels are left over as ink the OCR did not read.
+  assert.ok(row.ink < 0.1, `ink ${row.ink}: the bars were not all taken out of it`);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("docs.py interest scores redaction and ink, and the cover sheet leads", () => {
   const dir = mkdtempSync(join(tmpdir(), "interest-"));
   const py = (...a) => spawnSync("python", ["-I", ...a], { encoding: "utf8", windowsHide: true });

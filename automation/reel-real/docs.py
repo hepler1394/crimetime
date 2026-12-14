@@ -129,8 +129,9 @@ def interest(pdf, outdir, spec):
         mask[:edge] = False
         mask[h - edge:] = False
         v = np.diff(np.pad(mask.astype(np.int8), ((1, 1), (0, 0))), axis=0)
-        rs, cs = np.nonzero(v == 1)
-        re_, _ = np.nonzero(v == -1)
+        # Column by column (transposed), so the k-th start and end of a run are in the same column.
+        cs, rs = np.nonzero(v.T == 1)
+        _, re_ = np.nonzero(v.T == -1)
         tall = np.zeros_like(mask)
         for c, r0, r1 in zip(cs, rs, re_):
             if r1 - r0 >= 12:
