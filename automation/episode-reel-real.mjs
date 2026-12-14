@@ -93,6 +93,8 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
   const release = takeLock(`episode-reel-real ${id}`);
   try {
     const prep = await prepareEpisode(id, { say });
+    // The victims-first line over the hook, from clip-kickers.json (kept in memory: the draft is not written for it).
+    if (prep.ep.clipKicker && !ep.clipKicker) ep.clipKicker = prep.ep.clipKicker;
     const { material, places, cands, byN } = prep;
     if (prep.hold) { if (!outDir) await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, prep.hold); }
 

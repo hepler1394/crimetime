@@ -112,3 +112,61 @@ test("build refuses a picture with more aerials than aerialMax, split halves inc
   await assert.rejects(build({ ...base, picture: () => [{ type: "split", top: { type: "map" }, bottom: { type: "map" }, a: 0, dur: 5, item: "b1" }] }), /2 aerial/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+import { endStatusFor, statusLine } from "./reel-real/status.mjs";
+import { kickerOf } from "./reel-real/build.mjs";
+import { makeClip } from "./episode-clip.mjs";
+import { FORMATS } from "./reel-real/formats/index.mjs";
+import { BUSY_PATTERN, LOCK } from "./reel-real/idle.mjs";
+
+const statusCands = [{ n: 3, text: "Something else.", status: false }, { n: 40, text: "He has pleaded not guilty.", status: true }];
+
+test("endStatusFor returns the status sentence when no item carries it", () => {
+  assert.equal(endStatusFor([{ kind: "voice", n: [3] }], statusCands), "He has pleaded not guilty.");
+  assert.equal(statusLine(statusCands).n, 40);
+});
+
+test("endStatusFor returns null when an item carries it, or the script has none", () => {
+  assert.equal(endStatusFor([{ kind: "voice", n: [3, 40] }], statusCands), null);
+  assert.equal(endStatusFor([{ kind: "beat", dur: 2 }, { kind: "voice", n: [3] }], [{ n: 3, text: "x", status: false }]), null);
+});
+
+test("kickerOf prefers clipKicker, and falls back to the title", () => {
+  assert.equal(kickerOf({ clipKicker: "The Idaho Four", caseTitle: "x", title: "y" }), "The Idaho Four");
+  assert.equal(kickerOf({ caseTitle: "Bryan Kohberger", title: "The Idaho Murders" }), "The Idaho Murders");
+});
+
+test("makeClip does not start while something renders", async () => {
+  const r = await makeClip("series", "no-such-draft", { wait: true, busyWith: () => "render.lock held by pid 1" });
+  assert.equal(r.ok, false);
+  assert.match(r.busy, /render.lock/);
+});
+
+test("the format registry names every format, and each stub says it is not built", async () => {
+  assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
+  for (const [name, f] of Object.entries(FORMATS)) {
+    assert.equal(f.name, name);
+    assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
+    assert.equal(typeof f.aerialMax, "number");
+    assert.equal(typeof f.clone, "boolean");
+    if (name !== "episode") assert.deepEqual(await f.variants({}), { none: "not built yet" });
+  }
+});
+
+test("a build from this checkout can share the main checkout's render lock", () => {
+  assert.match(BUSY_PATTERN, /episode-clip/);
+  assert.match(BUSY_PATTERN, /footage-hunt/);
+  assert.match(BUSY_PATTERN, /voice-line/);
+  assert.ok(LOCK.endsWith("render.lock") || process.env.CTS_RENDER_LOCK);
+});
+
+test("every published episode has a kicker that fits the line", async () => {
+  const { readFileSync } = await import("node:fs");
+  const kick = JSON.parse(readFileSync(new URL("./clip-kickers.json", import.meta.url), "utf8"));
+  const live = JSON.parse(readFileSync(new URL("./studio-episodes.json", import.meta.url), "utf8")).episodes;
+  for (const e of live) {
+    const k = kick[e.slug];
+    assert.ok(k, `no kicker for ${e.slug}`);
+    assert.ok(k.length <= 60, `${e.slug}: "${k}" is ${k.length} characters`);
+  }
+});

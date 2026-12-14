@@ -44,6 +44,13 @@ export async function prepareEpisode(id, { say }) {
   const ep = await readJson(epPath);
   if (!ep) throw new Error(`no draft ${id}`);
   ep.id = ep.id || id;
+  // The line over a clip's hook names the victims. It lives in a committed file because the
+  // drafts are not (automation/clip-kickers.json, by draft id or slug).
+  if (!ep.clipKicker) {
+    const kickers = (await readJson(join(here, "clip-kickers.json"))) || {};
+    const k = kickers[id] || kickers[ep.slug];
+    if (k) ep.clipKicker = k;
+  }
   const REEL = join(dir, "reel-real"), WORK = join(REEL, "work");
   await checkAudited(dir, ep, id);
 

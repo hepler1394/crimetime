@@ -72,9 +72,10 @@ function chunk(ws) {
 // The video bitrate (kbit/s) that keeps an upload at 9.3 MB beside 128 kbit/s audio.
 export const uploadBitrateK = (totalSeconds) => Math.floor((9.3 * 8 * 1024) / totalSeconds - 128);
 
-// The line over the hook: the case's title, never its slug (Miami and Bradley carried
-// "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi" as caseTitle, 2026-12-11).
-export const kickerOf = (ep) => (ep.caseTitle && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ep.caseTitle) ? ep.caseTitle : ep.title);
+// The line over the hook: the victims first (ep.clipKicker, from automation/clip-kickers.json),
+// else the episode's title. Never caseTitle: it is usually the accused's name, and some carry a
+// slug ("courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", 2026-12-11).
+export const kickerOf = (ep) => ep.clipKicker || ep.title;
 
 // Every map in a planned picture, including the halves of a split and the lower part of a camera
 // shot. A map is a satellite view, and a clip carries at most aerialMax of them.

@@ -7,8 +7,9 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const LOCK = join(here, "..", "studio", "render.lock");
-export const BUSY_PATTERN = "tts_clone[.]py|episode-(voice|audit|repair|reel-real)[.]mjs|reel-audit[.]mjs|episode-weekly[.]mjs.+--draft";
+// CTS_RENDER_LOCK lets a build run from a worktree share the main checkout's lock.
+export const LOCK = process.env.CTS_RENDER_LOCK || join(here, "..", "studio", "render.lock");
+export const BUSY_PATTERN = "tts_clone[.]py|episode-(voice|audit|repair|reel-real)[.]mjs|reel-audit[.]mjs|episode-clip[.]mjs|footage-hunt[.]mjs|voice-line[.]mjs|episode-weekly[.]mjs.+--draft";
 
 // A description of what is running, or "".
 export function busyWith({ ignorePids = [] } = {}) {
