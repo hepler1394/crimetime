@@ -1,0 +1,117 @@
+{
+  "case": "erik-and-lyle-the-menendez-brothers",
+  "sources": [
+    {
+      "id": "6Dl9lhnjz4g",
+      "url": "https://www.youtube.com/watch?v=6Dl9lhnjz4g",
+      "title": "Los Angeles County District Attorney Nathan J. Hochman Speaks on Menendez Brothers Court Ruling",
+      "channel": "Los Angeles County District Attorney's Office",
+      "channelUrl": "https://www.youtube.com/channel/UCTSX0T5HNW4e6tP77cm3GlA",
+      "uploaded": "20250917",
+      "seconds": 662,
+      "rights": "agency",
+      "note": "Los Angeles County District Attorney, found by the footage hunt for 2026-09-19-the-menendez-brothers-parole-years",
+      "captions": 0,
+      "added": "2026-12-14T20:14:30.844Z",
+      "clips": []
+    },
+    {
+      "id": "gtqPbHxf6ms",
+      "url": "https://www.youtube.com/watch?v=gtqPbHxf6ms",
+      "title": "District Attorney Nathan Hochman speaks at the start of the Menendez brothers' resentencing hearing",
+      "channel": "Los Angeles County District Attorney's Office",
+      "channelUrl": "https://www.youtube.com/channel/UCTSX0T5HNW4e6tP77cm3GlA",
+      "uploaded": "20250513",
+      "seconds": 1125,
+      "rights": "agency",
+      "note": "Los Angeles County District Attorney, found by the footage hunt for 2026-09-19-the-menendez-brothers-parole-years",
+      "captions": 961,
+      "added": "2026-12-14T20:14:40.597Z",
+      "clips": [
+        {
+          "id": "gtqPbHxf6ms-311",
+          "file": "clips/gtqPbHxf6ms-311.mp4",
+          "audio": "clips/gtqPbHxf6ms-311.wav",
+          "in": 311,
+          "out": 341,
+          "seconds": 30,
+          "label": "Los Angeles County District Attorney, District Attorney Nathan Hochman speaks at the start of the Menendez brothers' res",
+          "x": 0.5,
+          "source": "gtqPbHxf6ms",
+          "kind": "press",
+          "faces": "blur",
+          "distress": false,
+          "child": false,
+          "uncharged": false,
+          "sourceFps": 23.976,
+          "cut": "2026-12-14T20:15:26.718Z"
+        }
+      ]
+    },
+    {
+      "id": "FblhLtf1Sk8",
+      "url": "https://www.youtube.com/watch?v=FblhLtf1Sk8",
+      "title": "District Attorney Nathan Hochman addresses the media about the Menendez Case",
+      "channel": "Los Angeles County District Attorney's Office",
+      "channelUrl": "https://www.youtube.com/channel/UCTSX0T5HNW4e6tP77cm3GlA",
+      "uploaded": "20250512",
+      "seconds": 314,
+      "rights": "agency",
+      "note": "Los Angeles County District Attorney, found by the footage hunt for 2026-09-19-the-menendez-brothers-parole-years",
+      "captions": 258,
+      "added": "2026-12-14T20:15:34.079Z",
+      "clips": [
+        {
+          "id": "FblhLtf1Sk8-71",
+          "file": "clips/FblhLtf1Sk8-71.mp4",
+          "audio": "clips/FblhLtf1Sk8-71.wav",
+          "in": 71,
+          "out": 101,
+          "seconds": 30,
+          "label": "Los Angeles County District Attorney, District Attorney Nathan Hochman addresses the media about the Menendez Case",
+          "x": 0.5,
+          "source": "FblhLtf1Sk8",
+          "kind": "press",
+          "faces": "blur",
+          "distress": false,
+          "child": false,
+          "uncharged": false,
+          "sourceFps": 23.976,
+          "cut": "2026-12-14T20:16:17.262Z"
+        },
+        {
+          "id": "FblhLtf1Sk8-203",
+          "file": "clips/FblhLtf1Sk8-203.mp4",
+          "audio": "clips/FblhLtf1Sk8-203.wav",
+          "in": 203,
+          "out": 233,
+          "seconds": 30,
+          "label": "Los Angeles County District Attorney, District Attorney Nathan Hochman addresses the media about the Menendez Case",
+          "x": 0.5,
+          "source": "FblhLtf1Sk8",
+          "kind": "press",
+          "faces": "blur",
+          "distress": false,
+          "child": false,
+          "uncharged": false,
+          "sourceFps": 23.976,
+          "cut": "2026-12-14T20:16:54.643Z"
+        }
+      ]
+    },
+    {
+      "id": "tjPS7jDZLkY",
+      "url": "https://www.youtube.com/watch?v=tjPS7jDZLkY",
+      "title": "The Anatomy of The Menendez Case",
+      "channel": "Los Angeles County District Attorney's Office",
+      "channelUrl": "https://www.youtube.com/channel/UCTSX0T5HNW4e6tP77cm3GlA",
+      "uploaded": "20250222",
+      "seconds": 991,
+      "rights": "agency",
+      "note": "Los Angeles County District Attorney, found by the footage hunt for 2026-09-19-the-menendez-brothers-parole-years",
+      "captions": 0,
+      "added": "2026-12-14T20:17:03.544Z",
+      "clips": []
+    }
+  ]
+}
