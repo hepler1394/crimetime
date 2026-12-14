@@ -173,10 +173,12 @@ async function renderOne(v, out, ctx, i, h = H) {
     const A = ctx.camOn(d, page, ra, rb, v.wide ? 0.78 : v.type === "title" ? 0.7 : 1);
     const B = ctx.camOn(d, page, ra, rb, v.wide ? 0.86 : v.type === "title" ? 0.8 : 1.14, v.wide ? 0 : -40);
     const spec = join(ctx.work, `spec-${i}${h === H ? "" : "-" + h}.json`);
+    // The covered page (dates of birth and Social Security numbers blacked out by docs.py render ... covered),
+    // as every other picture of a whole page uses; docs.py shot covers the same words again. runPy is for tests.
     const draw = async (o) => {
-      await writeFile(spec, JSON.stringify({ words: join(d.dir, "words.json"), image: ctx.pageImg(d, page), page, dur: v.dur, out: o, frames: join(ctx.work, "docframes", String(i)),
+      await writeFile(spec, JSON.stringify({ words: join(d.dir, "words.json"), image: ctx.pageImg(d, page, true), page, dur: v.dur, out: o, frames: join(ctx.work, "docframes", String(i)),
         camA: A, camB: B, hl: v.type === "title" ? [[ra, rb]] : v.hl, hlStart: v.type === "title" ? 0.35 : 0.15, hlDur: Math.min(1.8, v.dur * 0.6) }));
-      const r = spawnSync("python", ["-I", join(here, "docs.py"), "shot", spec], { encoding: "utf8", windowsHide: true });
+      const r = (ctx.runPy || spawnSync)("python", ["-I", join(here, "docs.py"), "shot", spec], { encoding: "utf8", windowsHide: true });
       if (r.status !== 0) throw new Error(`document shot ${i}: ${(r.stderr || "").slice(-500)}`);
       await rm(join(ctx.work, "docframes", String(i)), { recursive: true, force: true });
       if (v.dark) { const tmp = o.replace(/\.mp4$/, "-d.mp4"); ff(["-i", o, "-vf", "eq=brightness=-0.16:saturation=0.5", ...enc, tmp], "darken"); await rm(o); await rename(tmp, o); }

@@ -3401,3 +3401,62 @@ test("R82 ledger 136: a night that crosses midnight is told in the order it happ
   // A night inside one day is unchanged.
   assert.deepEqual(chooseBeatsR82([b(257), b(240), b(250), b(244)], () => true).map((x) => x.minutes), [240, 244, 250, 257]);
 });
+
+import { spawnSync as spawnR82 } from "node:child_process";
+
+test("R82 ledger 171: the covered page render blacks out a date of birth and a Social Security number", () => {
+  const dir = mkdtempSync(join(tmpdir(), "l171-"));
+  try {
+    const pdf = join(dir, "page.pdf");
+    const py = (code, ...args) => spawnR82("python", ["-I", "-c", code, ...args], { encoding: "utf8", windowsHide: true });
+    const made = py(`import sys, pymupdf
+d = pymupdf.open(); p = d.new_page()
+p.insert_text((72, 100), "Name: Jane Roe", fontsize=14)
+p.insert_text((72, 140), "DOB: 01/02/1980", fontsize=14)
+p.insert_text((72, 180), "SSN 123-45-6789", fontsize=14)
+p.insert_text((72, 220), "Officer report follows.", fontsize=14)
+d.save(sys.argv[1])`, pdf);
+    assert.equal(made.status, 0, made.stderr);
+    const docs = join(import.meta.dirname, "reel-real", "docs.py");
+    for (const a of [["extract", pdf, dir], ["render", pdf, dir, "1"], ["render", pdf, dir, "1", "covered"]]) {
+      const r = spawnR82("python", ["-I", docs, ...a], { encoding: "utf8", windowsHide: true });
+      assert.equal(r.status, 0, `${a[0]}: ${r.stderr}`);
+    }
+    // The mean brightness inside each word's box, on the plain and the covered page.
+    const probe = py(`import sys, json
+from PIL import Image
+words = json.load(open(sys.argv[1], encoding="utf-8"))["words"]["1"]["words"]
+out = {}
+for name in ("page1.png", "page1-covered.png"):
+    img = Image.open(sys.argv[2] + "/" + name).convert("L")
+    for w in words:
+        box = img.crop((int(w[0]), int(w[1]), int(w[2]), int(w[3])))
+        px = list(box.getdata())
+        out.setdefault(w[4], {})[name] = sum(px) / len(px)
+print(json.dumps(out))`, join(dir, "words.json"), dir);
+    assert.equal(probe.status, 0, probe.stderr);
+    const m = JSON.parse(probe.stdout);
+    for (const secret of ["01/02/1980", "123-45-6789"]) {
+      assert.ok(m[secret], `${secret} was extracted`);
+      assert.ok(m[secret]["page1.png"] > 120, `${secret} is legible on the plain page (${m[secret]["page1.png"]})`);
+      assert.ok(m[secret]["page1-covered.png"] < 40, `${secret} is covered (${m[secret]["page1-covered.png"]})`);
+    }
+    for (const plain of ["Jane", "Officer"]) assert.ok(Math.abs(m[plain]["page1.png"] - m[plain]["page1-covered.png"]) < 1, `${plain} is left alone`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("R82: a doc or title shot is drawn on the covered page image", async () => {
+  const work = mkdtempSync(join(tmpdir(), "covshot-"));
+  try {
+    const words = [[0, 0, 40, 10, "State", 0, 0], [50, 0, 90, 10, "v.", 0, 0], [100, 0, 160, 10, "Roe", 0, 0], [0, 20, 40, 30, "DOB:", 0, 1], [50, 20, 120, 30, "01/02/1980", 0, 1]];
+    const d = { id: "aff", title: "State v. Roe", dir: work, officeName: "Latah County", wordsByPage: { "1": { words } } };
+    const ctx = shotCtxR82({ material: { footage: [], documents: [d] }, work, srcRoot: work });
+    const asked = [], specs = [];
+    ctx.pageImg = (doc, page, covered = false) => { asked.push(covered); return join(work, covered ? "page1-covered.png" : "page1.png"); };
+    ctx.runPy = (cmd, args) => { specs.push(JSON.parse(readR82(args[args.length - 1], "utf8"))); return { status: 0 }; };
+    await renderShotR82({ type: "doc", doc: "aff", page: 1, hl: [[0, 2]], a: 0, dur: 3, item: "line1", file: join(work, "s1.mp4") }, 1, ctx);
+    await renderShotR82({ type: "title", doc: "aff", a: 3, dur: 3, item: "line1", file: join(work, "s2.mp4") }, 2, ctx);
+    assert.deepEqual(asked, [true, true]);
+    assert.ok(specs.every((s) => s.image.endsWith("page1-covered.png")));
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});
