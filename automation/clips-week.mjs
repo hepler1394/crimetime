@@ -18,7 +18,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalSlug } from "./case-canon.mjs";
 import { busyWith as idleBusyWith } from "./reel-real/idle.mjs";
-import { DAYS, DRAFTS_DIR, QUEUE_FILE, buildPool, planSlots, readPosted, readQueue, readViews, slotsFrom, staleReasons, writeQueue } from "./clips-plan.mjs";
+import { DAYS, DRAFTS_DIR, QUEUE_FILE, buildPool, chicagoToday, planSlots, readPosted, readQueue, readViews, slotsFrom, staleReasons, writeQueue } from "./clips-plan.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const MAX_BUILDS = 20;       // attempts in one run, so a run that holds everything still ends
@@ -69,7 +69,7 @@ export function failedLastWeek(rec, today) {
 
 // The step episode-weekly.mjs runs after the episode's own message, on a published, held or
 // held-before-voicing Monday alike. It never throws: a failure is a log line and one short message.
-export async function runClipsStep({ newEpisode = null, dry = false, notify = null, say = console.log, today = new Date().toISOString().slice(0, 10), ...deps } = {}) {
+export async function runClipsStep({ newEpisode = null, dry = false, notify = null, say = console.log, today = chicagoToday(), ...deps } = {}) {
   try {
     await buildWeek({ today, say, notify: dry ? null : notify, newEpisode, dry, ...deps });
     return true;

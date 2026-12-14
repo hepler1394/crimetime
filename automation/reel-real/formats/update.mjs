@@ -25,6 +25,7 @@ import { compareWords } from "../../audio-compare.mjs";
 import { confirmFindings } from "../../audio-confirm.mjs";
 import { spoken, pronounceOk } from "../../pronounce.mjs";
 import { voiceLine } from "../../voice-line.mjs";
+import { chicagoToday } from "../../clips-plan.mjs";
 
 export const NAME = "update";
 export const SECONDS = [15, 27];
@@ -43,7 +44,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const AUTO = join(HERE, "..", "..");
 
 const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 86400000;
-export const todayIso = () => new Date().toISOString().slice(0, 10);
+// The Chicago date (clips-plan.mjs chicagoToday), as every clips "today" is.
+export const todayIso = (now = new Date()) => chicagoToday(now);
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 export const dateText = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}`;
 const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

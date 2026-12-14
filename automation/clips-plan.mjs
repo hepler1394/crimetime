@@ -26,6 +26,10 @@ const SERIES_DAYS = [0, 2, 4]; // Monday, Wednesday, Friday as offsets from the 
 const HISTORY_DAYS = 7; // skipped and held days kept so the rules see the week behind today
 
 const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// The date in Chicago, where the show is posted from: every clips "today" (the plan, the Monday build, --updates,
+// the posting helper) is this date, never the UTC one, which is a day ahead from 6 p.m. (7 p.m. in summer).
+const CHI_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
+export const chicagoToday = (now = new Date()) => CHI_DATE.format(now);
 const dayOf = (v) => String(v || "").slice(0, 10);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const emptyQueue = () => ({ slots: [] });
@@ -299,7 +303,7 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const opt = (n) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : null; };
-  const today = opt("--today") || new Date().toISOString().slice(0, 10);
+  const today = opt("--today") || chicagoToday();
   const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
   const { pool, episodes, excluded } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
   const stale = staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);

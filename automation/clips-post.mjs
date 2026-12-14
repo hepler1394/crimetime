@@ -16,14 +16,13 @@
 import { readFileSync, writeFileSync, renameSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { QUEUE_FILE, VIEWS_FILE, DRAFTS_DIR, readQueue, writeQueue, readJsonFile } from "./clips-plan.mjs";
+import { QUEUE_FILE, VIEWS_FILE, DRAFTS_DIR, readQueue, writeQueue, readJsonFile, chicagoToday } from "./clips-plan.mjs";
 import { clipReady, reelReady, reelRulesWhy } from "./reel-real/gate.mjs";
 
 const RETRY_DAYS = 7;
 const PLATFORMS = ["tiktok", "instagram"];
 
-const CHI_DATE = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" });
-export const chicagoToday = (now = new Date()) => CHI_DATE.format(now);
+export { chicagoToday };
 const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const isUrl = (v) => /^https?:\/\//i.test(String(v || ""));
 const isFailed = (v) => /^failed:/i.test(String(v || ""));
