@@ -2661,6 +2661,7 @@ test("T12: the voiced sentence is the approved summary verbatim, else the title;
   const ov = plan.overlay(plan.items.map((it, k) => ({ ...it, at: 0.08 + k * 6, dur: it.dur ?? it.end - it.start })), { endAt: 14 });
   assert.equal(ov.clockBig, true);
   assert.equal(ov.clock[0].text, "DEC 12");
+  assert.equal(plan.captionExtra, "Case update dated December 12, 2026.");
   assert.equal(plan.carriesStatus, true, "the update is the clip's status; the episode's old one is not printed under it");
   const t = [];
   await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12({ summary: "" }) }, { today: TODAY12, ...d, voice: async (ep, text, wav) => { t.push(text); return d.voice(ep, text, wav); }, say: () => {} });

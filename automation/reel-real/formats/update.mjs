@@ -46,6 +46,8 @@ const dayNumber = (iso) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso
 export const todayIso = () => new Date().toISOString().slice(0, 10);
 const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 export const dateText = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}`;
+const LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+export const longDate = (iso) => `${LONG[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}, ${iso.slice(0, 4)}`;
 
 /** Approved, dated within the last 7 days (not in the future). row: a cts_case_updates row. */
 export function isEligible(row, today) {
@@ -216,7 +218,7 @@ export default {
     return {
       items, hookText: seriesHook(text), hookLines: HOOK_LINES, coverKinds: ["document"], centre: `doc:${pick.doc.id}`,
       // The update is the clip's status; the episode's own last line (older than the update) is not printed under it.
-      carriesStatus: true, captionExtra: `Case update dated ${dateText(row.happened_on)}, ${String(row.happened_on).slice(0, 4)}.`,
+      carriesStatus: true, captionExtra: `Case update dated ${longDate(String(row.happened_on).slice(0, 10))}.`,
       picture: pictureFor(pick),
       overlay: (_items, { endAt }) => ({ clockBig: true, clock: [{ a: 0, b: +endAt.toFixed(3), text: dateText(row.happened_on) }] }),
     };
