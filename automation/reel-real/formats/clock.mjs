@@ -21,28 +21,39 @@ const SECONDS = [30, 52];
 export const beatDur = (k) => Math.max(1.2, +(2.2 - 0.15 * k).toFixed(2));
 
 // The window of the night the clock tells: the most beats within six hours, a beat the script has its own
-// sentence for counting three times over one it does not; else all of them.
+// sentence for counting three times over one it does not; else all of them. The six hours run on past
+// midnight (ledger 136): 10:40 p.m., 11:15 p.m., 12:20 a.m. and 1:05 a.m. are one night, told in that order.
+// Returns copies of the beats in the order the night went, each with `night`: its minutes counted from the
+// first beat's midnight, so a time after midnight is over 1440 (overlay.html shows min modulo the day).
 const WINDOW = 360;
+const DAY = 1440;
+const after = (x, start) => (((x - start) % DAY) + DAY) % DAY;
+const fromStart = (beats, start) => beats.map((x) => ({ ...x, night: start + after(x.minutes, start) })).sort((a, b) => a.night - b.night);
 export function nightOf(beats, spoken = () => false) {
-  let best = [], top = 0;
+  let best = [], top = 0, start = null;
   for (const b of beats) {
-    const within = beats.filter((x) => x.minutes >= b.minutes && x.minutes <= b.minutes + WINDOW);
+    const within = beats.filter((x) => after(x.minutes, b.minutes) <= WINDOW);
     const score = within.reduce((a, x) => a + (spoken(x) ? 3 : 1), 0);
-    if (score > top) { top = score; best = within; }
+    if (score > top) { top = score; best = within; start = b.minutes; }
   }
-  return best.length >= 4 ? beats.filter((x) => best.includes(x)) : beats;
+  if (best.length >= 4) return fromStart(best, start);
+  // No six hours hold four: every beat, from the one after the longest quiet stretch of the day.
+  const ms = [...new Set(beats.map((x) => x.minutes))].sort((a, b) => a - b);
+  let gap = -1, first = ms[0] ?? 0;
+  ms.forEach((m, i) => { const next = i + 1 < ms.length ? ms[i + 1] : ms[0] + DAY; if (next - m > gap) { gap = next - m; first = next % DAY; } });
+  return fromStart(beats, first);
 }
 
 // The beats the clock shows, in the order the night went: every beat that has a sentence to voice, and
 // only as many silent ones as there are voiced, none outside the span the voiced ones cover (a clock of
 // silent beats is a slideshow of a page). Fewer than four and every beat of the night stays.
 export function chooseBeats(beats, spoken) {
-  const night = nightOf(beats, spoken).slice().sort((a, b) => a.minutes - b.minutes);
+  const night = nightOf(beats, spoken);
   const voiced = night.filter(spoken);
   if (!voiced.length) return night;
-  const lo = voiced[0].minutes, hi = voiced[voiced.length - 1].minutes;
+  const lo = voiced[0].night, hi = voiced[voiced.length - 1].night;
   let room = voiced.length;
-  const kept = night.filter((b) => spoken(b) || (b.minutes > lo && b.minutes < hi && room-- > 0));
+  const kept = night.filter((b) => spoken(b) || (b.night > lo && b.night < hi && room-- > 0));
   return kept.length >= 4 ? kept : night;
 }
 
@@ -217,6 +228,8 @@ function pictureFor(doc) {
 function overlayFor() {
   return (items) => {
     const es = entriesOf(items);
-    return { clockBig: true, clock: es.map((e, i) => ({ a: e.a, b: e.b, text: clockText(e.beat.minutes), min: e.beat.minutes, from: i ? es[i - 1].beat.minutes : null })) };
+    // min and from are the night's minutes (past 1440 after midnight), so the count runs forward over midnight.
+    const m = (beat) => beat.night ?? beat.minutes;
+    return { clockBig: true, clock: es.map((e, i) => ({ a: e.a, b: e.b, text: clockText(e.beat.minutes), min: m(e.beat), from: i ? m(es[i - 1].beat) : null })) };
   };
 }

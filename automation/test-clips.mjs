@@ -3369,3 +3369,35 @@ test("R82 ledger 134: a format whose picture shows no map renders and credits no
   assert.deepEqual(placesR82({ aerialMax: 1 }, {}, prep, [{ id: "l", kind: "voice", cand: {} }]).map((p) => p.id), ["p1"]);
   assert.match(SRC82("episode-clip.mjs"), /const usedPlaces = placesFor\(fmt, plan, prep, items\);/);
 });
+
+import { chooseBeats as chooseBeatsR82, nightOf as nightOfR82 } from "./reel-real/formats/clock.mjs";
+
+test("R82 ledger 136: a night that crosses midnight is told in the order it happened", async () => {
+  const b = (minutes) => ({ minutes, page: 1, from: 0, to: 1 });
+  const beats = [b(20), b(65), b(1360), b(1395)]; // 12:20 a.m. and 1:05 a.m. listed first, as a report might
+  assert.deepEqual(chooseBeatsR82(beats, () => true).map((x) => x.minutes), [1360, 1395, 20, 65]);
+  assert.deepEqual(nightOfR82(beats).map((x) => x.minutes).sort((p, q) => p - q), [20, 65, 1360, 1395], "all four are one night");
+  // The plan and the overlay: the clock counts forward over midnight, never back to 12:20 before 10:40.
+  const T = (n, text, o = {}) => cand(n, { text, material: true, ...o });
+  const cands = [
+    T(0, "Four students were killed in a house on King Road in Moscow, Idaho."),
+    T(1, "At 12:20 a.m., a neighbor heard a thud through the wall."),
+    T(2, "At 1:05 a.m., a white car drove past the house."),
+    T(3, "At 10:40 p.m., the friends came home from a party."),
+    T(4, "At 11:15 p.m., a food truck served them on the street."),
+    T(5, "Kohberger was sentenced to life in prison.", { status: true }),
+  ];
+  const doc = docWith("aff", "At 12:20 a.m. a thud. At 1:05 a.m. a car. At 10:40 p.m. home. At 11:15 p.m. a truck.");
+  const prep = { cands, byN: new Map(cands.map((c) => [c.n, c])), ep: { title: "Test case", clipKicker: "The victims" }, dir: "none", material: { documents: [doc], footage: [] }, places: [] };
+  const plan = await FORMATS.clock.plan(prep, { key: "clock-aff", doc: "aff" }, planCtx());
+  assert.equal(plan.hold, undefined);
+  let at = 0.08;
+  for (const it of plan.items) { it.dur = it.kind === "beat" ? it.dur : it.end - it.start; it.at = at; at += it.dur; }
+  const ov = plan.overlay(plan.items, { endAt: at + 0.25 });
+  assert.deepEqual(ov.clock.map((c) => c.text), ["10:40 PM", "11:15 PM", "12:20 AM", "1:05 AM"]);
+  for (const c of ov.clock.slice(1)) assert.ok(c.min > c.from, `the count runs forward into ${c.text}: from ${c.from} to ${c.min}`);
+  const shown = (m) => { const h = Math.floor(m / 60) % 24; return `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  assert.deepEqual(ov.clock.map((c) => shown(c.min)), ["10:40 PM", "11:15 PM", "12:20 AM", "1:05 AM"], "overlay.html's own reading of min");
+  // A night inside one day is unchanged.
+  assert.deepEqual(chooseBeatsR82([b(257), b(240), b(250), b(244)], () => true).map((x) => x.minutes), [240, 244, 250, 257]);
+});

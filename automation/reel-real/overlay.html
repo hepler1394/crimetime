@@ -106,7 +106,7 @@ window.setT = (t) => {
   if (onHook && H.maxLines && !fitted) fitHook();
   const timed = (id, list) => { const x = (list || []).find((c) => t >= c.a && t < c.b); $(id).classList.toggle("hide", !x); if (x) $(id).textContent = x.text; };
   timed("clock", D.clock); timed("label", D.labels);
-  // A clock entry with `min` (minutes since midnight) counts forward from the entry's `from` to it over its first 0.7 s, a minute at a time.
+  // A clock entry with `min` (minutes since the night's first midnight; past 1440 after it) counts forward from the entry's `from` to it over its first 0.7 s, a minute at a time.
   const ck = (D.clock || []).find((c) => t >= c.a && t < c.b);
   if (ck && ck.min != null) { let m = ck.min; if (ck.from != null && t < ck.a + 0.7) m = Math.round(ck.from + (ck.min - ck.from) * Math.min(1, (t - ck.a) / 0.6)); const h = Math.floor(m / 60) % 24; $("clock").textContent = (h % 12 || 12) + ":" + String(m % 60).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); }
   $("clock").classList.toggle("big", !!D.clockBig);
