@@ -12,6 +12,8 @@
 // length falls outside the format's seconds by more than 2 s. prepareEpisode's `hold` is the
 // episode reel's material rule; the driver does not apply it to clips.
 
+import series from "./series.mjs";
+
 const NOT_YET = { none: "not built yet" };
 const stub = (name, seconds, aerialMax, clone) => ({
   name, seconds, aerialMax, clone,
@@ -35,6 +37,6 @@ export const FORMATS = {
   twostories: stub("twostories", [30, 52], 0, true),
   file: stub("file", [30, 52], 0, true),
   update: stub("update", [15, 27], 1, true),
-  series: stub("series", [45, 62], 1, true),
+  series,
   camera: stub("camera", [20, 42], 0, false),
 };

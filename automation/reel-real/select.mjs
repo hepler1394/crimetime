@@ -166,7 +166,8 @@ const strength = (c) => (c.docs[0] ? c.docs[0].score * (1 + 0.25 * c.docs[0].dis
 export const WORDS = { min: 85, target: 125, max: 150 };
 
 // The checks every selection passes, whoever made it. Returns a list of problems.
-export function checkSelection(sel, cands) {
+// requireStatus: false for a part of a series that is not the last, which carries the status on its end card.
+export function checkSelection(sel, cands, { requireStatus = true } = {}) {
   const bad = [];
   const by = new Map(cands.map((c) => [c.n, c]));
   if (!Array.isArray(sel.lines) || !sel.lines.length) return ["no lines"];
@@ -189,7 +190,7 @@ export function checkSelection(sel, cands) {
     const flat = (s) => String(s).replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\s+/g, " ").trim();
     if (!sel.lines.some((n) => flat(by.get(n).text).includes(flat(sel.hookText)))) bad.push("the on-screen hook is not words of the script");
   }
-  if (cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n).status)) bad.push("the episode says where the accused stands and the reel does not");
+  if (requireStatus && cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n).status)) bad.push("the episode says where the accused stands and the reel does not");
   return bad;
 }
 
@@ -199,9 +200,9 @@ export function checkSelection(sel, cands) {
 // "You've probably heard the headline version of what happened in Moscow, Idaho." opened The Plea's
 // reel on 2026-12-10: true of the episode, and nothing to stop for.
 // Scripts use the typographic apostrophe (You’ve), so both are matched.
-const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|likely)\b|you (probably|may|might) (know|have heard|remember)\b|(most|many) (people|of you)\b|if you(['’]ve| have)?\b|let['’]s\b|let me\b|we(['’]ll| will| are going to)\b|today\b|in this episode\b|this is the story\b|here['’]s (the|what)\b)/i;
+export const ABOUT_THE_STORY = /^(you(['’]ve| have)?\s+(probably|may have|might have|likely)\b|you (probably|may|might) (know|have heard|remember)\b|(most|many) (people|of you)\b|if you(['’]ve| have)?\b|let['’]s\b|let me\b|we(['’]ll| will| are going to)\b|today\b|in this episode\b|this is the story\b|here['’]s (the|what)\b)/i;
 // "So what did that DNA show..." opened Touch DNA of JonBenet on 2026-12-11: "So" carries on from a line the viewer never heard.
-const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|so|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
+export const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|so|there|here|which)\b|(keep|remember|recall) (that|this|those|these)\b)/i;
 
 // A line read cold, as a cover is: not one that opens by pointing back or talking about the story,
 // nor on a time that only means something after the line before ("By then a new District Attorney...",
@@ -231,14 +232,14 @@ export function trimToFit(sel, cands) {
   return { ...sel, lines };
 }
 
-export function heuristicSelection(cands) {
+export function heuristicSelection(cands, { requireStatus = true } = {}) {
   const withM = cands.filter((c) => c.material);
   const scored = [...withM].sort((a, b) => strength(b) - strength(a));
   const standsAlone = (c) => c.words >= 6 && !openingQuoted(c) && !POINTS_BACK.test(opening(c)) && !ABOUT_THE_STORY.test(opening(c));
   const hook = cands.find((c) => c.question && standsAlone(c) && c.n < cands.length * 0.25 && withM.some((m) => Math.abs(m.n - c.n) < 30)) || scored.find(standsAlone);
   if (!hook) return null;
   // The shortest status line when none is short (JonBenet Thirty Years: every one was over 28 words).
-  const status = cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28) || [...cands].filter((c) => c.status && c.words <= 45).sort((a, b) => a.words - b.words)[0];
+  const status = !requireStatus ? null : cands.find((c) => c.status && c.words <= 28 && c.material) || cands.find((c) => c.status && c.words <= 28) || [...cands].filter((c) => c.status && c.words <= 45).sort((a, b) => a.words - b.words)[0];
   const reserve = status && status !== hook ? status.words : 0;
   const picked = [hook];
   let words = hook.words;
@@ -298,7 +299,7 @@ export function repairHookText(hookText, sentence) {
   return startsClean && endsClean && quotesClosed ? h : shortHook(s);
 }
 
-export async function modelSelection(ep, cands, { chat, loadConfig, say = console.log }) {
+export async function modelSelection(ep, cands, { chat, loadConfig, say = console.log, requireStatus = true }) {
   const pool = cands.filter((c) => c.material || c.status || (c.question && c.n < cands.length * 0.4));
   if (pool.length < 4) return null;
   const tag = (c) => [c.docs[0] ? `document "${c.docs[0].title}" p${c.docs[0].page} reads: "${c.docs[0].excerpt}"` : "", ...c.footage.map((f) => `${f.kind}: ${f.id}`), ...c.places.map((p) => `place: ${p}`), c.status ? "STATUS" : "", c.question ? "QUESTION" : ""].filter(Boolean).join("; ");
@@ -326,7 +327,7 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       const sel = { lines: (j.lines || []).map(Number), hookText: String(j.hookText || ""), by: provider };
       // The model's status line may be missing: add the best one, as the rule requires.
       const by = new Map(cands.map((c) => [c.n, c]));
-      if (cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n)?.status)) {
+      if (requireStatus && cands.some((c) => c.status) && !sel.lines.some((n) => by.get(n)?.status)) {
         const st = pool.find((c) => c.status && c.words <= 28 && c.material) || pool.find((c) => c.status && c.words <= 28);
         if (st) sel.lines.push(st.n);
       }
@@ -335,7 +336,7 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
       // So does one that starts mid-clause ("students were fatally stabbed ...").
       const h = by.get(sel.lines[0]);
       if (h && sel.hookText) sel.hookText = repairHookText(sel.hookText, h.text);
-      let bad = checkSelection(sel, cands);
+      let bad = checkSelection(sel, cands, { requireStatus });
       // Too long, or a hook that leans on a line before it (JonBenet Thirty Years opened on "But" twice):
       // drop up to two lines from the front, so the next one opens, and cut the rest to fit.
       if (bad.length && bad.every((b) => / is too long for a 60-second reel$|^the hook /.test(b))) {
@@ -343,7 +344,7 @@ export async function modelSelection(ep, cands, { chat, loadConfig, say = consol
           const from = { ...sel, lines: sel.lines.slice(k) };
           if (k) from.hookText = shortHook(by.get(from.lines[0]).text);
           const cut = trimToFit(from, cands);
-          if (!checkSelection(cut, cands).length) { say(`  model selection (${provider}) repaired: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
+          if (!checkSelection(cut, cands, { requireStatus }).length) { say(`  model selection (${provider}) repaired: dropped ${sel.lines.filter((n) => !cut.lines.includes(n)).join(", ")}`); return cut; }
         }
       }
       if (!bad.length) return sel;

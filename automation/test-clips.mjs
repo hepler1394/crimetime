@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built", async () => {
+test("the format registry names every format, and each stub says it is not built (series is built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (name !== "episode") assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (name !== "episode" && name !== "series") assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -194,4 +194,79 @@ test("makeClip holds a plan with no items or the wrong length, before any render
 test("the shared busy pattern covers every script weekly used to wait for, and the new ones", () => {
   for (const s of ["tts_clone.py", "episode-voice.mjs", "episode-audit.mjs", "episode-repair.mjs", "episode-reel-real.mjs", "reel-audit.mjs", "episode-weekly.mjs x --draft y", "episode-clip.mjs", "footage-hunt.mjs", "voice-line.mjs"]) assert.match(s, new RegExp(BUSY_PATTERN), s);
   assert.doesNotMatch("episode-weekly.mjs", new RegExp(BUSY_PATTERN));
+});
+
+import { splitParts, partNote } from "./reel-real/formats/series.mjs";
+import { checkSelection } from "./reel-real/select.mjs";
+
+const cand = (n, o = {}) => ({ n, words: 10, text: `Police found item ${n} near the river.`, docs: [], footage: [], places: [], material: true, status: false, question: false, ...o });
+const script = (count, statusAt = null) => Array.from({ length: count }, (_, n) => cand(n, n === statusAt ? { status: true } : {}));
+
+test("splitParts puts the status in the last part and uses no sentence twice", () => {
+  const cands = script(90, 88);
+  const runs = splitParts(cands, 3);
+  assert.equal(runs.length, 3);
+  assert.ok(runs[2].some((c) => c.n === 88));
+  assert.ok(!runs[0].some((c) => c.n === 88) && !runs[1].some((c) => c.n === 88));
+  const all = runs.flat().map((c) => c.n);
+  assert.equal(new Set(all).size, all.length);
+  // Story order: every sentence of one run comes before every sentence of the next, status aside.
+  assert.ok(Math.max(...runs[0].map((c) => c.n)) < Math.min(...runs[1].map((c) => c.n)));
+});
+
+test("splitParts keeps a status line near the middle in the last part, with the sentence joined to it", () => {
+  const cands = script(90, 40);
+  cands[39].joinNext = 40; cands[40].joinPrev = 39;
+  const runs = splitParts(cands, 2);
+  assert.ok(runs[1].some((c) => c.n === 40) && runs[1].some((c) => c.n === 39));
+  assert.ok(!runs[0].some((c) => c.n === 39 || c.n === 40));
+});
+
+test("series falls back to two parts when a third cannot reach 85 words", async () => {
+  const series = FORMATS.series;
+  assert.equal(series.name, "series");
+  const full = script(90);
+  const three = await series.variants({ cands: full, byN: new Map(full.map((c) => [c.n, c])) });
+  assert.deepEqual(three.map((v) => v.key), ["series-1", "series-2", "series-3"]);
+  assert.equal(three[0].part, "Part 1 of 3");
+  const thin = script(90).map((c) => (c.n >= 30 && c.n < 60 && c.n >= 36 ? { ...c, material: false } : c));
+  const two = await series.variants({ cands: thin, byN: new Map(thin.map((c) => [c.n, c])) });
+  assert.deepEqual(two.map((v) => v.key), ["series-1", "series-2"]);
+  assert.equal(two[1].part, "Part 2 of 2");
+  const bare = script(90).map((c) => ({ ...c, material: false }));
+  assert.ok(Array.isArray(await series.variants({ cands: bare, byN: new Map() })) === false);
+});
+
+test("checkSelection with requireStatus false accepts a part without the status line", () => {
+  const cands = script(30, 25);
+  const sel = { lines: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], hookText: "Police found item 0 near the river." };
+  assert.ok(checkSelection(sel, cands).some((b) => /where the accused stands/.test(b)));
+  assert.deepEqual(checkSelection(sel, cands, { requireStatus: false }), []);
+  assert.deepEqual(checkSelection({ ...sel, lines: [...sel.lines, 25] }, cands), []);
+});
+
+test("a part's first sentence cannot point back", () => {
+  const cands = script(30);
+  cands[5].text = "That night the second car left the lot with its lights off.";
+  const sel = { lines: [5, 6, 7, 8, 9, 10, 11, 12, 13, 14], hookText: "" };
+  assert.ok(checkSelection(sel, cands, { requireStatus: false }).some((b) => /points back/.test(b)));
+});
+
+test("partNote names the other parts by number", () => {
+  assert.equal(partNote(1, 3), "Part 2 and Part 3 follow on this account.");
+  assert.equal(partNote(3, 3), "Part 1 and Part 2 are on this account.");
+  assert.equal(partNote(2, 3), "Part 3 follows on this account. Part 1 is on this account.");
+  assert.equal(partNote(1, 2), "Part 2 follows on this account.");
+});
+
+import { opensCold, orderLines } from "./reel-real/formats/series.mjs";
+
+test("opensCold refuses a part that opens on a line needing the one before it", () => {
+  for (const t of ["He then drove north.", "That night the car left.", "The second shot hit the wall.", "Three days later, that message changed.", "The next morning police arrived.", "Meanwhile the lab ran the swab.", "So what did the DNA show?", "She told investigators she did not know him."]) assert.equal(opensCold(t), false, t);
+  for (const t of ["Detectives believe all four murders happened between 4:00 and 4:25 a.m.", "Moscow police chief James Fry said this: \"We cannot say that there is no threat.\"", "Bryan Kohberger pleaded guilty to all five counts on July 2, 2025."]) assert.equal(opensCold(t), true, t);
+});
+
+test("orderLines puts the hook's joined line first and the status line last", () => {
+  const by = new Map([[5, { n: 5 }], [9, { n: 9, joinPrev: 8 }], [8, { n: 8, joinNext: 9 }], [20, { n: 20 }], [30, { n: 30 }]]);
+  assert.deepEqual(orderLines([20, 5, 9, 8, 30], 9, 30, by), [8, 9, 5, 20, 30]);
 });
