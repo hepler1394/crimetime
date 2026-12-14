@@ -16,6 +16,7 @@ import { compareWords } from "../audio-compare.mjs";
 import { spoken, pronounceOk } from "../pronounce.mjs";
 import { confirmFindings } from "../audio-confirm.mjs";
 import { clipFiles } from "./gate.mjs";
+import { parseEbur } from "./loudness.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const AUTO = join(here, "..");
@@ -53,8 +54,7 @@ export async function auditReel(draftDir, ep, { say = console.log, dir = join(dr
   const findings = [], notes = [];
 
   const lv = ffErr(["-i", reel, "-af", "ebur128=peak=true", "-f", "null", "-"]);
-  const I = parseFloat((/Integrated loudness:\s*\n\s*I:\s*(-?[\d.]+) LUFS/.exec(lv) || [])[1]);
-  const TP = parseFloat((/True peak:\s*\n\s*Peak:\s*(-?[\d.]+) dBFS/.exec(lv) || [])[1]);
+  const { I, TP } = parseEbur(lv);
   const secs = parseFloat(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", reel], { encoding: "utf8", windowsHide: true }).stdout);
   if (!(I > LIMITS.lufs[0] && I < LIMITS.lufs[1])) findings.push({ kind: "LEVEL", text: `integrated loudness ${I} LUFS; the reel target is -14` });
   if (!(TP <= LIMITS.truePeak)) findings.push({ kind: "LEVEL", text: `true peak ${TP} dBFS; it should stay under -1` });

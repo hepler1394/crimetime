@@ -13,6 +13,8 @@ import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine, cove
 import { filingRank, linksIn, tidyTitle, genericTitle, mergeSameFiles } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 import { libraryPathFor } from "./reel-real/prepare.mjs";
+import { measure, master } from "./reel-real/loudness.mjs";
+import { spawnSync } from "node:child_process";
 
 /* ------------------------------------------------------------ allowlist */
 test("government, police and court hosts are official", () => {
@@ -347,3 +349,44 @@ test("mergeSameFiles collapses the same bytes into the first entry and keeps the
   assert.equal(mergeSameFiles([{ ...a, sha256: undefined }, { ...b, sha256: undefined }]).files.length, 2, "no sha256");
   assert.equal(mergeSameFiles([a, { ...b, kind: "video" }]).files.length, 2, "different kind");
 });
+
+/* ------------------------------------------------------------ loudness mastering (real ffmpeg) */
+const haveFfmpeg = spawnSync("ffmpeg", ["-version"], { windowsHide: true }).status === 0;
+const gen = (dir, name, graph, secs) => {
+  const f = join(dir, name);
+  const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-filter_complex", graph, "-map", "[o]", "-t", String(secs), "-ar", "48000", "-ac", "2", f], { encoding: "utf8", windowsHide: true });
+  assert.equal(r.status, 0, r.stderr);
+  return f;
+};
+// Speech-like: pink noise chopped by a syllable-rate envelope with gaps (high crest factor).
+const speech = (secs, delay) => `anoisesrc=color=pink:r=48000:a=0.9:d=${secs},volume='0.5+0.5*sin(2*PI*4*t)':eval=frame,aformat=channel_layouts=stereo,adelay=${Math.round(delay * 1000)}|${Math.round(delay * 1000)}`;
+const bed = (secs, db) => `anoisesrc=color=pink:r=48000:a=0.5:d=${secs},volume=${db}dB,aformat=channel_layouts=stereo`;
+test("measure() reads a sine at a known level", { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "loud-"));
+  try {
+    // A stereo sine at amplitude 0.1 (-20 dBFS peak, -23.01 dBFS RMS): integrated about -20 LUFS (two channels sum).
+    const f = gen(dir, "sine.wav", "aevalsrc=0.1*sin(2*PI*1000*t)|0.1*sin(2*PI*1000*t):s=48000[o]", 6);
+    const m = measure(f);
+    assert.ok(Math.abs(m.I - -20.0) <= 0.5, `I ${m.I}`);
+    assert.ok(Math.abs(m.TP - -20.0) <= 0.5, `TP ${m.TP}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+for (const [name, build] of [
+  ["sparse (6 s of speech in 30 s over a quiet bed)", (d) => gen(d, "in.wav", `${speech(6, 2)}[s];${bed(30, -40)}[b];[s][b]amix=inputs=2:normalize=0:duration=longest[o]`, 30)],
+  ["dense (30 s of continuous pink noise)", (d) => gen(d, "in.wav", `${bed(30, -14)}[o]`, 30)],
+  ["short (15 s, speech for 11 s then bed)", (d) => gen(d, "in.wav", `${speech(11, 0)}[s];${bed(15, -40)}[b];[s][b]amix=inputs=2:normalize=0:duration=longest[o]`, 15)],
+]) {
+  test(`master() lands a ${name} at -14 LUFS with true peak at or under -1`, { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+    const dir = mkdtempSync(join(tmpdir(), "loud-"));
+    try {
+      const inp = build(dir), out = join(dir, "out.wav");
+      const before = measure(inp);
+      const r = master(inp, out);
+      const m = measure(out);
+      console.log(`# ${name}: in ${before.I} LUFS / ${before.TP} dBTP -> out ${m.I} LUFS / ${m.TP} dBTP, ${r.passes} pass(es)`);
+      assert.ok(m.I >= -14.5 && m.I <= -13.5, `I ${m.I}`);
+      assert.ok(m.TP <= -1.0, `TP ${m.TP}`);
+      assert.ok(r.passes >= 1 && r.passes <= 3);
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+}

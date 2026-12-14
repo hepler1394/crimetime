@@ -13,6 +13,7 @@ import { PW } from "./places.mjs";
 import { makeCover, coverSources, coverDocs } from "./cover.mjs";
 import { makeShotCtx, renderShot, ff, enc, frames, FPS } from "./shots.mjs";
 import { clipFiles } from "./gate.mjs";
+import { master } from "./loudness.mjs";
 import { muteFilter } from "./recording-captions.mjs";
 
 export { FPS };
@@ -280,9 +281,11 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const fl = pieces.map((p, k) => `[${k}:a]adelay=${Math.round(p.at * 1000)}|${Math.round(p.at * 1000)}[p${k}]`);
   fl.push(`[${nb}:a]atrim=0:${endAt + 0.6},asetpts=PTS-STARTPTS,volume='${duck}':eval=frame,afade=t=in:st=0:d=0.6,afade=t=out:st=${(endAt - 0.4).toFixed(2)}:d=0.9[bed]`);
   fl.push(`[${nb + 1}:a]atrim=0:${END_DUR + 0.6},asetpts=PTS-STARTPTS,afade=t=in:st=0:d=0.3,afade=t=out:st=${(END_DUR - 1.2).toFixed(2)}:d=1.2,adelay=${Math.round((endAt - 0.15) * 1000)}|${Math.round((endAt - 0.15) * 1000)}[out]`);
-  fl.push(`${pieces.map((_, k) => `[p${k}]`).join("")}[bed][out]amix=inputs=${nb + 2}:normalize=0:duration=longest,apad=whole_dur=${TOTAL},atrim=0:${TOTAL},loudnorm=I=-14:TP=-1.5:LRA=11[a]`);
+  fl.push(`${pieces.map((_, k) => `[p${k}]`).join("")}[bed][out]amix=inputs=${nb + 2}:normalize=0:duration=longest,apad=whole_dur=${TOTAL},atrim=0:${TOTAL}[a]`);
   const MIX = join(WORK, "mix.wav");
-  ff([...pieces.flatMap((p) => ["-i", p.f]), "-stream_loop", "-1", "-i", beds.bed, "-i", beds.outro, "-filter_complex", fl.join(";"), "-map", "[a]", "-ar", "48000", "-ac", "2", MIX], "mix");
+  ff([...pieces.flatMap((p) => ["-i", p.f]), "-stream_loop", "-1", "-i", beds.bed, "-i", beds.outro, "-filter_complex", fl.join(";"), "-map", "[a]", "-ar", "48000", "-ac", "2", join(WORK, "mix-raw.wav")], "mix");
+  const lvl = master(join(WORK, "mix-raw.wav"), MIX);
+  say(`  level: ${lvl.I} LUFS, true peak ${lvl.TP} dBTP (${lvl.passes} pass${lvl.passes === 1 ? "" : "es"})`);
   say(`  audio: ${items.length} pieces, speech to ${speechEnd.toFixed(1)} s, clip ${TOTAL.toFixed(1)} s`);
 
   /* ---------------- what is on screen under each piece */
