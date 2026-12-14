@@ -21,7 +21,12 @@ const WINDOW = 8;
 
 const STATEMENT = /\b(told (police|investigators|detectives|officers|reporters)|said (he|she|they)|claimed|insisted|denied|maintained)\b/i;
 const RECORD = /\b(but|however|records?|data|showed|found|evidence|in fact|actually)\b/i;
-const CONVICTED = /\b(convicted|pleaded guilty|pled guilty|guilty plea|found guilty|sentenced)\b/i;
+// A conviction is a completed verdict (R45): past tense or present perfect ("was convicted", "has been found
+// guilty", "pleaded guilty", "was sentenced"), in a clause with no negation, condition or future. Anything else
+// is not read as a conviction, so the record's sentence must be attributed.
+const CONVICTED = /\b((was|were|has been|have been|had been|been)\s+(\w+\s+)?(convicted|found guilty|sentenced)|(pleaded|pled)\s+guilty|entered a guilty plea|guilty plea)\b/i;
+const NOT_A_VERDICT = /\b(not|never|no|yet to|if|unless|could|would|may|might|will|faces?|facing|seeks?|seeking)\b/i;
+const convictedIn = (t) => CONVICTED.test(t) && !NOT_A_VERDICT.test(t);
 const UNDONE = /\b(vacated|overturned|reversed|set aside|withdrawn|withdrew|acquit\w*|mistrial|new trial|not guilty)\b/i;
 const CONTRAST = /^(but|however|in fact)\b,?\s*/i;
 
@@ -78,10 +83,10 @@ export function fairEnough(pair, cands, byN = null) {
   const by = new Map((cands || []).map((c) => [c.n, c]));
   const st = closingStatus(cands, byN);
   const after = st?.last != null ? (by.get(st.last + 1) || byN?.get(st.last + 1))?.text || "" : "";
-  const convicted = !!st && CONVICTED.test(st.text) && !UNDONE.test(st.text) && !UNDONE.test(after);
+  const convicted = !!st && convictedIn(st.text) && !UNDONE.test(st.text) && !UNDONE.test(after);
   if (convicted) return null;
   if (ATTRIBUTED.test(pair.shows.text)) return null;
-  const why = st && CONVICTED.test(st.text) ? "the conviction was undone (vacated, overturned or sent back for a new trial)" : "nobody is convicted";
+  const why = st && convictedIn(st.text) ? "the conviction was undone (vacated, overturned or sent back for a new trial)" : "nobody is convicted";
   return `${why}, and the record's sentence ("${pair.shows.text.slice(0, 70)}") is not attributed to anyone, so the clip would state it as fact.`;
 }
 

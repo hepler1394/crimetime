@@ -691,3 +691,13 @@ test("a statement on footage with no document pairs with a later document line, 
   const shot = plan.picture(plan.items, { endAt: at + 0.25 })[0];
   assert.deepEqual([shot.type, shot.top.type, shot.top.id, shot.bottom.type, shot.bottom.page], ["split", "footage", "bwc", "doc", 5]);
 });
+
+test("two stories reads only a completed verdict as a conviction", () => {
+  const shows = "His car was at the house in fact.";
+  for (const st of ["He has not been convicted of any crime.", "He faces life in prison if convicted.", "He could be sentenced to death.", "He is yet to be convicted.", "Prosecutors are seeking a conviction."]) {
+    const cs = tsCands(st, { shows });
+    assert.equal(typeof fairEnough(pairs(cs)[0], cs), "string", st);
+  }
+  const done = tsCands("He was convicted of first-degree murder in 2019.", { shows });
+  assert.equal(fairEnough(pairs(done)[0], done), null);
+});
