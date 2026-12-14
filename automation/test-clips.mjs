@@ -1121,7 +1121,8 @@ test("task 17 item 7: a reel or clip that carries only posted.tiktok is posted: 
 
 test("the real views file lists the posted reels and every one is a draft", () => {
   const posted = readPosted();
-  assert.equal(posted.length, 8);
+  // Seeded with the eight reels on TikTok on 2026-12-13; it only grows (Laci, then whatever `mark` records).
+  assert.ok(posted.length >= 8, `${posted.length} posted`);
   for (const id of posted) assert.ok(existsSync(join(import.meta.dirname, "studio", "drafts", id)) || !existsSync(join(import.meta.dirname, "studio", "drafts")), id);
 });
 
