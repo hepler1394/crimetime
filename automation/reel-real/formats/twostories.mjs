@@ -24,8 +24,8 @@ const RECORD = /\b(but|however|records?|data|showed|found|evidence|in fact|actua
 // A conviction is a completed verdict (R45): past tense or present perfect ("was convicted", "has been found
 // guilty", "pleaded guilty", "was sentenced"), in a clause with no negation, condition or future. Anything else
 // is not read as a conviction, so the record's sentence must be attributed.
-const CONVICTED = /\b((was|were|has been|have been|had been|been)\s+(\w+\s+)?(convicted|found guilty|sentenced)|(pleaded|pled)\s+guilty|entered a guilty plea)\b/i;
-const NOT_A_VERDICT = /\b(not|never|no|yet to|if|unless|could|would|may|might|will|faces?|facing|seeks?|seeking)\b/i;
+export const CONVICTED = /\b((was|were|has been|have been|had been|been)\s+(\w+\s+)?(convicted|found guilty|sentenced)|(pleaded|pled)\s+guilty|entered a guilty plea)\b/i;
+export const NOT_A_VERDICT = /\b(not|never|no|yet to|if|unless|could|would|may|might|will|faces?|facing|seeks?|seeking)\b/i;
 const convictedIn = (t) => CONVICTED.test(t) && !NOT_A_VERDICT.test(t);
 const UNDONE = /\b(vacated|overturned|reversed|set aside|withdrawn|withdrew|acquit\w*|mistrial|new trial|not guilty)\b/i;
 const CONTRAST = /^(but|however|in fact)\b,?\s*/i;
@@ -196,6 +196,7 @@ export default {
     const firstId = items[0].id;
     return {
       items, hookText: seriesHook(items[0].text), hookLines: HOOK_LINES, coverKinds: ["document"],
+      centre: top.kind === "doc" ? `doc:${top.doc}:p${top.page}` : `footage:${top.id}`,
       picture: (its, { endAt }) => [{ type: "split", a: 0, dur: +endAt.toFixed(3), top: shot(top), bottom: shot(bottom), item: firstId }],
       overlay: (its, { endAt }) => ({ split: { a: 0, b: endAt, top: "What was said", bottom: "What the record shows" } }),
     };

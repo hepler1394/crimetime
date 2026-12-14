@@ -1,5 +1,5 @@
 {
-  "_README": "TikTok views per case, the back-catalog order for clips-plan.mjs. Keys are canonical case slugs (case-canon.mjs). Seeded 2026-12-13 from the spec's table (Cory's TikTok Studio screenshot); the posting task refreshes it when it reads TikTok Studio. A case with two reels carries their sum.",
+  "_README": "TikTok views per case (the back-catalog order for clips-plan.mjs) and the episodes whose weekly reel is already on TikTok. views keys are canonical case slugs (case-canon.mjs); a case with two reels carries their sum. posted lists episode ids: nothing else records posting yet, so a reel whose episode is listed never enters the pool. Seeded 2026-12-13 from the spec's table (Cory's TikTok Studio screenshot); the posting task refreshes views and appends to posted.",
   "asOf": "2026-12-13",
   "views": {
     "murders-in-moscow": 723,
@@ -11,13 +11,55 @@
     "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi": 96
   },
   "reels": {
-    "Idaho Four, \"We cannot say that there is no threat\"": { "case": "murders-in-moscow", "views": 500 },
-    "Moscow: the plea": { "case": "murders-in-moscow", "views": 223 },
-    "Delphi (Indiana State Police video and audio)": { "case": "the-delphi-murder-case-2017", "views": 365 },
-    "JonBenet: the DNA": { "case": "jonbenet-ramsey-the-facts-96-22", "views": 231 },
-    "Chris Watts: the interrogation": { "case": "watts-family-murders", "views": 219 },
-    "Maura Murray": { "case": "maura-murray", "views": 187 },
-    "Paul and Paris Bradley": { "case": "the-murders-of-paul-and-paris-bradley", "views": 134 },
-    "Miami apartment stabbing": { "case": "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", "views": 96 }
-  }
+    "Idaho Four, \"We cannot say that there is no threat\"": {
+      "case": "murders-in-moscow",
+      "views": 500,
+      "episode": "2026-11-30-bryan-kohberger-and-the-moscow-idaho-murders"
+    },
+    "Moscow: the plea": {
+      "case": "murders-in-moscow",
+      "views": 223,
+      "episode": "2026-09-19-murders-in-moscow-the-plea"
+    },
+    "Delphi (Indiana State Police video and audio)": {
+      "case": "the-delphi-murder-case-2017",
+      "views": 365,
+      "episode": "2026-12-07-the-delphi-murders"
+    },
+    "JonBenet: the DNA": {
+      "case": "jonbenet-ramsey-the-facts-96-22",
+      "views": 231,
+      "episode": "2026-11-09-the-touch-dna-of-jonbenet"
+    },
+    "Chris Watts: the interrogation": {
+      "case": "watts-family-murders",
+      "views": 219,
+      "episode": "2026-09-14-the-interrogation-of-chris-watts"
+    },
+    "Maura Murray": {
+      "case": "maura-murray",
+      "views": 187,
+      "episode": "2026-10-19-the-disappearance-of-maura-murray"
+    },
+    "Paul and Paris Bradley": {
+      "case": "the-murders-of-paul-and-paris-bradley",
+      "views": 134,
+      "episode": "2026-12-02-paul-and-paris-bradley-and-the-casino-duffel-bag"
+    },
+    "Miami apartment stabbing": {
+      "case": "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi",
+      "views": 96,
+      "episode": "2026-09-19-the-miami-apartment-stabbing"
+    }
+  },
+  "posted": [
+    "2026-11-30-bryan-kohberger-and-the-moscow-idaho-murders",
+    "2026-09-19-murders-in-moscow-the-plea",
+    "2026-12-07-the-delphi-murders",
+    "2026-11-09-the-touch-dna-of-jonbenet",
+    "2026-09-14-the-interrogation-of-chris-watts",
+    "2026-10-19-the-disappearance-of-maura-murray",
+    "2026-12-02-paul-and-paris-bradley-and-the-casino-duffel-bag",
+    "2026-09-19-the-miami-apartment-stabbing"
+  ]
 }

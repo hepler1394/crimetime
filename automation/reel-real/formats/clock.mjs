@@ -181,7 +181,7 @@ export default {
     const items = built;
     const voiced = items.filter((it) => it.kind === "voice");
     if (!voiced.length) return { hold: "no sentence could be cut for the clock" };
-    return { items, hookText: seriesHook(items[0].text), hookLines: HOOK_LINES, coverKinds: ["document"], picture: pictureFor(doc), overlay: overlayFor(doc) };
+    return { items, hookText: seriesHook(items[0].text), hookLines: HOOK_LINES, coverKinds: ["document"], centre: `doc:${doc.id}`, picture: pictureFor(doc), overlay: overlayFor(doc) };
   },
 };
 

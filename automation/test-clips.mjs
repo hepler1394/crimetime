@@ -259,6 +259,7 @@ test("a series is all or none: variants offers no parts when one is too short, a
   // Without the short part, the same call plans part 1.
   const ok = await series.plan(prepOf(script(90)), { key: "series-1", index: 1, of: 2, part: "Part 1 of 2" }, planCtx());
   assert.ok(ok.items?.length && !ok.hold);
+  assert.equal(ok.centre, undefined, "a series has no centre");
 });
 
 test("variants and plan plan each part once", async () => {
@@ -554,6 +555,7 @@ test("clock voices a time sentence only when it stands alone, and a pronoun line
   assert.equal(plan.items[1].dur, 2.05);
   assert.deepEqual(plan.items[2].n, [4, 5]);
   assert.equal(plan.hookText.startsWith("Four students"), true);
+  assert.equal(plan.centre, "doc:aff", "the document is the clock's centre");
   // The sentence that states 4:04 a.m. is never voiced: it opens on "she" and its predecessor is not in the clip.
   assert.ok(!plan.items.some((i) => (i.n || []).includes(3)));
 });
@@ -659,6 +661,7 @@ test("twostories plans said, shows and the status over a split picture with both
   const plan = await twostories.plan(prep, vs[0], ctx);
   assert.ok(plan.items, JSON.stringify(plan));
   assert.deepEqual([twostories.seconds, twostories.aerialMax, twostories.clone], [[30, 52], 0, true]);
+  assert.equal(plan.centre, "doc:aff:p2", "the said side is its centre");
   const text = plan.items.map((i) => i.text).join(" ");
   assert.match(text, /Watts told investigators/); assert.match(text, /phone records showed/); assert.match(text, /pleaded not guilty/);
   assert.match(plan.hookText, /^Watts told investigators/);
@@ -795,6 +798,7 @@ test("file plans the hook, the matched lines in script order and the status, ove
   const plan = await file.plan(prep, variant, ctx);
   assert.ok(plan.items, JSON.stringify(plan));
   assert.deepEqual([file.seconds, file.aerialMax, file.clone], [[30, 52], 0, true]);
+  assert.equal(plan.centre, `doc:${variant.doc}`, "the file is the centre");
   const ns = plan.items.flatMap((i) => i.n);
   assert.equal(ns[0], 0, "the hook first");
   assert.deepEqual(ns.filter((n) => [6, 10, 15, 19].includes(n)), [6, 10, 15, 19]);
@@ -909,7 +913,7 @@ d.save(sys.argv[1])`, join(dir, "f.pdf"));
 });
 
 // ---- Queue and rotation (clips-plan.mjs) ----
-import { slotsFrom, planSlots, staleCases, staleReasons, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
+import { slotsFrom, planSlots, staleCases, staleReasons, buildPool, readPosted, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
 import { readFileSync } from "node:fs";
 
 const FORMATS6 = ["tape", "footage", "clock", "twostories", "file", "episode"];
@@ -1051,6 +1055,69 @@ test("a stale case's clips are held, and keep their day", () => {
   // When the case is no longer stale its clips come back.
   const back = holdStale(again, new Map());
   assert.equal(back.slots.find((s) => s.date === mine.date).status, "queued");
+});
+
+test("stale means a completed change, not a procedural step", () => {
+  const eps = [{ id: "d1", slug: "ep-one", title: "Ep One", caseSlug: "case-1", publishDate: "2026-12-01" }];
+  const up = (title, summary = "") => staleCases([{ case_slug: "case-1", happened_on: "2026-12-10", title, summary }], [], eps).size;
+  assert.equal(up("Judge denies motion to recuse in plea withdrawal bid", "The defence sought a new judge before the plea hearing."), 0);
+  assert.equal(up("Parole hearings set for Lyle and Erik Menendez in February 2027"), 0);
+  assert.equal(up("Judge denies bid to reconsider dismissal of indictments"), 0);
+  assert.equal(up("Defendant faces sentencing next month"), 0);
+  assert.equal(up("He will be sentenced in March", "A trial is not expected."), 0);
+  assert.equal(up("Man was sentenced to life in prison"), 1);
+  assert.equal(up("Defendant pleads guilty", "He entered the plea on Tuesday."), 1);
+  assert.equal(up("Jury finds him not guilty", "He was found not guilty of all counts."), 1);
+  assert.equal(up("Court vacates murder conviction"), 1);
+  assert.equal(up("Prosecutors drop all charges"), 1);
+  assert.equal(up("Judge declares mistrial"), 1);
+  // A correction counts only when it is to this episode's own page.
+  const page = [{ date: "2026-12-12", url: "/cases.html", where: "Case pages: Ep One", wrong: "Open", fixed: "convicted, 2019-2023" }];
+  assert.equal(staleCases([], page, eps).size, 0);
+});
+
+test("the same material of the same episode is never the centre of two queued clips; no centre never blocks", () => {
+  const mk = (i, o) => ({ draft: "dA", key: `file-${i}`, format: ["file", "clock", "tape", "footage"][i], caseSlug: `c${i}`, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${i}`, path: `p${i}`, ...o });
+  const twin = planSlots(emptyQ(), [mk(0, { centre: "doc:x" }), mk(1, { centre: "doc:x" })], { today: "2026-12-14" });
+  assert.equal(live(twin).length, 1, "two clips of one document in one episode: only one is queued");
+  const other = planSlots(emptyQ(), [mk(0, { centre: "doc:x" }), mk(1, { centre: "doc:x", draft: "dB" })], { today: "2026-12-14" });
+  assert.equal(live(other).length, 2, "the same id in another episode is different material");
+  const none = planSlots(emptyQ(), [mk(0), mk(1), mk(2), mk(3)], { today: "2026-12-14" });
+  assert.equal(live(none).length, 4, "a null centre never blocks");
+  // A posted slot's centre counts too.
+  const posted = { slots: [{ date: "2026-12-13", status: "posted", draft: "dA", key: "old", format: "tape", case: "z", centre: "doc:x" }] };
+  assert.equal(live(planSlots(posted, [mk(0, { centre: "doc:x" })], { today: "2026-12-14" })).length, 1, "only the posted slot");
+});
+
+test("a reel whose episode is listed as posted is not in the pool", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pool-"));
+  for (const id of ["e-new", "e-posted", "e-flag"]) {
+    mkdirSync(join(dir, id, "reel-real"), { recursive: true });
+    writeFileSync(join(dir, id, "reel-real", "reel.mp4"), "x");
+    const R = { status: "built", reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-flag" ? { postedTikTok: "2026-12-10" } : {}) };
+    writeFileSync(join(dir, id, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", reelReal: R }));
+  }
+  const ids = (o) => buildPool(dir, { today: "2026-12-14", ...o }).pool.map((c) => c.draft).sort();
+  assert.deepEqual(ids({}), ["e-new", "e-posted"], "the postedTikTok flag keeps e-flag out");
+  assert.deepEqual(ids({ posted: ["e-posted"] }), ["e-new"]);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("the real views file lists the posted reels and every one is a draft", () => {
+  const posted = readPosted();
+  assert.equal(posted.length, 8);
+  for (const id of posted) assert.ok(existsSync(join(import.meta.dirname, "studio", "drafts", id)) || !existsSync(join(import.meta.dirname, "studio", "drafts")), id);
+});
+
+test("views come first, then the formats a case has not had; the case's queued count only breaks ties", () => {
+  const mk = (i, c, f) => ({ draft: `d${i}`, key: `${f}-${i}`, format: f, caseSlug: c, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${i}`, path: `p${i}`, centre: `m${i}` });
+  // Case A has most views and three clips; case B has fewer views. Views order beats balance: A, B, A, B...
+  const pool = [mk(1, "A", "tape"), mk(2, "A", "file"), mk(3, "A", "clock"), mk(4, "B", "tape"), mk(5, "B", "file")];
+  const q = planSlots(emptyQ(), pool, { today: "2026-12-14", views: { A: 100, B: 50 } });
+  assert.deepEqual(daysOf(q).slice(0, 4).map((s) => s.case), ["A", "B", "A", "B"]);
+  // Equal views: the case with fewer queued clips goes first.
+  const q2 = planSlots({ slots: [{ date: "2026-12-13", status: "posted", draft: "z", key: "z", format: "episode", case: "A" }] }, pool, { today: "2026-12-14", views: { A: 10, B: 10 } });
+  assert.equal(daysOf(q2).find((s) => s.date === "2026-12-14").case, "B");
 });
 
 test("an update pushes the queue back one day", () => {

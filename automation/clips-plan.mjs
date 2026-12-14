@@ -15,6 +15,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalSlug } from "./case-canon.mjs";
 import { clipReady, reelReady, setOf } from "./reel-real/gate.mjs";
+import { CONVICTED, NOT_A_VERDICT } from "./reel-real/formats/twostories.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const QUEUE_FILE = join(here, "clips-queue.json");
@@ -60,8 +61,27 @@ const idOf = (s) => `${s.draft}/${s.key}`;
 
 // ---- stale cases ------------------------------------------------------------------------------------
 
-// A development that changes where the accused stands: a verdict, plea, sentence, charge, release...
-const STATUS_CHANGE = /\b(sentenc\w*|convict\w*|acquit\w*|guilty|verdict|pleaded|pleads|plea|charged|indict\w*|arrest\w*|releas\w*|freed|vacat\w*|overturn\w*|dismiss\w*|exonerat\w*|retrial|mistrial|parole\w*|commut\w*|pardon\w*|died|dies|execut\w*|extradit\w*|appeal (?:granted|denied|rejected|upheld))\b/i;
+// A completed change in where the accused stands: convicted, sentenced, pleaded, acquitted, charged,
+// arrested, released, a conviction vacated, charges dismissed, a mistrial or a new trial ordered. The
+// verdict and plea patterns are twostories' (CONVICTED); a sentence that is hedged or still ahead
+// (NOT_A_VERDICT: "faces sentencing", "will", "if") is not one. A procedural headline is not a change.
+const OTHER_EVENTS = [
+  /\bsentenced\b/i,
+  /\b(pleaded|pled|pleads|enters?|entered)\s+(a\s+)?(plea of\s+)?(not guilty|guilty|no contest)\b/i,
+  /\b(found|declared)\s+not guilty\b|\bacquit(?:ted|s)\b|\bexonerat(?:ed|es)\b|\bpardon(?:ed|s)\b/i,
+  /\b(was|were|has been|have been|is)\s+(\w+\s+)?(arrested|charged|indicted|released from|freed)\b|\b(arrests|charges|indicts)\s+\w+/i,
+  /\b(conviction|verdict|sentence)s?\b[^.]{0,40}\b(vacated|overturned|reversed|thrown out)\b|\b(vacat(?:es|ed)|overturn(?:s|ed)|reverses|reversed)\b[^.]{0,30}\b(conviction|verdict|sentence)/i,
+  /\b(charges?|indictments?|cases?)\b[^.]{0,40}\b(dismissed|dropped|thrown out)\b|\b(dismiss(?:es|ed)|drops?|dropped)\s+(all\s+|the\s+)*(charges|case|indictment)/i,
+  /\bmistrial\b|\b(new trial|retrial)\s+(was\s+|is\s+)?(ordered|granted)|\b(orders?|ordered|grants?|granted)\s+(a\s+)?(new trial|retrial)\b/i,
+];
+export function completedChange(text) {
+  for (const sentence of String(text || "").split(/(?<=[.!?])\s+/)) {
+    const plain = sentence.replace(/\bnot guilty\b|\bno contest\b/gi, "X");
+    if (NOT_A_VERDICT.test(plain)) continue;
+    if (CONVICTED.test(sentence) || OTHER_EVENTS.some((r) => r.test(sentence))) return sentence.trim();
+  }
+  return null;
+}
 
 // -> Map<canonical case slug, reason>. updates: approved case updates ({ case_slug, happened_on | approved_at,
 // title, summary }); corrections: corrections.json's entries; episodes: { id, slug, title, caseSlug,
@@ -77,15 +97,16 @@ export function staleReasons(updates, corrections, episodes) {
     const events = [];
     for (const u of updates || []) {
       if (canonicalSlug(u.case_slug) !== group) continue;
-      const text = `${u.title || ""} ${u.summary || ""}`;
-      if (STATUS_CHANGE.test(text)) events.push({ day: dayOf(u.approved_at || u.happened_on), why: `update "${u.title || text.slice(0, 60)}"` });
+      const hit = completedChange(`${u.title || ""}. ${u.summary || ""}`);
+      if (hit) events.push({ day: dayOf(u.approved_at || u.happened_on), why: `update "${u.title}" ("${hit.slice(0, 80)}")` });
     }
     for (const c of corrections || []) {
-      const mine = (c.url && ep.slug && String(c.url).includes(`/${ep.slug}.html`)) || (c.where && ep.title && String(c.where).includes(ep.title));
-      if (mine && STATUS_CHANGE.test(`${c.wrong || ""} ${c.fixed || ""}`)) events.push({ day: dayOf(c.date), why: `correction of ${c.date}` });
+      if (!(c.url && ep.slug && String(c.url).includes(`/${ep.slug}.html`))) continue; // a correction to this episode, not a page that names it
+      const hit = completedChange(`${c.wrong || ""} ${c.fixed || ""}`);
+      if (hit) events.push({ day: dayOf(c.date), why: `correction ("${hit.slice(0, 80)}")` });
     }
     const late = events.filter((e) => e.day && e.day > base).sort((a, b) => b.day.localeCompare(a.day))[0];
-    if (late && !out.has(group)) out.set(group, `${ep.title || ep.slug}: ${late.why} on ${late.day} changes where the accused stands; held until the episode is corrected and the clip rebuilt`);
+    if (late && !out.has(group)) out.set(group, `${ep.title || ep.slug}: ${late.why} on ${late.day} is a completed change in where the accused stands; held until the episode is corrected and the clip rebuilt`);
   }
   return out;
 }
@@ -153,7 +174,8 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
 
   const slots = () => [...by.values()].filter(taken);
   const used = () => new Set(slots().map(idOf));
-  const centres = () => new Set(slots().map((s) => s.centre).filter(Boolean));
+  const centreKey = (x) => (x.centre ? `${x.draft}|${x.centre}` : null); // the same material of the same episode
+  const centres = () => new Set(slots().map(centreKey).filter(Boolean));
   const casePool = pool.filter((c) => c.format !== "series" && c.format !== "update" && !staleCase(caseOf(c)));
 
   for (const w of win) {
@@ -164,7 +186,7 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
     const usedIds = used(), usedCentres = centres();
     const ok = (c) => {
       if (usedIds.has(`${c.draft}/${c.key}`)) return false;
-      if (c.centre && usedCentres.has(c.centre)) return false;
+      if (centreKey(c) && usedCentres.has(centreKey(c))) return false;
       const cs = caseOf(c);
       if (around.some((s) => s.format === c.format || s.case === cs)) return false;
       if (c.coverKind && around.some((s) => s.coverKind === c.coverKind && s.coverStyle === c.coverStyle)) return false;
@@ -177,7 +199,7 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
     const uses = (cs) => all.filter((s) => s.case === cs).length;
     const had = (c) => all.filter((s) => s.case === caseOf(c) && s.format === c.format).length;
     const pick = casePool.filter(ok).sort((a, b) =>
-      uses(caseOf(a)) - uses(caseOf(b)) || (views[caseOf(b)] || 0) - (views[caseOf(a)] || 0) || had(a) - had(b)
+      (views[caseOf(b)] || 0) - (views[caseOf(a)] || 0) || had(a) - had(b) || uses(caseOf(a)) - uses(caseOf(b))
       || caseOf(a).localeCompare(caseOf(b)) || `${a.draft}/${a.key}`.localeCompare(`${b.draft}/${b.key}`))[0];
     by.set(w.date, pick ? slotFor(pick, w) : { date: w.date, at: w.at, status: "skipped", reason: casePool.length ? "nothing in the pool fits the rotation rules that day" : "no clip has passed the gate" });
   }
@@ -226,12 +248,16 @@ export function writeQueue(file, mutate) {
 export function readViews(file = VIEWS_FILE) {
   try { return JSON.parse(readFileSync(file, "utf8")).views || {}; } catch { return {}; }
 }
+// Episode ids whose weekly reel is already on TikTok; nothing else records posting yet.
+export function readPosted(file = VIEWS_FILE) {
+  try { return JSON.parse(readFileSync(file, "utf8")).posted || []; } catch { return []; }
+}
 
 // ---- the pool ---------------------------------------------------------------------------------------
 
 // Every clip that has passed the gate, from the drafts' episode.json records: the format clips and the
 // episode reels not yet posted to TikTok. Read-only.
-export function buildPool(draftsDir = DRAFTS_DIR, { today } = {}) {
+export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
   const pool = [], episodes = [];
   if (!existsSync(draftsDir)) return { pool, episodes };
   for (const id of readdirSync(draftsDir)) {
@@ -248,7 +274,7 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today } = {}) {
         coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null, builtAt: c.builtAt });
     }
     const R = ep.reelReal;
-    if (R && !R.postedTikTok && reelReady(dir, ep).ok) {
+    if (R && !R.postedTikTok && !posted.includes(id) && reelReady(dir, ep).ok) {
       pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
     }
   }
@@ -262,7 +288,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const opt = (n) => { const i = args.indexOf(n); return i > -1 ? args[i + 1] : null; };
   const today = opt("--today") || new Date().toISOString().slice(0, 10);
   const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
-  const { pool, episodes } = buildPool(DRAFTS_DIR, { today });
+  const { pool, episodes } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
   const stale = staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
   const q = planSlots(readQueue(), pool, { today, views: readViews(), stale });
   const win = q.slots.filter((s) => s.date >= today);

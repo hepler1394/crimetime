@@ -212,7 +212,7 @@ export default {
     const scores = new Map([...pageInfo].filter(([p, x]) => p > 1 && (x.words >= 8 || x.redaction > 0.005)).map(([p, x]) => [p, x.score]));
 
     return {
-      items, hookText: seriesHook(voiced[0].text), hookLines: HOOK_LINES, coverKinds: ["page"],
+      items, hookText: seriesHook(voiced[0].text), hookLines: HOOK_LINES, coverKinds: ["page"], centre: `doc:${doc.id}`,
       pages: interest,
       picture: pictureFor({ doc, rows, scores }),
     };

@@ -167,7 +167,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     const builtAt = new Date().toISOString();
     await writeSources(outDir, { fmt, key: k, ep, material, places: usedPlaces, items, res, built: builtAt });
     await writeCaption(outDir, { fmt, ep, items, res, plan });
-    const rec = { ...base, ...(plan.part ? { part: plan.part } : {}), status: "built", builtAt, seconds: res.seconds, hook: plan.hookText, cover: `${rel}/cover.jpg`, coverGrid: `${rel}/cover-grid.jpg`, coverInfo: res.cover,
+    const rec = { ...base, ...(plan.part ? { part: plan.part } : {}), status: "built", builtAt, seconds: res.seconds, hook: plan.hookText, centre: plan.centre ?? null, cover: `${rel}/cover.jpg`, coverGrid: `${rel}/cover-grid.jpg`, coverInfo: res.cover,
       material: { documents: material.documents.length, footage: material.footage.length, places: usedPlaces.map((p) => p.label) } };
     await record(epPath, rec);
     say(`  built: ${res.seconds.toFixed(1)} s, ${res.mb} MB (upload copy ${res.uploadMb} MB). Auditing.`);
