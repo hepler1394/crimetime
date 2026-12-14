@@ -5,13 +5,14 @@
 //
 //   node automation/episode-clip.mjs <format> <id> [--key k] [--plan] [--force] [--no-wait] [--json]
 //   node automation/episode-clip.mjs --eligible <id> [--json]
+//   node automation/episode-clip.mjs --updates [--json]   build every approved case update not built yet and queue it ahead of the rest (never posts)
 //
 // Writes studio/drafts/<id>/clips/<key>/ (clip.mp4, clip-upload.mp4 under 10 MB for the web
 // uploaders, cover.jpg, cover-grid.jpg, caption.txt, sources.json, work/timeline.json, audit.md) and upserts the clip
 // into episode.json under `clips`, by key. The episode reel is not built here:
 // episode-reel-real.mjs builds it.
 import { readFile, writeFile, mkdir, cp } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "./reel-real/build.mjs";
@@ -23,6 +24,8 @@ import { busyWith as idleBusyWith, takeLock } from "./reel-real/idle.mjs";
 import { prepareEpisode, checkAudited, DRAFTS } from "./reel-real/prepare.mjs";
 import { endStatusFor } from "./reel-real/status.mjs";
 import { FORMATS } from "./reel-real/formats/index.mjs";
+import { buildUpdates, approvedUpdates } from "./reel-real/formats/update.mjs";
+import { readQueue, writeQueue, insertUpdate, QUEUE_FILE } from "./clips-plan.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const readJson = async (p) => { try { return JSON.parse(await readFile(p, "utf8")); } catch { return null; } };
@@ -74,7 +77,7 @@ async function writeSources(outDir, { fmt, key, ep, material, places, items, res
     documents: material.documents.map((d) => ({ id: d.id, title: d.title, office: d.officeName, url: d.url, via: d.via, archived: d.archived || null, file: `reel-real/src/${d.file}`, sha256: d.sha256, pages: d.pages, used: usedDocs.has(d.id) })),
     footage: material.footage.map((f) => ({ id: f.id, kind: f.kind, office: f.officeName, label: f.label, url: f.url, via: f.via, archived: f.archived || null, file: f.external ? f.file : `reel-real/src/${f.file}`, sha256: f.sha256, seconds: f.seconds, used: used.has(f.id) })),
     places: places.map((p) => ({ label: p.label, area: p.sub, center: p.center, osm: p.osm, imagery: "USGS NAIP Imagery service (USDA NAIP, public domain), imagery.nationalmap.gov", lines: "OpenStreetMap contributors (ODbL), via Nominatim", private: p.private })),
-    narration: { source: fmt.clone ? "voice.wav (the episode's audited voice track)" : "the on-camera recording", audit: ep.audioAudit?.at, cuts: items.map((it) => ({ id: it.id, kind: it.kind, sentences: it.n || null, text: it.text || it.quote || null, from: it.start ?? null, to: it.end ?? null })) },
+    narration: { source: fmt.clone ? (fmt.narrationSource || "voice.wav (the episode's audited voice track)") : "the on-camera recording", audit: ep.audioAudit?.at, cuts: items.map((it) => ({ id: it.id, kind: it.kind, sentences: it.n || null, text: it.text || it.quote || null, from: it.start ?? null, to: it.end ?? null })) },
     credits: res.credits, refused: material.refused, notUsed: material.notUsed,
   };
   await writeFile(join(outDir, "sources.json"), JSON.stringify(S, null, 2));
@@ -91,7 +94,7 @@ async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
   const extra = [].concat(plan.captionExtra || []).filter(Boolean);
   const credits = [...new Set(res.credits)].join(". ");
   const lines = [first, ""];
-  if (shows.length) lines.push(`Everything you see here is the record: ${shows.join(", ").replace(/, ([^,]*)$/, " and $1")}.${fmt.clone ? " Every word is from the episode." : ""}`, "");
+  if (shows.length) lines.push(`Everything you see here is the record: ${shows.join(", ").replace(/, ([^,]*)$/, " and $1")}.${fmt.clone ? (fmt.wordsNote ?? " Every word is from the episode.") : ""}`, "");
   for (const e of extra) lines.push(e, "");
   if (status && status !== first) lines.push(status, "");
   lines.push(`Full episode: ${(ep.pageUrl || `https://www.crimetimesnacks.com/episodes/${ep.slug}.html`).replace(/^https:\/\//, "")}`, "");
@@ -102,7 +105,7 @@ async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
 
 // formats, drafts, prepare, audited and lock are injectable so a test needs no real draft or lock.
 export async function makeClip(format, id, { key = null, force = false, plan: dry = false, wait = true, say = console.log, busyWith = idleBusyWith, retried = false,
-  formats = FORMATS, drafts = DRAFTS, prepare = prepareEpisode, audited = checkAudited, lock = takeLock } = {}) {
+  formats = FORMATS, drafts = DRAFTS, prepare = prepareEpisode, audited = checkAudited, lock = takeLock, extra = {} } = {}) {
   const fmt = typeof format === "string" ? formats[format] : format;
   if (!fmt) throw new Error(`no format "${format}"; the formats are ${Object.keys(FORMATS).join(", ")}`);
   if (fmt.name === "episode") return { ok: false, id, message: "the episode reel is built by episode-reel-real.mjs, not episode-clip.mjs" };
@@ -118,7 +121,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     const prep = await prepare(id, { say });
     const { ep, material } = prep;
     const { chat, loadConfig } = await import("./llm.mjs");
-    const vs = await fmt.variants(prep, { chat, loadConfig, say });
+    const vs = await fmt.variants(prep, { chat, loadConfig, say, ...extra });
     if (!Array.isArray(vs)) return { ok: false, id, message: `No ${fmt.name} clip for "${ep.title}": ${vs.none}` };
     const variant = key ? vs.find((v) => v.key === key) : vs[0];
     if (!variant) return { ok: false, id, message: `No ${fmt.name} variant "${key}" for "${ep.title}"; the variants are ${vs.map((v) => v.key).join(", ")}` };
@@ -136,10 +139,10 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
       }
       return { ok: true, id, key: k, held: true, plan: dry || undefined, reason, message: `${dry ? "Plan for" : "Clip HELD for"} "${ep.title}" (${k}): ${dry ? "would be held: " : ""}${reason}` };
     };
-    if (prep.hadStatus && !prep.cands.some((c) => c.status)) return await holdIt("every sentence that says where the accused stands runs into the next one in the voice track with no pause, so it cannot be cut clean, and a clip does not go out without it. Re-voice that paragraph with episode-repair.mjs, then run this again.");
+    if (!fmt.ownStatus && prep.hadStatus && !prep.cands.some((c) => c.status)) return await holdIt("every sentence that says where the accused stands runs into the next one in the voice track with no pause, so it cannot be cut clean, and a clip does not go out without it. Re-voice that paragraph with episode-repair.mjs, then run this again.");
     applyExclusions(prep, (await readJson(join(outDir, "exclude.json")))?.sentences || []);
 
-    const plan = await fmt.plan(prep, variant, { chat, loadConfig, say });
+    const plan = await fmt.plan(prep, variant, { chat, loadConfig, say, dry, ...extra });
     if (plan.hold) return await holdIt(plan.hold);
     const items = plan.items || [];
     const total = items.length ? estimate(items) : 0;
@@ -147,7 +150,8 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     if (!items.length) return await holdIt(`the ${fmt.name} format planned no items, so there is nothing real to cut a clip from`);
     if (total < fmt.seconds[0] - 2 || total > fmt.seconds[1] + 2) return await holdIt(`the planned clip runs about ${total.toFixed(1)} s; a ${fmt.name} clip is ${fmt.seconds[0]} to ${fmt.seconds[1]} s`);
     // A status line that cannot stand alone on the end card holds the clip, before anything renders.
-    const endStatus = endStatusFor(items, prep.cands, prep.byN);
+    // (A clip whose own sentence is the new status, an update, carries no older line under it.)
+    const endStatus = plan.carriesStatus ? null : endStatusFor(items, prep.cands, prep.byN);
     if (endStatus?.hold) return await holdIt(endStatus.hold);
 
     if (dry) return { ok: true, id, key: k, plan: true, items: items.map((it) => ({ id: it.id, kind: it.kind, dur: +(it.kind === "beat" ? it.dur : it.end - it.start).toFixed(2), text: it.text || it.quote, docs: it.cand?.docs?.map((d) => `${d.doc} p${d.page} ${d.score}`), footage: it.cand?.footage?.map((f) => f.id), places: it.cand?.places })), hook: plan.hookText, seconds: +total.toFixed(1), message: `Plan for "${ep.title}" (${k}): ${items.length} pieces, about ${total.toFixed(0)} s. Nothing rendered.` };
@@ -190,7 +194,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
         await writeFile(join(outDir, "exclude.json"), JSON.stringify({ note: "Sentences the clip audit caught; the clip is made without them.", sentences }, null, 2));
         say(`  audit caught ${audit.findings} thing(s) in sentence(s) ${[...hit.keys()].join(", ")}; making the clip again without them`);
         release();
-        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock });
+        return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock, extra });
       }
     }
     // An audit that holds this part holds the whole set.
@@ -228,6 +232,23 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
       const b = idleBusyWith();
       if (b) { out({ ok: false, busy: b, message: `Not started: ${b}. One render or audit at a time.` }); process.exit(4); }
       out(await eligible(id, { say }));
+    } else if (args.includes("--updates")) {
+      const b = idleBusyWith();
+      if (b) { out({ ok: false, busy: b, message: `Not started: ${b}. One render or audit at a time.` }); process.exit(4); }
+      const today = new Date().toISOString().slice(0, 10);
+      const listDrafts = () => readdirSync(DRAFTS).flatMap((d) => { try { return [{ ...JSON.parse(readFileSync(join(DRAFTS, d, "episode.json"), "utf8")), id: d }]; } catch { return []; } });
+      const r = await buildUpdates({
+        today, fetchRows: approvedUpdates, listDrafts, queue: () => readQueue(), make: makeClip, say,
+        isReady: (id, rec) => clipReady(join(DRAFTS, id), listDrafts().find((d) => d.id === id), rec).ok,
+        clipInfo: (id, key) => {
+          const ep = listDrafts().find((d) => d.id === id), c = ep.clips.find((x) => x.key === key);
+          return { draft: id, key, format: "update", path: `${id}/${c.dir}`, caseSlug: ep.caseSlug, hook: c.hook, coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null };
+        },
+        insert: (clip, day) => writeQueue(QUEUE_FILE, (q) => insertUpdate(q, clip, day)),
+      });
+      const n = (l) => `${l.length}`;
+      out({ ok: true, ...r, message: `Case updates: ${n(r.built)} built, ${n(r.queued)} queued ahead of the rest, ${n(r.held)} held, ${n(r.deferred)} deferred (two a week), ${n(r.skipped)} skipped.${r.busy ? ` Stopped: ${r.busy}.` : ""}${[...r.held, ...r.deferred].map((x) => `\n  ${x.key}: ${x.why}`).join("")}` });
+      if (r.busy) process.exit(4);
     } else {
       const pos = args.filter((a, i) => !a.startsWith("--") && !["--key"].includes(args[i - 1]));
       const [format, id] = pos;

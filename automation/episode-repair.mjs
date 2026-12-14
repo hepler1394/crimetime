@@ -25,11 +25,10 @@ import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
 import { compareWords } from "./audio-compare.mjs";
 import { spoken, pronounceOk } from "./pronounce.mjs";
+import { VENV_PY, cloneArgs, asrArgs } from "./voice-line.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const STUDIO = join(here, "studio");
-const VENV_PY = join(STUDIO, ".venv", "Scripts", "python.exe");
-const REFERENCE = join(STUDIO, "voice", "cory-reference.wav");
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i > -1 && args[i + 1] ? args[i + 1] : d; };
 const id = args.find((a, i) => !a.startsWith("--") && !(args[i - 1] || "").startsWith("--"));
@@ -89,15 +88,15 @@ for (let r = 1; r <= rounds && remaining.length; r++) {
     // A repair is a clone render too, so it takes the same GPU path when --remote
     // is on; re-voicing ten paragraphs is the difference between half an hour and
     // under a minute.
-    const cloneArgs = ["--ref", REFERENCE, "--jsonl", jsonl, "--outdir", rdir, "--exaggeration", String(ep.voice?.exaggeration ?? 0.45), "--cfg", String(ep.voice?.cfg ?? 0.5), "--seed", String(seedBase + 101 * r)];
-    if (args.includes("--fal")) run(process.execPath, [join(here, "render-fal.mjs"), ...cloneArgs], "fal render");
-    else if (args.includes("--remote")) run(process.execPath, [join(here, "render-remote.mjs"), ...cloneArgs, "--device", "cuda"], "remote render");
-    else run(VENV_PY, [join(STUDIO, "tts_clone.py"), ...cloneArgs], "chatterbox");
+    const cArgs = cloneArgs({ ep, jsonl, outdir: rdir, seed: seedBase + 101 * r });
+    if (args.includes("--fal")) run(process.execPath, [join(here, "render-fal.mjs"), ...cArgs], "fal render");
+    else if (args.includes("--remote")) run(process.execPath, [join(here, "render-remote.mjs"), ...cArgs, "--device", "cuda"], "remote render");
+    else run(VENV_PY, [join(STUDIO, "tts_clone.py"), ...cArgs], "chatterbox");
   }
   say(`Round ${r}: listening to ${remaining.length} paragraph(s)...`);
   const files = remaining.map((i) => join(rdir, pName(i)));
   const heard = join(rdir, "heard.json");
-  if (!(kept && !toRender.length)) run("python", [join(STUDIO, "asr_words.py"), "--batch", heard, ...files], "faster-whisper");
+  if (!(kept && !toRender.length)) run("python", asrArgs(heard, files), "faster-whisper");
   const words = JSON.parse(await readFile(heard, "utf8"));
   const next = [];
   for (const i of remaining) {

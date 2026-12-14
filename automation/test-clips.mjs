@@ -149,7 +149,7 @@ test("the format registry names every format, and each stub says it is not built
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (!["episode", "tape", "footage", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (!["episode", "tape", "footage", "series", "clock", "twostories", "file", "update"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -2505,4 +2505,234 @@ test("the cutter's cap is one constant, and the hunt cuts what the cutter would:
   assert.equal(cuts.length, 1);
   assert.equal(cuts[0].out - cuts[0].in, 30, "the cut asked for is the cut made");
   assert.equal(cuts[0].in, 100);
+});
+
+// ---- Task 12: the update format and voiceLine ----------------------------------------------------------
+import { readFileSync as readSrc } from "node:fs";
+import { dirname as dirOf } from "node:path";
+import { fileURLToPath as urlPath } from "node:url";
+import updateFormat, * as updateMod from "./reel-real/formats/update.mjs";
+import * as voiceMod from "./voice-line.mjs";
+import { spoken as spokenForClone } from "./pronounce.mjs";
+
+const HERE12 = dirOf(urlPath(import.meta.url));
+const TODAY12 = "2026-12-14";
+const row12 = (o = {}) => ({ id: 41, case_slug: "gabby-petito", happened_on: "2026-12-12", title: "A judge ruled on the motion", summary: "A judge ruled on the motion to suppress on Friday.", url: "https://www.courts.state.example.gov/filing.pdf", approved_at: "2026-12-13T15:00:00Z", ...o });
+
+test("T12: an update older than 7 days is not eligible; one inside the week, approved, is", () => {
+  assert.equal(updateMod.isEligible(row12({ happened_on: "2026-12-06" }), TODAY12), false, "8 days old");
+  assert.equal(updateMod.isEligible(row12({ happened_on: "2026-12-07" }), TODAY12), true, "7 days old");
+  assert.equal(updateMod.isEligible(row12({ happened_on: "2026-12-14" }), TODAY12), true, "today");
+  assert.equal(updateMod.isEligible(row12({ happened_on: "2026-12-20" }), TODAY12), false, "a date that has not happened");
+  assert.equal(updateMod.isEligible(row12({ approved_at: null }), TODAY12), false, "not approved");
+});
+
+test("T12: the variant is update-<id> only for an approved, in-week update whose case has this published episode", async () => {
+  const prep = { ep: { status: "published", caseSlug: "gabby-petito" } };
+  const rows = [row12(), row12({ id: 42, happened_on: "2026-11-01" }), row12({ id: 43, case_slug: "someone-else" }), row12({ id: 44, approved_at: null })];
+  const vs = await updateFormat.variants(prep, { updates: rows, today: TODAY12 });
+  assert.deepEqual(vs.map((v) => v.key), ["update-41"]);
+  const none = await updateFormat.variants({ ep: { status: "draft", caseSlug: "gabby-petito" } }, { updates: rows, today: TODAY12 });
+  assert.match(none.none, /not published/);
+  const gone = await updateFormat.variants(prep, { updates: [rows[1]], today: TODAY12 });
+  assert.ok(gone.none, "nothing eligible is a reason, not an empty list");
+});
+
+test("T12: the format is registered: 15 to 27 s, one aerial at most, cloned narration, built", async () => {
+  assert.equal(FORMATS.update, updateFormat);
+  assert.deepEqual(updateFormat.seconds, [15, 27]);
+  assert.equal(updateFormat.aerialMax, 1);
+  assert.equal(updateFormat.clone, true);
+  assert.notDeepEqual(await updateFormat.variants({ ep: { status: "published", caseSlug: "x" } }, { updates: [], today: TODAY12 }), { none: "not built yet" });
+});
+
+test("T12: approvedUpdates reads cts_case_updates with the brief's select, through sb, and writes nothing", async () => {
+  const calls = [];
+  const rows = await updateMod.approvedUpdates("2026-12-07T00:00:00Z", { sb: async (path, opt) => { calls.push([path, opt]); return [row12()]; } });
+  assert.equal(rows.length, 1);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], "cts_case_updates?select=id,case_slug,happened_on,title,summary,url,approved_at&status=eq.approved&approved_at=gte.2026-12-07T00:00:00.000Z");
+  assert.equal(calls[0][1], undefined, "a plain GET: no method, body or header is passed");
+});
+
+test("T12: the clone and ASR argument lists are what episode-repair.mjs always built, and it builds them with these helpers", () => {
+  const ep = { voice: { exaggeration: 0.6, cfg: 0.3 } };
+  assert.deepEqual(voiceMod.cloneArgs({ ep, jsonl: "J.jsonl", outdir: "O", seed: 108 }),
+    ["--ref", voiceMod.REFERENCE, "--jsonl", "J.jsonl", "--outdir", "O", "--exaggeration", "0.6", "--cfg", "0.3", "--seed", "108"]);
+  assert.deepEqual(voiceMod.cloneArgs({ ep: {}, jsonl: "J", outdir: "O", seed: 7 }).slice(6),
+    ["--exaggeration", "0.45", "--cfg", "0.5", "--seed", "7"], "the defaults are 0.45 and 0.5");
+  assert.deepEqual(voiceMod.asrArgs("heard.json", ["a.wav", "b.wav"]), [join(voiceMod.STUDIO, "asr_words.py"), "--batch", "heard.json", "a.wav", "b.wav"]);
+  assert.equal(voiceMod.VENV_PY, join(voiceMod.STUDIO, ".venv", "Scripts", "python.exe"));
+  assert.equal(voiceMod.REFERENCE, join(voiceMod.STUDIO, "voice", "cory-reference.wav"));
+  const src = readSrc(join(HERE12, "episode-repair.mjs"), "utf8");
+  assert.match(src, /cloneArgs\(\{/);
+  assert.match(src, /asrArgs\(/);
+  assert.doesNotMatch(src, /"--exaggeration"/, "the argument list lives in one place");
+  assert.doesNotMatch(src, /"--batch"/);
+});
+
+function fakeRun12(log, words) {
+  return (cmd, args) => {
+    log.push([cmd, args]);
+    if (/tts_clone/.test(args[0])) {
+      const out = args[args.indexOf("--outdir") + 1];
+      mkdirSync(out, { recursive: true }); writeFileSync(join(out, "p000.wav"), "wav");
+      log.jsonl = readSrc(args[args.indexOf("--jsonl") + 1], "utf8");
+    } else {
+      const f = args.slice(3); writeFileSync(args[2], JSON.stringify(Object.fromEntries(f.map((x) => [x, words]))));
+    }
+    return { status: 0, stdout: "", stderr: "" };
+  };
+}
+
+test("T12: voiceLine runs the clone with the draft's voice settings, listens to the result, and returns its words", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "vl-")); const log = [];
+  const words = [{ w: "Hello", s: 0.2, e: 0.5, p: 0.9 }];
+  const out = join(tmp, "line.wav");
+  const r = await voiceMod.voiceLine({ voice: { exaggeration: 0.5, cfg: 0.4 } }, "Hello there.", out, { seed: 108, run: fakeRun12(log, words), busy: () => "", lock: () => () => {}, sleep: async () => {} });
+  assert.equal(r.file, out);
+  assert.deepEqual(r.heard, words);
+  assert.ok(existsSync(out));
+  assert.equal(log.length, 2);
+  assert.equal(log[0][0], voiceMod.VENV_PY);
+  assert.equal(log[0][1][0], join(voiceMod.STUDIO, "tts_clone.py"));
+  assert.deepEqual(log[0][1].slice(1, 3), ["--ref", voiceMod.REFERENCE]);
+  assert.equal(log[0][1][log[0][1].indexOf("--seed") + 1], "108");
+  assert.equal(log[0][1][log[0][1].indexOf("--exaggeration") + 1], "0.5");
+  assert.deepEqual(JSON.parse(log.jsonl), { i: 0, text: spokenForClone("Hello there.") });
+  assert.equal(log[1][0], "python");
+  assert.deepEqual(log[1][1].slice(0, 2), voiceMod.asrArgs("x", []).slice(0, 2));
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+test("T12: voiceLine waits while anything else renders, holds the lock while it works, and gives up after the wait", async () => {
+  const tmp = mkdtempSync(join(tmpdir(), "vl-")); const log = [], events = [];
+  let busyFor = 2;
+  const common = { run: fakeRun12(log, []), sleep: async (ms) => { events.push(`sleep ${ms}`); } };
+  await voiceMod.voiceLine({}, "Hi.", join(tmp, "a.wav"), { ...common, busy: () => (busyFor-- > 0 ? "tts_clone.py" : ""), lock: (what) => { events.push(`lock ${what}`); return () => events.push("release"); } });
+  assert.deepEqual(events.map((e) => e.split(" ")[0]), ["sleep", "sleep", "lock", "release"], "two waits, then the lock, then it lets go");
+  assert.equal(log.length, 2);
+  await assert.rejects(voiceMod.voiceLine({}, "Hi.", join(tmp, "b.wav"), { ...common, busy: () => "episode-audit.mjs", lock: () => () => {}, maxWaitMs: 30000, pollMs: 10000 }), /still busy/);
+  assert.equal(log.length, 2, "nothing rendered while busy");
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+// A prepared episode with one document, enough for the update's plan.
+const doc12 = (id, over = {}) => ({ id, title: `Doc ${id}`, url: `https://www.courts.state.example.gov/${id}.pdf`, pages: 6, dir: `C:/x/${id}`, officeName: "State courts", wordsByPage: { 1: { words: [] }, 2: { words: [[0, 0, 5, 5, "The", 0, 0], [6, 0, 9, 5, "judge", 0, 0], [10, 0, 14, 5, "denied", 0, 0], [15, 0, 20, 5, "the", 0, 0], [21, 0, 30, 5, "motion", 0, 0], [31, 0, 34, 5, "to", 0, 0], [35, 0, 44, 5, "suppress", 0, 0], [45, 0, 49, 5, "on", 0, 0], [50, 0, 59, 5, "Friday", 0, 0]] } }, ...over });
+const prep12 = (docs, cands = []) => ({ ep: { id: "e1", status: "published", caseSlug: "gabby-petito", title: "Gabby", voice: { exaggeration: 0.45, cfg: 0.5 } }, dir: join(tmpdir(), "x-never-written"), material: { documents: docs, footage: [] }, cands, byN: new Map(), places: [] });
+const voiceOk12 = (text, secs = 6) => ({ voice: async (ep, t, wav) => ({ file: wav, heard: spokenForClone(t).split(/\s+/).map((w, i) => ({ w, s: 0.3 + i * 0.3, e: 0.5 + i * 0.3, p: 0.9 })) }), probe: () => secs, finish: async (file) => ({ file, dur: secs + 0.5, lead: 0.25 }), compare: undefined });
+
+test("T12: a news URL is never shown: the picture is the episode's document, and an official one is shown when the episode holds it", async () => {
+  const a = doc12("a"), b = doc12("b", { pages: 40 });
+  const news = row12({ url: "https://www.cnn.com/x" });
+  const pick = updateMod.pictureDoc(prep12([a, b], [{ docs: [{ doc: "a", page: 2, score: 0.9 }] }]), news);
+  assert.equal(pick.doc.id, "a", "the strongest of the episode's documents: the one its script leans on");
+  assert.equal(pick.own, false);
+  assert.match(pick.why, /news|official/i);
+  const own = updateMod.pictureDoc(prep12([a, b]), row12({ url: "https://www.courts.state.example.gov/b.pdf" }));
+  assert.equal(own.doc.id, "b");
+  assert.equal(own.own, true);
+  const notHeld = updateMod.pictureDoc(prep12([a]), row12({ url: "https://www.courts.state.example.gov/other.pdf" }));
+  assert.equal(notHeld.doc.id, "a", "an official source the episode never downloaded is not drawn: the strongest document stands in");
+  assert.equal(notHeld.own, false);
+  assert.equal(updateMod.pictureDoc(prep12([]), news), null);
+  // Through the plan: the news URL appears nowhere in what is drawn.
+  const plan = await updateFormat.plan(prep12([a]), { key: "update-41", row: news }, { today: TODAY12, ...voiceOk12(news.summary), say: () => {} });
+  assert.ok(!plan.hold, plan.hold);
+  assert.ok(!JSON.stringify(plan.items).includes("cnn.com"));
+  const shots = plan.picture(plan.items.map((it, k) => ({ ...it, at: k ? 7 : 0.08, dur: it.dur ?? it.end - it.start })), { endAt: 16 });
+  assert.ok(shots.every((s) => s.doc === "a" || s.type === "dark"), "every shot is the episode's document");
+  assert.ok(!JSON.stringify(shots).includes("cnn.com"));
+});
+
+test("T12: the voiced sentence is the approved summary verbatim, else the title; the date is large; a short sentence gets a held beat, not more words", async () => {
+  const r = row12({ summary: "  A judge ruled on the motion to suppress on Friday.  " });
+  const seen = [];
+  const d = voiceOk12("x");
+  const plan = await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: r }, { today: TODAY12, ...d, voice: async (ep, t, wav) => { seen.push(t); return d.voice(ep, t, wav); }, say: () => {} });
+  assert.ok(!plan.hold, plan.hold);
+  assert.deepEqual(seen, ["A judge ruled on the motion to suppress on Friday."]);
+  const cam = plan.items.find((i) => i.kind === "camera");
+  assert.equal(cam.text, "A judge ruled on the motion to suppress on Friday.");
+  assert.equal(plan.items[0], cam);
+  assert.ok(plan.items.some((i) => i.kind === "beat"), "6 s of speech is held over the page to reach 15 s");
+  const total = plan.items.reduce((a, it) => a + (it.kind === "beat" ? it.dur : it.end - it.start) - 0.1, 0) + 3.9;
+  assert.ok(total >= 15 && total <= 27, `${total}`);
+  const ov = plan.overlay(plan.items.map((it, k) => ({ ...it, at: 0.08 + k * 6, dur: it.dur ?? it.end - it.start })), { endAt: 14 });
+  assert.equal(ov.clockBig, true);
+  assert.equal(ov.clock[0].text, "DEC 12");
+  assert.equal(plan.carriesStatus, true, "the update is the clip's status; the episode's old one is not printed under it");
+  const t = [];
+  await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12({ summary: "" }) }, { today: TODAY12, ...d, voice: async (ep, text, wav) => { t.push(text); return d.voice(ep, text, wav); }, say: () => {} });
+  assert.deepEqual(t, ["A judge ruled on the motion"], "an empty summary voices the title");
+});
+
+test("T12: a plan is held, before anything is voiced, for an old update, no document, or no sentence", async () => {
+  const never = { voice: async () => { throw new Error("voiced"); }, say: () => {}, today: TODAY12 };
+  assert.match((await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12({ happened_on: "2026-11-01" }) }, never)).hold, /older than 7 days|not eligible/);
+  assert.match((await updateFormat.plan(prep12([]), { key: "update-41", row: row12() }, never)).hold, /document/);
+  assert.match((await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12({ summary: "", title: "" }) }, never)).hold, /sentence/);
+  assert.match((await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12({ summary: Array(70).fill("word").join(" ") + "." }) }, never)).hold, /too long/);
+});
+
+test("T12: a dry plan voices nothing", async () => {
+  const plan = await updateFormat.plan(prep12([doc12("a")]), { key: "update-41", row: row12() }, { today: TODAY12, dry: true, voice: async () => { throw new Error("voiced"); }, say: () => {} });
+  assert.ok(!plan.hold, plan.hold);
+  assert.equal(plan.items[0].kind, "camera");
+});
+
+test("T12: voicing is audited: a confirmed finding re-voices on the next seed, up to three seeds, then holds; an unstable one passes", async () => {
+  const seeds = [];
+  const finding = { kind: "MISHEARD", text: "x", said: "suppress", heard: "supreme", seconds: [1, 2], pi: 0 };
+  const base = { voice: async (ep, t, wav, o) => { seeds.push(o.seed); return { file: wav, heard: [] }; }, probe: () => 6, finish: async (f) => ({ file: f, dur: 6.5, lead: 0.25 }), say: () => {} };
+  const kept = (n) => async () => ({ ran: true, kept: Array(n).fill(finding), dropped: n ? [] : [finding] });
+  const ep = { id: "e1" };
+  const hold = await updateMod.voiceUpdate(ep, "A judge ruled.", join(tmpdir(), "vu"), { ...base, compare: () => ({ findings: [finding] }), confirm: kept(1) });
+  assert.equal(seeds.length, 3, "three seeds");
+  assert.equal(new Set(seeds).size, 3, "each on a new seed");
+  assert.match(hold.hold, /3 seeds|three/i);
+  seeds.length = 0;
+  const clean = await updateMod.voiceUpdate(ep, "A judge ruled.", join(tmpdir(), "vu"), { ...base, compare: () => ({ findings: [] }), confirm: async () => { throw new Error("no finding, no second listen"); } });
+  assert.equal(seeds.length, 1);
+  assert.ok(clean.file);
+  seeds.length = 0;
+  const unstable = await updateMod.voiceUpdate(ep, "A judge ruled.", join(tmpdir(), "vu"), { ...base, compare: () => ({ findings: [finding] }), confirm: kept(0) });
+  assert.equal(seeds.length, 1, "a finding the second listen threw out does not hold or re-voice");
+  assert.ok(unstable.file);
+  seeds.length = 0;
+  let n = 0;
+  const second = await updateMod.voiceUpdate(ep, "A judge ruled.", join(tmpdir(), "vu"), { ...base, compare: () => ({ findings: n++ ? [] : [finding] }), confirm: kept(1) });
+  assert.equal(seeds.length, 2);
+  assert.ok(second.file);
+});
+
+
+test("T12: --updates builds each eligible update once, inserts it ahead of the queue, takes at most two a week, and posts nothing", async () => {
+  const drafts = [{ id: "e1", caseSlug: "gabby-petito", status: "published", publishDate: "2026-09-07", clips: [] }];
+  const rows = [row12({ id: 1 }), row12({ id: 2 }), row12({ id: 3 })];
+  const made = [], inserted = [];
+  const ready = (id, key) => ({ ok: true, id, key, built: true, clean: true, ready: true, clip: "x", hook: "h", seconds: 18 });
+  const r = await updateMod.buildUpdates({
+    today: TODAY12, fetchRows: async () => rows, listDrafts: () => drafts,
+    queue: () => ({ slots: [] }), clipInfo: (id, key) => ({ draft: id, key, format: "update", path: `${id}/clips/${key}`, caseSlug: "gabby-petito", hook: "h", coverKind: "document", coverStyle: "a", centre: "doc:a" }),
+    make: async (fmt, id, o) => { made.push([fmt, id, o.key]); return ready(id, o.key); },
+    insert: (clip) => inserted.push(clip), say: () => {},
+  });
+  assert.deepEqual(made.map((m) => m[2]), ["update-1", "update-2"], "two a week");
+  assert.equal(inserted.length, 2);
+  assert.equal(r.deferred.length, 1);
+  assert.match(r.deferred[0].why, /two/);
+  // Already built and queued: nothing is built or inserted again.
+  made.length = 0; inserted.length = 0;
+  const q = { slots: [{ date: "2026-12-15", status: "queued", draft: "e1", key: "update-1", format: "update" }] };
+  const again = await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => [rows[0]], listDrafts: () => [{ ...drafts[0], clips: [{ key: "update-1", status: "built" }] }], queue: () => q, clipInfo: () => ({}), make: async () => { throw new Error("rebuilt"); }, insert: () => inserted.push(1), say: () => {}, isReady: () => true });
+  assert.equal(made.length + inserted.length, 0);
+  assert.equal(again.built.length, 0);
+  // A held update stays held and is reported, not retried.
+  const held = await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => [rows[0]], listDrafts: () => [{ ...drafts[0], clips: [{ key: "update-1", status: "held", held: "why" }] }], queue: () => ({ slots: [] }), clipInfo: () => ({}), make: async () => { throw new Error("retried"); }, insert: () => inserted.push(1), say: () => {} });
+  assert.equal(held.held.length, 1);
+  // The real insertUpdate puts it on the first open day from tomorrow.
+  const out = insertUpdate({ slots: [] }, { draft: "e1", key: "update-1", caseSlug: "gabby-petito", path: "e1/clips/update-1" }, TODAY12);
+  assert.equal(out.slots[0].date, "2026-12-15");
+  assert.equal(out.slots[0].format, "update");
 });
