@@ -268,7 +268,8 @@ export async function buildUpdates({ today = todayIso(), fetchRows, listDrafts, 
       if (!draft) { out.skipped.push({ id: row.id, key, why: "its case has no published episode" }); continue; }
       const rec = (draft.clips || []).find((c) => c.key === key);
       if (queued().has(`${draft.id}/${key}`)) { out.skipped.push({ id: row.id, key, draft: draft.id, why: "already in the queue" }); continue; }
-      if (rec?.status === "held") { out.held.push({ id: row.id, key, draft: draft.id, why: rec.held }); continue; }
+      // A crash is retried while the row is inside its 7-day window (the rows here are all eligible, so it is); a content hold never is (R84).
+      if (rec?.status === "held" && !/^build failed:/.test(rec.held || "")) { out.held.push({ id: row.id, key, draft: draft.id, why: rec.held }); continue; }
       if (casesUsed.has(canonicalSlug(row.case_slug))) { out.deferred.push({ id: row.id, key, draft: draft.id, why: "one update per case per 7 days, and this case has one" }); continue; }
       if (used >= PER_WEEK) { out.deferred.push({ id: row.id, key, draft: draft.id, why: `two updates a week take a slot, and this week has them` }); continue; }
       if (!(rec?.status === "built" && isReady(draft.id, rec))) {

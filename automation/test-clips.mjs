@@ -3611,3 +3611,23 @@ test("R84 OS2: cut()'s filter chain keeps a source's duration at any frame rate 
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("R84 --updates retries a 'build failed' row inside its 7-day window and never a content hold", async () => {
+  const mk = (held) => [{ id: "e1", caseSlug: "gabby-petito", status: "published", publishDate: "2026-09-07", clips: [{ key: "update-1", status: "held", held }] }];
+  const run = async (held, rows) => {
+    const made = [], inserted = [];
+    const r = await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => rows, listDrafts: () => mk(held), queue: () => ({ slots: [] }), say: () => {},
+      clipInfo: (id, key) => ({ draft: id, key }), insert: (c) => inserted.push(c.key), make: async (f, id, o) => { made.push(o.key); return { ready: true }; } });
+    return { r, made, inserted };
+  };
+  const crashed = await run("build failed: ECONNRESET", [row12({ id: 1 })]);
+  assert.deepEqual(crashed.made, ["update-1"], "a crash is built again");
+  assert.deepEqual(crashed.inserted, ["update-1"]);
+  assert.equal(crashed.r.held.length, 0);
+  const content = await run("a name in the update is not in its article", [row12({ id: 1 })]);
+  assert.deepEqual(content.made, [], "a content hold is never retried");
+  assert.equal(content.r.held.length, 1);
+  // Past the window the row is not eligible, so nothing is built or retried.
+  const old = await run("build failed: boom", [row12({ id: 1, happened_on: "2026-12-01" })]);
+  assert.deepEqual(old.made, []);
+});
