@@ -12,6 +12,7 @@
 // length falls outside the format's seconds by more than 2 s. prepareEpisode's `hold` is the
 // episode reel's material rule; the driver does not apply it to clips.
 
+import tape from "./tape.mjs";
 import series from "./series.mjs";
 import clock from "./clock.mjs";
 import twostories from "./twostories.mjs";
@@ -34,7 +35,7 @@ const episode = {
 
 export const FORMATS = {
   episode,
-  tape: stub("tape", [20, 52], 0, true),
+  tape,
   footage: stub("footage", [30, 60], 0, true),
   clock,
   twostories,

@@ -70,6 +70,18 @@ function chunk(ws) {
   return chunks;
 }
 
+// What a released recording shows over its waveform: the item's own label (the tape names the date), else
+// the office alone.
+export const waveLabel = (it, f) => (it.label ? it.label.slice(0, 90) : `Released recording: ${f.officeName}`.slice(0, 70));
+
+// The captions of a released recording, on the clip's clock. A quoted line stays whole; a recording with
+// more than a line's worth of words is chunked like narration, each caption handing over to the next.
+export function recordingCaps(it) {
+  const ws = it.capWords.map((w) => ({ w: w.w, t: +(it.at + w.t).toFixed(3) }));
+  const parts = ws.length > 14 ? chunk(ws) : [ws];
+  return parts.map((c, i) => ({ a: c[0].t - 0.15, b: i < parts.length - 1 ? parts[i + 1][0].t - 0.15 : it.at + it.dur, quote: true, words: c }));
+}
+
 // The video bitrate (kbit/s) that keeps an upload at 9.3 MB beside 128 kbit/s audio.
 export const uploadBitrateK = (totalSeconds) => Math.floor((9.3 * 8 * 1024) / totalSeconds - 128);
 
@@ -302,7 +314,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const caps = [];
   for (const it of items) {
     if (it.kind === "beat" || (it.kind === "camera" && !it.text)) continue;
-    if (it.kind === "audio") { const ws = it.capWords.map((w) => ({ w: w.w, t: +(it.at + w.t).toFixed(3) })); caps.push({ a: ws[0].t - 0.15, b: it.at + it.dur, quote: true, words: ws }); continue; }
+    if (it.kind === "audio") { caps.push(...recordingCaps(it)); continue; }
     const ws = timed(it.text, it.words, it.dur).map((w) => ({ ...w, t: +(it.at + w.t).toFixed(3) }));
     for (const c of chunk(ws)) caps.push({ a: c[0].t - 0.06, b: 0, words: c });
   }
@@ -314,7 +326,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const per = 12000 / FPS, env = [];
     for (let i = 0; i < s.length; i += per) { let acc = 0; for (let j = i; j < Math.min(s.length, i + per); j++) acc += s[j] * s[j]; env.push(Math.sqrt(acc / per) / 32768); }
     const peak = Math.max(...env) || 1;
-    return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: `Released recording: ${f.officeName}`.slice(0, 70) };
+    return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: waveLabel(it, f) };
   });
   const overlay = { hook: hookText ? { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker, text: hookText, ...(hookLines ? { maxLines: hookLines } : {}) } : null, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title, ...(typeof extraOverlay === "function" ? extraOverlay(items, { endAt, total: TOTAL }) : extraOverlay) };
   if (endStatus) overlay.endStatus = endStatus;

@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (series, clock, twostories and file are built)", async () => {
+test("the format registry names every format, and each stub says it is not built (tape, series, clock, twostories and file are built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (!["episode", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (!["episode", "tape", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -1816,4 +1816,234 @@ test("faces.py exits 2 when the model is missing or its hash is wrong", () => {
     assert.equal(bad.status, 2, bad.stderr);
     assert.match(bad.stderr, /sha-?256/i);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+// ---- Task 10: format 1, the tape ----
+import tape, { recordingsIn, shareOf, TAPE_SHARE } from "./reel-real/formats/tape.mjs";
+import { waveLabel, recordingCaps } from "./reel-real/build.mjs";
+import { libraryFootage } from "./reel-real/material.mjs";
+
+// A recording in the footage library, as prepare gives it to a format.
+const libRec = (id, o = {}) => ({ id: `lib-${id}`, kind: "video", library: true, external: true, file: `C:/lib/${id}.mp4`, seconds: 12, clipKind: "recording", rights: "agency", distress: false, child: false, uncharged: false,
+  office: "Sacramento County Sheriff", officeName: "Sacramento County Sheriff", linkText: "Sacramento County Sheriff, April 25, 2018", ...o });
+const heardWords = (src = "transcription") => ({ ok: true, source: src, why: "", mute: [], words: ["Nine", "one", "one", "what's", "your", "emergency"].map((w, i) => ({ w, t: i * 0.8 })) });
+// A script whose sentence 0 names who, where and when, sentence 20 is the status, and sentence 9 follows the one that quotes the call.
+const mkTape = (o = {}, footage = [libRec("a1")]) => {
+  const cs = Array.from({ length: 30 }, (_, n) => cand(n, { text: `Deputies logged report number ${n} at the county office.` }));
+  cs[0] = cand(0, { text: "On April 25, 2018, Sacramento County deputies arrested a man at a home in Citrus Heights.", words: 15 });
+  cs[20] = cand(20, { text: "The case is set for trial next year.", status: true, words: 8 });
+  const prep = { cands: cs, byN: new Map(cs.map((c) => [c.n, c])), ep: { title: "Test case" }, dir: "none", REEL: "none", research: "", material: { documents: [], footage }, places: [], ...o };
+  return { prep, cs };
+};
+const secsBy = (m) => (n) => m[n] ?? 4;
+const tapeCtx = (secs, cap = async () => heardWords()) => ({ ...planCtx(secs), captionRecording: cap });
+
+test("the tape is registered as a format of 20 to 52 s, no aerial, cloned narration", () => {
+  assert.equal(FORMATS.tape.name, "tape");
+  assert.deepEqual(FORMATS.tape.seconds, [20, 52]);
+  assert.equal(FORMATS.tape.aerialMax, 0);
+  assert.equal(FORMATS.tape.clone, true);
+});
+
+test("recordingsIn: only a library recording of 10 s or more, at agency or court tier, none of the anti-goal kinds", () => {
+  const m = { footage: [
+    libRec("ok"), libRec("court", { rights: "court" }),
+    libRec("news", { rights: "news" }), libRec("short", { seconds: 9.5 }), libRec("bodycam", { clipKind: "bodycam" }), libRec("nokind", { clipKind: null }),
+    libRec("dist", { distress: true }), libRec("kid", { child: true }), libRec("unch", { uncharged: true }),
+    { id: "video1", kind: "video", seconds: 40, file: "x.mp4" },
+  ] };
+  const r = recordingsIn(m);
+  assert.deepEqual(r.eligible.map((x) => x.f.id), ["lib-ok", "lib-court"]);
+  const why = Object.fromEntries(r.refused.map((x) => [x.id, x.why]));
+  assert.match(why["lib-news"], /news/);
+  assert.match(why["lib-short"], /10 s/);
+  assert.match(why["lib-bodycam"], /bodycam/);
+  assert.match(why["lib-nokind"], /not marked as a recording/);
+  assert.match(why["lib-dist"], /distress/);
+  assert.match(why["lib-kid"], /child/);
+  assert.match(why["lib-unch"], /never charged|uncharged/);
+  assert.equal(why.video1, undefined, "a plain video is not a recording and is not listed");
+});
+
+test("recordingsIn: audio from the episode's material counts; a long one is cut at a word, and one with no word times is refused", () => {
+  const heard = Array.from({ length: 80 }, (_, i) => ({ w: `w${i}`, s: i * 0.5, e: i * 0.5 + 0.4 }));
+  const m = { footage: [
+    { id: "audio1", kind: "audio", seconds: 14, file: "a.mp3", officeName: "Idaho State Police" },
+    { id: "audio2", kind: "audio", seconds: 120, file: "b.mp3", officeName: "Idaho State Police", heard },
+    { id: "audio3", kind: "audio", seconds: 120, file: "c.mp3", officeName: "Idaho State Police" },
+    { id: "audio4", kind: "audio", seconds: 14, file: "d.mp3", officeName: "Idaho State Police", distress: true },
+  ] };
+  const r = recordingsIn(m);
+  assert.deepEqual(r.eligible.map((x) => [x.f.id, x.start, x.end]), [["audio1", 0, 14], ["audio2", 0, 29.9]]);
+  assert.match(r.refused.find((x) => x.id === "audio3").why, /word times|longer than/);
+  assert.match(r.refused.find((x) => x.id === "audio4").why, /distress/);
+});
+
+test("the label carries the office and the date the clip's own label gives, and no date when it gives none", () => {
+  assert.equal(recordingsIn({ footage: [libRec("a")] }).eligible[0].label, "Released recording: Sacramento County Sheriff, April 25, 2018");
+  assert.equal(recordingsIn({ footage: [libRec("a", { linkText: "Sacramento County Sheriff, interview room" })] }).eligible[0].label, "Released recording: Sacramento County Sheriff");
+});
+
+test("shareOf is the recording's part of the speech", () => {
+  assert.equal(shareOf(12, [6, 3]), 12 / 21);
+  assert.equal(TAPE_SHARE, 0.6);
+});
+
+test("tape variants: one per recording whose captions pass, keyed tape-<clip>, carrying the captions", async () => {
+  const { prep } = mkTape({}, [libRec("DmmK9LQNkoM-466"), libRec("b2")]);
+  const calls = [];
+  const vs = await tape.variants(prep, tapeCtx(null, async (file, a, b) => { calls.push([file, a, b]); return file.includes("b2") ? { ok: false, words: [], mute: [], why: "the two passes heard \"Smith\" and \"Smyth\", which differ on a name" } : heardWords(); }));
+  assert.deepEqual(vs.map((v) => v.key), ["tape-dmmk9lqnkom-466"]);
+  assert.equal(vs[0].caption.ok, true);
+  assert.deepEqual(calls[0], ["C:/lib/DmmK9LQNkoM-466.mp4", 0, 12]);
+  assert.match(vs.excluded.find((x) => x.id === "lib-b2").why, /differ on a name/);
+});
+
+test("no tape from a recording whose captions fail: variants excludes it with the reason", async () => {
+  const { prep } = mkTape();
+  const v = await tape.variants(prep, tapeCtx(null, async () => ({ ok: false, words: [], mute: [], why: "the two passes heard \"Smith\" and \"Smyth\", which differ on a name" })));
+  assert.ok(v.none, JSON.stringify(v));
+  assert.match(v.none, /lib-a1/);
+  assert.match(v.none, /differ on a name/);
+});
+
+test("tape variants say why when the library holds no eligible recording, and never listen to a refused one", async () => {
+  const never = async () => { throw new Error("must not listen"); };
+  const { prep } = mkTape({}, [libRec("a", { distress: true }), libRec("b", { rights: "news" })]);
+  const v = await tape.variants(prep, tapeCtx(null, never));
+  assert.match(v.none, /distress/);
+  assert.match(v.none, /news/);
+  assert.match((await tape.variants({}, tapeCtx(null, never))).none, /no released recording/);
+});
+
+test("the tape is at least 60 percent recording: a share under it drops the opening sentence", async () => {
+  // A 12 s recording, a 6 s opening sentence and a 3 s status: 12 of 21 s is 57 percent; without the opening, 12 of 15.
+  const { prep } = mkTape();
+  const secs = secsBy({ 0: 6, 20: 3 });
+  const [v] = await tape.variants(prep, tapeCtx(secs));
+  const plan = await tape.plan(prep, v, tapeCtx(secs));
+  assert.equal(plan.hold, undefined, plan.hold);
+  assert.deepEqual(plan.items.map((i) => i.kind), ["audio", "voice"], "the opening sentence is the one dropped");
+  assert.deepEqual(plan.items[1].n, [20], "the status closes it");
+  const rec = plan.items[0].end - plan.items[0].start;
+  assert.ok(rec / (rec + (plan.items[1].end - plan.items[1].start)) >= TAPE_SHARE);
+  assert.match(plan.hookText, /Sacramento County/, "the on-screen hook is still the sentence that names who, where and when");
+});
+
+test("a tape that already is 60 percent recording keeps both sentences, in order: before, recording, after", async () => {
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const [v] = await tape.variants(prep, tapeCtx(secs));
+  const plan = await tape.plan(prep, v, tapeCtx(secs));
+  assert.deepEqual(plan.items.map((i) => i.kind), ["voice", "audio", "voice"]);
+  assert.deepEqual(plan.items[0].n, [0]);
+  assert.equal(plan.items[1].footageId, "lib-long");
+  assert.equal(plan.items[1].start, 0);
+  assert.equal(plan.items[1].end, 20);
+  assert.equal(plan.hookText.startsWith("On April 25, 2018"), true);
+});
+
+test("a tape that is under 60 percent even without its opening sentence is held, with the figures", async () => {
+  const { prep } = mkTape({}, [libRec("a1", { seconds: 10 })]);
+  const secs = secsBy({ 0: 6, 20: 8 });
+  const [v] = await tape.variants(prep, tapeCtx(secs));
+  const plan = await tape.plan(prep, v, tapeCtx(secs));
+  assert.match(plan.hold, /60 percent/);
+  assert.match(plan.hold, /55 percent/);
+});
+
+test("the recording item carries the captions' words and the spans to mute; two passes say so on screen, an agency transcript does not", async () => {
+  const mute = [{ from: 1.2, to: 2.4, why: "address", i: 2, j: 4 }];
+  const words = [{ w: "I", t: 0.2 }, { w: "[address removed]", t: 1.3 }];
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const two = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs, async () => ({ ok: true, source: "transcription", words, mute, why: "" }))))[0], tapeCtx(secs));
+  const rec = two.items.find((i) => i.kind === "audio");
+  assert.deepEqual(rec.capWords, words);
+  assert.deepEqual(rec.mute, mute);
+  assert.equal(rec.label, "Released recording: Sacramento County Sheriff, April 25, 2018");
+  const ov = two.overlay(two.items.map((it, k) => ({ ...it, at: 0.08 + k * 5, dur: 5 })), { endAt: 16 });
+  assert.equal(ov.bigWave, true);
+  assert.equal(ov.labels.length, 1);
+  assert.match(ov.labels[0].text, /^Captions transcribed from the recording$/);
+  assert.equal(ov.labels[0].a, 5.08);
+  assert.equal(ov.labels[0].b, 10.08);
+  const one = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs, async () => ({ ok: true, source: "agency-transcript", words, mute: [], why: "" }))))[0], tapeCtx(secs));
+  const ov1 = one.overlay(one.items.map((it, k) => ({ ...it, at: 0.08 + k * 5, dur: 5 })), { endAt: 16 });
+  assert.equal(ov1.bigWave, true);
+  assert.equal(ov1.labels, undefined, "no transcription label when the agency's own words are captioned");
+});
+
+test("the tape's picture is dark shots over the whole clip and nothing else", async () => {
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const plan = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs)))[0], tapeCtx(secs));
+  const items = plan.items.map((it, k) => ({ ...it, at: 0.08 + k * 8, dur: 8 }));
+  const shots = plan.picture(items, { endAt: 24.5 });
+  assert.ok(shots.every((s) => s.type === "dark"));
+  assert.equal(shots[0].a, 0);
+  const last = shots[shots.length - 1];
+  assert.ok(Math.abs(last.a + last.dur - 24.5) < 0.01);
+  for (let i = 1; i < shots.length; i++) assert.ok(Math.abs(shots[i].a - (shots[i - 1].a + shots[i - 1].dur)) < 0.01, "no gap");
+});
+
+test("tape plan holds when a recording's captions fail at plan time, and when it is no longer eligible", async () => {
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const p1 = await tape.plan(prep, { key: "tape-long", footageId: "lib-long", start: 0, end: 20 }, tapeCtx(secs, async () => ({ ok: false, words: [], mute: [], why: "no speech was heard" })));
+  assert.match(p1.hold, /no speech was heard/);
+  const flagged = mkTape({}, [libRec("long", { seconds: 20, distress: true })]);
+  const p2 = await tape.plan(flagged.prep, { key: "tape-long", footageId: "lib-long", start: 0, end: 20, caption: heardWords() }, tapeCtx(secs));
+  assert.match(p2.hold, /distress/);
+  assert.match((await tape.plan(prep, { key: "tape-x", footageId: "lib-gone" }, tapeCtx(secs))).hold, /no longer/);
+});
+
+test("the closing sentence is the status, else the sentence after the opening one, never one that opens on a pronoun", async () => {
+  const { prep, cs } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  cs[20].status = false;
+  cs[1] = cand(1, { text: "He said nothing during the drive to the station." });
+  cs[2] = cand(2, { text: "Investigators searched the home that evening." });
+  const secs = secsBy({ 0: 4, 1: 4, 2: 4 });
+  const plan = await tape.plan({ ...prep, byN: new Map(cs.map((c) => [c.n, c])) }, (await tape.variants(prep, tapeCtx(secs)))[0], tapeCtx(secs));
+  assert.deepEqual(plan.items.map((i) => i.n || null), [[0], null], "no status and the next line opens on He: the clip closes on the recording, the end card decides");
+});
+
+test("the caption of a tape says its words are transcribed when two passes made them", async () => {
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const plan = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs)))[0], tapeCtx(secs));
+  assert.match(plan.captionExtra, /transcri/);
+  assert.equal(plan.centre, "footage:lib-long");
+});
+
+test("waveLabel is the item's own label, cut to 90, else the office; recordingCaps chunks a long recording and leaves a short quote whole", () => {
+  assert.equal(waveLabel({}, { officeName: "Idaho State Police" }), "Released recording: Idaho State Police");
+  assert.equal(waveLabel({ label: "Released recording: Idaho State Police, April 1, 2018" }, { officeName: "x" }), "Released recording: Idaho State Police, April 1, 2018");
+  assert.equal(waveLabel({ label: "x".repeat(200) }, {}).length, 90);
+  const short = { at: 2, dur: 5, capWords: [{ w: "“Hello", t: 0 }, { w: "there.”", t: 1 }] };
+  const c1 = recordingCaps(short);
+  assert.equal(c1.length, 1);
+  assert.equal(c1[0].quote, true);
+  assert.equal(c1[0].b, 7);
+  const words = Array.from({ length: 40 }, (_, i) => ({ w: i % 8 === 7 ? `word${i},` : `word${i}`, t: +(i * 0.5).toFixed(2) }));
+  const long = { at: 1, dur: 21, capWords: words };
+  const c2 = recordingCaps(long);
+  assert.ok(c2.length > 3);
+  assert.ok(c2.every((c) => c.quote && c.words.length <= 8));
+  assert.equal(c2.flatMap((c) => c.words).length, 40, "every word is shown once");
+  for (let i = 1; i < c2.length; i++) assert.ok(Math.abs(c2[i - 1].b - c2[i].a) < 0.01, "one caption hands over to the next");
+  assert.equal(c2[c2.length - 1].b, 22);
+});
+
+test("libraryFootage carries what the clip records about itself, so a format can refuse on it", () => {
+  const src = { url: "https://youtu.be/x", channelUrl: "https://youtube.com/c", channel: "Idaho State Police", rights: "agency" };
+  const f = libraryFootage(src, { id: "x-1", label: "Idaho State Police, May 1, 2018", abs: "C:/lib/x-1.mp4", seconds: 12, kind: "recording", distress: true, child: false, uncharged: true });
+  assert.equal(f.id, "lib-x-1");
+  assert.equal(f.kind, "video", "the weekly reel still sees library clips as footage");
+  assert.equal(f.clipKind, "recording");
+  assert.equal(f.rights, "agency");
+  assert.equal(f.distress, true);
+  assert.equal(f.child, false);
+  assert.equal(f.uncharged, true);
+  assert.equal(libraryFootage(src, { id: "y", abs: "C:/y.mp4", seconds: 3 }).clipKind, null, "a clip cut before kinds were recorded is not a recording");
 });
