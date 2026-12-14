@@ -34,12 +34,17 @@ export function standaloneStatus(cands, byN = null) {
   return { hold: "the status line cannot stand alone on the end card: it leans on the sentence before it or talks to the listener, and no other sentence of the script says where the accused stands." };
 }
 
-// null when the script has no status sentence or an item already narrates it; else the text for the
-// end card; else { hold } when no statement of the status can stand alone there.
+// null when the script has no status sentence or an item already narrates it (the script's last status
+// sentence, or whichever statement standaloneStatus gives for the card when that is the fallback
+// sentence); else the text for the end card; else { hold } when no statement of the status can
+// stand alone there.
 export function endStatusFor(items, cands, byN = null) {
   const s = statusLine(cands);
   if (!s) return null;
-  if ((items || []).some((it) => Array.isArray(it.n) && it.n.includes(s.n))) return null;
+  const narrated = (n) => (items || []).some((it) => Array.isArray(it.n) && it.n.includes(n));
+  if (narrated(s.n)) return null;
   const st = standaloneStatus(cands, byN);
-  return st.hold ? { hold: st.hold } : st.text;
+  if (st.hold) return { hold: st.hold };
+  if (st.ns.some(narrated)) return null;
+  return st.text;
 }

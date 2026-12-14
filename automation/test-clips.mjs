@@ -222,19 +222,53 @@ test("splitParts keeps a status line near the middle in the last part, with the 
   assert.ok(!runs[0].some((c) => c.n === 39 || c.n === 40));
 });
 
+// A planning context with no model and no audio: lines are cut into items of `secs(n)` seconds each.
+const fakeItems = (secs = () => 4) => async ({ lines, by }) => {
+  const groups = [];
+  for (const n of lines) { const c = by.get(n), g = groups[groups.length - 1]; if (g && g.last.n + 1 === c.n) { g.cands.push(c); g.last = c; } else groups.push({ cands: [c], last: c }); }
+  return groups.map((g, k) => ({ id: `line${k + 1}`, kind: "voice", start: 0, end: g.cands.reduce((a, c) => a + secs(c.n), 0), text: g.cands.map((c) => c.text).join(" "), cand: { docs: [], footage: [], places: [], status: g.cands.some((c) => c.status) }, n: g.cands.map((c) => c.n) }));
+};
+const planCtx = (secs) => ({ chat: async () => { throw new Error("no model in a unit test"); }, loadConfig: async () => ({}), say: () => {}, makeItems: fakeItems(secs) });
+const prepOf = (cands) => ({ cands, byN: new Map(cands.map((c) => [c.n, c])), ep: { title: "Test case" }, dir: "none", material: {} });
+
 test("series falls back to two parts when a third cannot reach 85 words", async () => {
   const series = FORMATS.series;
   assert.equal(series.name, "series");
   const full = script(90);
-  const three = await series.variants({ cands: full, byN: new Map(full.map((c) => [c.n, c])) });
+  const three = await series.variants(prepOf(full), planCtx());
   assert.deepEqual(three.map((v) => v.key), ["series-1", "series-2", "series-3"]);
   assert.equal(three[0].part, "Part 1 of 3");
   const thin = script(90).map((c) => (c.n >= 30 && c.n < 60 && c.n >= 36 ? { ...c, material: false } : c));
-  const two = await series.variants({ cands: thin, byN: new Map(thin.map((c) => [c.n, c])) });
+  const two = await series.variants(prepOf(thin), planCtx());
   assert.deepEqual(two.map((v) => v.key), ["series-1", "series-2"]);
   assert.equal(two[1].part, "Part 2 of 2");
   const bare = script(90).map((c) => ({ ...c, material: false }));
-  assert.ok(Array.isArray(await series.variants({ cands: bare, byN: new Map() })) === false);
+  assert.ok(Array.isArray(await series.variants({ ...prepOf(bare), byN: new Map() }, planCtx())) === false);
+});
+
+test("a series is all or none: variants offers no parts when one is too short, and plan for part 1 holds naming it", async () => {
+  const series = FORMATS.series;
+  const cands = script(90);
+  // Every part has the words; the second half of the script is cut into pieces too short to make 45 s.
+  const secs = (n) => (n >= 30 ? 0.4 : 4);
+  const none = await series.variants(prepOf(cands), planCtx(secs));
+  assert.ok(!Array.isArray(none) && /Part 2 of 2/.test(none.none), JSON.stringify(none));
+  const prep = prepOf(script(90));
+  const hold = await series.plan(prep, { key: "series-1", index: 1, of: 2, part: "Part 1 of 2" }, planCtx(secs));
+  assert.ok(hold.hold && /Part 2 of 2/.test(hold.hold) && !hold.items, JSON.stringify(hold));
+  // Without the short part, the same call plans part 1.
+  const ok = await series.plan(prepOf(script(90)), { key: "series-1", index: 1, of: 2, part: "Part 1 of 2" }, planCtx());
+  assert.ok(ok.items?.length && !ok.hold);
+});
+
+test("variants and plan plan each part once", async () => {
+  let calls = 0;
+  const ctx = planCtx(); const inner = ctx.makeItems; ctx.makeItems = async (a) => { calls++; return inner(a); };
+  const prep = prepOf(script(90));
+  const vs = await FORMATS.series.variants(prep, ctx);
+  const afterVariants = calls;
+  for (const v of vs) assert.ok((await FORMATS.series.plan(prep, v, ctx)).items);
+  assert.equal(calls, afterVariants);
 });
 
 test("checkSelection with requireStatus false accepts a part without the status line", () => {
@@ -321,4 +355,42 @@ test("a series hook is the first line heard, or a clause of it, and fits two lin
   const h = seriesHook(long);
   assert.ok(long.includes(h) && h.length <= HOOK_CHARS, h);
   assert.doesNotMatch(h, /^Part \d/);
+});
+
+import { dropOrphans } from "./reel-real/formats/series.mjs";
+import { pronounSubject } from "./reel-real/select.mjs";
+
+test("a pronoun-subject line stays only right after its predecessor or its join chain", () => {
+  const she = cand(7, { text: "She told investigators she did not recognize him." });
+  const other = cand(3, { text: "Detectives believe all four murders happened between 4:00 and 4:25 a.m." });
+  const before = cand(6, { text: "Dylan Mortensen was a roommate." });
+  const by = new Map([she, other, before, cand(9, { text: "Police found a knife.", joinNext: 10 }), cand(10, { text: "She did not touch it.", joinPrev: 9 })].map((c) => [c.n, c]));
+  assert.deepEqual(dropOrphans([3, 7], by), [3]);
+  assert.deepEqual(dropOrphans([6, 7], by), [6, 7]);
+  assert.deepEqual(dropOrphans([3, 9, 10], by), [3, 9, 10]);
+  // A line the opening keeps stays; one cut together with a dropped line goes with it.
+  assert.deepEqual(dropOrphans([3, 7], by, new Set([7])), [3, 7]);
+  const chained = new Map([cand(4, { text: "He then drove away.", joinNext: 5 }), cand(5, { text: "The car was white.", joinPrev: 4 }), cand(1, { text: "Police found a knife." })].map((c) => [c.n, c]));
+  assert.deepEqual(dropOrphans([1, 4, 5], chained), [1]);
+  for (const t of ["She told investigators x.", "Her first thought was it.", "At 4 a.m., she called 911.", "They left."]) assert.equal(pronounSubject(t), true, t);
+  for (const t of ["When Goncalves got home, she ran.", "Police found it.", "The house was empty."]) assert.equal(pronounSubject(t), false, t);
+});
+
+test("quoted speech is not the narrator addressing the listener, and a named period is not a back-reference", () => {
+  assert.equal(standsAlone("A surviving roommate heard an unfamiliar male voice say, \u201cIt\u2019s okay; I\u2019m going to help you.\u201d"), true);
+  assert.equal(standsAlone("A surviving roommate heard an unfamiliar male voice say, \"It's okay; I'm going to help you.\""), true);
+  assert.equal(standsAlone("That fall semester, five female University of Idaho students were renting a house together off campus."), true);
+  assert.equal(standsAlone("There is one more ordinary thread tying him to that third floor, though."), false);
+  for (const t of ["That night, five students were home.", "That happened in a rented house.", "That fall, it never got that far.", "Now let's go to Dylan Mortensen.", "You'll see why in a moment."]) assert.equal(standsAlone(t), false, t);
+  // The same words outside the quotes are still the narrator.
+  assert.equal(standsAlone("I'm going to help you, he said."), false);
+});
+
+test("a status the last part narrates as the fallback sentence is not repeated on the end card", () => {
+  const alone = { n: 9, text: "He has been sentenced to life without parole.", status: true, words: 8 };
+  const long = { n: 10, text: "Kohberger pleaded guilty on July 2, 2025 " + "and was sentenced ".repeat(16) + "to life.", status: true, words: 60 };
+  const petition = { n: 11, text: "But in July 2026, Kohberger filed a petition.", status: true, joinPrev: 10, words: 8 };
+  assert.deepEqual(standaloneStatus([alone, long, petition]).ns, [9]);
+  assert.equal(endStatusFor([{ kind: "voice", n: [3] }, { kind: "voice", n: [9] }], [alone, long, petition]), null);
+  assert.equal(typeof endStatusFor([{ kind: "voice", n: [3] }], [alone, long, petition]), "string");
 });

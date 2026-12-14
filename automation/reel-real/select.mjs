@@ -231,12 +231,36 @@ const LEANS_BACK = new RegExp([
   "\\bnever got that far\\b", "^(\\w+|\\d+) (seconds?|minutes?|hours?|days?|weeks?|months?|years?) (later|earlier|before|after)\\b", "^(the next|the following|that|the same) (night|morning|day|evening|afternoon|week)\\b",
   "^(later|earlier|meanwhile|afterward|afterwards|soon after|by then|at that point|since then|from then on|until then|by that time|after that)\\b",
 ].join("|"), "i");
+// A period named outright, then a full clause with its own subject: "That fall semester, five female
+// University of Idaho students were renting a house together off campus." It points at nothing
+// before it. "That night, ..." and a bare "That ..." or "There ..." still do.
+const NAMED_PERIOD = /^(that|this) (?:(?:early|late|mid)[- ])?(fall|spring|summer|winter|autumn)(?: (?:semester|term|quarter|season))?,\s+(.+)$/i;
+const OWN_SUBJECT = /^(?:(?:the|a|an|two|three|four|five|six|seven|eight|nine|ten|\d[\d,]*)\s+\S|[A-Z][a-z]+\b)/;
+const BARE_PRONOUN = /^(he|she|they|him|her|his|their|them|it|its)\b/i;
+const namedPeriod = (x) => { const m = NAMED_PERIOD.exec(x); return !!m && OWN_SUBJECT.test(m[3]) && !BARE_PRONOUN.test(m[3]); };
+// What is said in someone's voice is not the narrator addressing the listener: the quoted spans go
+// before the listener-address patterns are tried ("...heard a male voice say, "It's okay; I'm going to help you.""
+// stands alone). A quote opened and never closed runs to the end of the line.
+const outsideQuotes = (x) => x.replace(/"[^"]*"|\u201c[^\u201d]*\u201d|\u201c[^\u201d]*$/g, " ").replace(/\s+/g, " ").trim();
 export function standsAlone(text, { joined = false } = {}) {
   const x = String(text || "").replace(/^["\u201c]/, "").trim();
   if (!x) return false;
-  if (ADDRESSES.test(x)) return false;
+  if (ADDRESSES.test(outsideQuotes(String(text || "").trim()))) return false;
   if (joined) return true;
-  return !(ABOUT_THE_STORY.test(x) || POINTS_BACK.test(x) || LEANS_BACK.test(x) || /^(still|yet)\b/i.test(x));
+  return !(ABOUT_THE_STORY.test(x) || (POINTS_BACK.test(x) && !namedPeriod(x)) || LEANS_BACK.test(x) || /^(still|yet)\b/i.test(x));
+}
+
+// A line whose grammatical subject is a bare pronoun ("She told investigators ...", "Her first thought
+// was ...", "At 4 a.m., they ..."), so it needs the line that names the person right before it. A
+// leading clause that names someone itself ("When Goncalves got home, she ...") carries its own.
+export function pronounSubject(text) {
+  const x = String(text || "").replace(/^["\u201c]/, "").trim();
+  if (BARE_PRONOUN.test(x) && !/^(him|them)\b/i.test(x)) return true;
+  const m = /^([^,]{1,80}),\s+(he|she|they|his|her|their|it|its)\b/i.exec(x);
+  if (!m) return false;
+  const lead = m[1].trim();
+  if (/^(when|after|before|while|as|once|because|although|if|since|until|though)\b/i.test(lead) && lead.split(/\s+/).length >= 3) return false;
+  return !/\s[A-Z][a-z]/.test(lead);
 }
 
 // The first words heard when a sentence opens the reel: its own, or those of the sentence it is

@@ -99,7 +99,8 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
   try {
     const prep = await prepare(id, { say });
     const { ep, material } = prep;
-    const vs = await fmt.variants(prep);
+    const { chat, loadConfig } = await import("./llm.mjs");
+    const vs = await fmt.variants(prep, { chat, loadConfig, say });
     if (!Array.isArray(vs)) return { ok: false, id, message: `No ${fmt.name} clip for "${ep.title}": ${vs.none}` };
     const variant = key ? vs.find((v) => v.key === key) : vs[0];
     if (!variant) return { ok: false, id, message: `No ${fmt.name} variant "${key}" for "${ep.title}"; the variants are ${vs.map((v) => v.key).join(", ")}` };
@@ -117,7 +118,6 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     if (prep.hadStatus && !prep.cands.some((c) => c.status)) return await holdIt("every sentence that says where the accused stands runs into the next one in the voice track with no pause, so it cannot be cut clean, and a clip does not go out without it. Re-voice that paragraph with episode-repair.mjs, then run this again.");
     applyExclusions(prep, (await readJson(join(outDir, "exclude.json")))?.sentences || []);
 
-    const { chat, loadConfig } = await import("./llm.mjs");
     const plan = await fmt.plan(prep, variant, { chat, loadConfig, say });
     if (plan.hold) return await holdIt(plan.hold);
     const items = plan.items || [];
