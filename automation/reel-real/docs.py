@@ -5,6 +5,15 @@
         at 4x scale, so the boxes match the page images `render` makes.
     python docs.py render <pdf> <outdir> <page>
         page<N>.png, grayscale, 4x.
+    python docs.py render <pdf> <outdir> <page> covered
+        page<N>-covered.png: the same page with personal identifiers (see `shot`) covered, for a
+        picture that shows the whole page.
+    python docs.py interest <pdf> <outdir> <pages>
+        JSON [{page, redaction, ink, words, score}] for the pages ("1-60", "3,5,9" or "all"), read
+        beside the words.json `extract` left in <outdir>. redaction: the share of the page in solid
+        black rectangles wider than 60 px (at 4x); ink: the share of the page's dark pixels outside
+        every OCR word box (stamps, handwriting); words: OCR words on the page;
+        score = 3 * redaction + 2 * ink + 0.2 if it is the first page.
     python docs.py shot <spec.json>
         One shot of a real document: the page, a slow push-in, and a marker that sweeps across
         the words the narration reads. Personal identifiers on the page (date of birth, Social
@@ -45,12 +54,21 @@ def extract(pdf, outdir, max_pages=60):
     print(json.dumps({"pages": out["pages"], "text": out["text"]}))
 
 
-def render(pdf, outdir, pno):
+def render(pdf, outdir, pno, covered=False):
     import pymupdf
     doc = pymupdf.open(pdf)
     pix = doc[pno - 1].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), colorspace=pymupdf.csGRAY)
     os.makedirs(outdir, exist_ok=True)
-    pix.save(os.path.join(outdir, f"page{pno}.png"))
+    if not covered:
+        pix.save(os.path.join(outdir, f"page{pno}.png"))
+        return
+    from PIL import Image, ImageDraw
+    img = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    words = json.load(open(os.path.join(outdir, "words.json"), encoding="utf-8"))["words"].get(str(pno), {}).get("words", [])
+    dr = ImageDraw.Draw(img)
+    for x0, y0, x1, y1 in redactions(words):
+        dr.rectangle((x0 - 8, y0 - 6, x1 + 8, y1 + 6), fill=INK[0])
+    img.save(os.path.join(outdir, f"page{pno}-covered.png"))
 
 
 ID_LABEL = re.compile(r"^(dob|d\.o\.b\.?|ssn|soc\.?|social|birth|born|dl|dl#|oln|license)[:#]?$", re.I)
@@ -72,6 +90,68 @@ def redactions(words):
         elif re.search(r"\d{3}-\d{2}-\d{4}", t) or re.search(r"[xX)(O]{2,}-[xX)(O]{2,}-\d{3,4}", t):
             boxes.append(w[:4])
     return boxes
+
+
+def page_list(spec, total):
+    if spec == "all":
+        return list(range(1, total + 1))
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        out.extend(range(int(a), int(b or a) + 1))
+    return [p for p in out if 1 <= p <= total]
+
+
+def interest(pdf, outdir, spec):
+    """How much a page has to look at: redaction bars, stamps and handwriting. Pages are rendered at
+    4x like the images the shots use, so word boxes line up and 60 px means the same everywhere."""
+    import numpy as np
+    import pymupdf
+    words = json.load(open(os.path.join(outdir, "words.json"), encoding="utf-8"))["words"]
+    doc = pymupdf.open(pdf)
+    out = []
+    for pno in page_list(spec, doc.page_count):
+        pix = doc[pno - 1].get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), colorspace=pymupdf.csGRAY)
+        a = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width)
+        h, w = a.shape
+        ws = words.get(str(pno), {}).get("words", [])
+        # Solid black rectangles: runs of near-black wider than 60 px that touch neither side of the
+        # scan (a black scan edge is not a redaction), at least 12 px tall, clear of the top and bottom.
+        black = a < 60
+        mask = np.zeros_like(black)
+        d = np.diff(np.pad(black.astype(np.int8), ((0, 0), (1, 1))), axis=1)
+        rs, cs = np.nonzero(d == 1)
+        _, ce = np.nonzero(d == -1)
+        for r, c0, c1 in zip(rs, cs, ce):
+            if c1 - c0 > 60 and c0 > 0 and c1 < w:
+                mask[r, c0:c1] = True
+        edge = int(h * 0.02)
+        mask[:edge] = False
+        mask[h - edge:] = False
+        v = np.diff(np.pad(mask.astype(np.int8), ((1, 1), (0, 0))), axis=0)
+        rs, cs = np.nonzero(v == 1)
+        re_, _ = np.nonzero(v == -1)
+        tall = np.zeros_like(mask)
+        for c, r0, r1 in zip(cs, rs, re_):
+            if r1 - r0 >= 12:
+                tall[r0:r1, c] = True
+        redaction = float(tall.sum()) / (h * w)
+        # Ink the OCR did not read, inside the page margin and outside the redactions.
+        dark = a < 110
+        dark &= ~tall
+        mx, my = int(w * 0.03), int(h * 0.03)
+        dark[:my] = False
+        dark[h - my:] = False
+        dark[:, :mx] = False
+        dark[:, w - mx:] = False
+        inbox = np.zeros_like(dark)
+        for x0, y0, x1, y1, *_ in ws:
+            inbox[max(0, int(y0) - 4):int(y1) + 4, max(0, int(x0) - 4):int(x1) + 4] = True
+        total = int(dark.sum())
+        ink = float((dark & ~inbox).sum()) / total if total >= 0.003 * h * w else 0.0
+        score = 3 * redaction + 2 * ink + (0.2 if pno == 1 else 0)
+        out.append({"page": pno, "redaction": round(redaction, 4), "ink": round(ink, 3), "words": len(ws), "score": round(score, 4)})
+    print(json.dumps(out))
 
 
 def ease(t):
@@ -184,7 +264,9 @@ if __name__ == "__main__":
     if cmd == "extract":
         extract(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) > 4 else 60)
     elif cmd == "render":
-        render(sys.argv[2], sys.argv[3], int(sys.argv[4]))
+        render(sys.argv[2], sys.argv[3], int(sys.argv[4]), len(sys.argv) > 5 and sys.argv[5] == "covered")
+    elif cmd == "interest":
+        interest(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "shot":
         shot(sys.argv[2])
     elif cmd == "sharp":

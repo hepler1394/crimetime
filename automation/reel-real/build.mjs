@@ -100,6 +100,23 @@ export function coverFrames(vis, kinds, fallback) {
   return out;
 }
 
+// A page turn: a shot flagged `turn` slides in over the one before it for TURN seconds. The turn is a
+// join of the picture track only (the voice and the clip's clock are untouched): the shot before it
+// is rendered TURN longer, and the two overlap that long, so every shot still starts at its own `a`.
+export const TURN = 0.35;
+
+/** The shots joined by turns, in runs: [[shot, turned shot, turned shot], [shot], ...]. A run is cut as one file. */
+export function joinGroups(vis) {
+  const groups = [];
+  for (const v of vis) { if (v.turn && groups.length) groups[groups.length - 1].push(v); else groups.push([v]); }
+  return groups;
+}
+
+/** The filter graph that turns a run of shots into one clip: input k is shot k; the last output is [x<n-1>]. */
+export function turnFilter(group) {
+  return group.slice(1).map((v, j) => `${j ? `[x${j}]` : "[0:v]"}[${j + 1}:v]xfade=transition=slideleft:duration=${TURN}:offset=${+(v.a - group[0].a).toFixed(3)}[x${j + 1}]`).join(";");
+}
+
 /**
  * The picture track the weekly reel uses: a pool of real shots for each piece (footage, document
  * pages, aerials) cut every two to three seconds. Returns shots without the end card; build adds
@@ -251,7 +268,11 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const credits = ctx.credits;
   for (const [i, v] of vis.entries()) {
     v.file = join(SHOTS, `${String(i).padStart(2, "0")}-${v.type}.mp4`);
+    // A shot the next one turns over runs TURN longer, under the turn.
+    const under = vis[i + 1]?.turn ? TURN : 0;
+    v.dur = +(v.dur + under).toFixed(3);
     await renderShot(v, i, ctx);
+    v.dur = +(v.dur - under).toFixed(3);
   }
   // Audio items name their source over the waveform; their credit replaces the picture's.
   for (const it of items.filter((x) => x.kind === "audio")) {
@@ -259,7 +280,14 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     for (const c of credits) if (c.a >= it.at - 0.01 && c.a < it.at + it.dur) c.text = `Audio: ${f.officeName}`;
   }
   const list = join(WORK, "shots.txt");
-  await writeFile(list, vis.map((v) => `file '${v.file.replace(/\\/g, "/")}'`).join("\n"));
+  const runs = [];
+  for (const [gi, g] of joinGroups(vis).entries()) {
+    if (g.length === 1) { runs.push(g[0].file); continue; }
+    const turned = join(SHOTS, `turned-${String(gi).padStart(2, "0")}.mp4`);
+    ff([...g.flatMap((v) => ["-i", v.file]), "-filter_complex", turnFilter(g), "-map", `[x${g.length - 1}]`, "-an", ...enc, turned], `page turns ${gi}`);
+    runs.push(turned);
+  }
+  await writeFile(list, runs.map((f) => `file '${f.replace(/\\/g, "/")}'`).join("\n"));
   const BASE = join(WORK, "base.mp4");
   ff(["-f", "concat", "-safe", "0", "-i", list, ...enc, BASE], "concat");
   say(`  picture: ${vis.length} shots (${vis.filter((v) => v.kind === "footage").length} footage, ${vis.filter((v) => v.kind === "document").length} document, ${vis.filter((v) => v.kind === "aerial").length} aerial)`);

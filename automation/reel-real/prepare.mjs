@@ -111,5 +111,5 @@ export async function prepareEpisode(id, { say }) {
   let hold = null;
   if (hadStatus && !cands.some((c) => c.status)) hold = "every sentence that says where the accused stands runs into the next one in the voice track with no pause, so it cannot be cut clean, and a reel does not go out without it. Re-voice that paragraph with episode-repair.mjs, then run this again.";
   else hold = holdReason(cands, material);
-  return { id, dir, epPath, ep, REEL, material, places, cands, byN, aside, hadStatus, hold };
+  return { id, dir, epPath, ep, REEL, research, material, places, cands, byN, aside, hadStatus, hold };
 }

@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (series, clock and twostories are built)", async () => {
+test("the format registry names every format, and each stub says it is not built (series, clock, twostories and file are built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (name !== "episode" && name !== "series" && name !== "clock" && name !== "twostories") assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (!["episode", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -702,4 +702,183 @@ test("two stories reads only a completed verdict as a conviction", () => {
   assert.equal(fairEnough(pairs(done)[0], done), null);
   const plea = tsCands("He entered a guilty plea in 2025.", { shows });
   assert.equal(fairEnough(pairs(plea)[0], plea), null);
+});
+
+// Format 5: the file, opened (a released FBI Vault or National Archives file, page after page).
+import file, { archiveFiles, researchNames, narratedPages } from "./reel-real/formats/file.mjs";
+import { joinGroups, turnFilter, TURN } from "./reel-real/build.mjs";
+import { spawnSync } from "node:child_process";
+
+const vault = (id, pages, o = {}) => ({ id, pages, title: `FBI Records: The Vault, Some Case ${id}`, url: "https://vault.fbi.gov/Some%20Case/Some%20Case%20Part%2001/at_download/file", via: "https://vault.fbi.gov/Some%20Case/Some%20Case%20Part%2001/view",
+  file: `${id}.pdf`, dir: `none/${id}`, wordsByPage: Object.fromEntries(Array.from({ length: Math.min(pages, 60) }, (_, k) => [String(k + 1), { w: 2448, h: 3168, words: Array.from({ length: 12 }, (_, i) => [100 + i * 150, 200 + (i >> 2) * 100, 220 + i * 150, 260 + (i >> 2) * 100, `w${i}`, 0, i >> 2]) }])), ...o });
+
+test("archiveFiles keeps vault and archives files of five pages or more", () => {
+  const docs = [vault("v12", 12), vault("a3", 3, { url: "https://www.archives.gov/files/x.pdf", via: null }), vault("c20", 20, { url: "https://www.courts.state.example.us/f.pdf", via: null })];
+  assert.deepEqual(archiveFiles({ documents: docs }).map((d) => d.id), ["v12"]);
+  const nara = vault("n6", 6, { url: "https://catalog.archives.gov/OpaAPI/media/1/content/x.pdf", via: null });
+  assert.deepEqual(archiveFiles({ documents: [nara] }).map((d) => d.id), ["n6"]);
+  assert.deepEqual(archiveFiles({}), []);
+});
+
+test("file variants say why when there is no archive file", async () => {
+  const v = await file.variants({ cands: [], material: { documents: [vault("a3", 3), vault("c20", 20, { url: "https://example.us/x.pdf", via: null })] }, research: "" });
+  assert.match(v.none, /no FBI Vault or National Archives file/);
+  assert.match((await file.variants({}) ).none, /no FBI Vault or National Archives file/);
+});
+
+test("researchNames: the research must cite the file's address or name its title", () => {
+  const d = vault("v12", 12);
+  assert.equal(researchNames(d, "Sources: https://vault.fbi.gov/Some%20Case and more."), true);
+  assert.equal(researchNames(d, "see https://vault.fbi.gov/Some Case/Some Case Part 01/view"), false, "a space ends an address");
+  assert.equal(researchNames(d, "https://vault.fbi.gov/Some%20Case/Some%20Case%20Part%2001/view)."), true);
+  assert.equal(researchNames(d, "https://vault.fbi.gov/"), false, "the bare host names no file");
+  assert.equal(researchNames(d, "https://vault.fbi.gov/Other%20Case"), false);
+  assert.equal(researchNames(d, "https://example.org/Some%20Case"), false);
+  assert.equal(researchNames(d, "the file FBI Records: The Vault, Some Case v12, released in 2011"), true);
+  assert.equal(researchNames(d, "nothing about it"), false);
+});
+
+// A 12-page vault file, a script whose sentences match its pages 3, 5, 8 and 10, and a status.
+const FILE_RESEARCH = "Sources\nhttps://vault.fbi.gov/Some%20Case\n";
+const mkFile = (o = {}, pages = 12) => {
+  const doc = vault("v12", pages);
+  const T = (n, text, extra = {}) => cand(n, { text, material: false, ...extra });
+  const dm = (page, from = 1, to = 6, score = 4) => [{ doc: "v12", page, from, to, score, distinctive: 1, title: "x", excerpt: "x" }];
+  const cs = Array.from({ length: 30 }, (_, n) => T(n, `Agents filed memo number ${n} at the field office in the city.`));
+  cs[0] = T(0, "A young couple was shot on a lonely road outside the city in 1969.", { material: true });
+  cs[6] = T(6, "The first letter reached the newspaper three weeks after the shooting.", { material: true, docs: dm(3) });
+  cs[10] = T(10, "Agents compared the handwriting on the envelope with samples from suspects.", { material: true, docs: dm(5) });
+  cs[11] = T(11, "The comparison was inconclusive according to the laboratory report.", { material: true, docs: dm(5, 2, 7, 3) });
+  cs[15] = T(15, "A second memo listed every cipher the killer had mailed to the paper.", { material: true, docs: dm(8) });
+  cs[19] = T(19, "The bureau closed its file after years without an arrest or a suspect.", { material: true, docs: dm(10) });
+  cs[25] = T(25, "The case remains unsolved and no one has ever been charged.", { status: true, material: true });
+  const prep = { cands: cs, byN: new Map(cs.map((c) => [c.n, c])), ep: { title: "Test case", clipKicker: "The couple" }, dir: "none", REEL: "none", research: FILE_RESEARCH, material: { documents: [doc], footage: [] }, places: [], ...o };
+  return { prep, doc, cs };
+};
+const interestOf = (scores) => async () => scores.map((s, i) => ({ page: i + 1, redaction: s, ink: 0, words: 12, score: s }));
+// Page scores of a 16-page file (page 1 is the cover sheet): pages 3, 5, 8 and 10 carry the narrated lines.
+const flatScores = [0.2, 0.1, 0.9, 0.35, 0.8, 0.3, 0.7, 0.6, 0.05, 0.5, 0.4, 0.15, 0.45, 0.25, 0.95, 0.02];
+
+test("a 12-page vault file the research does not name gives none, naming the file", async () => {
+  const { prep } = mkFile({ research: "Sources\nhttps://vault.fbi.gov/Another%20Case\n" });
+  const v = await file.variants(prep, planCtx());
+  assert.ok(v.none, JSON.stringify(v));
+  assert.match(v.none, /research/);
+  assert.match(v.none, /Some Case v12/);
+  assert.equal(Array.isArray(await file.variants(mkFile().prep, planCtx())), true);
+});
+
+test("file variants: one per named file the script speaks to, keyed by the document", async () => {
+  const { prep } = mkFile();
+  const vs = await file.variants(prep, planCtx());
+  assert.deepEqual(vs.map((v) => v.key), ["file-v12"]);
+  const silent = mkFile();
+  silent.cs.forEach((c) => { c.docs = []; });
+  assert.match((await file.variants(silent.prep, planCtx())).none, /says too little/);
+});
+
+test("narratedPages takes the strongest lines whose pages ascend, one line to a page", () => {
+  const { prep, doc } = mkFile();
+  const lines = narratedPages(prep, doc, new Set(prep.cands.map((c) => c.n)));
+  assert.deepEqual(lines.map((l) => l.page), [3, 5, 8, 10]);
+  assert.deepEqual(lines.map((l) => l.n), [6, 10, 15, 19]);
+  // A later line on an earlier page is not taken: the pages would run backward.
+  const back = mkFile();
+  back.cs[22] = { ...back.cs[22], text: "A last memo went back over the first letter and its postmark.", material: true, docs: [{ doc: "v12", page: 4, from: 1, to: 4, score: 9 }] };
+  assert.ok(narratedPages(back.prep, back.doc, new Set(back.prep.cands.map((c) => c.n))).every((l, i, a) => !i || l.page > a[i - 1].page));
+});
+
+test("file plans the hook, the matched lines in script order and the status, over the pages", async () => {
+  const { prep, doc } = mkFile({}, 16);
+  const ctx = { ...planCtx(() => 6), interest: interestOf(flatScores) };
+  const [variant] = await file.variants(prep, ctx);
+  const plan = await file.plan(prep, variant, ctx);
+  assert.ok(plan.items, JSON.stringify(plan));
+  assert.deepEqual([file.seconds, file.aerialMax, file.clone], [[30, 52], 0, true]);
+  const ns = plan.items.flatMap((i) => i.n);
+  assert.equal(ns[0], 0, "the hook first");
+  assert.deepEqual(ns.filter((n) => [6, 10, 15, 19].includes(n)), [6, 10, 15, 19]);
+  assert.ok(ns.includes(25), "the status closes it");
+  assert.equal(ns[ns.length - 1], 25);
+  assert.match(plan.hookText, /^A young couple was shot/);
+  let at = 0.08; for (const it of plan.items) { it.dur = it.end - it.start; it.at = at; at += it.dur; }
+  const endAt = at + 0.25;
+  const shots = plan.picture(plan.items, { material: prep.material, places: [], endAt });
+  assert.ok(shots.every((s) => s.type === "page" && s.doc === "v12"));
+  assert.equal(shots[0].a, 0); assert.equal(shots[0].page, 1, "the cover sheet opens it");
+  const last = shots[shots.length - 1];
+  assert.ok(Math.abs(last.a + last.dur - endAt) < 0.01);
+  for (let i = 1; i < shots.length; i++) { assert.ok(Math.abs(shots[i].a - (shots[i - 1].a + shots[i - 1].dur)) < 0.01, `gap before shot ${i}`); assert.ok(shots[i].page > shots[i - 1].page, "file order"); assert.equal(shots[i].turn, true); }
+  assert.equal(shots[0].turn, undefined);
+  for (const s of shots) assert.ok(s.dur >= 1.9 && s.dur <= 4.6, `shot of ${s.dur} s`);
+  // The page carrying a narrated line is on screen as that line starts, with its highlight.
+  const it6 = plan.items.find((i) => i.n.includes(6));
+  const at6 = shots.find((s) => Math.abs(s.a - it6.at) < 0.01);
+  assert.equal(at6.page, 3);
+  assert.ok(Array.isArray(at6.hl) && at6.hl.length >= 1 && at6.hl[0].x1 > at6.hl[0].x0);
+  assert.equal(shots.filter((s) => s.hl).length, 4);
+  // Six seconds an item is two pages: the narrated page, then the best page between it and the next narrated one.
+  assert.deepEqual(shots.map((s) => s.page), [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 13, 15]);
+  assert.deepEqual(shots.filter((s) => s.hl).map((s) => s.page), [3, 5, 8, 10]);
+  // The status holds no page of its own beyond what is left of the file after the last narrated page.
+  assert.ok(shots[shots.length - 1].page > 10);
+  assert.equal(plan.coverKinds[0], "page");
+  assert.equal(doc.id, "v12");
+});
+
+test("a file with few pages to spare holds each page longer rather than showing one twice", async () => {
+  const { prep } = mkFile();
+  const ctx = { ...planCtx(() => 6), interest: interestOf(flatScores.slice(0, 12)) };
+  const plan = await file.plan(prep, { key: "file-v12", doc: "v12" }, ctx);
+  assert.ok(plan.items, JSON.stringify(plan));
+  let at = 0.08; for (const it of plan.items) { it.dur = it.end - it.start; it.at = at; at += it.dur; }
+  const shots = plan.picture(plan.items, { endAt: at + 0.25 });
+  const pages = shots.map((s) => s.page);
+  assert.equal(new Set(pages).size, pages.length, `a page twice: ${pages}`);
+  assert.deepEqual(pages, [...pages].sort((a, b) => a - b));
+  for (let i = 1; i < shots.length; i++) assert.ok(Math.abs(shots[i].a - (shots[i - 1].a + shots[i - 1].dur)) < 0.01);
+  assert.ok(Math.abs(shots[shots.length - 1].a + shots[shots.length - 1].dur - (at + 0.25)) < 0.01);
+});
+
+test("file holds when the script says too little that the file shows", async () => {
+  const { prep } = mkFile({}, 16);
+  prep.cands.forEach((c) => { if (c.n !== 6) c.docs = []; });
+  const plan = await file.plan(prep, { key: "file-v12", doc: "v12" }, { ...planCtx(() => 6), interest: interestOf(flatScores) });
+  assert.match(plan.hold, /too little/);
+});
+
+test("joinGroups chains the shots a page turn joins, and turnFilter lines each turn up with its page", () => {
+  const vis = [{ a: 0, dur: 3 }, { a: 3, dur: 2.5, turn: true }, { a: 5.5, dur: 2.6, turn: true }, { a: 8.1, dur: 4 }, { a: 12.1, dur: 1, turn: true }];
+  const g = joinGroups(vis);
+  assert.deepEqual(g.map((x) => x.length), [3, 2]);
+  assert.equal(TURN, 0.35);
+  const f = turnFilter(g[0]);
+  assert.match(f, /^\[0:v\]\[1:v\]xfade=transition=slideleft:duration=0\.35:offset=3(\.000)?\[x1\];\[x1\]\[2:v\]xfade=transition=slideleft:duration=0\.35:offset=5\.5(00)?\[x2\]$/);
+  assert.equal(joinGroups([{ a: 0, dur: 2 }, { a: 2, dur: 2 }]).length, 2);
+});
+
+test("docs.py interest scores redaction and ink, and the cover sheet leads", () => {
+  const dir = mkdtempSync(join(tmpdir(), "interest-"));
+  const py = (...a) => spawnSync("python", ["-I", ...a], { encoding: "utf8", windowsHide: true });
+  const mk = py("-c", `import pymupdf, sys
+d = pymupdf.open()
+for i in range(3):
+    p = d.new_page()
+    for k in range(12): p.insert_text((72, 100 + k * 20), "the agents reviewed the file again today", fontsize=11)
+    if i == 1: p.draw_rect(pymupdf.Rect(72, 400, 400, 440), color=(0, 0, 0), fill=(0, 0, 0))
+d.save(sys.argv[1])`, join(dir, "f.pdf"));
+  assert.equal(mk.status, 0, mk.stderr);
+  const docs = join(import.meta.dirname, "reel-real", "docs.py");
+  assert.equal(py(docs, "extract", join(dir, "f.pdf"), dir, "3").status, 0);
+  const r = py(docs, "interest", join(dir, "f.pdf"), dir, "1-3");
+  assert.equal(r.status, 0, r.stderr);
+  const rows = JSON.parse(r.stdout);
+  assert.deepEqual(rows.map((x) => x.page), [1, 2, 3]);
+  assert.ok(rows[1].redaction > 0.01, JSON.stringify(rows[1]));
+  assert.equal(rows[0].redaction, 0);
+  assert.ok(rows[0].words >= 12 * 7);
+  assert.ok(rows[1].score > rows[2].score, "the redacted page outscores a plain one");
+  assert.equal(rows[0].score, 0.2, "page 1 carries the cover bonus and nothing else");
+  for (const x of rows) assert.ok(Math.abs(x.score - (3 * x.redaction + 2 * x.ink + (x.page === 1 ? 0.2 : 0))) < 0.002, JSON.stringify(x));
+  rmSync(dir, { recursive: true, force: true });
 });

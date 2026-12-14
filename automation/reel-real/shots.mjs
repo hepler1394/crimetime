@@ -42,9 +42,10 @@ export function makeShotCtx({ material, work, srcRoot, items = [] }) {
   const srcOf = (f) => (f.external ? f.file : join(srcRoot, "src", f.file));
   const takeCache = new Map();
   const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(fById.get(id), work, srcRoot)); return takeCache.get(id); };
-  const pageImg = (d, page) => {
-    const png = join(d.dir, `page${page}.png`);
-    if (!existsSync(png)) { const r = spawnSync("python", ["-I", join(here, "docs.py"), "render", srcOf(d), d.dir, String(page)], { encoding: "utf8", windowsHide: true }); if (r.status !== 0) throw new Error(`page ${page}: ${r.stderr}`); }
+  // covered: the page with personal identifiers (date of birth, Social Security number) blacked out, for a shot that shows the whole page.
+  const pageImg = (d, page, covered = false) => {
+    const png = join(d.dir, covered ? `page${page}-covered.png` : `page${page}.png`);
+    if (!existsSync(png)) { const r = spawnSync("python", ["-I", join(here, "docs.py"), "render", srcOf(d), d.dir, String(page), ...(covered ? ["covered"] : [])], { encoding: "utf8", windowsHide: true }); if (r.status !== 0) throw new Error(`page ${page}: ${r.stderr}`); }
     return png;
   };
   const docWords = (d, page) => d.wordsByPage[String(page)].words;
@@ -95,12 +96,13 @@ async function cropped(full, out, h, oy, label) {
 }
 
 // A page image fit to the frame's width and drifted slowly: down a tall page, diagonally over a
-// short one. hl is a box in the page image's own pixels ({x0, y0, x1, y1}), faded in at hlStart.
+// short one. hl is a box in the page image's own pixels ({x0, y0, x1, y1}), or a list of them (one
+// to a printed line), faded in at hlStart.
 function renderPage(v, out, h) {
   const n = frames(v.dur);
   const { w: iw, h: ih } = probeSize(v.image);
   const sc = W / iw, sh = Math.round((ih * sc) / 2) * 2;
-  const hl = v.hl ? `,drawbox=x=${Math.round(v.hl.x0 * sc)}:y=${Math.round(v.hl.y0 * sc)}:w=${Math.round((v.hl.x1 - v.hl.x0) * sc)}:h=${Math.round((v.hl.y1 - v.hl.y0) * sc)}:color=0xf4c20d@0.38:t=fill:enable='gte(t,${(v.hlStart ?? 0.5).toFixed(2)})'` : "";
+  const hl = [].concat(v.hl || []).map((b) => `,drawbox=x=${Math.round(b.x0 * sc)}:y=${Math.round(b.y0 * sc)}:w=${Math.round((b.x1 - b.x0) * sc)}:h=${Math.round((b.y1 - b.y0) * sc)}:color=0xf4c20d@0.38:t=fill:enable='gte(t,${(v.hlStart ?? 0.5).toFixed(2)})'`).join("");
   const D = `min(1,t/${v.dur.toFixed(3)})`;
   let vf;
   if (sh > h) {
@@ -160,9 +162,13 @@ async function renderOne(v, out, ctx, i, h = H) {
     v.kind = "aerial"; v.still = { file: out, at: v.dur / 2, line: ctx.lineOf(v) };
     ctx.credits.push({ a: v.a, b: v.a + v.dur, text: CREDIT_MAP });
   } else if (v.type === "page") {
+    // A shot may name a document page instead of an image: the whole page, identifiers covered, credited.
+    const d = v.doc ? ctx.dById.get(v.doc) : null;
+    if (d && !v.image) v.image = ctx.pageImg(d, v.page, true);
     renderPage(v, out, h);
     // A cover can be cut from the shot itself, late enough for the highlight to be on.
-    v.kind = "page"; v.still = { file: out, at: Math.max(0, v.dur - 0.25), line: ctx.lineOf(v) };
+    v.kind = "page"; v.still = { file: out, at: Math.max(0, v.dur - 0.25), line: ctx.lineOf(v), ...(d ? { words: join(d.dir, "words.json"), page: v.page } : {}) };
+    if (d) ctx.credits.push({ a: v.a, b: v.a + v.dur, text: `${d.title}. ${d.officeName}`.slice(0, 120) });
   } else if (v.type === "dark" || v.type === "end") {
     renderDark(v, out, h);
   } else if (v.type === "split") {
