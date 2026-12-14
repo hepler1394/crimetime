@@ -161,6 +161,8 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
 
     const plan = await fmt.plan(prep, variant, { chat, loadConfig, say, dry, ...extra });
     if (plan.hold) return await holdIt(plan.hold);
+    // seriesHook gives null when every cut of the first line would drop its attribution and the whole line is too long for the overlay (R84).
+    if (plan.hookText === null) return await holdIt("the first line heard attributes its claim (\"prosecutors say\", \"according to ...\") and is too long for the on-screen hook without it, so no hook can be cut that keeps the attribution");
     const items = plan.items || [];
     const total = items.length ? estimate(items) : 0;
     // A clip without enough real material is held, never padded, whatever the format planned.

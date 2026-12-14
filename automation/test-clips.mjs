@@ -3551,3 +3551,41 @@ test("R82 I9 and ledger 230: the docs say what exists, and the posting prompt sa
   for (const [fmt, len] of Object.entries({ tape: "20 to 52 s", clock: "30 to 52 s", update: "15 to 27 s", camera: "20 to 42 s", series: "45 to 62 s" })) assert.ok(section.includes(len), `${fmt}: ${len}`);
   assert.match(readR82(join(import.meta.dirname, "cron", "README.md"), "utf8"), /Clip posting .*created at merge/);
 });
+
+// ---- R84 round ----
+import { seriesHook as hookR84 } from "./reel-real/lines.mjs";
+
+test("R84 OS1: no seriesHook cut drops an attribution, head or tail; the whole sentence or no hook", () => {
+  const trailing = [
+    "He drove to the house on the night of the murders and killed four students, prosecutors say.",
+    "Kohberger drove to the house on King Road at four in the morning and killed four students, according to the affidavit.",
+    "Kohberger bought the knife in March, according to court records.",
+    "The suspect was seen near the house on King Road at about four in the morning that night, police said.",
+  ];
+  for (const s of trailing) {
+    const h = hookR84(s);
+    if (h === null) continue;
+    assert.ok(/prosecutors say|according to|police said|court records show/i.test(h), `"${h}" keeps its attribution`);
+  }
+  // Short enough to fit: the whole sentence, never a cut of it.
+  assert.equal(hookR84(trailing[2]), trailing[2]);
+  // Too long and every cut drops the attribution: no usable hook (null), never a hook without it.
+  assert.equal(hookR84(trailing[0]), null);
+  assert.equal(hookR84(trailing[1]), null);
+  const records = "Investigators found the victim's phone in the river behind the property near the bridge, court records show.";
+  assert.equal(hookR84(records), null);
+  // A head or tail with nothing attributing is still cut as before.
+  assert.equal(hookR84("On the night of November 13, 2022, in the small college town of Moscow, Idaho, four students were fatally stabbed."), "four students were fatally stabbed.");
+});
+
+test("R84 OS1: a plan whose hook has no usable cut holds the clip, nothing renders", async () => {
+  let built = false;
+  const nohook = { name: "fake", seconds: [30, 60], aerialMax: 0, clone: true, variants: async () => [{ key: "fake-1" }], plan: async () => ({ items: item40, hookText: null }) };
+  const w = clipWorld82(nohook, { builder: async () => { built = true; return {}; } });
+  try {
+    const r = await makeClip("fake", "d1", { ...w.opts, key: "fake-1" });
+    assert.equal(r.held, true);
+    assert.match(r.reason, /attribut/);
+    assert.equal(built, false);
+  } finally { rmSync(w.drafts, { recursive: true, force: true }); }
+});

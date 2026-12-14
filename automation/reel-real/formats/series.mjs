@@ -161,6 +161,7 @@ async function planPart(prep, variant, { chat, loadConfig, say, makeItems: mk = 
 
   // The on-screen hook is the first line heard (the part badge carries "Part N of M"); the cover carries the label too.
   const hook = seriesHook(items[0].text);
+  if (hook === null) return { hold: `${part}'s first line attributes its claim and is too long for the hook without the attribution.` };
   return { items, hookText: hook, coverHook: `${part}: ${hook}`, hookLines: HOOK_LINES, part, captionExtra: partNote(index, of) };
 }
 

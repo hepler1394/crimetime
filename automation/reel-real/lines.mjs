@@ -42,19 +42,31 @@ export const HOOK_CHARS = 80;
 // charging documents", "A new motion claims that"). Every short-video format's hook and cover come from
 // seriesHook; a hook that kept only the tail would print an allegation as fact (review I4, R82). The weekly
 // reel's shortHook keeps its own behaviour: changing it needs Cory's sign-off.
-const ATTRIBUTES = (head) => ATTRIBUTED.test(head) || /\b(allegedly|reportedly|argue[sd]?|arguing|contend(s|ed)?|maintain(s|ed)?|insist(s|ed)?|suggest(s|ed)?|according|accus\w*)\b/i.test(head);
+const ATTRIBUTES = (head) => ATTRIBUTED.test(head) || /\b(allegedly|reportedly|argue[sd]?|arguing|contend(s|ed)?|maintain(s|ed)?|insist(s|ed)?|suggest(s|ed)?|according|accus\w*)\b/i.test(head) || /\b(records?|documents?|filings?|affidavit|complaint|indictment|reports?|files|transcripts?) (show|shows|showed|indicate[sd]?|state[sd]?|reveal(s|ed)?)\b/i.test(head);
 // True when t is the end of the sentence and what it leaves off attributes it.
 export const attributedTail = (whole, t) => t !== whole && whole.endsWith(t) && ATTRIBUTES(whole.slice(0, whole.length - t.length));
+// True when the hook is a cut of the sentence and the part it leaves off, from the head, the tail or both, attributes
+// it ("..., prosecutors say.", "..., according to the affidavit.", "..., court records show."). R84 OS1.
+export function dropsAttribution(whole, hook) {
+  const h = String(hook).replace(/\.\.\.$/, "").trim();
+  if (!h || h === whole) return false;
+  const at = whole.indexOf(h);
+  if (at < 0) return ATTRIBUTES(whole) && !ATTRIBUTES(h);
+  return ATTRIBUTES(whole.slice(0, at)) || ATTRIBUTES(whole.slice(at + h.length));
+}
 
+// The hook, or null when no cut keeps the attribution and the whole sentence is too long for the overlay: the
+// caller then holds the clip (episode-clip.mjs) or takes its next candidate. Never a hook without its attribution.
 export function seriesHook(text) {
   // The first sentence only: a line cut together with the next one is heard from its first words.
   const whole = (sentences(String(text).replace(/\s+/g, " ").trim())[0] || String(text)).trim();
+  const ok = (h) => (dropsAttribution(whole, h) ? null : h);
   const t = shortHook(whole);
-  // A tail is never kept without the head that attributes it: the head cut or the first words below instead.
-  if (t.length <= HOOK_CHARS && !attributedTail(whole, t)) return t;
+  // A cut is never kept without the part that attributes it: the other cuts below instead.
+  if (t.length <= HOOK_CHARS && ok(t)) return t;
   const parts = whole.split(/(?<=[,;:\u2014])\s+/);
-  for (let i = parts.length - 1; i >= 1; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= HOOK_CHARS && tail.length >= 20 && clauseStart(tail) && !attributedTail(whole, tail)) return tail; }
-  for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" ").replace(/[,;:\u2014]$/, ""); if (head.length <= HOOK_CHARS && head.length >= 40) return head; }
+  for (let i = parts.length - 1; i >= 1; i--) { const tail = parts.slice(i).join(" "); if (tail.length <= HOOK_CHARS && tail.length >= 20 && clauseStart(tail) && ok(tail)) return tail; }
+  for (let i = parts.length - 2; i >= 0; i--) { const head = parts.slice(0, i + 1).join(" ").replace(/[,;:\u2014]$/, ""); if (head.length <= HOOK_CHARS && head.length >= 40 && ok(head)) return head; }
   // No clause fits (one long sentence with no comma): the first words heard, cut where a phrase begins
   // and marked as cut, never more than the two lines the overlay has room for.
   const words = whole.split(" ");
@@ -63,7 +75,10 @@ export function seriesHook(text) {
   if (cut < 4) { len = 0; for (let i = 0; i < words.length; i++) { len += words[i].length + (i ? 1 : 0); if (len > HOOK_CHARS - 3) break; cut = i + 1; } }
   // Never end on a word that opens the next phrase ("... investigated whether or not its...").
   while (cut > 4 && DANGLING.test(words[cut - 1])) cut--;
-  return words.slice(0, cut).join(" ").replace(/[,;:\u2014]$/, "") + "...";
+  const first = words.slice(0, cut).join(" ").replace(/[,;:\u2014]$/, "") + "...";
+  if (ok(first)) return first;
+  // Every cut drops the attribution: the whole sentence when the overlay holds it, else no usable hook.
+  return whole.length <= HOOK_CHARS ? whole : null;
 }
 const DANGLING = /^(the|a|an|its|his|her|their|our|of|or|and|but|to|in|on|at|for|by|with|whether|not|that|than|as|from|into|near)$/i;
 const PHRASE_STARTS = /^(near|and|in|at|on|to|from|with|after|before|while|when|as|during|for|by|into|outside|inside|of)$/i;
