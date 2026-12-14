@@ -56,6 +56,19 @@ export function isEligible(row, today) {
   return age >= 0 && age <= WINDOW_DAYS;
 }
 
+/**
+ * One update per event: rows of the same case (its surviving slug) and the same happened_on collapse to
+ * the latest approved row (the same event reported by several outlets), newest event first.
+ */
+export function onePerEvent(rows) {
+  const best = new Map();
+  for (const r of rows) {
+    const k = `${canonicalSlug(r.case_slug)}|${String(r.happened_on).slice(0, 10)}`, b = best.get(k);
+    if (!b || String(r.approved_at) > String(b.approved_at) || (r.approved_at === b.approved_at && r.id > b.id)) best.set(k, r);
+  }
+  return [...best.values()].sort((a, b) => String(b.happened_on).localeCompare(String(a.happened_on)) || a.id - b.id);
+}
+
 /** The sentence the clip voices: the approved summary, else the approved title, exactly as stored. */
 export const sentenceOf = (row) => String(row?.summary || "").trim() || String(row?.title || "").trim();
 
@@ -180,8 +193,7 @@ export default {
     const today = ctx.today || todayIso();
     let rows;
     try { rows = ctx.updates ?? await approvedUpdates(sinceFor(today)); } catch (e) { return { none: `case updates could not be read: ${e.message}` }; }
-    const mine = rows.filter((r) => isEligible(r, today) && canonicalSlug(r.case_slug) === canonicalSlug(ep.caseSlug))
-      .sort((a, b) => String(b.happened_on).localeCompare(String(a.happened_on)) || a.id - b.id);
+    const mine = onePerEvent(rows.filter((r) => isEligible(r, today) && canonicalSlug(r.case_slug) === canonicalSlug(ep.caseSlug)));
     if (!mine.length) return { none: `no approved update dated in the last ${WINDOW_DAYS} days for this case` };
     return mine.map((row) => ({ key: `update-${row.id}`, row }));
   },
@@ -239,11 +251,13 @@ export const updatesThisWeek = (queue, today) => (queue?.slots || []).filter((s)
  */
 export async function buildUpdates({ today = todayIso(), fetchRows, listDrafts, queue, clipInfo, make, insert, isReady = () => false, say = () => {} } = {}) {
   const out = { built: [], queued: [], held: [], deferred: [], skipped: [] };
-  const rows = (await fetchRows(sinceFor(today))).filter((r) => isEligible(r, today))
-    .sort((a, b) => String(b.happened_on).localeCompare(String(a.happened_on)) || a.id - b.id);
+  const rows = onePerEvent((await fetchRows(sinceFor(today))).filter((r) => isEligible(r, today)));
   const drafts = listDrafts().filter((d) => d.status === "published");
   const queued = () => new Set((queue()?.slots || []).map(idOf));
-  let used = updatesThisWeek(queue(), today).length;
+  const inWeek = updatesThisWeek(queue(), today);
+  let used = inWeek.length;
+  // One update per case per 7 days: a case with an update already queued this week, or taken in this run, waits.
+  const casesUsed = new Set(inWeek.map((s) => canonicalSlug(s.caseSlug || s.case)));
   for (const row of rows) {
     const key = `update-${row.id}`;
     const draft = drafts.filter((d) => canonicalSlug(d.caseSlug) === canonicalSlug(row.case_slug)).sort((a, b) => String(b.publishDate).localeCompare(String(a.publishDate)))[0];
@@ -251,6 +265,7 @@ export async function buildUpdates({ today = todayIso(), fetchRows, listDrafts, 
     const rec = (draft.clips || []).find((c) => c.key === key);
     if (queued().has(`${draft.id}/${key}`)) { out.skipped.push({ id: row.id, key, draft: draft.id, why: "already in the queue" }); continue; }
     if (rec?.status === "held") { out.held.push({ id: row.id, key, draft: draft.id, why: rec.held }); continue; }
+    if (casesUsed.has(canonicalSlug(row.case_slug))) { out.deferred.push({ id: row.id, key, draft: draft.id, why: "one update per case per 7 days, and this case has one" }); continue; }
     if (used >= PER_WEEK) { out.deferred.push({ id: row.id, key, draft: draft.id, why: `two updates a week take a slot, and this week has them` }); continue; }
     if (!(rec?.status === "built" && isReady(draft.id, rec))) {
       say(`building update ${row.id} (${row.case_slug}, ${row.happened_on}) on ${draft.id}`);
@@ -260,7 +275,7 @@ export async function buildUpdates({ today = todayIso(), fetchRows, listDrafts, 
       out.built.push({ id: row.id, key, draft: draft.id });
     }
     insert(clipInfo(draft.id, key), today);
-    used++;
+    used++; casesUsed.add(canonicalSlug(row.case_slug));
     out.queued.push({ id: row.id, key, draft: draft.id });
   }
   return out;

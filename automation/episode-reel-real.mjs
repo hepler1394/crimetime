@@ -40,6 +40,7 @@ import { auditReel } from "./reel-real/audit.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { previousCovers, refreshCover } from "./reel-real/cover.mjs";
 import { busyWith, takeLock } from "./reel-real/idle.mjs";
+import { showsOf } from "./reel-real/shows.mjs";
 import { holdReason, prepareEpisode, checkAudited } from "./reel-real/prepare.mjs";
 import { withNeighbours, makeItems, lengthOf } from "./reel-real/items.mjs";
 
@@ -227,10 +228,7 @@ async function writeSources(dir, ep, material, places, made) {
 async function writeCaption(dir, ep, items, res) {
   const voice = items.filter((i) => i.kind === "voice");
   const status = voice.filter((i) => i.cand.status).map((i) => i.text).pop();
-  const shows = [];
-  if (items.some((i) => i.kind === "audio") || res.credits.some((c) => /^Video:/.test(c))) shows.push("footage and audio released by the investigators");
-  if (res.credits.some((c) => !/^(Video|Audio|Imagery):/.test(c))) shows.push("the court record itself");
-  if (res.credits.some((c) => /^Imagery:/.test(c))) shows.push("the place from public aerial imagery");
+  const shows = showsOf(items, res.credits);
   const credits = [...new Set(res.credits.map((c) => c.replace(/^Imagery: /, "Imagery: ")))].join(". ");
   const text = [voice[0].text, "", `Everything you see in this reel is the record: ${shows.join(", ").replace(/, ([^,]*)$/, " and $1")}. Every word is from the episode.`, ...(status && status !== voice[0].text ? ["", status] : []), "",
     `Full episode: ${(ep.pageUrl || `https://www.crimetimesnacks.com/episodes/${ep.slug}.html`).replace(/^https:\/\//, "")}`, "", credits].join("\n");

@@ -23,6 +23,7 @@ import { renderPlaces } from "./reel-real/places.mjs";
 import { busyWith as idleBusyWith, takeLock } from "./reel-real/idle.mjs";
 import { prepareEpisode, checkAudited, DRAFTS } from "./reel-real/prepare.mjs";
 import { endStatusFor } from "./reel-real/status.mjs";
+import { showsOf } from "./reel-real/shows.mjs";
 import { FORMATS } from "./reel-real/formats/index.mjs";
 import { buildUpdates, approvedUpdates } from "./reel-real/formats/update.mjs";
 import { readQueue, writeQueue, insertUpdate, QUEUE_FILE } from "./clips-plan.mjs";
@@ -86,10 +87,7 @@ async function writeSources(outDir, { fmt, key, ep, material, places, items, res
 async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
   const voice = items.filter((i) => i.kind === "voice" || i.kind === "camera");
   const status = voice.filter((i) => i.cand?.status).map((i) => i.text).pop();
-  const shows = [];
-  if (items.some((i) => i.kind === "audio") || res.credits.some((c) => /^Video:/.test(c))) shows.push("footage and audio released by the investigators");
-  if (res.credits.some((c) => !/^(Video|Audio|Imagery):/.test(c))) shows.push("the court record itself");
-  if (res.credits.some((c) => /^Imagery:/.test(c))) shows.push("the place from public aerial imagery");
+  const shows = showsOf(items, res.credits);
   const first = voice[0]?.text || plan.hookText || ep.title;
   const extra = [].concat(plan.captionExtra || []).filter(Boolean);
   const credits = [...new Set(res.credits)].join(". ");

@@ -2709,8 +2709,8 @@ test("T12: voicing is audited: a confirmed finding re-voices on the next seed, u
 
 
 test("T12: --updates builds each eligible update once, inserts it ahead of the queue, takes at most two a week, and posts nothing", async () => {
-  const drafts = [{ id: "e1", caseSlug: "gabby-petito", status: "published", publishDate: "2026-09-07", clips: [] }];
-  const rows = [row12({ id: 1 }), row12({ id: 2 }), row12({ id: 3 })];
+  const drafts = [{ id: "e1", caseSlug: "gabby-petito", status: "published", publishDate: "2026-09-07", clips: [] }, { id: "e2", caseSlug: "amanda-knox", status: "published", publishDate: "2026-09-08", clips: [] }, { id: "e3", caseSlug: "steven-avery", status: "published", publishDate: "2026-09-09", clips: [] }];
+  const rows = [row12({ id: 1 }), row12({ id: 2, case_slug: "amanda-knox" }), row12({ id: 3, case_slug: "steven-avery" })];
   const made = [], inserted = [];
   const ready = (id, key) => ({ ok: true, id, key, built: true, clean: true, ready: true, clip: "x", hook: "h", seconds: 18 });
   const r = await updateMod.buildUpdates({
@@ -2719,7 +2719,7 @@ test("T12: --updates builds each eligible update once, inserts it ahead of the q
     make: async (fmt, id, o) => { made.push([fmt, id, o.key]); return ready(id, o.key); },
     insert: (clip) => inserted.push(clip), say: () => {},
   });
-  assert.deepEqual(made.map((m) => m[2]), ["update-1", "update-2"], "two a week");
+  assert.deepEqual(made.map((m) => m[2]).sort(), ["update-1", "update-2"], "two a week, a third case that week is not taken");
   assert.equal(inserted.length, 2);
   assert.equal(r.deferred.length, 1);
   assert.match(r.deferred[0].why, /two/);
@@ -2736,4 +2736,41 @@ test("T12: --updates builds each eligible update once, inserts it ahead of the q
   const out = insertUpdate({ slots: [] }, { draft: "e1", key: "update-1", caseSlug: "gabby-petito", path: "e1/clips/update-1" }, TODAY12);
   assert.equal(out.slots[0].date, "2026-12-15");
   assert.equal(out.slots[0].format, "update");
+});
+
+test("R76: six rows for one event give one variant, the latest approved; a second event on the case the same week is not taken", async () => {
+  const six = [1, 2, 3, 4, 5, 6].map((i) => row12({ id: 100 + i, case_slug: "kohberger-trial", happened_on: "2026-12-10", approved_at: `2026-12-1${i < 5 ? 1 : 2}T0${i}:00:00Z` }));
+  const prep = { ep: { status: "published", caseSlug: "kohberger-trial" } };
+  const vs = await updateFormat.variants(prep, { updates: six, today: TODAY12 });
+  assert.deepEqual(vs.map((v) => v.key), ["update-106"], "the latest approved");
+  // An alias and its survivor are one case.
+  assert.equal(updateMod.onePerEvent([row12({ id: 1, case_slug: "murders-in-moscow" }), row12({ id: 2, case_slug: "kohberger-trial", approved_at: "2026-12-14T00:00:00Z" })]).length, 1);
+  const two = await updateFormat.variants(prep, { updates: [...six, row12({ id: 200, case_slug: "kohberger-trial", happened_on: "2026-12-12" })], today: TODAY12 });
+  assert.equal(two.length, 2, "two events are two variants; --updates takes one of them");
+  const drafts = [{ id: "k1", caseSlug: "kohberger-trial", status: "published", publishDate: "2026-11-30", clips: [] }];
+  const made = [];
+  const r = await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => [...six, row12({ id: 200, case_slug: "kohberger-trial", happened_on: "2026-12-12" })], listDrafts: () => drafts, queue: () => ({ slots: [] }), clipInfo: () => ({}),
+    make: async (f, id, o) => { made.push(o.key); return { ready: true }; }, insert: () => {}, say: () => {} });
+  assert.deepEqual(made, ["update-200"], "the newer event; the other waits");
+  assert.equal(r.deferred.length, 1);
+  assert.match(r.deferred[0].why, /per case/);
+  // A case with an update already queued this week waits.
+  const q = { slots: [{ date: "2026-12-15", status: "queued", draft: "k1", key: "update-9", format: "update", case: "kohberger-trial" }] };
+  made.length = 0;
+  await updateMod.buildUpdates({ today: TODAY12, fetchRows: async () => [six[0]], listDrafts: () => drafts, queue: () => q, clipInfo: () => ({}), make: async (f, id, o) => { made.push(o.key); return { ready: true }; }, insert: () => {}, say: () => {} });
+  assert.deepEqual(made, []);
+});
+
+import { showsOf } from "./reel-real/shows.mjs";
+test("R77: documents are the court record only when every document credit names a court", () => {
+  const none = [];
+  assert.deepEqual(showsOf(none, ["Opinion. Utah Supreme Court", "Order. Ada County District Court"]), ["the court record itself"]);
+  assert.deepEqual(showsOf(none, ["City Of Moab: Independent Review. moabcity.gov"]), ["the documents themselves"]);
+  assert.deepEqual(showsOf(none, ["The Zodiac Killer. Federal Bureau of Investigation"]), ["the documents themselves"]);
+  assert.deepEqual(showsOf(none, ["Opinion. Utah Supreme Court", "Review. City of Moab"]), ["the documents themselves"], "a mix");
+  assert.deepEqual(showsOf(none, ["Video: Moab Police", "Imagery: USGS / USDA NAIP"]), ["footage and audio released by the investigators", "the place from public aerial imagery"]);
+  const src = (f) => readSrc(join(HERE12, f), "utf8");
+  assert.match(src("episode-clip.mjs"), /showsOf\(items, res\.credits\)/);
+  assert.match(src("episode-reel-real.mjs"), /showsOf\(items, res\.credits\)/);
+  assert.doesNotMatch(src("episode-reel-real.mjs") + src("episode-clip.mjs"), /"the court record itself"/);
 });
