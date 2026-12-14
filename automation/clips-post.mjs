@@ -4,9 +4,10 @@
 //
 //   node automation/clips-post.mjs today [--json]        today's slot, and any Instagram post that failed
 //                                                        in the last 7 days, first. Exit 2 when nothing is ready.
-//   node automation/clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>]
-//   node automation/clips-post.mjs views --json <file>   rewrite clips-views.json from what TikTok Studio listed:
-//                                                        { views: { caseSlug: n }, posted: [episodeId] }
+//   node automation/clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>] [--force]
+//                                                        refuses to write failed: over a link unless --force
+//   node automation/clips-post.mjs views --json <file>   rewrite clips-views.json's views from what TikTok Studio listed
+//                                                        and add its posted ids: { views: { caseSlug: n }, posted: [episodeId] }
 //
 // The queue is the posting record for clips (posted slots are never trimmed). Nothing here writes a
 // draft. An episode reel posted to TikTok also goes into clips-views.json `posted`, which is what keeps
@@ -73,7 +74,9 @@ export function todaysItems(queue, { today = chicagoToday(), draftsDir = DRAFTS_
 }
 
 // Write what the task saw. Only the platforms given are touched, so a retry of Instagram keeps TikTok's url.
-export function markSlot(date, marks, { queueFile = QUEUE_FILE, viewsFile = VIEWS_FILE } = {}) {
+// A failure is never written over a posted link (a mistaken mark would offer the clip again and post it
+// twice) unless force is given; the whole mark is refused and nothing is written.
+export function markSlot(date, marks, { queueFile = QUEUE_FILE, viewsFile = VIEWS_FILE, force = false } = {}) {
   const given = PLATFORMS.filter((p) => marks[p] != null);
   if (!given.length) throw new Error("nothing to record: give --tiktok and/or --instagram");
   for (const p of given) if (!isUrl(marks[p]) && !isFailed(marks[p])) throw new Error(`--${p} must be a url or failed:reason, not "${marks[p]}"`);
@@ -81,6 +84,7 @@ export function markSlot(date, marks, { queueFile = QUEUE_FILE, viewsFile = VIEW
   writeQueue(queueFile, (q) => {
     slot = (q.slots || []).find((s) => s.date === date);
     if (!slot) throw new Error(`no slot for ${date}`);
+    for (const p of given) if (!force && isFailed(marks[p]) && isUrl(slot[p])) throw new Error(`${date} ${p} already has ${slot[p]}; not writing "${marks[p]}" over it. Nothing was recorded. Pass --force to overwrite a posted link.`);
     for (const p of given) slot[p] = marks[p];
     if (PLATFORMS.some((p) => isUrl(slot[p]))) slot.status = "posted";
     slot.markedAt = new Date().toISOString();
@@ -102,13 +106,15 @@ function writeViews(file, mutate) {
   return next;
 }
 
-// `views`: the scraped TikTok Studio numbers replace views, and posted when the scrape lists it.
+// `views`: the scraped TikTok Studio numbers replace views; the episode ids it lists as posted are added to
+// posted, and none is ever removed from it.
 export function writeViewsFrom(scraped, { viewsFile = VIEWS_FILE, today = chicagoToday() } = {}) {
   const views = scraped?.views;
   if (!views || typeof views !== "object" || Array.isArray(views) || !Object.values(views).every((n) => Number.isFinite(n))) throw new Error("views must be an object of case slug to number");
   const posted = scraped.posted;
   if (posted !== undefined && !(Array.isArray(posted) && posted.every((x) => typeof x === "string"))) throw new Error("posted must be a list of episode ids");
-  return writeViews(viewsFile, (v) => ({ ...v, asOf: today, views, ...(posted ? { posted } : {}) }));
+  // posted only grows: a reel the scrape could not match stays listed, so it is never offered again.
+  return writeViews(viewsFile, (v) => ({ ...v, asOf: today, views, ...(posted ? { posted: [...new Set([...(v.posted || []), ...posted])] } : {}) }));
 }
 
 // ---- CLI --------------------------------------------------------------------------------------------
@@ -128,7 +134,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     } else if (cmd === "mark") {
       const date = args[1];
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date || "")) throw new Error("usage: clips-post.mjs mark <date> [--tiktok <url|failed:reason>] [--instagram <url|failed:reason>]");
-      const s = markSlot(date, { tiktok: opt("--tiktok"), instagram: opt("--instagram") }, { queueFile, viewsFile });
+      const s = markSlot(date, { tiktok: opt("--tiktok"), instagram: opt("--instagram") }, { queueFile, viewsFile, force: args.includes("--force") });
       console.log(`${s.date} ${s.key}: ${s.status}; tiktok ${s.tiktok || "-"}; instagram ${s.instagram || "-"}`);
     } else if (cmd === "views") {
       const file = opt("--json");

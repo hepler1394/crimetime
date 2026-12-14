@@ -1470,13 +1470,13 @@ test("mark leaves a corrupt views file untouched and throws", () => {
   rmSync(f.root, { recursive: true, force: true });
 });
 
-test("views rewrites views and posted from the scraped JSON, keeps the rest, and refuses a bad file or shape", () => {
+test("views rewrites views, adds the scraped posted ids, keeps the rest, and refuses a bad file or shape", () => {
   const f = postFixture();
   writeFileSync(f.viewsFile, JSON.stringify({ _README: "keep", asOf: "2026-12-13", views: { a: 1 }, posted: ["old"], reels: { r: 1 } }));
   writeViewsFrom({ views: { a: 5, b: 7 }, posted: ["e1", "e2"] }, { viewsFile: f.viewsFile, today: "2026-12-21" });
   const v = JSON.parse(readFileSyncP(f.viewsFile, "utf8"));
   assert.deepEqual(v.views, { a: 5, b: 7 });
-  assert.deepEqual(v.posted, ["e1", "e2"]);
+  assert.deepEqual(v.posted, ["old", "e1", "e2"], "posted only grows (R82 I1)");
   assert.equal(v.asOf, "2026-12-21");
   assert.equal(v._README, "keep");
   assert.deepEqual(v.reels, { r: 1 });
@@ -1485,7 +1485,7 @@ test("views rewrites views and posted from the scraped JSON, keeps the rest, and
   assert.throws(() => writeViewsFrom({ views: {}, posted: "e1" }, { viewsFile: f.viewsFile, today: "2026-12-21" }), /posted/);
   assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).views, { a: 5, b: 7 }, "a refused write changes nothing");
   writeViewsFrom({ views: { c: 1 } }, { viewsFile: f.viewsFile, today: "2026-12-22" });
-  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).posted, ["e1", "e2"], "a scrape with no posted list leaves posted alone");
+  assert.deepEqual(JSON.parse(readFileSyncP(f.viewsFile, "utf8")).posted, ["old", "e1", "e2"], "a scrape with no posted list leaves posted alone");
   writeFileSync(f.viewsFile, "{ not json");
   assert.throws(() => writeViewsFrom({ views: {} }, { viewsFile: f.viewsFile, today: "2026-12-21" }), /not valid JSON/);
   assert.equal(readFileSyncP(f.viewsFile, "utf8"), "{ not json");
@@ -3067,4 +3067,36 @@ test("R82 C1: the Monday message and the dry run list the reels left out, with t
   rmSync(dir, { recursive: true, force: true });
   // makeReel records the rules a reel was built under.
   assert.match(SRC82("episode-reel-real.mjs"), /rules: REEL_RULES/);
+});
+
+import { markSlot as markR82, writeViewsFrom as viewsR82 } from "./clips-post.mjs";
+import { readQueue as readQueueR82 } from "./clips-plan.mjs";
+
+test("R82 I1: posted never loses an id: the views refresh adds what it scraped to what was there", () => {
+  const dir = mkdtempSync(join(tmpdir(), "i1-"));
+  const viewsFile = join(dir, "views.json");
+  try {
+    writeFileSync(viewsFile, JSON.stringify({ views: { a: 1 }, posted: ["old", "e-a"] }));
+    viewsR82({ views: { a: 2 }, posted: ["e-a", "e-b"] }, { viewsFile, today: "2026-12-21" });
+    assert.deepEqual(JSON.parse(readR82(viewsFile, "utf8")).posted, ["old", "e-a", "e-b"]);
+    viewsR82({ views: { a: 3 }, posted: [] }, { viewsFile, today: "2026-12-28" });
+    assert.deepEqual(JSON.parse(readR82(viewsFile, "utf8")).posted, ["old", "e-a", "e-b"], "a scrape that could match none of them removes none");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("R82 I2: mark will not write failed: over a posted link unless --force is given", () => {
+  const dir = mkdtempSync(join(tmpdir(), "i2-"));
+  const queueFile = join(dir, "q.json"), viewsFile = join(dir, "v.json");
+  try {
+    writeFileSync(queueFile, JSON.stringify({ slots: [{ date: "2026-12-14", status: "posted", draft: "e", key: "tape-1", tiktok: "https://www.tiktok.com/@crimetimesnacks/video/1", instagram: "failed:window minimized" }] }));
+    assert.throws(() => markR82("2026-12-14", { tiktok: "failed:not in the list" }, { queueFile, viewsFile }), /tiktok already has https:\/\/www\.tiktok\.com\/@crimetimesnacks\/video\/1.*--force/);
+    assert.equal(readQueueR82(queueFile).slots[0].tiktok, "https://www.tiktok.com/@crimetimesnacks/video/1", "the link stays");
+    // A failure over a failure, and a link over a failure, need nothing.
+    markR82("2026-12-14", { instagram: "failed:upload timed out" }, { queueFile, viewsFile });
+    markR82("2026-12-14", { instagram: "https://www.instagram.com/reel/x/" }, { queueFile, viewsFile });
+    assert.throws(() => markR82("2026-12-14", { instagram: "failed:x" }, { queueFile, viewsFile }), /--force/);
+    markR82("2026-12-14", { tiktok: "failed:the post was taken down" }, { queueFile, viewsFile, force: true });
+    assert.equal(readQueueR82(queueFile).slots[0].tiktok, "failed:the post was taken down");
+    assert.match(SRC82("clips-post.mjs"), /args\.includes\("--force"\)/, "the CLI passes --force through");
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
