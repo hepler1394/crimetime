@@ -28,6 +28,21 @@ const rms = (f, from, len) => {
 
 export const LIMITS = { lufs: [-15.5, -12.5], truePeak: -0.9, seconds: [30, 60], airDb: -33, stepDb: 3, edgeDb: -33 };
 
+// What a join between two pieces can be held for. Only a voice-to-voice join is judged: it is one
+// speaker on one chain (VOICE_CHAIN), so it has to be cut in a pause and not step in level. A
+// camera piece is another speaker, levelled on a different chain, and a released recording is
+// played as released, so a step into or out of either is not a fault (their cut edges are
+// checked on their own). Pure, so it can be tested without audio.
+export function seamFindings(a, b, { air, before, after, step }) {
+  if (a.kind !== "voice" || b.kind !== "voice") return [];
+  const out = [];
+  // In a pause means well under the speech either side.
+  const speech = Math.min(...[before, after].filter(Number.isFinite), -20);
+  if (Number.isFinite(air) && (air > LIMITS.airDb || air > speech - 10)) out.push({ kind: "SEAM", at: b.at, text: `the join ${a.id} -> ${b.id} is not in a pause (${air.toFixed(1)} dB there, speech ${speech.toFixed(1)} dB)` });
+  if (step !== null && step !== undefined && Math.abs(step) > LIMITS.stepDb) out.push({ kind: "SEAM", at: b.at, text: `the voice steps ${step > 0 ? "up" : "down"} ${Math.abs(step)} dB from ${a.id} to ${b.id}` });
+  return out;
+}
+
 // dir is the folder a build wrote (the draft's reel-real by default); seconds is the length range
 // the format allows.
 export async function auditReel(draftDir, ep, { say = console.log, dir = join(draftDir, "reel-real"), seconds = LIMITS.seconds } = {}) {
@@ -71,10 +86,7 @@ export async function auditReel(draftDir, ep, { say = console.log, dir = join(dr
     const after = b.kind === "voice" || b.kind === "camera" ? rms(narration, b.at + b.firstWord, 1.0) : NaN;
     const step = Number.isFinite(before) && Number.isFinite(after) ? +(after - before).toFixed(1) : null;
     joins.push({ from: a.id, to: b.id, at: +b.at.toFixed(2), airDb: Number.isFinite(air) ? +air.toFixed(1) : -120, step });
-    // In a pause means well under the speech either side.
-    const speech = Math.min(...[before, after].filter(Number.isFinite), -20);
-    if (a.kind === "voice" && b.kind === "voice" && Number.isFinite(air) && (air > LIMITS.airDb || air > speech - 10)) findings.push({ kind: "SEAM", at: b.at, text: `the join ${a.id} -> ${b.id} is not in a pause (${air.toFixed(1)} dB there, speech ${speech.toFixed(1)} dB)` });
-    if (step !== null && Math.abs(step) > LIMITS.stepDb) findings.push({ kind: "SEAM", at: b.at, text: `the voice steps ${step > 0 ? "up" : "down"} ${Math.abs(step)} dB from ${a.id} to ${b.id}` });
+    findings.push(...seamFindings(a, b, { air, before, after, step }));
   }
   // Every cut edge in the dry voice: at the pause floor in the first and last 30 ms of each
   // piece, or a word was clipped. This voice's pauses sit at -35 to -45 dB (digital silence

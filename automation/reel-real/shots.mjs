@@ -161,15 +161,16 @@ async function renderOne(v, out, ctx, i, h = H) {
     ctx.credits.push({ a: v.a, b: v.a + v.dur, text: CREDIT_MAP });
   } else if (v.type === "page") {
     renderPage(v, out, h);
-    v.kind = "page";
+    // A cover can be cut from the shot itself, late enough for the highlight to be on.
+    v.kind = "page"; v.still = { file: out, at: Math.max(0, v.dur - 0.25), line: ctx.lineOf(v) };
   } else if (v.type === "dark" || v.type === "end") {
     renderDark(v, out, h);
   } else if (v.type === "split") {
     await renderSplit(v, out, ctx, i);
-    v.kind = "split";
+    v.kind = "split"; v.still = { file: out, at: v.dur / 2, line: ctx.lineOf(v) };
   } else if (v.type === "camera") {
     await renderCamera(v, out, ctx, i);
-    v.kind = "camera";
+    v.kind = "camera"; v.still = { file: out, at: v.dur / 2, line: ctx.lineOf(v) };
   } else throw new Error(`unknown shot type ${v.type}`);
 }
 

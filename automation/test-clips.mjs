@@ -75,3 +75,40 @@ test("clipReady refuses a clip rebuilt after its audit, or one that was never au
   assert.match(clipReady(b.dir, {}, b.clip).reason, /not been audited/);
   rmSync(a.dir, { recursive: true, force: true }); rmSync(b.dir, { recursive: true, force: true });
 });
+
+import { seamFindings } from "./reel-real/audit.mjs";
+import { build, coverFrames, countAerials } from "./reel-real/build.mjs";
+
+test("a voice-to-camera join that steps 6 dB is not a seam; a voice-to-voice step is", () => {
+  const voice = (id, at) => ({ id, kind: "voice", at });
+  const camera = { id: "cam1", kind: "camera", at: 10 };
+  assert.deepEqual(seamFindings(voice("line1", 0), camera, { air: -50, before: -20, after: -14, step: 6 }), []);
+  assert.deepEqual(seamFindings(camera, { ...camera, id: "cam2" }, { air: -20, before: -20, after: -14, step: 6 }), []);
+  const f = seamFindings(voice("line1", 0), voice("line2", 10), { air: -50, before: -20, after: -14, step: 6 });
+  assert.equal(f.length, 1);
+  assert.match(f[0].text, /steps up 6/);
+  // A voice join not in a pause is still held.
+  assert.equal(seamFindings(voice("a", 0), voice("b", 5), { air: -15, before: -20, after: -20, step: 0 }).length, 1);
+});
+
+test("coverFrames gives a clip of only page shots something to make a cover from", () => {
+  const vis = [0, 1].map((k) => ({ type: "page", kind: "page", still: { file: `p${k}.mp4`, at: 1 } }));
+  const frames = coverFrames(vis, ["page"], { file: "clip.mp4", at: 1.2 });
+  assert.deepEqual(Object.keys(frames), ["document"]);
+  // The weekly kinds find nothing in such a clip, so the finished clip's own frame stands in.
+  const weekly = coverFrames(vis, ["footage", "document", "aerial"], { file: "clip.mp4", at: 1.2 });
+  assert.ok(Object.keys(weekly).length > 0);
+  // Never empty, even with no shot of the kind at all.
+  assert.deepEqual(coverFrames([], ["page"], { file: "clip.mp4", at: 1.2 }), { footage: { file: "clip.mp4", at: 1.2 } });
+  assert.deepEqual(Object.keys(coverFrames([{ kind: "split", still: { file: "s.mp4", at: 1 } }, { kind: "camera", still: { file: "c.mp4", at: 1 } }], ["split", "camera"], null)), ["footage"]);
+});
+
+test("build refuses a picture with more aerials than aerialMax, split halves included", async () => {
+  assert.equal(countAerials([{ type: "map" }, { type: "split", top: { type: "map" }, bottom: { type: "dark" } }, { type: "camera", bottom: { type: "map" } }]), 3);
+  const dir = mkdtempSync(join(tmpdir(), "clip-build-"));
+  const base = { draftDir: dir, ep: { title: "T" }, items: [{ id: "b1", kind: "beat", dur: 5 }], material: { footage: [], documents: [] }, places: [], hookText: null, say: () => {}, outDir: join(dir, "out"), aerialMax: 1 };
+  const maps = () => [{ type: "map", place: "p", a: 0, dur: 2.5, item: "b1" }, { type: "map", place: "p", a: 2.5, dur: 2.5, item: "b1" }];
+  await assert.rejects(build({ ...base, picture: maps }), /2 aerial/);
+  await assert.rejects(build({ ...base, picture: () => [{ type: "split", top: { type: "map" }, bottom: { type: "map" }, a: 0, dur: 5, item: "b1" }] }), /2 aerial/);
+  rmSync(dir, { recursive: true, force: true });
+});

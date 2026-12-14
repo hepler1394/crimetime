@@ -76,6 +76,29 @@ export const uploadBitrateK = (totalSeconds) => Math.floor((9.3 * 8 * 1024) / to
 // "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi" as caseTitle, 2026-12-11).
 export const kickerOf = (ep) => (ep.caseTitle && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(ep.caseTitle) ? ep.caseTitle : ep.title);
 
+// Every map in a planned picture, including the halves of a split and the lower part of a camera
+// shot. A map is a satellite view, and a clip carries at most aerialMax of them.
+export function countAerials(shots) {
+  const n = (s) => (!s ? 0 : s.type === "map" ? 1 : n(s.top) + n(s.bottom));
+  return shots.reduce((a, s) => a + n(s), 0);
+}
+
+// The frames a cover can be made from. makeCover knows three kinds (footage, document, aerial), so
+// a page stands in as a document and a split or camera shot as footage. When the clip has none of
+// the wanted kinds, the cover falls back to `fallback`, a frame of the finished clip, rather than
+// calling makeCover with nothing to draw.
+export function coverFrames(vis, kinds, fallback) {
+  const slot = { footage: "footage", document: "document", aerial: "aerial", page: "document", split: "footage", camera: "footage" };
+  const out = {};
+  for (const k of kinds) {
+    const vs = vis.filter((v) => v.kind === k && v.still);
+    const v = k === "document" ? vs.find((x) => x.type === "doc" && x.hl?.length) || vs[0] : k === "aerial" ? vs.find((x) => /orbit/.test(x.file)) || vs[0] : vs[0];
+    if (v && !out[slot[k]]) out[slot[k]] = v.still;
+  }
+  if (!Object.keys(out).length && fallback) out.footage = fallback;
+  return out;
+}
+
 /**
  * The picture track the weekly reel uses: a pool of real shots for each piece (footage, document
  * pages, aerials) cut every two to three seconds. Returns shots without the end card; build adds
@@ -186,6 +209,12 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const speechEnd = t;
   const endAt = +(speechEnd + 0.25).toFixed(3);
   const TOTAL = +(endAt + END_DUR).toFixed(3);
+  // The picture is planned before any audio is cut: a plan that breaks a rule fails at once. The
+  // satellite view appears at most aerialMax times in a clip, whoever planned the picture.
+  const vis = picture(items, { material, places, endAt, total: TOTAL, aerialMax });
+  const aerials = countAerials(vis);
+  if (aerials > aerialMax) throw new Error(`the picture has ${aerials} aerial (map) shots, including split and camera halves; a clip may have ${aerialMax}`);
+  vis.push({ type: "end", a: endAt, dur: +(TOTAL - endAt).toFixed(3), item: "end" });
   const pieces = [];
   for (const [k, it] of items.entries()) {
     if (it.kind === "beat") continue;
@@ -213,9 +242,6 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   say(`  audio: ${items.length} pieces, speech to ${speechEnd.toFixed(1)} s, clip ${TOTAL.toFixed(1)} s`);
 
   /* ---------------- what is on screen under each piece */
-  const vis = picture(items, { material, places, endAt, total: TOTAL, aerialMax });
-  vis.push({ type: "end", a: endAt, dur: +(TOTAL - endAt).toFixed(3), item: "end" });
-
   const SHOTS = join(WORK, "shots");
   await rm(SHOTS, { recursive: true, force: true });
   await mkdir(SHOTS, { recursive: true });
@@ -289,8 +315,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   for (const [n, at] of stills) ff(["-ss", at.toFixed(2), "-i", OUT, "-frames:v", "1", "-q:v", "2", join(REEL, n)], n);
   // The cover: the strongest frame of each kind (footage: the sharpest take; document: a close
   // highlight at its end; aerial: an orbit) and the hook.
-  const pickStill = (k) => { const vs = vis.filter((v) => v.kind === k); const v = k === "document" ? vs.find((x) => x.type === "doc" && x.hl?.length) || vs[0] : k === "aerial" ? vs.find((x) => /orbit/.test(x.file)) || vs[0] : vs[0]; return v?.still || null; };
-  const frameSrc = Object.fromEntries(kinds.map((k) => [k, pickStill(k)]).filter(([, v]) => v));
+  const frameSrc = coverFrames(vis, kinds, { file: OUT, at: 1.2 });
   const primaryPlace = places[0] || null;
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
     lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
