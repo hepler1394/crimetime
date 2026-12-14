@@ -180,7 +180,9 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
 
   const slots = () => [...by.values()].filter(taken);
   const used = () => new Set(slots().map(idOf));
-  const centreKey = (x) => (x.centre ? `${x.draft}|${x.centre}` : null); // the same material of the same episode
+  // The same material of the same episode (a raw centre like doc:doc1 only means something inside one draft), or,
+  // for a centre resolved to the file's bytes (sha:...), the same material of the same case from any episode.
+  const centreKey = (x) => (x.centre ? (String(x.centre).startsWith("sha:") ? `${caseOf(x)}|${x.centre}` : `${x.draft}|${x.centre}`) : null);
   const centres = () => new Set(slots().map(centreKey).filter(Boolean));
   const casePool = pool.filter((c) => c.format !== "series" && c.format !== "update" && !staleCase(caseOf(c)));
 
@@ -268,6 +270,17 @@ export function readPosted(file = VIEWS_FILE) {
 
 // ---- the pool ---------------------------------------------------------------------------------------
 
+// A clip's centre in terms of the file itself, so two episodes that use the same PDF share it. doc:<id> becomes
+// sha:<16 hex>, doc:<id>:p<n> sha:<16 hex>:p<n>, footage:<id> sha:<16 hex>; what cannot be resolved is unchanged.
+export function materialCentre(centre, sources) {
+  if (centre == null) return null;
+  const m = /^(doc|footage):([^:]+)(:p\d+)?$/.exec(String(centre));
+  if (!m) return centre;
+  const e = (sources?.[m[1] === "doc" ? "documents" : "footage"] || []).find((x) => x?.id === m[2]);
+  const sha = typeof e?.sha256 === "string" ? e.sha256.slice(0, 16) : "";
+  return sha.length === 16 ? `sha:${sha}${m[1] === "doc" ? m[3] || "" : ""}` : centre;
+}
+
 // Every clip that has passed the gate, from the drafts' episode.json records: the format clips and the
 // episode reels not yet posted to TikTok. A reel is taken only when it was built under the current rules
 // (gate.mjs REEL_RULES) and passes reelReady; a built reel left out for either is listed in `excluded`
@@ -285,8 +298,10 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
     for (const c of ep.clips || []) {
       if (c.postedTikTok || c.posted?.tiktok || !clipReady(dir, ep, c).ok) continue;
       const set = setOf(c);
+      let sources = null;
+      if (c.centre) { try { sources = JSON.parse(readFileSync(join(dir, c.dir, "sources.json"), "utf8")); } catch { sources = null; } }
       pool.push({ ...base, key: c.key, format: c.format, path: `${id}/${c.dir}`, ...(set ? { index: set.index, of: set.of, part: c.part } : {}), hook: c.hook,
-        coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null, builtAt: c.builtAt });
+        coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: materialCentre(c.centre, sources) || null, builtAt: c.builtAt });
     }
     const R = ep.reelReal;
     if (R && !R.postedTikTok && !R.posted?.tiktok && !posted.includes(id)) {

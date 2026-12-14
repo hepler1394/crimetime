@@ -213,6 +213,27 @@ export function documentTitle(firstPageText, fallback) {
   return fallback;
 }
 
+// A link text or page title that names nothing ("Download", "PDF", "Click here").
+const GENERIC = new Set(["download", "view", "open", "file", "pdf", "document", "here", "link", "click here", "read more", "full text", "attachment", "inline"]);
+export function genericTitle(text) {
+  const t = String(text ?? "").trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "").replace(/\s+/g, " ").toLowerCase();
+  return !t || GENERIC.has(t);
+}
+
+// Two URLs that serve the same bytes are one document. Entries of the same kind and sha256 collapse into the
+// first; it takes a duplicate's link text or page title when its own is generic. No sha256, never merged.
+export function mergeSameFiles(files) {
+  const kept = [], by = new Map(), dropped = [];
+  for (const f of files) {
+    const k = f.sha256 ? `${f.kind}|${f.sha256}` : null;
+    const first = k ? by.get(k) : null;
+    if (!first) { const e = { ...f }; kept.push(e); if (k) by.set(k, e); continue; }
+    for (const field of ["linkText", "pageTitle"]) if (genericTitle(first[field]) && !genericTitle(f[field])) first[field] = f[field];
+    dropped.push({ what: f.url, why: `the same file as ${first.url}` });
+  }
+  return { files: kept, dropped };
+}
+
 // A clip of the footage library as the formats see it. It is footage to the weekly reel; clipKind and the
 // three flags are what the clip records about itself (footage.mjs), so a format can refuse a clip on them.
 // The flags are passed as recorded, never made false: a clip cut before kinds were recorded has no clipKind
@@ -330,6 +351,8 @@ export async function discover({ draftDir, research, extra = [], library = null,
     files.push({ ...c, kind, file: entry.file, sha256: entry.sha256, bytes: entry.bytes, archived: entry.archived });
   }
 
+  { const m = mergeSameFiles(files); files.splice(0, files.length, ...m.files); notUsed.push(...m.dropped); }
+
   // Documents: words with their boxes on the page. A scan without a text layer cannot be
   // highlighted, so it is not used.
   const documents = [], footage = [];
@@ -342,8 +365,11 @@ export async function discover({ draftDir, research, extra = [], library = null,
     const w = JSON.parse(await readFile(join(out, "words.json"), "utf8"));
     if (!w.text) { notUsed.push({ what: f.url, why: "a scan with no text layer, so the narrated words cannot be found on it" }); continue; }
     const first = (w.words["1"]?.words || []).map((x) => x[4]).join(" ");
+    const fileName = tidyTitle(String(f.file || "").replace(/[-_ ][0-9a-f]{6}(?=\.[^.]*$|$)/i, "").replace(/\.[a-z0-9]{2,4}$/i, ""));
     const fallback = tidyTitle(f.linkText || f.file);
-    documents.push({ ...f, id: `doc${documents.length + 1}`, dir: out, pages: w.pages, title: f.printUrl ? tidyTitle(f.pageTitle || f.linkText || fallback) : documentTitle(first, fallback) });
+    let title = f.printUrl ? tidyTitle(f.pageTitle || f.linkText || fallback) : documentTitle(first, fallback);
+    if (genericTitle(title)) title = [f.pageTitle, f.linkText, fileName].filter((t) => t && !genericTitle(t)).map(tidyTitle).find((t) => !genericTitle(t));
+    documents.push({ ...f, id: `doc${documents.length + 1}`, dir: out, pages: w.pages, title: title || "Document" });
   }
   for (const f of files.filter((x) => x.kind === "video" || x.kind === "audio")) {
     const p = probe(join(SRC, f.file));

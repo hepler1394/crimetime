@@ -913,7 +913,7 @@ d.save(sys.argv[1])`, join(dir, "f.pdf"));
 });
 
 // ---- Queue and rotation (clips-plan.mjs) ----
-import { slotsFrom, planSlots, staleCases, staleReasons, buildPool, readPosted, readViews, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
+import { slotsFrom, planSlots, staleCases, staleReasons, buildPool, readPosted, readViews, holdStale, insertUpdate, writeQueue, readQueue, materialCentre } from "./clips-plan.mjs";
 import { readFileSync } from "node:fs";
 
 const FORMATS6 = ["tape", "footage", "clock", "twostories", "file", "episode"];
@@ -3783,4 +3783,27 @@ test("R84 STUDIO.md says makeClip returns busy and exits 4 rather than waiting",
   const studio = readR82(join(import.meta.dirname, "STUDIO.md"), "utf8").replace(/\r?\n/g, " ");
   assert.doesNotMatch(studio, /It waits while a render or an audit runs/);
   assert.match(studio, /It does not wait: while a render or an audit runs it returns busy without starting, the command line exits 4, and the run carries on/);
+});
+
+test("materialCentre resolves a document or footage centre to its bytes", () => {
+  const sha = "7af58f357069" + "1".repeat(52);
+  const src = { documents: [{ id: "doc3", sha256: sha }], footage: [{ id: "lib-x", sha256: "ab12cd34ef56ab78" + "0".repeat(48) }, { id: "nosha" }] };
+  assert.equal(materialCentre("doc:doc3", src), `sha:${sha.slice(0, 16)}`);
+  assert.equal(sha.slice(0, 16).length, 16);
+  assert.equal(materialCentre("doc:doc3:p4", src), `sha:${sha.slice(0, 16)}:p4`);
+  assert.equal(materialCentre("footage:lib-x", src), "sha:ab12cd34ef56ab78");
+  assert.equal(materialCentre("doc:doc9", src), "doc:doc9");
+  assert.equal(materialCentre("footage:nosha", src), "footage:nosha");
+  assert.equal(materialCentre("doc:doc3", null), "doc:doc3");
+  assert.equal(materialCentre(null, src), null);
+});
+
+test("a centre resolved to a file's bytes blocks across a case's episodes; raw centres stay per draft", () => {
+  const mk = (draft, caseSlug, centre, format = "clock") => ({ draft, key: `${format}-${draft}`, format, caseSlug, publishDate: "2026-11-01", coverKind: "map", coverStyle: `s${draft}`, path: `${draft}/p`, centre });
+  const run = (pool) => live(planSlots(emptyQ(), pool, { today: "2026-12-14" }));
+  const A = "sha:aaaaaaaaaaaaaaaa";
+  assert.equal(run([mk("d1", "c1", A), mk("d2", "c1", A)]).length, 1, "same file, same case, two episodes: one clip");
+  assert.equal(run([mk("d1", "c1", A), mk("d2", "c1", "sha:bbbbbbbbbbbbbbbb")]).length, 2, "different files");
+  assert.equal(run([mk("d1", "c1", A), mk("d2", "c2", A)]).length, 2, "different cases");
+  assert.equal(run([mk("d1", "c1", "doc:doc1"), mk("d2", "c1", "doc:doc1")]).length, 2, "raw centres are per draft");
 });

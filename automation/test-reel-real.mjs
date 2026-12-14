@@ -10,7 +10,7 @@ import { officialSource, republicationRestriction, kindOf } from "./reel-real/al
 import { candidates, checkSelection, sentences, scriptSentences, matchOnPage, indexPage, shortHook, repairHookText, trimToFit, WORDS, modelSelection, heuristicSelection } from "./reel-real/select.mjs";
 import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine, coverDocs } from "./reel-real/cover.mjs";
-import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
+import { filingRank, linksIn, tidyTitle, genericTitle, mergeSameFiles } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
 import { libraryPathFor } from "./reel-real/prepare.mjs";
 
@@ -325,4 +325,25 @@ test("libraryPathFor finds the library under the canonical slug, then a hand-mad
   const seen = [];
   libraryPathFor({ slug: "x" }, root, (p) => { seen.push(p); return false; });
   assert.deepEqual(seen, [join(root, "x", "sources.json")]);
+});
+
+/* ------------------------------------------------------------ one document is one piece of material */
+test("genericTitle names the link texts that name nothing", () => {
+  for (const t of ["Download", " download ", "PDF", "Click here", "", "Read more."]) assert.equal(genericTitle(t), true, JSON.stringify(t));
+  for (const t of ["Affidavit", "Download Policy Manual"]) assert.equal(genericTitle(t), false, t);
+});
+
+test("mergeSameFiles collapses the same bytes into the first entry and keeps the real title", () => {
+  const sha = "7af58f357069" + "0".repeat(52);
+  const a = { url: "https://x.gov/media/1/download", kind: "document", sha256: sha, linkText: "Download" };
+  const b = { url: "https://x.gov/media/1/download?inline=", kind: "document", sha256: sha, linkText: "News Releases, 1996 To 2003" };
+  const m = mergeSameFiles([a, b]);
+  assert.equal(m.files.length, 1);
+  assert.equal(m.files[0].url, a.url);
+  assert.equal(m.files[0].linkText, b.linkText);
+  assert.deepEqual(m.dropped, [{ what: b.url, why: `the same file as ${a.url}` }]);
+  assert.equal(a.linkText, "Download", "the input is not mutated");
+  assert.equal(mergeSameFiles([a, { ...b, sha256: "ff" + sha.slice(2) }]).files.length, 2, "different bytes");
+  assert.equal(mergeSameFiles([{ ...a, sha256: undefined }, { ...b, sha256: undefined }]).files.length, 2, "no sha256");
+  assert.equal(mergeSameFiles([a, { ...b, kind: "video" }]).files.length, 2, "different kind");
 });
