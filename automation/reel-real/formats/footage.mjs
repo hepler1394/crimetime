@@ -14,7 +14,7 @@
 // child or someone never charged is not used (R67, the same gate as the tape). Faces are not decided
 // here: every footage take is blurred unless its item says "keep" (shots.mjs facesBlurred, R66), and
 // nothing in this file says it.
-import { TIERS, flagsWhy, dateOf, captionsFor, opening, closing, cutLine, TRANSCRIBED, TRANSCRIBED_NOTE } from "./tape.mjs";
+import { TIERS, flagsWhy, dateOf, captionsFor, opening, closing, cutLine, TRANSCRIBED, TRANSCRIBED_NOTE, WORDS_NOTE } from "./tape.mjs";
 import { usable, chainOf, seriesHook, HOOK_LINES, byOf } from "../lines.mjs";
 import { standaloneStatus } from "../status.mjs";
 import { makeItems, lengthOf } from "../items.mjs";
@@ -94,6 +94,8 @@ export function piecesOf(caption, seconds) {
 
 export default {
   name: NAME, seconds: SECONDS, aerialMax: 0, clone: true,
+  // Most of what is heard is a real person on a released recording, not the episode's words.
+  wordsNote: WORDS_NOTE,
 
   variants: async (prep, ctx = {}) => {
     const { sources, refused } = clipsIn(prep?.material);

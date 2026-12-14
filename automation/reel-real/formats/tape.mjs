@@ -33,6 +33,8 @@ export const TAPE_SHARE = 0.6;
 export const TIERS = ["agency", "court"];
 const LONGEST_LINE = 40;
 export const TRANSCRIBED = "Captions transcribed from the recording";
+// The caption's line on whose words are heard (episode-clip.mjs captionText), for the tape and the footage.
+export const WORDS_NOTE = " The narration is from the episode; the recordings are heard as released.";
 export const TRANSCRIBED_NOTE = "The words of the recording are transcribed from it, not an agency transcript; where two listens disagreed they read [inaudible].";
 
 const MONTH = "(January|February|March|April|May|June|July|August|September|October|November|December)";
@@ -210,6 +212,8 @@ export function strikingLine(words) {
 
 export default {
   name: NAME, seconds: SECONDS, aerialMax: 0, clone: true,
+  // Most of what is heard is a real person on a released recording, not the episode's words.
+  wordsNote: WORDS_NOTE,
 
   variants: async (prep, ctx = {}) => {
     const listen = ctx.captionRecording || captionRecording;

@@ -84,7 +84,8 @@ async function writeSources(outDir, { fmt, key, ep, material, places, items, res
   await writeFile(join(outDir, "sources.json"), JSON.stringify(S, null, 2));
 }
 
-async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
+// The caption a clip goes out with: its first line, what is on screen, the status, the episode's page and the credits.
+export function captionText({ fmt, ep, items, res, plan }) {
   const voice = items.filter((i) => i.kind === "voice" || i.kind === "camera");
   const status = voice.filter((i) => i.cand?.status).map((i) => i.text).pop();
   const shows = showsOf(items, res.credits);
@@ -98,7 +99,10 @@ async function writeCaption(outDir, { fmt, ep, items, res, plan }) {
   lines.push(`Full episode: ${(ep.pageUrl || `https://www.crimetimesnacks.com/episodes/${ep.slug}.html`).replace(/^https:\/\//, "")}`, "");
   if (credits) lines.push(credits);
   if (fmt.clone) lines.push("", "AI-generated narration");
-  await writeFile(join(outDir, "caption.txt"), lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n");
+  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd() + "\n";
+}
+async function writeCaption(outDir, args) {
+  await writeFile(join(outDir, "caption.txt"), captionText(args));
 }
 
 // formats, drafts, prepare, audited and lock are injectable so a test needs no real draft or lock.

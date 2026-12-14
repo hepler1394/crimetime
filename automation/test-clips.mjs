@@ -3100,3 +3100,18 @@ test("R82 I2: mark will not write failed: over a posted link unless --force is g
     assert.match(SRC82("clips-post.mjs"), /args\.includes\("--force"\)/, "the CLI passes --force through");
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+import { captionText as captionR82 } from "./episode-clip.mjs";
+
+test("R82 I3: a tape or footage caption says the narration is the episode's and the recordings are as released", () => {
+  const ep = { title: "T", slug: "t" };
+  const items = [{ id: "line1", kind: "voice", text: "In 2021 a van was stopped outside Moab.", cand: {} }, { id: "rec1", kind: "audio", footageId: "lib-a", quote: "license and registration" }];
+  const res = { credits: ["Audio: Moab City, Utah (Moab City Police Department)"] };
+  for (const name of ["tape", "footage"]) {
+    const text = captionR82({ fmt: FORMATS[name], ep, items, res, plan: {} });
+    assert.match(text, /The narration is from the episode; the recordings are heard as released\./, name);
+    assert.doesNotMatch(text, /Every word is from the episode/, name);
+  }
+  const series = captionR82({ fmt: FORMATS.series, ep, items: [items[0]], res: { credits: ["Opinion. Utah Supreme Court"] }, plan: {} });
+  assert.match(series, /Every word is from the episode\./, "a clip of narration alone still says so");
+});
