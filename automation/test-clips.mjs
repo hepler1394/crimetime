@@ -913,7 +913,7 @@ d.save(sys.argv[1])`, join(dir, "f.pdf"));
 });
 
 // ---- Queue and rotation (clips-plan.mjs) ----
-import { slotsFrom, planSlots, staleCases, staleReasons, buildPool, readPosted, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
+import { slotsFrom, planSlots, staleCases, staleReasons, buildPool, readPosted, readViews, holdStale, insertUpdate, writeQueue, readQueue } from "./clips-plan.mjs";
 import { readFileSync } from "node:fs";
 
 const FORMATS6 = ["tape", "footage", "clock", "twostories", "file", "episode"];
@@ -1071,6 +1071,8 @@ test("stale means a completed change, not a procedural step", () => {
   assert.equal(up("Court vacates murder conviction"), 1);
   assert.equal(up("Prosecutors drop all charges"), 1);
   assert.equal(up("Judge declares mistrial"), 1);
+  for (const t of ["Jury convicted him of murder", "Jury convicts Smith", "Judge sentences Smith to life", "Jury finds Smith guilty", "The jury found him guilty on all counts", "Smith found guilty of murder"]) assert.equal(up(t), 1, t);
+  for (const t of ["Jury will decide whether to convict Smith", "Smith could be found guilty", "He faces life if convicted"]) assert.equal(up(t), 0, t);
   // A correction counts only when it is to this episode's own page.
   const page = [{ date: "2026-12-12", url: "/cases.html", where: "Case pages: Ep One", wrong: "Open", fixed: "convicted, 2019-2023" }];
   assert.equal(staleCases([], page, eps).size, 0);
@@ -1118,6 +1120,29 @@ test("views come first, then the formats a case has not had; the case's queued c
   // Equal views: the case with fewer queued clips goes first.
   const q2 = planSlots({ slots: [{ date: "2026-12-13", status: "posted", draft: "z", key: "z", format: "episode", case: "A" }] }, pool, { today: "2026-12-14", views: { A: 10, B: 10 } });
   assert.equal(daysOf(q2).find((s) => s.date === "2026-12-14").case, "B");
+});
+
+test("a clip posted long ago still blocks its centre", () => {
+  const posted = { slots: [{ date: "2026-11-14", status: "posted", draft: "dA", key: "clock-x", format: "clock", case: "z", centre: "doc:x" }, { date: "2026-11-15", status: "skipped" }] };
+  const file = { draft: "dA", key: "file-x", format: "file", caseSlug: "c1", publishDate: "2026-11-01", coverKind: "map", coverStyle: "s", path: "p", centre: "doc:x" };
+  const q = planSlots(posted, [file], { today: "2026-12-14" });
+  assert.equal(live(q).filter((s) => s.status === "queued").length, 0, "30 days on, the same document is still taken");
+  assert.ok(q.slots.some((s) => s.status === "posted"), "the posted slot stays in the file");
+  assert.ok(!q.slots.some((s) => s.date === "2026-11-15"), "old skipped days are trimmed");
+});
+
+test("a queue or views file that cannot be read is never written over or planned from", () => {
+  const dir = mkdtempSync(join(tmpdir(), "bad-"));
+  const f = join(dir, "clips-queue.json");
+  writeFileSync(f, '{"slots": [{"date": ');
+  assert.throws(() => writeQueue(f, (q) => q), /not valid JSON/);
+  assert.equal(readFileSync(f, "utf8"), '{"slots": [{"date": ', "the file is byte for byte as it was");
+  assert.deepEqual(readQueue(join(dir, "missing.json")), { slots: [] }, "a file that is not there is an empty queue");
+  const v = join(dir, "clips-views.json");
+  writeFileSync(v, "{ nope");
+  assert.throws(() => readViews(v), /not valid JSON/);
+  assert.throws(() => readPosted(v), /not valid JSON/);
+  rmSync(dir, { recursive: true, force: true });
 });
 
 test("an update pushes the queue back one day", () => {

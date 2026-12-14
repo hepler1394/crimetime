@@ -23,7 +23,7 @@ export const VIEWS_FILE = join(here, "clips-views.json");
 export const DRAFTS_DIR = join(here, "studio", "drafts");
 export const DAYS = 14;
 const SERIES_DAYS = [0, 2, 4]; // Monday, Wednesday, Friday as offsets from the Monday
-const HISTORY_DAYS = 7; // posted days kept so the rules see the week behind today
+const HISTORY_DAYS = 7; // skipped and held days kept so the rules see the week behind today
 
 const addDays = (iso, n) => { const d = new Date(`${iso}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const dayOf = (v) => String(v || "").slice(0, 10);
@@ -66,7 +66,8 @@ const idOf = (s) => `${s.draft}/${s.key}`;
 // verdict and plea patterns are twostories' (CONVICTED); a sentence that is hedged or still ahead
 // (NOT_A_VERDICT: "faces sentencing", "will", "if") is not one. A procedural headline is not a change.
 const OTHER_EVENTS = [
-  /\bsentenced\b/i,
+  /\bsentenced\b|\bsentences\s+\w+/i,
+  /\bconvict(?:ed|s)\b/i,
   /\b(pleaded|pled|pleads|enters?|entered)\s+(a\s+)?(plea of\s+)?(not guilty|guilty|no contest)\b/i,
   /\b(found|declared)\s+not guilty\b|\bacquit(?:ted|s)\b|\bexonerat(?:ed|es)\b|\bpardon(?:ed|s)\b/i,
   /\b(was|were|has been|have been|is)\s+(\w+\s+)?(arrested|charged|indicted|released from|freed)\b|\b(arrests|charges|indicts)\s+\w+/i,
@@ -151,7 +152,8 @@ function newestSeries(pool) {
 // opts.stale: Map or Set of canonical case slugs whose queued clips are held first.
 export function planSlots(queue, pool, { today, views = {}, stale = null, days = DAYS } = {}) {
   let q = clone(queue || emptyQueue());
-  q.slots = (q.slots || []).filter((s) => s.date >= addDays(today, -HISTORY_DAYS));
+  // Posted slots are never trimmed: the file is the permanent record of what posted and its centre.
+  q.slots = (q.slots || []).filter((s) => s.status === "posted" || s.date >= addDays(today, -HISTORY_DAYS));
   if (stale) q = holdStale(q, stale);
   const notes = [];
   const by = new Map(q.slots.map((s) => [s.date, s]));
@@ -231,8 +233,15 @@ export function insertUpdate(queue, clip, today) {
 
 // ---- the file ---------------------------------------------------------------------------------------
 
+// A file that does not exist reads as the default; any other failure (a locked file, a corrupt one)
+// throws, so nothing is ever written over a queue or a posted list that could not be read.
+function readJsonFile(file, fallback) {
+  let text;
+  try { text = readFileSync(file, "utf8"); } catch (e) { if (e.code === "ENOENT") return fallback; throw e; }
+  try { return JSON.parse(text); } catch (e) { throw new Error(`${file} is not valid JSON (${e.message}); left untouched`); }
+}
 export function readQueue(file = QUEUE_FILE) {
-  try { return JSON.parse(readFileSync(file, "utf8")); } catch { return emptyQueue(); }
+  return readJsonFile(file, emptyQueue());
 }
 // Re-read the file, apply the change, write a temp file and rename it over the queue, so a slot another
 // writer changed since the caller last looked survives.
@@ -246,11 +255,11 @@ export function writeQueue(file, mutate) {
 }
 
 export function readViews(file = VIEWS_FILE) {
-  try { return JSON.parse(readFileSync(file, "utf8")).views || {}; } catch { return {}; }
+  return readJsonFile(file, {}).views || {};
 }
 // Episode ids whose weekly reel is already on TikTok; nothing else records posting yet.
 export function readPosted(file = VIEWS_FILE) {
-  try { return JSON.parse(readFileSync(file, "utf8")).posted || []; } catch { return []; }
+  return readJsonFile(file, {}).posted || [];
 }
 
 // ---- the pool ---------------------------------------------------------------------------------------
