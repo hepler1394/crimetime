@@ -209,6 +209,36 @@ export const POINTS_BACK = /^((that|this|these|those|it|they|then|and|but|also|s
 // JonBenet Thirty Years, 2026-12-11).
 export const readsCold = (t) => { const x = String(t).replace(/^["“]/, "").trim(); return !POINTS_BACK.test(x) && !ABOUT_THE_STORY.test(x) && !/^(by then|after that|at that point|since then|from then on|later|soon after|until then|by that time)\b/i.test(x); };
 
+// A line that stands on its own when a clip is cut from the middle of a script: it does not speak to
+// the listener or the episode ("Now let's go to...", "Line that up with what you already know"),
+// does not lean on a line before it ("It never got that far", "Three days later, ...") and does not
+// open on a connective. The narrator's phrasings are the Kohberger draft's (2026-12-13). A pronoun
+// subject alone is fine ("She told investigators"): the clip names her earlier.
+// joined: the line is cut together with the sentence before it, so it opens on that one's words and
+// may begin on a connective or a pronoun; it still may not talk to the listener.
+const ADDRESSES = new RegExp([
+  "\\b(now|so),?\\s+let['\u2019]s\\b", "^let['\u2019]s\\b", "\\blet me\\b", "\\blet['\u2019]s (go|get|look|turn|unpack|talk|start|take|walk|step|move|back)\\b",
+  "\\bline (that|this|it|them) up\\b", "^(now,?\\s+)?line (up|the|that|this|it)\\b",
+  "\\bwhat you (already )?(know|heard|saw|remember|recall)\\b", "\\byou already\\b", "\\byou(['\u2019]ll|['\u2019]ve|['\u2019]d)\\b", "\\byou (probably|might|may|can (question|see|imagine|hear|picture|tell)|heard|saw|know|remember|recall|do)\\b", "^you\\b", "\\bdo you\\b", "\\bof you\\b",
+  "\\bas we (said|saw|discussed|noted|covered|mentioned|heard)\\b", "\\bwe['\u2019](ll|ve|re)\\b", "\\bwe (will|are going to|saw|said|covered|talked|heard|left|met)\\b", "\\bearlier in this\\b",
+  "^(and |but |now |so )?(remember|recall)\\b", "\\bremember (that|this|what|how|them|those|these)\\b", "\\bkeep that (detail|in mind|picture|thought)\\b", "\\bbear (that )?in mind\\b", "^hold (on(to)?|that)\\b", "^(now,?\\s+)?think (about|back|of)\\b", "^(so )?picture\\b",
+  "\\bstay with me\\b", "\\bhere['\u2019]s the thing\\b", "^here['\u2019]s\\b", "\\bin this episode\\b", "\\bthis is the story\\b", "\\b(most|many) (people|of you)\\b",
+  "^i\\b", "\\b(i['\u2019]ll|i['\u2019]m going to|i want to|i['\u2019]d like to)\\b", "^now\\b",
+].join("|"), "i");
+// "It never got that far.", "Three days later, ...", "That night ...": the line before is needed to read them.
+const LEANS_BACK = new RegExp([
+  "^(it|they|he|she|nothing|none|neither|both)\\b.{0,60}\\b(that far|that point|that night|that morning|that day|that time|that moment)\\b",
+  "\\bnever got that far\\b", "^(\\w+|\\d+) (seconds?|minutes?|hours?|days?|weeks?|months?|years?) (later|earlier|before|after)\\b", "^(the next|the following|that|the same) (night|morning|day|evening|afternoon|week)\\b",
+  "^(later|earlier|meanwhile|afterward|afterwards|soon after|by then|at that point|since then|from then on|until then|by that time|after that)\\b",
+].join("|"), "i");
+export function standsAlone(text, { joined = false } = {}) {
+  const x = String(text || "").replace(/^["\u201c]/, "").trim();
+  if (!x) return false;
+  if (ADDRESSES.test(x)) return false;
+  if (joined) return true;
+  return !(ABOUT_THE_STORY.test(x) || POINTS_BACK.test(x) || LEANS_BACK.test(x) || /^(still|yet)\b/i.test(x));
+}
+
 // The first words heard when a sentence opens the reel: its own, or those of the sentence it is
 // cut together with (joinPrevText, set where the voice track has no pause to cut between them).
 const opening = (c) => String(c.joinPrevText || c.text).trim();

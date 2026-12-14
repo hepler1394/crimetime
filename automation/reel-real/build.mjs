@@ -179,10 +179,11 @@ export function defaultPicture(items, ctx) {
  *     is always read from the draft's reel-real/src.
  *   picture(items, ctx) -> Shot[]: what is on screen (default defaultPicture); the end card is added.
  *   overlay: extra fields for overlay.html: clock, labels [{a, b, text}], part, bigWave, split {a, b, top, bottom}.
+ *   hookLines: shrink the on-screen hook until it fits that many lines. coverHook: the cover's text when it differs from the on-screen hook (a series part carries its label there).
  *   endStatus: a line on the end card. kicker: the hook's yellow line. coverKinds: restrict the cover's frames.
  */
 export async function build({ draftDir, ep, items, material, places, hookText, prevCovers, say = console.log,
-  outDir = join(draftDir, "reel-real"), picture = defaultPicture, overlay: extraOverlay = {}, endStatus = null, kicker = kickerOf(ep), aerialMax = 1, coverKinds = null }) {
+  outDir = join(draftDir, "reel-real"), picture = defaultPicture, overlay: extraOverlay = {}, endStatus = null, kicker = kickerOf(ep), aerialMax = 1, coverKinds = null, coverHook = hookText, hookLines = null }) {
   const REEL = outDir;
   const WORK = join(REEL, "work");
   const VOICE = join(draftDir, "voice.wav");
@@ -281,7 +282,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const peak = Math.max(...env) || 1;
     return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: `Released recording: ${f.officeName}`.slice(0, 70) };
   });
-  const overlay = { hook: hookText ? { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker, text: hookText } : null, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title, ...extraOverlay };
+  const overlay = { hook: hookText ? { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker, text: hookText, ...(hookLines ? { maxLines: hookLines } : {}) } : null, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title, ...extraOverlay };
   if (endStatus) overlay.endStatus = endStatus;
   await writeFile(join(WORK, "overlay.json"), JSON.stringify(overlay, null, 1));
   const OV = join(WORK, "ov");
@@ -318,7 +319,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   // highlight at its end; aerial: an orbit) and the hook.
   const frameSrc = coverFrames(vis, kinds, { file: OUT, at: 1.2 });
   const primaryPlace = places[0] || null;
-  const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: hookText, prev: prevCovers, say,
+  const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: coverHook, prev: prevCovers, say,
     lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
     sources: coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }) });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start ?? null, srcEnd: it.end ?? null, text: it.text || it.quote || null, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null, src: it.kind === "camera" ? it.src : null })),

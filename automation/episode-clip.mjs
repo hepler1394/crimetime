@@ -125,6 +125,10 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     // A clip without enough real material is held, never padded, whatever the format planned.
     if (!items.length) return await holdIt(`the ${fmt.name} format planned no items, so there is nothing real to cut a clip from`);
     if (total < fmt.seconds[0] - 2 || total > fmt.seconds[1] + 2) return await holdIt(`the planned clip runs about ${total.toFixed(1)} s; a ${fmt.name} clip is ${fmt.seconds[0]} to ${fmt.seconds[1]} s`);
+    // A status line that cannot stand alone on the end card holds the clip, before anything renders.
+    const endStatus = endStatusFor(items, prep.cands, prep.byN);
+    if (endStatus?.hold) return await holdIt(endStatus.hold);
+
     if (dry) return { ok: true, id, key: k, plan: true, items: items.map((it) => ({ id: it.id, kind: it.kind, dur: +(it.kind === "beat" ? it.dur : it.end - it.start).toFixed(2), text: it.text || it.quote, docs: it.cand?.docs?.map((d) => `${d.doc} p${d.page} ${d.score}`), footage: it.cand?.footage?.map((f) => f.id), places: it.cand?.places })), hook: plan.hookText, seconds: +total.toFixed(1), message: `Plan for "${ep.title}" (${k}): ${items.length} pieces, about ${total.toFixed(0)} s. Nothing rendered.` };
 
     await mkdir(outDir, { recursive: true });
@@ -137,7 +141,8 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     const prev = await previousCovers(here, ep.slug);
     const overlay = { ...(plan.overlay || {}), ...(plan.part ? { part: plan.part } : {}) };
     const res = await build({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: plan.hookText, prevCovers: prev, say, outDir,
-      ...(plan.picture ? { picture: plan.picture } : {}), overlay, endStatus: endStatusFor(items, prep.cands), aerialMax: fmt.aerialMax, coverKinds: plan.coverKinds || null });
+      ...(plan.picture ? { picture: plan.picture } : {}), overlay, endStatus, aerialMax: fmt.aerialMax, coverKinds: plan.coverKinds || null,
+      ...(plan.coverHook ? { coverHook: plan.coverHook } : {}), ...(plan.hookLines ? { hookLines: plan.hookLines } : {}) });
     const builtAt = new Date().toISOString();
     await writeSources(outDir, { fmt, key: k, ep, material, places: usedPlaces, items, res, built: builtAt });
     await writeCaption(outDir, { fmt, ep, items, res, plan });

@@ -86,12 +86,22 @@ if (H) {
   $("q").innerHTML = esc(words.slice(0, k).join(" ")) + " <b>" + esc(words.slice(k).join(" ")) + "</b>";
   if (H.text.length > 46) $("q").classList.add(H.text.length > 120 ? "xxlong" : H.text.length > 80 ? "xlong" : "long");
 }
+// H.maxLines: the largest size, down to 52px, at which the hook fits that many lines (the clip formats
+// that want a short hook). Measured with the font that loaded, once the hook is on screen.
+let fitted = false;
+const fitHook = () => {
+  const q = $("q"); q.classList.remove("long", "xlong", "xxlong");
+  for (const px of [104, 84, 72, 60, 52]) { q.style.fontSize = px + "px"; if (q.getBoundingClientRect().height <= px * 0.94 * H.maxLines + 2) break; }
+  fitted = true;
+};
+if (H && H.maxLines && document.fonts) document.fonts.ready.then(() => { fitted = false; });
 const BARS = 46; for (let i = 0; i < BARS; i++) $("wave").appendChild(document.createElement("i"));
 let lastCap = null;
 window.setT = (t) => {
   const onHook = !!H && t >= H.a && t < H.b;
   $("hook").classList.toggle("hide", !onHook);
   $("hookshade").classList.toggle("hide", !onHook);
+  if (onHook && H.maxLines && !fitted) fitHook();
   const timed = (id, list) => { const x = (list || []).find((c) => t >= c.a && t < c.b); $(id).classList.toggle("hide", !x); if (x) $(id).textContent = x.text; };
   timed("clock", D.clock); timed("label", D.labels);
   const S = D.split && t >= D.split.a && t < D.split.b ? D.split : null;

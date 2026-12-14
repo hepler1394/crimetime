@@ -270,3 +270,53 @@ test("orderLines puts the hook's joined line first and the status line last", ()
   const by = new Map([[5, { n: 5 }], [9, { n: 9, joinPrev: 8 }], [8, { n: 8, joinNext: 9 }], [20, { n: 20 }], [30, { n: 30 }]]);
   assert.deepEqual(orderLines([20, 5, 9, 8, 30], 9, 30, by), [8, 9, 5, 20, 30]);
 });
+
+// Fix round 1: lines that stand alone, an end-card status that stands alone, a hook that is the first line heard.
+import { standsAlone } from "./reel-real/select.mjs";
+import { usable, seriesHook, HOOK_CHARS } from "./reel-real/formats/series.mjs";
+import { standaloneStatus } from "./reel-real/status.mjs";
+
+test("standsAlone rejects lines that talk to the listener or lean on a line before, and accepts ordinary facts", () => {
+  for (const t of ["Now let's go to Dylan Mortensen.", "Line that up with what you already know.", "It never got that far.", "Remember, the two of them got home at 1:56.", "Stay with me here.", "Here's the thing about the phone.", "As we said, the car was white.", "Three days later, the lab called.", "But then the phone went dark."]) assert.equal(standsAlone(t), false, t);
+  for (const t of ["She was a member of the Pi Beta Phi sorority.", "On the night of the murders, the two of them slept in Mogen's room.", "The FBI found a match sharing 250 centimorgans of DNA.", "The arrest was the end of the search, but it was the start of a long road through the courts.", "She told investigators she did not know him.", "Moscow police chief James Fry said this: \"We cannot say that there is no threat.\""]) assert.equal(standsAlone(t), true, t);
+  // Joined to the sentence before it, a line may open on a connective but still may not talk to the listener.
+  assert.equal(standsAlone("But in July 2026, he filed a petition.", { joined: true }), true);
+  assert.equal(standsAlone("Now let's go to Dylan Mortensen.", { joined: true }), false);
+});
+
+test("a series part is cut only from lines that stand alone, joined lines included", () => {
+  const texts = { 3: "Now let's go to Dylan Mortensen.", 5: "It never got that far.", 9: "Line that up with what you already know." };
+  const cands = script(30).map((c) => (texts[c.n] ? { ...c, text: texts[c.n] } : c));
+  cands[11].joinNext = 12; cands[12].joinPrev = 11; cands[12].text = "But the door was open.";   // joined: fine
+  cands[15].joinNext = 16; cands[16].joinPrev = 15; cands[16].text = "Remember, it was dark.";     // joined to a line that fails: both go
+  const by = new Map(cands.map((c) => [c.n, c]));
+  const kept = usable(cands, by);
+  for (const c of kept) assert.equal(standsAlone(c.text, { joined: c.joinPrev != null }), true, c.text);
+  assert.ok(![3, 5, 9, 15, 16].some((n) => kept.some((c) => c.n === n)));
+  assert.ok(kept.some((c) => c.n === 11) && kept.some((c) => c.n === 12));
+});
+
+test("the end card's status is the whole chain when it stands alone, else a standalone sentence, else a hold", () => {
+  const plea = { n: 10, text: "Kohberger pleaded guilty on July 2, 2025 and was sentenced to life without parole.", status: true, words: 14 };
+  const petition = { n: 11, text: "But in July 2026, Kohberger filed a petition.", status: true, joinPrev: 10, words: 8 };
+  const got = endStatusFor([{ kind: "voice", n: [3] }], [plea, petition]);
+  assert.equal(got, "Kohberger pleaded guilty on July 2, 2025 and was sentenced to life without parole. But in July 2026, Kohberger filed a petition.");
+  assert.equal(endStatusFor([{ kind: "voice", n: [11] }], [plea, petition]), null);
+  // A bare continuation with nothing to join it to cannot stand on the end card.
+  const bare = { n: 11, text: "But in July 2026, Kohberger filed a petition.", status: true, words: 8 };
+  const held = endStatusFor([{ kind: "voice", n: [3] }], [bare]);
+  assert.ok(held?.hold && /cannot stand alone on the end card/.test(held.hold));
+  // A chain too long for the card falls back to the last status sentence that stands alone.
+  const long = { n: 10, text: "Kohberger pleaded guilty on July 2, 2025 " + "and was sentenced ".repeat(16) + "to life.", status: true, words: 60 };
+  const alone = { n: 9, text: "He has been sentenced to life without parole.", status: true, words: 8 };
+  assert.deepEqual(standaloneStatus([alone, long, petition]).ns, [9]);
+});
+
+test("a series hook is the first line heard, or a clause of it, and fits two lines", () => {
+  const line = "Detectives believe all four murders happened between 4:00 and 4:25 a.m.";
+  assert.equal(seriesHook(line), line);
+  const long = "When officers arrived at the house on King Road that morning, they found a scene that the department later described as the worst in its history, and a county coroner who had never seen one.";
+  const h = seriesHook(long);
+  assert.ok(long.includes(h) && h.length <= HOOK_CHARS, h);
+  assert.doesNotMatch(h, /^Part \d/);
+});
