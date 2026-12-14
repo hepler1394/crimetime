@@ -37,9 +37,11 @@ const defaultStale = (episodes) => staleReasons(readJson("cases-live.json", {}).
 const defaultRecorded = (id) => {
   try { return new Map((JSON.parse(readFileSync(join(DRAFTS_DIR, id, "episode.json"), "utf8")).clips || []).map((c) => [c.key, c])); } catch { return new Map(); }
 };
-async function defaultListVariants(id) {
+// Series parts are listed only for the new episode (the only one they are built for): listing them for every
+// episode in the catalogue cost a split of each script for nothing (ledger 100).
+async function defaultListVariants(id, { series = false } = {}) {
   const { eligible } = await import("./episode-clip.mjs");
-  const r = await eligible(id);
+  const r = await eligible(id, { skip: series ? [] : ["series"] });
   return r.formats.flatMap((f) => (f.variants || []).map((key) => ({ format: f.format, key })));
 }
 // A held clip comes back when what it was built from changed after the hold: the voice track, the
@@ -148,7 +150,7 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
   outer: for (const ep of order) {
     if (filled(plan(existing, read()), today) >= DAYS) break;
     let variants;
-    try { variants = await list(ep.id); } catch (e) { held.push({ id: ep.id, format: "-", key: null, reason: `could not list its variants: ${e.message}` }); continue; }
+    try { variants = await list(ep.id, { series: ep.id === newEpisode }); } catch (e) { held.push({ id: ep.id, format: "-", key: null, reason: `could not list its variants: ${e.message}` }); continue; }
     const have = recorded(ep.id);
     const retry = (rec) => failedLastWeek(rec, today) || (rec.status === "held" && inputsChanged(join(draftsDir, ep.id), rec, [...have.values()]));
     const todo = variants.filter((v) => !NEVER_BUILT_HERE.has(v.format) && (v.format !== "series" || ep.id === newEpisode) && (!have.has(v.key) || retry(have.get(v.key))));

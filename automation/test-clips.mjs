@@ -3333,3 +3333,39 @@ test("R82 I8: the caption cache key carries the captioner's version, so a change
     assert.notEqual(cacheKey(file, 0, 12, null, CAPTIONER_VERSION - 1), k);
   } finally { rmSync(d, { recursive: true, force: true }); }
 });
+
+import { eligible as eligibleR82, placesFor as placesR82 } from "./episode-clip.mjs";
+
+test("R82 ledger 100: the Monday listing asks for series variants only for the new episode", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "l100-"));
+  try {
+    const asked = [];
+    await buildWeekR82({ today: "2026-12-14", say: () => {}, queueFile: join(dir, "q.json"), newEpisode: "dNew", hunt: async () => {}, busyWith: () => "", draftsDir: dir, views: {},
+      readPool: () => ({ pool: [], episodes: [{ id: "dNew", caseSlug: "a", publishDate: "2026-12-14" }, { id: "dOld", caseSlug: "b", publishDate: "2026-10-01" }] }), readStale: () => new Map(),
+      listVariants: async (id, o) => { asked.push([id, o]); return []; }, recorded: () => new Map(), makeClip: async () => ({}) });
+    assert.deepEqual(asked, [["dNew", { series: true }], ["dOld", { series: false }]]);
+    // eligible skips the formats it is told to, and one format that throws does not lose the others.
+    const calls = [];
+    const formats = {
+      series: { name: "series", variants: async () => { calls.push("series"); return [{ key: "series-1" }]; } },
+      tape: { name: "tape", variants: async () => { throw new Error("no recordings index"); } },
+      clock: { name: "clock", variants: async () => [{ key: "clock-doc1" }] },
+    };
+    const r = await eligibleR82("x", { skip: ["series"], formats, prepare: async () => ({ ep: { title: "X" } }) });
+    assert.deepEqual(calls, [], "series was never listed");
+    assert.deepEqual(r.formats.find((f) => f.format === "clock").variants, ["clock-doc1"]);
+    assert.match(r.formats.find((f) => f.format === "tape").none, /could not list: no recordings index/);
+    assert.match(r.formats.find((f) => f.format === "series").none, /only for the new episode/);
+    assert.match(SRC82("clips-week.mjs"), /eligible\(id, \{ skip: series \? \[\] : \["series"\] \}\)/);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("R82 ledger 134: a format whose picture shows no map renders and credits no aerial", () => {
+  const prep = { places: [{ id: "p1", label: "Home" }, { id: "p2", label: "Store" }] };
+  const items = [{ id: "line1", kind: "voice", cand: { places: ["p2"] } }];
+  assert.deepEqual(placesR82({ aerialMax: 0 }, {}, prep, items), [], "no aerial allowed");
+  assert.deepEqual(placesR82({ aerialMax: 1 }, { picture: () => [] }, prep, items), [], "its own picture (clock, update): no map is drawn, so none is rendered or credited");
+  assert.deepEqual(placesR82({ aerialMax: 1 }, {}, prep, items).map((p) => p.id), ["p1", "p2"], "the default picture (series) may show the places its lines name");
+  assert.deepEqual(placesR82({ aerialMax: 1 }, {}, prep, [{ id: "l", kind: "voice", cand: {} }]).map((p) => p.id), ["p1"]);
+  assert.match(SRC82("episode-clip.mjs"), /const usedPlaces = placesFor\(fmt, plan, prep, items\);/);
+});

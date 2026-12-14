@@ -105,6 +105,16 @@ async function writeCaption(outDir, args) {
   await writeFile(join(outDir, "caption.txt"), captionText(args));
 }
 
+// The places whose aerial is rendered, written into sources.json and offered to the cover. None for a format
+// that allows no aerial, and none for one that plans its own picture (clock, update, tape, file, footage, two
+// stories): none of those pictures draws a map, so a map rendered or credited for them would be a credit for
+// something the clip never shows (ledger 134). The default picture may show the first place and the places
+// its lines name.
+export function placesFor(fmt, plan, prep, items) {
+  if (!(fmt.aerialMax > 0) || plan?.picture) return [];
+  return (prep.places || []).filter((p, i) => i === 0 || items.some((it) => it.cand?.places?.includes(p.id)));
+}
+
 // formats, drafts, prepare, audited, lock, builder and auditor are injectable so a test needs no real draft, lock or render.
 // A throw once the clip's key is known records it held, "build failed: ...", and an audit that is not clean records it
 // held with the findings: nothing is left "building" or "built" that the Monday build would never look at again.
@@ -163,7 +173,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
 
     await mkdir(outDir, { recursive: true });
     await record(epPath, { ...base, status: "building", at: new Date().toISOString() });
-    const usedPlaces = fmt.aerialMax > 0 ? prep.places.filter((p, i) => i === 0 || items.some((it) => it.cand?.places?.includes(p.id))) : [];
+    const usedPlaces = placesFor(fmt, plan, prep, items);
     if (usedPlaces.length) {
       if (existsSync(join(prep.REEL, "work", "map"))) await cp(join(prep.REEL, "work", "map"), join(outDir, "work", "map"), { recursive: true });
       await renderPlaces(usedPlaces, join(outDir, "work"), { say });
@@ -226,13 +236,17 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
   } finally { release(); }
 }
 
-// Every format, and for each the variants this episode can support or why it has none.
-export async function eligible(id, { say = () => {} } = {}) {
-  const prep = await prepareEpisode(id, { say });
+// Every format, and for each the variants this episode can support or why it has none. skip names formats not
+// listed this time (the Monday build lists series only for the new episode); a format whose listing throws is
+// a row saying why, not a lost episode. formats and prepare are for tests.
+export async function eligible(id, { say = () => {}, skip = [], formats = FORMATS, prepare = prepareEpisode } = {}) {
+  const prep = await prepare(id, { say });
   const rows = [];
-  for (const fmt of Object.values(FORMATS)) {
+  for (const fmt of Object.values(formats)) {
     if (fmt.name === "episode") { rows.push({ format: "episode", none: `built by episode-reel-real.mjs (reel: ${prep.ep.reelReal?.status || "none"})` }); continue; }
-    const v = await fmt.variants(prep);
+    if (skip.includes(fmt.name)) { rows.push({ format: fmt.name, none: fmt.name === "series" ? "not listed: the Monday build lists series only for the new episode" : "not listed this run" }); continue; }
+    let v;
+    try { v = await fmt.variants(prep); } catch (e) { rows.push({ format: fmt.name, none: `could not list: ${e.message}` }); continue; }
     rows.push(Array.isArray(v) ? { format: fmt.name, variants: v.map((x) => x.key) } : { format: fmt.name, none: v.none });
   }
   return { ok: true, id, title: prep.ep.title, kicker: prep.ep.clipKicker || null, formats: rows,
