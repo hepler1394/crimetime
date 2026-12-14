@@ -169,8 +169,8 @@ async function planPart(prep, variant, { chat, loadConfig, say, makeItems: mk = 
   const rootOf = (n) => { let c = by.get(n); while (c.joinPrev != null && by.has(c.joinPrev)) c = by.get(c.joinPrev); return c; };
   const hookN = [sel.lines[0], ...[...sel.lines.slice(1)].sort((a, b) => a - b)].find((n) => { const r = rootOf(n); return r.words >= 6 && !r.inQuote && !(last && n === stN) && opensCold(r.text) && !pronounSubject(r.text); });
   if (hookN == null) return { hold: `no sentence of ${part}'s selection can open it: each one needs a line before it.` };
-  // What stays whatever it says: the opening and the status statement.
-  const keep = new Set([...chainOf(hookN, by), ...(last && ss ? ss.ns : [])]);
+  // What stays whatever it says: the opening. The status statement names its subject and the rest of its chain is cut with its predecessor, so it needs no exemption.
+  const keep = new Set(chainOf(hookN, by));
   const settle = (ls) => dropOrphans(ls, by, keep);
   lines = settle(orderLines(lines, hookN, last ? stN : null, by));
   say(`  ${part} lines (${sel.by}): ${lines.join(", ")}`);

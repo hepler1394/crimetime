@@ -16,7 +16,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "./reel-real/build.mjs";
 import { auditReel } from "./reel-real/audit.mjs";
-import { clipReady } from "./reel-real/gate.mjs";
+import { clipReady, siblingKey } from "./reel-real/gate.mjs";
 import { previousCovers } from "./reel-real/cover.mjs";
 import { renderPlaces } from "./reel-real/places.mjs";
 import { busyWith as idleBusyWith, takeLock } from "./reel-real/idle.mjs";
@@ -37,6 +37,24 @@ function applyExclusions(prep, sentences) {
   const out = new Set(sentences.map((x) => x.n));
   for (const c of prep.cands) if ((c.joinPrev != null && out.has(c.joinPrev)) || (c.joinNext != null && out.has(c.joinNext))) c.cut = "its neighbour is excluded";
   prep.cands = prep.cands.filter((c) => !c.cut);
+}
+
+// One part of a set held: every other part of it is recorded held too, with the part named, so nothing
+// of a series stays built and postable without the rest. What a sibling's record already holds is kept.
+export async function holdSiblings(epPath, base, of, reason) {
+  const fresh = JSON.parse(await readFile(epPath, "utf8"));
+  const clips = fresh.clips || [];
+  const note = `${base.part} is held (${reason}); a series goes out whole or not at all`;
+  for (let i = 1; i <= of; i++) {
+    const key = siblingKey(base.key, i);
+    if (key === base.key) continue;
+    const at = new Date().toISOString();
+    const prev = clips.find((c) => c.key === key);
+    const rec = prev ? { ...prev, status: "held", held: note, at } : { ...base, key, dir: `clips/${key}`, part: `Part ${i} of ${of}`, status: "held", held: note, at };
+    fresh.clips = (fresh.clips || []).filter((c) => c.key !== key).concat(rec);
+  }
+  fresh.clips.sort((a, b) => a.key.localeCompare(b.key));
+  await writeFile(epPath, JSON.stringify(fresh, null, 2));
 }
 
 // Upsert one clip's record, re-reading episode.json so nothing else in it is lost.
@@ -110,9 +128,12 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
     const prior = (ep0.clips || []).find((c) => c.key === k);
     if (!dry && !force && prior?.status === "built" && clipReady(dir, ep0, prior).ok) return { ok: true, id, key: k, skipped: true, message: `"${ep.title}" already has an audited ${fmt.name} clip ${rel}. --force rebuilds it.` };
 
-    const base = { key: k, format: fmt.name, ...(variant.part ? { part: variant.part } : {}), dir: rel, clone: fmt.clone };
+    const base = { key: k, format: fmt.name, ...(variant.part ? { part: variant.part } : {}), ...(variant.of > 1 ? { of: variant.of } : {}), dir: rel, clone: fmt.clone };
     const holdIt = async (reason) => {
-      if (!dry) await record(epPath, { ...base, status: "held", held: reason, at: new Date().toISOString() });
+      if (!dry) {
+        await record(epPath, { ...base, status: "held", held: reason, at: new Date().toISOString() });
+        if (base.of > 1) await holdSiblings(epPath, base, base.of, reason);
+      }
       return { ok: true, id, key: k, held: true, plan: dry || undefined, reason, message: `${dry ? "Plan for" : "Clip HELD for"} "${ep.title}" (${k}): ${dry ? "would be held: " : ""}${reason}` };
     };
     if (prep.hadStatus && !prep.cands.some((c) => c.status)) return await holdIt("every sentence that says where the accused stands runs into the next one in the voice track with no pause, so it cannot be cut clean, and a clip does not go out without it. Re-voice that paragraph with episode-repair.mjs, then run this again.");
@@ -172,6 +193,8 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
         return await makeClip(fmt, id, { key: k, force: true, wait, say, busyWith, retried: true, formats, drafts, prepare, audited, lock });
       }
     }
+    // An audit that holds this part holds the whole set.
+    if (!audit.clean && base.of > 1) await holdSiblings(epPath, base, base.of, `its audit found ${audit.findings ?? "something"} thing(s) to fix`);
     const clip = fresh.clips.find((c) => c.key === k);
     const g = clipReady(dir, fresh, clip);
     return { ok: true, id, key: k, built: true, clean: audit.clean, ready: g.ok, clip: join(outDir, "clip.mp4"), seconds: res.seconds,

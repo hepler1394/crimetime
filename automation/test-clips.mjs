@@ -119,10 +119,10 @@ import { makeClip } from "./episode-clip.mjs";
 import { FORMATS } from "./reel-real/formats/index.mjs";
 import { BUSY_PATTERN, LOCK } from "./reel-real/idle.mjs";
 
-const statusCands = [{ n: 3, text: "Something else.", status: false }, { n: 40, text: "He has pleaded not guilty.", status: true }];
+const statusCands = [{ n: 3, text: "Something else.", status: false }, { n: 40, text: "Kohberger has pleaded not guilty.", status: true }];
 
 test("endStatusFor returns the status sentence when no item carries it", () => {
-  assert.equal(endStatusFor([{ kind: "voice", n: [3] }], statusCands), "He has pleaded not guilty.");
+  assert.equal(endStatusFor([{ kind: "voice", n: [3] }], statusCands), "Kohberger has pleaded not guilty.");
   assert.equal(statusLine(statusCands).n, 40);
 });
 
@@ -308,7 +308,7 @@ test("orderLines puts the hook's joined line first and the status line last", ()
 // Fix round 1: lines that stand alone, an end-card status that stands alone, a hook that is the first line heard.
 import { standsAlone } from "./reel-real/select.mjs";
 import { usable, seriesHook, HOOK_CHARS } from "./reel-real/formats/series.mjs";
-import { standaloneStatus } from "./reel-real/status.mjs";
+import { standaloneStatus, hasVerb } from "./reel-real/status.mjs";
 
 test("standsAlone rejects lines that talk to the listener or lean on a line before, and accepts ordinary facts", () => {
   for (const t of ["Now let's go to Dylan Mortensen.", "Line that up with what you already know.", "It never got that far.", "Remember, the two of them got home at 1:56.", "Stay with me here.", "Here's the thing about the phone.", "As we said, the car was white.", "Three days later, the lab called.", "But then the phone went dark."]) assert.equal(standsAlone(t), false, t);
@@ -342,7 +342,7 @@ test("the end card's status is the whole chain when it stands alone, else a stan
   assert.ok(held?.hold && /cannot stand alone on the end card/.test(held.hold));
   // A chain too long for the card falls back to the last status sentence that stands alone.
   const long = { n: 10, text: "Kohberger pleaded guilty on July 2, 2025 " + "and was sentenced ".repeat(16) + "to life.", status: true, words: 60 };
-  const alone = { n: 9, text: "He has been sentenced to life without parole.", status: true, words: 8 };
+  const alone = { n: 9, text: "Kohberger has been sentenced to life without parole.", status: true, words: 8 };
   assert.deepEqual(standaloneStatus([alone, long, petition]).ns, [9]);
 });
 
@@ -390,7 +390,7 @@ test("quoted speech is not the narrator addressing the listener, and a named per
 });
 
 test("a status the last part narrates as the fallback sentence is not repeated on the end card", () => {
-  const alone = { n: 9, text: "He has been sentenced to life without parole.", status: true, words: 8 };
+  const alone = { n: 9, text: "Kohberger has been sentenced to life without parole.", status: true, words: 8 };
   const long = { n: 10, text: "Kohberger pleaded guilty on July 2, 2025 " + "and was sentenced ".repeat(16) + "to life.", status: true, words: 60 };
   const petition = { n: 11, text: "But in July 2026, Kohberger filed a petition.", status: true, joinPrev: 10, words: 8 };
   assert.deepEqual(standaloneStatus([alone, long, petition]).ns, [9]);
@@ -409,4 +409,78 @@ test("a long first sentence with no comma is cut to the first words heard, withi
 test("a cut hook never ends on a word that opens the next phrase", () => {
   const h = seriesHook("The Moab City Police Department later investigated whether or not its officers handled the case in accordance with the department's policies.");
   assert.ok(h.endsWith("...") && !/\b(its|or|not|whether)\.\.\.$/.test(h), h);
+});
+
+// Fix round 3: all or none holds at the gate (E), the status obeys the pronoun rule (F), a status is a
+// statement with a verb (G), and a dated time phrase is not a back-reference (H).
+function seriesDraft(parts) {
+  const dir = mkdtempSync(join(tmpdir(), "series-"));
+  const clips = parts.map((p, i) => {
+    const key = `series-${i + 1}`;
+    mkdirSync(join(dir, "clips", key), { recursive: true });
+    writeFileSync(join(dir, "clips", key, "clip.mp4"), "x");
+    const base = { key, format: "series", part: `Part ${i + 1} of ${parts.length}`, dir: `clips/${key}` };
+    if (p === "held") return { ...base, status: "held", held: "the audit found a seam" };
+    return { ...base, status: "built", builtAt: "2026-12-01T00:00:00Z", audit: { at: new Date(Date.now() + 1000).toISOString(), clean: p === "clean" } };
+  });
+  return { dir, clips };
+}
+
+test("a series part is ready only when every part of its set is ready", () => {
+  const ok = seriesDraft(["clean", "clean", "clean"]);
+  for (const c of ok.clips) assert.equal(clipReady(ok.dir, { clips: ok.clips }, c).ok, true, c.key);
+  const bad = seriesDraft(["clean", "clean", "held"]);
+  for (const c of bad.clips.slice(0, 2)) { const r = clipReady(bad.dir, { clips: bad.clips }, c); assert.equal(r.ok, false); assert.match(r.reason, /Part 3 of 3/); }
+  const missing = seriesDraft(["clean", "clean", "clean"]);
+  assert.equal(clipReady(missing.dir, { clips: missing.clips.slice(0, 2) }, missing.clips[0]).ok, false);
+  // A part that is not part of a set is judged alone.
+  const solo = seriesDraft(["clean"]);
+  assert.equal(clipReady(solo.dir, { clips: [] }, { ...solo.clips[0], part: undefined }).ok, true);
+});
+
+test("makeClip holding one part of a set records every sibling held, naming the part", async () => {
+  const { readFileSync, mkdtempSync: mk, mkdirSync: md, writeFileSync: wf, rmSync: rm } = await import("node:fs");
+  const drafts = mk(join(tmpdir(), "clip-set-"));
+  md(join(drafts, "d1"));
+  const built = (i) => ({ key: `series-${i}`, format: "series", part: `Part ${i} of 3`, dir: `clips/series-${i}`, status: "built", audit: { clean: true } });
+  wf(join(drafts, "d1", "episode.json"), JSON.stringify({ title: "T", slug: "t", clips: [built(1), built(2)] }));
+  const prep = { ep: { title: "T", slug: "t" }, material: { documents: [], footage: [] }, cands: [], byN: new Map(), aside: [], places: [], hadStatus: false, dir: join(drafts, "d1"), REEL: join(drafts, "d1", "reel-real") };
+  const fmt = { name: "series", seconds: [45, 62], aerialMax: 1, clone: true, variants: async () => [1, 2, 3].map((i) => ({ key: `series-${i}`, part: `Part ${i} of 3`, index: i, of: 3 })), plan: async () => ({ items: [] }) };
+  const opts = { formats: { series: fmt }, drafts, prepare: async () => prep, audited: async () => {}, lock: () => () => {}, say: () => {}, busyWith: () => "" };
+  // A dry run writes nothing.
+  await makeClip("series", "d1", { ...opts, key: "series-3", plan: true });
+  assert.equal(JSON.parse(readFileSync(join(drafts, "d1", "episode.json"), "utf8")).clips.every((c) => c.status === "built"), true);
+  const r = await makeClip("series", "d1", { ...opts, key: "series-3" });
+  assert.equal(r.held, true);
+  const clips = JSON.parse(readFileSync(join(drafts, "d1", "episode.json"), "utf8")).clips;
+  assert.deepEqual(clips.map((c) => c.status), ["held", "held", "held"]);
+  assert.match(clips[0].held, /Part 3 of 3/);
+  assert.match(clips[1].held, /Part 3 of 3/);
+  assert.equal(clips[0].part, "Part 1 of 3");
+  rm(drafts, { recursive: true, force: true });
+});
+
+test("a status never opens on a bare pronoun, and a verbless list is no status", () => {
+  const named = { n: 5, text: "Kohberger has been sentenced to life without parole.", status: true, words: 8 };
+  const he = { n: 9, text: "He has been sentenced to life without parole.", status: true, words: 8 };
+  assert.deepEqual(standaloneStatus([named, he]).ns, [5]);
+  assert.match(standaloneStatus([he]).hold, /cannot stand alone/);
+  assert.equal(endStatusFor([{ kind: "voice", n: [3] }], [he])?.hold ? true : false, true);
+  const list = { n: 7, text: "A crime, an investigation, arrests, a verdict, an ending.", status: true, words: 9 };
+  assert.ok(standaloneStatus([list]).hold);
+  assert.ok(standaloneStatus([named, list]).ns);
+  for (const t of ["He was sentenced to life without parole and gave up his right to appeal.", "Kohberger filed a petition for post-conviction relief"]) {
+    const c = { n: 2, text: t.startsWith("He ") ? t.replace("He ", "Kohberger ") : t, status: true, words: 12 };
+    assert.deepEqual(standaloneStatus([c]).ns, [2], t);
+  }
+  assert.equal(hasVerb("He was sentenced to life without parole and gave up his right to appeal."), true);
+  assert.equal(hasVerb("Kohberger filed a petition for post-conviction relief"), true);
+  assert.equal(hasVerb("A crime, an investigation, arrests, a verdict, an ending."), false);
+});
+
+test("a leading date, year or named period before a full clause is not a back-reference", () => {
+  assert.equal(standsAlone("That night in 1999, five students were home."), true);
+  assert.equal(standsAlone("That night in October 1999, five students were home."), true);
+  assert.equal(standsAlone("That night, five students were home."), false);
+  assert.equal(standsAlone("That night in 1999, he left."), false);
 });

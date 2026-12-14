@@ -31,7 +31,7 @@ export const clipFiles = (dir) => (/(^|[\\/])reel-real$/.test(dir) ? { video: "r
 // audited since it was built, and built since the episode's audio was last audited. A clip is cut
 // from voice.wav; if the audio has been re-audited after a repair, the clip may carry the old words.
 // -> { ok, file, upload, cover, reason }
-export function clipReady(draftDir, ep, clip) {
+function clipReadyOne(draftDir, ep, clip) {
   if (!clip) return { ok: false, reason: "there is no such clip" };
   if (clip.status === "held") return { ok: false, reason: `the clip is held: ${clip.held}` };
   if (clip.status !== "built") return { ok: false, reason: `the clip did not finish building (${clip.status || "unknown"})` };
@@ -46,4 +46,32 @@ export function clipReady(draftDir, ep, clip) {
   if (!(Date.parse(A.at) >= newest - 5000)) return { ok: false, reason: "the clip was rebuilt after its audit" };
   if (!A.clean) return { ok: false, reason: `the clip audit found ${A.findings ?? "something"} thing(s) to fix (${A.file || `${clip.dir}/${F.audit}`})` };
   return { ok: true, file, upload: existsSync(upload) ? upload : file, cover: clip.cover ? join(draftDir, clip.cover) : null };
+}
+
+// "Part 2 of 3" -> { index: 2, of: 3 }, read from what the build recorded (the clip's own `of`, else
+// its part label); null for a clip that is not one part of a set.
+export function setOf(clip) {
+  const m = /^Part (\d+) of (\d+)$/.exec(String(clip?.part || ""));
+  const of = Number(clip?.of) || (m ? Number(m[2]) : 0);
+  return of > 1 ? { index: m ? Number(m[1]) : null, of } : null;
+}
+// The key of one part of the set that clip belongs to: "series-1" -> "series-3".
+export const siblingKey = (key, index) => String(key).replace(/\d+$/, String(index));
+
+// The rule for a clip made by a short-video format. A part of a set (a series) is ready only when every
+// part of that set, 1..of, is itself ready: "Part 1 of 3" never goes out without Parts 2 and 3. The
+// gate is the guarantee; the build also records the siblings of a held part as held.
+// -> { ok, file, upload, cover, reason }
+export function clipReady(draftDir, ep, clip) {
+  const own = clipReadyOne(draftDir, ep, clip);
+  const set = setOf(clip);
+  if (!set || !/\d$/.test(clip.key)) return own;
+  for (let i = 1; i <= set.of; i++) {
+    const sib = (ep?.clips || []).find((c) => c.key === siblingKey(clip.key, i));
+    const label = `Part ${i} of ${set.of}`;
+    if (!sib) return { ok: false, reason: `a series goes out whole, and ${label} has no record` };
+    const r = sib === clip || sib.key === clip.key ? own : clipReadyOne(draftDir, ep, sib);
+    if (!r.ok) return { ok: false, reason: sib.key === clip.key ? r.reason : `a series goes out whole, and ${label} is not ready: ${r.reason}` };
+  }
+  return own;
 }

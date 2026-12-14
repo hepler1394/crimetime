@@ -232,12 +232,15 @@ const LEANS_BACK = new RegExp([
   "^(later|earlier|meanwhile|afterward|afterwards|soon after|by then|at that point|since then|from then on|until then|by that time|after that)\\b",
 ].join("|"), "i");
 // A period named outright, then a full clause with its own subject: "That fall semester, five female
-// University of Idaho students were renting a house together off campus." It points at nothing
-// before it. "That night, ..." and a bare "That ..." or "There ..." still do.
-const NAMED_PERIOD = /^(that|this) (?:(?:early|late|mid)[- ])?(fall|spring|summer|winter|autumn)(?: (?:semester|term|quarter|season))?,\s+(.+)$/i;
+// University of Idaho students were renting a house together off campus." Or a time of day with a date,
+// year or named period: "That night in 1999, five students were home." It points at nothing before it.
+// A bare "That night, ..." (no date, year or period) and a bare "That ..." or "There ..." still do.
+const SEASON = "(?:(?:early|late|mid)[- ])?(?:fall|spring|summer|winter|autumn)(?: (?:semester|term|quarter|season))?";
+const MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December)(?: \\d{1,2})?(?:,? \\d{4})?";
+const NAMED_PERIOD = new RegExp(`^(?:(?:that|this) ${SEASON}|(?:that|this|the same) (?:night|morning|day|evening|afternoon|week|weekend|month) (?:in|of|on) (?:${SEASON}|${MONTH}|\\d{4}s?)),\\s+(.+)$`, "i");
 const OWN_SUBJECT = /^(?:(?:the|a|an|two|three|four|five|six|seven|eight|nine|ten|\d[\d,]*)\s+\S|[A-Z][a-z]+\b)/;
 const BARE_PRONOUN = /^(he|she|they|him|her|his|their|them|it|its)\b/i;
-const namedPeriod = (x) => { const m = NAMED_PERIOD.exec(x); return !!m && OWN_SUBJECT.test(m[3]) && !BARE_PRONOUN.test(m[3]); };
+const namedPeriod = (x) => { const m = NAMED_PERIOD.exec(x); return !!m && OWN_SUBJECT.test(m[1]) && !BARE_PRONOUN.test(m[1]); };
 // What is said in someone's voice is not the narrator addressing the listener: the quoted spans go
 // before the listener-address patterns are tried ("...heard a male voice say, "It's okay; I'm going to help you.""
 // stands alone). A quote opened and never closed runs to the end of the line.
@@ -251,7 +254,7 @@ export function standsAlone(text, { joined = false } = {}) {
   const narration = outsideQuotes(String(text || "").trim());
   if (ADDRESSES.test(narration) || FIRST_PERSON.test(narration)) return false;
   if (joined) return true;
-  return !(ABOUT_THE_STORY.test(x) || (POINTS_BACK.test(x) && !namedPeriod(x)) || LEANS_BACK.test(x) || /^(still|yet)\b/i.test(x));
+  return !(ABOUT_THE_STORY.test(x) || (POINTS_BACK.test(x) && !namedPeriod(x)) || (LEANS_BACK.test(x) && !namedPeriod(x)) || /^(still|yet)\b/i.test(x));
 }
 
 // A line whose grammatical subject is a bare pronoun ("She told investigators ...", "Her first thought
