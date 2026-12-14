@@ -405,3 +405,8 @@ test("a long first sentence with no comma is cut to the first words heard, withi
   const dated = seriesHook("Around 11:30 at night, Paul's girlfriend sees Paris at her father's house on Gould Avenue.");
   assert.ok(dated.length <= HOOK_CHARS && dated.length > 40, dated);
 });
+
+test("a cut hook never ends on a word that opens the next phrase", () => {
+  const h = seriesHook("The Moab City Police Department later investigated whether or not its officers handled the case in accordance with the department's policies.");
+  assert.ok(h.endsWith("...") && !/\b(its|or|not|whether)\.\.\.$/.test(h), h);
+});

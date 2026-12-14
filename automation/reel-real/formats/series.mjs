@@ -120,8 +120,11 @@ export function seriesHook(text) {
   let cut = 0, len = 0;
   for (let i = 0; i < words.length; i++) { len += words[i].length + (i ? 1 : 0); if (len > HOOK_CHARS - 3) break; if (i >= 3 && PHRASE_STARTS.test(words[i + 1] || "")) cut = i + 1; }
   if (cut < 4) { len = 0; for (let i = 0; i < words.length; i++) { len += words[i].length + (i ? 1 : 0); if (len > HOOK_CHARS - 3) break; cut = i + 1; } }
+  // Never end on a word that opens the next phrase ("... investigated whether or not its...").
+  while (cut > 4 && DANGLING.test(words[cut - 1])) cut--;
   return words.slice(0, cut).join(" ").replace(/[,;:\u2014]$/, "") + "...";
 }
+const DANGLING = /^(the|a|an|its|his|her|their|our|of|or|and|but|to|in|on|at|for|by|with|whether|not|that|than|as|from|into|near)$/i;
 const PHRASE_STARTS = /^(near|and|in|at|on|to|from|with|after|before|while|when|as|during|for|by|into|outside|inside|of)$/i;
 
 const totalOf = (prep) => (prep.byN?.size ? Math.max(...prep.byN.keys()) + 1 : null);
