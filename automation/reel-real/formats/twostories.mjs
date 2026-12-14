@@ -1,6 +1,8 @@
 // Format 4, Two stories: one thing somebody said, and what the record shows, one over the other. The
-// top half is the document that carries the statement, the bottom half the document that carries
-// the record, each labelled. The statement is heard first, then the line the script gives the
+// top half is where the statement is on record: the document page that carries it, or released
+// footage the material locates for that sentence (a released interview, a press conference, body
+// camera). The bottom half is the document line that carries the record. Each half is labelled and
+// carries its own credit. The statement is heard first, then the line the script gives the
 // record, then where the accused stands.
 //
 // Fair to the accused: when nobody is convicted, the record's side is heard only when the script
@@ -25,18 +27,31 @@ const CONTRAST = /^(but|however|in fact)\b,?\s*/i;
 
 const docKey = (d) => `${d.doc}:${d.page}`;
 
-/** The sentences that report what somebody said and have a document to show. */
-export const statementSides = (cands) => (cands || []).filter((c) => STATEMENT.test(c.text) && c.docs?.length);
+const videoOf = (c) => (c.footage || []).find((f) => f.kind === "video");
 
-/** Each statement with a later sentence, within eight, that has a document page other than the statement's and reads as the record. */
+/** The sentences that report what somebody said and have something to show: a document, or released footage. */
+export const statementSides = (cands) => (cands || []).filter((c) => STATEMENT.test(c.text) && (c.docs?.length || videoOf(c)));
+
+// What shows each side of a pair, or null. A statement on a document needs the record on a different page;
+// a statement on footage takes any document line of the record's sentence.
+function shownBy(said, shows) {
+  if (!shows.docs?.length) return null;
+  if (said.docs?.length) {
+    const bottom = shows.docs.find((d) => docKey(d) !== docKey(said.docs[0]));
+    if (bottom) return { top: { kind: "doc", ...said.docs[0] }, bottom };
+  }
+  const v = videoOf(said);
+  return v ? { top: { kind: "footage", id: v.id }, bottom: shows.docs[0] } : null;
+}
+
+/** Each statement with a later sentence, within eight, whose document line reads as the record (see shownBy). */
 export function pairs(cands) {
   const out = [];
   for (const said of statementSides(cands)) {
-    const sk = docKey(said.docs[0]);
     for (const shows of cands) {
-      if (shows.n <= said.n || shows.n > said.n + WINDOW || !shows.docs?.length || !RECORD.test(shows.text)) continue;
-      if (!shows.docs.some((d) => docKey(d) !== sk)) continue;
-      out.push({ said, shows });
+      if (shows.n <= said.n || shows.n > said.n + WINDOW || !RECORD.test(shows.text)) continue;
+      const by = shownBy(said, shows);
+      if (by) out.push({ said, shows, ...by });
     }
   }
   return out;
@@ -89,13 +104,13 @@ export function clipPairs(cands, by) {
 }
 
 const keyOf = ({ said, shows }) => `twostories-${said.n}-${shows.n}`;
-const strength = ({ said, shows }) => (said.docs[0]?.score || 0) + (shows.docs[0]?.score || 0);
+const strength = ({ said, shows }) => (said.docs[0]?.score || videoOf(said)?.score || 0) + (shows.docs[0]?.score || 0);
 
 // The pairs this episode can use, fair and speakable, best first. { none } with the reason when there are none.
 function usablePairs(prep) {
   const by = byOf(prep);
   const all = pairs(prep.cands);
-  if (!all.length) return { none: "no sentence reports what somebody said and has a document, followed within eight sentences by one that has a different document page and reads as the record" };
+  if (!all.length) return { none: "no sentence reports what somebody said and has a document page or released footage to show it, followed within eight sentences by one whose document line reads as the record (a statement on a document needs a different page)" };
   const speakable = clipPairs(prep.cands, by);
   if (!speakable.length) return { none: "none of the statement and record pairs can be spoken: the statement must name who said it and each line must stand alone" };
   const reasons = [], fair = [];
@@ -170,9 +185,9 @@ export default {
     if (!hear(first) || !hear(shows.n)) return { hold: "the statement and the record line could not both be cut from the voice" };
     if (!opensCold(items[0].text)) return { hold: `the clip would open on "${items[0].text.slice(0, 60)}", which needs a line before it` };
 
-    // The two pictures: the document line that carries the statement, over the document line that carries the record.
-    const top = said.docs[0], bottom = shows.docs.find((d) => docKey(d) !== docKey(top));
-    const shot = (d) => ({ type: "doc", doc: d.doc, page: d.page, hl: [[d.from, d.to]], range: [d.from, d.to] });
+    // The two pictures: where the statement is on record, over the document line that carries the record.
+    const shot = (d) => (d.kind === "footage" ? { type: "footage", id: d.id } : { type: "doc", doc: d.doc, page: d.page, hl: [[d.from, d.to]], range: [d.from, d.to] });
+    const { top, bottom } = pair;
     const firstId = items[0].id;
     return {
       items, hookText: seriesHook(items[0].text), hookLines: HOOK_LINES, coverKinds: ["document"],

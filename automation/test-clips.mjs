@@ -670,3 +670,24 @@ test("twostories plans said, shows and the status over a split picture with both
   const ov = plan.overlay(plan.items, { endAt: at + 0.25 });
   assert.deepEqual([ov.split.top, ov.split.bottom], ["What was said", "What the record shows"]);
 });
+
+test("a statement on footage with no document pairs with a later document line, and the top half is the footage", async () => {
+  const cs = tsCands("Watts has pleaded not guilty.", { shows: "But investigators said phone records showed her phone never left the house." });
+  cs[10] = cand(10, { text: "Watts told investigators in the body camera video his wife had left with the girls.", docs: [], footage: [{ id: "bwc", kind: "video", score: 0.9 }] });
+  assert.deepEqual(statementSides(cs).map((c) => c.n), [10]);
+  const ps = pairs(cs);
+  assert.equal(ps.length, 1);
+  assert.deepEqual([ps[0].said.n, ps[0].shows.n, ps[0].top.kind], [10, 14, "footage"]);
+  // The record side stays a document line: no document, no pair. Audio is not footage to show.
+  const bare = cs.map((c) => (c.n === 14 ? { ...c, docs: [] } : c));
+  assert.equal(pairs(bare).length, 0);
+  assert.equal(statementSides(cs.map((c) => (c.n === 10 ? { ...c, footage: [{ id: "a", kind: "audio", score: 1 }] } : c))).length, 0);
+  const prep = { cands: cs, byN: new Map(cs.map((c) => [c.n, c])), ep: { title: "Test case" }, dir: "none", material: { documents: [{ id: "aff", title: "aff", wordsByPage: {} }], footage: [{ id: "bwc", kind: "video" }] }, places: [] };
+  const ctx = planCtx(() => 8);
+  const vs = await twostories.variants(prep, ctx);
+  const plan = await twostories.plan(prep, vs[0], ctx);
+  assert.ok(plan.items, JSON.stringify(plan));
+  let at = 0.08; for (const it of plan.items) { it.dur = it.end - it.start; it.at = at; at += it.dur; }
+  const shot = plan.picture(plan.items, { endAt: at + 0.25 })[0];
+  assert.deepEqual([shot.type, shot.top.type, shot.top.id, shot.bottom.type, shot.bottom.page], ["split", "footage", "bwc", "doc", 5]);
+});
