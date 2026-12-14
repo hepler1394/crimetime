@@ -78,12 +78,16 @@ export async function runClipsStep({ newEpisode = null, dry = false, notify = nu
   }
 }
 
-// The footage hunt is its own script (a later task creates it); without it the hunt is skipped.
-function defaultHunt(script, say) {
+// The footage hunt is its own script; without it the hunt is skipped. It is killed after 45 minutes so a
+// stuck download never holds the Monday job (and the clips after it) all day; its own yt-dlp calls time out
+// sooner (footage-hunt.mjs, footage.mjs). spawn is for tests.
+export const HUNT_TIMEOUT_MS = 45 * 60 * 1000;
+export function defaultHunt(script, say, spawn = spawnSync) {
   return async (id) => {
     if (!existsSync(script)) { say("footage hunt skipped: footage-hunt.mjs does not exist yet"); return; }
-    const r = spawnSync(process.execPath, [script, id], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
-    say(`footage hunt for ${id}: ${r.status === 0 ? "done" : `exit ${r.status}`}`);
+    const r = spawn(process.execPath, [script, id], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: HUNT_TIMEOUT_MS, killSignal: "SIGKILL" });
+    const timedOut = r.error?.code === "ETIMEDOUT";
+    say(`footage hunt for ${id}: ${r.status === 0 ? "done" : timedOut ? `timed out after ${HUNT_TIMEOUT_MS / 60000} minutes and was stopped` : `exit ${r.status}`}`);
   };
 }
 

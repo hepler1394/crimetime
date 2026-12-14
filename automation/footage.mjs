@@ -87,11 +87,17 @@ export function flagArg(argv, name) {
 }
 const slug = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
 
-const run = (cmd, a, label) => {
-  const r = spawnSync(cmd, a, { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+// ms, when given, kills the command after that long (SIGKILL) and throws, so a stalled download never holds
+// the footage hunt, and through it the Monday job, for hours.
+const run = (cmd, a, label, ms) => {
+  const r = spawnSync(cmd, a, { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024, ...(ms ? { timeout: ms, killSignal: "SIGKILL" } : {}) });
+  if (r.error?.code === "ETIMEDOUT") throw new Error(`${label}: stopped after ${Math.round(ms / 60000)} minutes`);
   if (r.status !== 0) throw new Error(`${label}: ${((r.stderr || r.stdout || "").trim()).slice(-400)}`);
   return r.stdout || "";
 };
+// Every yt-dlp call has a limit: a metadata read, a captions download, a section of up to 40 s of video.
+export const YTDLP_META_MS = 3 * 60 * 1000, YTDLP_CAPTIONS_MS = 5 * 60 * 1000, YTDLP_SECTION_MS = 20 * 60 * 1000;
+const ytdlp = (a, label, ms) => run(YTDLP, a, label, ms);
 const ff = (a, label) => run("ffmpeg", ["-y", "-v", "error", ...a], label);
 const probe = (f) => {
   const j = JSON.parse(run("ffprobe", ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", f], "probe"));
@@ -135,7 +141,7 @@ export async function addSource({ url, case: caseSlug = "", rights: tier = "", n
   const dir = join(caseDir(c), "sources");
   await mkdir(dir, { recursive: true });
 
-  const meta = JSON.parse(run(YTDLP, ["--skip-download", "--no-warnings", "-J", url], "yt-dlp metadata"));
+  const meta = JSON.parse(ytdlp(["--skip-download", "--no-warnings", "-J", url], "yt-dlp metadata", YTDLP_META_MS));
   const id = meta.id;
   // An agency or court upload whose own description limits reuse is not used (the Indiana State
   // Police channel says so of its videos); the sentence is the reason.
@@ -148,7 +154,7 @@ export async function addSource({ url, case: caseSlug = "", rights: tier = "", n
   // and the only way to place a clip is to watch the whole thing.
   let cues = [];
   try {
-    run(YTDLP, ["--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*", "--sub-format", "vtt", "-o", join(dir, "%(id)s.%(ext)s"), url], "yt-dlp captions");
+    ytdlp(["--skip-download", "--write-auto-subs", "--write-subs", "--sub-langs", "en.*", "--sub-format", "vtt", "-o", join(dir, "%(id)s.%(ext)s"), url], "yt-dlp captions", YTDLP_CAPTIONS_MS);
     const f = (await readdir(dir)).filter((n) => n.startsWith(id) && n.endsWith(".vtt")).sort()[0];
     if (f) cues = parseVtt(await readFile(join(dir, f), "utf8"));
   } catch (e) { log(`  no captions (${e.message.slice(0, 60)})`); }
@@ -206,9 +212,9 @@ async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   // --download-sections pulls the seconds we asked for instead of an hour of
   // press conference; a 12 s cut is a few MB rather than a few hundred.
   const pad = 1.5; // yt-dlp cuts on keyframes, so ask wide and trim exactly after
-  run(YTDLP, ["--no-warnings", "-f", "bestvideo[height<=1080]+bestaudio/best[height<=1080]",
+  ytdlp(["--no-warnings", "-f", "bestvideo[height<=1080]+bestaudio/best[height<=1080]",
     "--download-sections", `*${Math.max(0, inS - pad)}-${outS + pad}`, "--force-keyframes-at-cuts",
-    "--merge-output-format", "mp4", "-o", raw, src.url], "yt-dlp section");
+    "--merge-output-format", "mp4", "-o", raw, src.url], "yt-dlp section", YTDLP_SECTION_MS);
   const meta = probe(raw);
   const lead = Math.min(pad, inS);
 

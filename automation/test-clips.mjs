@@ -3277,3 +3277,27 @@ test("R82 I6: rangeTake stabilises the piece's own seconds as the takes do, with
     assert.ok(out.file.startsWith(work));
   } finally { rmSync(work, { recursive: true, force: true }); }
 });
+
+import * as weekR82 from "./clips-week.mjs";
+import * as huntR82 from "./footage-hunt.mjs";
+
+test("R82 I7: the hunt is killed after 45 minutes, and its yt-dlp calls each have a timeout", async () => {
+  const seen = [];
+  const said = [];
+  const spawn = (cmd, args, opts) => { seen.push(opts); return { status: null, signal: "SIGKILL", error: Object.assign(new Error("spawnSync node ETIMEDOUT"), { code: "ETIMEDOUT" }) }; };
+  await weekR82.defaultHunt(import.meta.filename, (s) => said.push(s), spawn)("ep1");
+  assert.equal(seen[0].timeout, 45 * 60 * 1000);
+  assert.equal(seen[0].killSignal, "SIGKILL");
+  assert.match(said.join("\n"), /footage hunt for ep1: timed out after 45 minutes/);
+  const listed = [];
+  const out = huntR82.listUploads("https://www.youtube.com/@AgencyX", (cmd, args, opts) => { listed.push(opts); return { status: 0, stdout: JSON.stringify({ entries: [{ id: "a", title: "T" }] }) }; });
+  assert.equal(out.length, 1);
+  assert.ok(listed[0].timeout > 0 && listed[0].timeout <= 10 * 60 * 1000, "the channel listing has a timeout");
+  assert.equal(listed[0].killSignal, "SIGKILL");
+  const src = SRC82("footage.mjs");
+  assert.doesNotMatch(src, /run\(YTDLP, \[/, "every yt-dlp call goes through the timed helper");
+  assert.match(src, /const ytdlp = \(a, label, ms\) => run\(YTDLP, a, label, ms\)/);
+  assert.match(src, /timeout: ms, killSignal: "SIGKILL"/);
+  for (const m of src.matchAll(/ytdlp\(\[[\s\S]*?\], "[^"]+", (\w+)\)/g)) assert.match(m[1], /^YTDLP_\w+_MS$/);
+  assert.equal([...src.matchAll(/ytdlp\(\[/g)].length, 3, "metadata, captions and the section download");
+});

@@ -93,10 +93,13 @@ export const titleNamesCase = (title, terms) => terms.some((t) => new RegExp(`\\
 /* ---------------------------------------------------------------- real dependencies */
 const YTDLP = ["D:/Dev/GitHub/Glasswing/resources/bin/yt-dlp.exe", "yt-dlp"].find((p) => p === "yt-dlp" || existsSync(p));
 
-// A channel's uploads from yt-dlp's flat listing: titles and ids, no video, no captions.
-function listUploads(channelUrl) {
+// A channel's uploads from yt-dlp's flat listing: titles and ids, no video, no captions. Killed after five
+// minutes, so one channel that hangs is an error on that channel, not a hunt that never ends. spawn is for tests.
+export const LIST_TIMEOUT_MS = 5 * 60 * 1000;
+export function listUploads(channelUrl, spawn = spawnSync) {
   const url = channelUrl.replace(/\/+$/, "") + "/videos";
-  const r = spawnSync(YTDLP, ["--flat-playlist", "--skip-download", "--no-warnings", "--playlist-end", "300", "-J", url], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+  const r = spawn(YTDLP, ["--flat-playlist", "--skip-download", "--no-warnings", "--playlist-end", "300", "-J", url], { encoding: "utf8", windowsHide: true, maxBuffer: 64 * 1024 * 1024, timeout: LIST_TIMEOUT_MS, killSignal: "SIGKILL" });
+  if (r.error?.code === "ETIMEDOUT") throw new Error(`listing ${channelUrl} timed out after ${LIST_TIMEOUT_MS / 60000} minutes`);
   if (r.status !== 0) throw new Error(`could not list ${channelUrl}: ${(r.stderr || r.stdout || "").trim().slice(-200)}`);
   return (JSON.parse(r.stdout).entries || []).filter((e) => e?.id && e.title).map((e) => ({ id: e.id, title: e.title, url: e.url || `https://www.youtube.com/watch?v=${e.id}`, seconds: e.duration || 0 }));
 }
