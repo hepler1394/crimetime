@@ -7,6 +7,9 @@
 // accounts or paid tools.
 //
 //   node automation/episode-reel-real.mjs <draft-id> [--json] [--no-wait] [--force]
+//   node automation/episode-reel-real.mjs --episode <draft-id> --force --out <folder>
+//        a dry rebuild: builds and audits into <folder> only. Nothing is written to episode.json,
+//        exclude.json, fact-check.md or the draft's reel-real/, and a finding is not retried.
 //   node automation/episode-reel-real.mjs --episode <draft-id>     same, for an episode already out
 //   node automation/episode-reel-real.mjs --backfill [--list]      every published episode without one, oldest first
 //   node automation/episode-reel-real.mjs --covers                 remake every built reel's cover against its grid neighbours
@@ -26,7 +29,7 @@
 // Without enough real material (no official document line and no official footage the script
 // speaks to) the reel is HELD, with the reason in fact-check.md and the run's report. It never
 // falls back to a slideshow of photos or to anything generated.
-import { readFile, writeFile, readdir, mkdir } from "node:fs/promises";
+import { readFile, writeFile, readdir, mkdir, cp } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -68,8 +71,9 @@ async function holdIt(dir, ep, reason) {
   return { ok: true, id: ep.id, held: true, reason, message: `Reel HELD for "${ep.title}": ${reason}` };
 }
 
-export async function makeReel(id, { force = false, wait = true, plan = false, retried = false } = {}) {
-  DRY = plan;
+export async function makeReel(id, { force = false, wait = true, plan = false, retried = false, outDir = null } = {}) {
+  // An outDir is a dry rebuild into that folder, and a hold is only reported, as in --plan.
+  DRY = plan || !!outDir;
   const dir = join(DRAFTS, id);
   const epPath = join(dir, "episode.json");
   const ep = await readJson(epPath);
@@ -78,8 +82,8 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
   const REEL = join(dir, "reel-real"), WORK = join(REEL, "work");
   // A reel made by hand before this step existed (Delphi, 2026-12-09, the one Cory approved) has
   // no reelReal record. It is never overwritten by a run; --replace-handmade says to.
-  if ((!ep.reelReal || ep.reelReal.handmade) && existsSync(join(REEL, "reel.mp4")) && !args.includes("--replace-handmade")) return { ok: true, id, skipped: true, handmade: true, message: `"${ep.title}" has a hand-made reel in reel-real/ ; left as it is. --replace-handmade rebuilds it.` };
-  if (!force && ep.reelReal?.status === "built" && reelReady(dir, ep).ok) return { ok: true, id, skipped: true, message: `"${ep.title}" already has an audited real-material reel (reel-real/reel.mp4). --force rebuilds it.` };
+  if (!outDir && (!ep.reelReal || ep.reelReal.handmade) && existsSync(join(REEL, "reel.mp4")) && !args.includes("--replace-handmade")) return { ok: true, id, skipped: true, handmade: true, message: `"${ep.title}" has a hand-made reel in reel-real/ ; left as it is. --replace-handmade rebuilds it.` };
+  if (!outDir && !force && ep.reelReal?.status === "built" && reelReady(dir, ep).ok) return { ok: true, id, skipped: true, message: `"${ep.title}" already has an audited real-material reel (reel-real/reel.mp4). --force rebuilds it.` };
 
   // Checked before the busy test as well as inside the preparation, so an unaudited episode is an
   // error and never a "busy".
@@ -90,7 +94,7 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
   try {
     const prep = await prepareEpisode(id, { say });
     const { material, places, cands, byN } = prep;
-    if (prep.hold) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, prep.hold); }
+    if (prep.hold) { if (!outDir) await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, prep.hold); }
 
     const { chat, loadConfig } = await import("./llm.mjs");
     let sel = args.includes("--no-model") ? null : await modelSelection(ep, cands, { chat, loadConfig, say });
@@ -102,7 +106,7 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
     }
     // "Too little" only when it is: with enough lines under material, say which rule no pick could meet.
     const usable = cands.filter((c) => c.material).length;
-    if (!sel) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, usable >= 8 && selWhy.length ? `no cut of the ${usable} sentence(s) with something real under them met the reel's rules: ${selWhy.join("; ")}.` : `the material matches too little of the script for a 30-second reel (${usable} sentence(s) with something real under them).`); }
+    if (!sel) { if (!outDir) await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, usable >= 8 && selWhy.length ? `no cut of the ${usable} sentence(s) with something real under them met the reel's rules: ${selWhy.join("; ")}.` : `the material matches too little of the script for a 30-second reel (${usable} sentence(s) with something real under them).`); }
     const by = new Map(cands.map((c) => [c.n, c]));
     for (const c of cands) for (const k of ["joinPrev", "joinNext"]) if (c[k] != null && !by.has(c[k])) by.set(c[k], byN.get(c[k]));
     sel.lines = withNeighbours(sel.lines, by);
@@ -138,15 +142,24 @@ export async function makeReel(id, { force = false, wait = true, plan = false, r
       items.splice(mid[0].i, 1);
     }
     const total = () => lengthOf(items);
-    if (total() < 30) { await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, `the sentences the material supports run only ${total().toFixed(0)} s with the end card; a reel is at least 30.`); }
+    if (total() < 30) { if (!outDir) await writeSources(dir, ep, material, places, null); return await holdIt(dir, ep, `the sentences the material supports run only ${total().toFixed(0)} s with the end card; a reel is at least 30.`); }
 
     if (plan) return { ok: true, id, plan: true, items: items.map((it) => ({ id: it.id, kind: it.kind, dur: +(it.end - it.start).toFixed(2), text: it.text || it.quote, docs: it.cand?.docs?.map((d) => `${d.doc} p${d.page} ${d.score}`), footage: it.cand?.footage?.map((f) => f.id), places: it.cand?.places })), hook: sel.hookText, by: sel.by, seconds: +total().toFixed(1), message: `Plan for "${ep.title}": ${items.length} pieces, about ${total().toFixed(0)} s, lines by ${sel.by}. Nothing rendered.` };
-    { const e0 = JSON.parse(await readFile(epPath, "utf8")); e0.reelReal = { status: "building", at: new Date().toISOString() }; await writeFile(epPath, JSON.stringify(e0, null, 2)); }
+    if (!outDir) { const e0 = JSON.parse(await readFile(epPath, "utf8")); e0.reelReal = { status: "building", at: new Date().toISOString() }; await writeFile(epPath, JSON.stringify(e0, null, 2)); }
     const usedPlaces = places.filter((p, i) => i === 0 || items.some((it) => it.cand?.places?.includes(p.id)));
-    await renderPlaces(usedPlaces, WORK, { say });
+    // A dry rebuild renders into its own folder; the aerials the draft already has are copied in
+    // rather than fetched and rendered again (the same imagery, read from the draft, never written to it).
+    if (outDir && existsSync(join(WORK, "map"))) await cp(join(WORK, "map"), join(outDir, "work", "map"), { recursive: true });
+    await renderPlaces(usedPlaces, outDir ? join(outDir, "work") : WORK, { say });
     const prev = await previousCovers(here, ep.slug);
-    const res = await build({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: sel.hookText, prevCovers: prev, say });
+    const res = await build({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: sel.hookText, prevCovers: prev, say, ...(outDir ? { outDir } : {}) });
     const builtAt = new Date().toISOString();
+    if (outDir) {
+      say(`  built (dry): ${res.seconds.toFixed(1)} s, ${res.mb} MB into ${outDir}. Auditing.`);
+      const audit = await auditReel(dir, ep, { say, dir: outDir });
+      const aerials = res.timeline.shots.filter((s) => s.kind === "aerial").length;
+      return { ok: true, id, built: true, dry: true, clean: audit.clean, audit, seconds: res.seconds, aerials, outDir, message: `Dry rebuild for "${ep.title}" into ${outDir}: ${res.seconds.toFixed(1)} s, ${aerials} aerial shot(s), ${audit.clean ? "audited clean" : `audit found ${audit.findings} thing(s): ${audit.list.join("; ")}`}.` };
+    }
     await writeSources(dir, ep, material, usedPlaces, { items, res, sel });
     await writeCaption(dir, ep, items, res);
     let fresh = JSON.parse(await readFile(epPath, "utf8"));
@@ -269,9 +282,10 @@ if (process.argv[1] && resolve(process.argv[1]).toLowerCase() === fileURLToPath(
       }
       out({ ok: results.every((r) => r.ok), results, message: results.map((r) => r.message).join("\n") });
     } else {
-      const id = args.includes("--episode") ? args[args.indexOf("--episode") + 1] : args.find((a) => !a.startsWith("--"));
+      const id = args.includes("--episode") ? args[args.indexOf("--episode") + 1] : args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--out");
       if (!id) { out({ ok: false, message: "usage: episode-reel-real.mjs <draft-id> | --episode <draft-id> | --backfill [--list] | --covers" }); process.exit(1); }
-      const r = await makeReel(id, { force: args.includes("--force") || args.includes("--plan"), wait: !args.includes("--no-wait"), plan: args.includes("--plan") });
+      const outDir = args.includes("--out") ? resolve(args[args.indexOf("--out") + 1]) : null;
+      const r = await makeReel(id, { force: args.includes("--force") || args.includes("--plan"), wait: !args.includes("--no-wait"), plan: args.includes("--plan"), outDir });
       out(r);
       if (r.plan && !asJson) console.log(JSON.stringify(r.items, null, 1), "hook:", r.hook);
       if (!r.ok) process.exit(r.busy ? 4 : 1);

@@ -5,14 +5,17 @@
 //      the script with audio-compare.mjs;
 //   3. anything flagged heard again on its own with audio-confirm.mjs (the second listen);
 //   4. joins: every cut in a pause, no join stepping more than 3 dB, no cut edge on sound.
-// A released recording (not Cory's voice) is played as released and is not word-checked.
+// A released recording (not Cory's voice) is played as released and is not word-checked. A camera
+// piece (another file's own audio, in a short-video format) is word-checked like the voice, and
+// its cut edges are checked in its own file, since it is not in voice.wav.
 import { readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
-import { join, dirname } from "node:path";
+import { join, dirname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareWords } from "../audio-compare.mjs";
 import { spoken, pronounceOk } from "../pronounce.mjs";
 import { confirmFindings } from "../audio-confirm.mjs";
+import { clipFiles } from "./gate.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const AUTO = join(here, "..");
@@ -25,10 +28,13 @@ const rms = (f, from, len) => {
 
 export const LIMITS = { lufs: [-15.5, -12.5], truePeak: -0.9, seconds: [30, 60], airDb: -33, stepDb: 3, edgeDb: -33 };
 
-export async function auditReel(draftDir, ep, { say = console.log } = {}) {
-  const REEL = join(draftDir, "reel-real");
+// dir is the folder a build wrote (the draft's reel-real by default); seconds is the length range
+// the format allows.
+export async function auditReel(draftDir, ep, { say = console.log, dir = join(draftDir, "reel-real"), seconds = LIMITS.seconds } = {}) {
+  const REEL = dir;
+  const F = clipFiles(REEL);
   const tl = JSON.parse(await readFile(join(REEL, "work", "timeline.json"), "utf8"));
-  const reel = join(REEL, "reel.mp4"), narration = join(REEL, "work", "narration.wav"), voice = join(draftDir, "voice.wav");
+  const reel = join(REEL, F.video), narration = join(REEL, "work", "narration.wav"), voice = join(draftDir, "voice.wav");
   const findings = [], notes = [];
 
   const lv = ffErr(["-i", reel, "-af", "ebur128=peak=true", "-f", "null", "-"]);
@@ -37,11 +43,12 @@ export async function auditReel(draftDir, ep, { say = console.log } = {}) {
   const secs = parseFloat(spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", reel], { encoding: "utf8", windowsHide: true }).stdout);
   if (!(I > LIMITS.lufs[0] && I < LIMITS.lufs[1])) findings.push({ kind: "LEVEL", text: `integrated loudness ${I} LUFS; the reel target is -14` });
   if (!(TP <= LIMITS.truePeak)) findings.push({ kind: "LEVEL", text: `true peak ${TP} dBFS; it should stay under -1` });
-  if (!(secs >= LIMITS.seconds[0] && secs <= LIMITS.seconds[1])) findings.push({ kind: "LENGTH", text: `${secs.toFixed(1)} s; the reel is 30 to 60 s` });
+  if (!(secs >= seconds[0] && secs <= seconds[1])) findings.push({ kind: "LENGTH", text: `${secs.toFixed(1)} s; this one is ${seconds[0]} to ${seconds[1]} s` });
 
-  const vItems = tl.items.filter((it) => it.kind === "voice");
-  const paras = vItems.map((it) => spoken(it.text));
-  const spans = vItems.map((it) => [it.at, it.at + it.dur]);
+  // Everything a person speaks in the clip: the narration and a camera's own words.
+  const sItems = tl.items.filter((it) => it.kind === "voice" || it.kind === "camera");
+  const paras = sItems.map((it) => spoken(it.text));
+  const spans = sItems.map((it) => [it.at, it.at + it.dur]);
   const asrOut = join(REEL, "work", "reel-words.json");
   const r = spawnSync("python", [join(AUTO, "studio", "asr_words.py"), narration, asrOut], { encoding: "utf8", windowsHide: true, env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
   if (r.status !== 0) throw new Error(`asr: ${(r.stderr || "").slice(-400)}`);
@@ -60,8 +67,8 @@ export async function auditReel(draftDir, ep, { say = console.log } = {}) {
   for (let k = 0; k < tl.items.length - 1; k++) {
     const a = tl.items[k], b = tl.items[k + 1];
     const air = rms(narration, b.at - 0.02, 0.08);
-    const before = a.kind === "voice" ? rms(narration, Math.max(a.at, a.at + a.lastWord - 1.0), 1.0) : NaN;
-    const after = b.kind === "voice" ? rms(narration, b.at + b.firstWord, 1.0) : NaN;
+    const before = a.kind === "voice" || a.kind === "camera" ? rms(narration, Math.max(a.at, a.at + a.lastWord - 1.0), 1.0) : NaN;
+    const after = b.kind === "voice" || b.kind === "camera" ? rms(narration, b.at + b.firstWord, 1.0) : NaN;
     const step = Number.isFinite(before) && Number.isFinite(after) ? +(after - before).toFixed(1) : null;
     joins.push({ from: a.id, to: b.id, at: +b.at.toFixed(2), airDb: Number.isFinite(air) ? +air.toFixed(1) : -120, step });
     // In a pause means well under the speech either side.
@@ -71,26 +78,31 @@ export async function auditReel(draftDir, ep, { say = console.log } = {}) {
   }
   // Every cut edge in the dry voice: at the pause floor in the first and last 30 ms of each
   // piece, or a word was clipped. This voice's pauses sit at -35 to -45 dB (digital silence
-  // between paragraphs), its words at -10 to -25.
+  // between paragraphs), its words at -10 to -25. A camera piece is held to the same floor in
+  // its own file.
   const edges = [];
-  for (const it of vItems) {
-    const head = rms(voice, it.srcStart, 0.03), tail = rms(voice, it.srcEnd - 0.03, 0.03);
+  for (const it of sItems) {
+    const file = it.kind === "camera" ? it.src : voice;
+    const head = rms(file, it.srcStart, 0.03), tail = rms(file, it.srcEnd - 0.03, 0.03);
     edges.push({ id: it.id, head: Number.isFinite(head) ? +head.toFixed(1) : -120, tail: Number.isFinite(tail) ? +tail.toFixed(1) : -120 });
-    if (head > LIMITS.edgeDb) findings.push({ kind: "CLIPPED", at: it.at, text: `${it.id} starts on sound (${head.toFixed(1)} dB in voice.wav at ${it.srcStart.toFixed(2)} s)` });
-    if (tail > LIMITS.edgeDb) findings.push({ kind: "CLIPPED", at: it.at + it.dur, text: `${it.id} ends on sound (${tail.toFixed(1)} dB in voice.wav at ${it.srcEnd.toFixed(2)} s)` });
+    if (head > LIMITS.edgeDb) findings.push({ kind: "CLIPPED", at: it.at, text: `${it.id} starts on sound (${head.toFixed(1)} dB in ${it.kind === "camera" ? "its own file" : "voice.wav"} at ${it.srcStart.toFixed(2)} s)` });
+    if (tail > LIMITS.edgeDb) findings.push({ kind: "CLIPPED", at: it.at + it.dur, text: `${it.id} ends on sound (${tail.toFixed(1)} dB in ${it.kind === "camera" ? "its own file" : "voice.wav"} at ${it.srcEnd.toFixed(2)} s)` });
   }
   for (const it of tl.items.filter((x) => x.kind === "audio")) notes.push(`The released recording at ${clock(it.at)} to ${clock(it.at + it.dur)} is not Cory's voice and is not word-checked; it is played as released.`);
 
   const at = new Date().toISOString();
-  const md = [`# Reel audit: ${ep.title}, reel-real/reel.mp4`, "",
-    `Audited ${at.slice(0, 16).replace("T", " ")} UTC by automation/reel-audit.mjs. ${secs.toFixed(1)} s, ${I} LUFS, true peak ${TP} dBFS. ${cmp.scriptWords} script words in ${paras.length} narration lines, ${cmp.heardWordCount} heard.`, "",
+  const rel = relative(draftDir, join(REEL, F.video)).replace(/\\/g, "/");
+  const md = [`# Reel audit: ${ep.title}, ${rel.startsWith("..") ? join(REEL, F.video) : rel}`, "",
+    `Audited ${at.slice(0, 16).replace("T", " ")} UTC by automation/reel-audit.mjs. ${secs.toFixed(1)} s, ${I} LUFS, true peak ${TP} dBFS. ${cmp.scriptWords} script words in ${paras.length} spoken lines, ${cmp.heardWordCount} heard.`, "",
     findings.length ? `**${findings.length} thing(s) to fix.**` : "**Nothing caught.** No stutter, dropped word, changed consonant, level problem or hard join survived; that does not mean a person would find nothing.", "",
     ...findings.map((f) => `- ${f.at != null ? clock(f.at) : "whole file"}  ${f.kind}: ${f.text}`),
     ...(unstable.length ? ["", `## Heard once, not twice (${unstable.length})`, "", ...unstable.map((f) => `- ${clock(f.seconds?.[0] ?? 0)}  ${f.kind}: ${f.text} - ${f.why}`)] : []),
     "", "## Joins", "", "| at | from | to | air at the join | voice level step |", "|---|---|---|---|---|",
     ...joins.map((j) => `| ${clock(j.at)} | ${j.from} | ${j.to} | ${j.airDb} dB | ${j.step === null ? "n/a (released recording)" : `${j.step} dB`} |`),
-    "", "## Cut edges in voice.wav (first and last 30 ms of each piece)", "", "| line | head | tail |", "|---|---|---|",
+    "", "## Cut edges in the source (first and last 30 ms of each spoken piece)", "", "| line | head | tail |", "|---|---|---|",
     ...edges.map((e) => `| ${e.id} | ${e.head} dB | ${e.tail} dB |`), "", ...notes.map((n) => `- ${n}`), ""].join("\n");
-  await writeFile(join(REEL, "reel-audit.md"), md, "utf8");
-  return { at, clean: findings.length === 0, findings: findings.length, list: findings.map((f) => `${f.kind}: ${f.text}`), where: findings.map((f) => ({ kind: f.kind, at: Number.isFinite(f.at) ? +f.at.toFixed(2) : null, text: f.text })), lufs: I, truePeak: TP, seconds: +secs.toFixed(2), file: "reel-real/reel-audit.md" };
+  const mdFile = join(REEL, F.audit);
+  await writeFile(mdFile, md, "utf8");
+  const mdRel = relative(draftDir, mdFile).replace(/\\/g, "/");
+  return { at, clean: findings.length === 0, findings: findings.length, list: findings.map((f) => `${f.kind}: ${f.text}`), where: findings.map((f) => ({ kind: f.kind, at: Number.isFinite(f.at) ? +f.at.toFixed(2) : null, text: f.text })), lufs: I, truePeak: TP, seconds: +secs.toFixed(2), file: mdRel.startsWith("..") ? mdFile : mdRel };
 }

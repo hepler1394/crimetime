@@ -33,12 +33,25 @@
   #wave i{flex:1;background:var(--hot);border-radius:3px;min-height:4px}
   #wavelab{position:absolute;left:84px;right:170px;top:760px;font:600 24px/1.2 "IBM Plex Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--white);text-shadow:0 2px 12px #000}
   #wavelab b{color:var(--hot);font-weight:600}
+  /* a bigger waveform, for a clip that is mostly a recording */
+  #wave.big{top:520px;height:620px}
+  #wave.big i{border-radius:6px}
+  #wavelab.big{top:440px}
+  /* the format's own fields: a part badge, a clock readout, labels, the split's divider */
+  #part{position:absolute;left:84px;top:178px;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--white);background:rgba(5,5,5,.72);padding:9px 14px 7px;border-left:6px solid var(--hot)}
+  #clock{position:absolute;left:84px;top:1060px;font:600 56px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--tape);background:rgba(5,5,5,.78);padding:12px 18px 8px}
+  #label{position:absolute;left:84px;top:1375px;max-width:820px;font:600 28px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--white);background:rgba(5,5,5,.78);padding:9px 14px 7px;border-left:6px solid var(--tape)}
+  #splitline{position:absolute;left:0;right:0;top:958px;height:4px;background:var(--tape)}
+  #splittop,#splitbot{position:absolute;left:0;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#050505;background:var(--tape);padding:9px 14px 7px}
+  #splittop{top:896px}
+  #splitbot{top:966px}
   /* end card */
   #end{position:absolute;inset:0;background:#050505}
   #end img{position:absolute;left:50%;top:540px;width:260px;height:260px;margin-left:-130px;object-fit:contain}
   #end .t{position:absolute;left:84px;right:150px;top:880px;text-align:center;font:normal 64px/1 "Bebas Neue",Impact,sans-serif;letter-spacing:.06em;color:var(--muted)}
   #end .u{position:absolute;left:60px;right:120px;top:960px;text-align:center;font:normal 112px/1 "Bebas Neue",Impact,sans-serif;color:var(--white)}
   #end .u em{color:var(--hot);font-style:normal}
+  #end .st{position:absolute;left:84px;right:150px;top:1230px;text-align:center;font:800 40px/1.25 Inter,sans-serif;color:var(--white)}
   #end .s{position:absolute;left:84px;right:150px;top:1110px;text-align:center;font:600 26px/1.4 "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--tape)}
 </style>
 </head>
@@ -48,26 +61,43 @@
 <div id="wave" class="hide"></div>
 <div id="cap" class="hide"><div class="box"></div></div>
 <div id="credit" class="hide"></div>
-<div id="end" class="hide"><img id="logo" alt=""><div class="t">Full episode:</div><div class="u">CrimeTime<em>Snacks</em>.com</div><div class="s" id="eptitle"></div></div>
+<div id="part" class="hide"></div><div id="clock" class="hide"></div><div id="label" class="hide"></div>
+<div id="splitline" class="hide"></div><div id="splittop" class="hide"></div><div id="splitbot" class="hide"></div>
+<div id="end" class="hide"><img id="logo" alt=""><div class="t">Full episode:</div><div class="u">CrimeTime<em>Snacks</em>.com</div><div class="s" id="eptitle"></div><div class="st hide" id="endstatus"></div></div>
 <script>
 // window.OVERLAY: {hook:{a,b,kicker,text,accent}, caps:[{a,b,quote,words:[{w,t}]}], credits:[{a,b,text}],
 //   waves:[{a,b,fps,env,label}], end:[a,b], logo, title}
+// Optional: hook null (no hook), clock:[{a,b,text}], labels:[{a,b,text}], part:"Part 2", endStatus:"...",
+//   bigWave:true, split:{a,b,top,bottom}
 const D = window.OVERLAY;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 $("logo").src = D.logo;
-$("kick").textContent = D.hook.kicker;
 $("eptitle").textContent = D.title;
+if (D.endStatus) { $("endstatus").textContent = D.endStatus; $("endstatus").classList.remove("hide"); }
+if (D.part) { $("part").textContent = D.part; $("part").classList.remove("hide"); }
+if (D.bigWave) { $("wave").classList.add("big"); $("wavelab").classList.add("big"); }
+const H = D.hook;
+if (H) $("kick").textContent = H.kicker;
 // The last few words of the hook in red: the turn of the question.
-const words = D.hook.text.split(/\s+/);
-const k = Math.max(1, words.length - (D.hook.accent || Math.min(4, Math.ceil(words.length / 3))));
-$("q").innerHTML = esc(words.slice(0, k).join(" ")) + " <b>" + esc(words.slice(k).join(" ")) + "</b>";
-if (D.hook.text.length > 46) $("q").classList.add(D.hook.text.length > 120 ? "xxlong" : D.hook.text.length > 80 ? "xlong" : "long");
+if (H) {
+  const words = H.text.split(/\s+/);
+  const k = Math.max(1, words.length - (H.accent || Math.min(4, Math.ceil(words.length / 3))));
+  $("q").innerHTML = esc(words.slice(0, k).join(" ")) + " <b>" + esc(words.slice(k).join(" ")) + "</b>";
+  if (H.text.length > 46) $("q").classList.add(H.text.length > 120 ? "xxlong" : H.text.length > 80 ? "xlong" : "long");
+}
 const BARS = 46; for (let i = 0; i < BARS; i++) $("wave").appendChild(document.createElement("i"));
 let lastCap = null;
 window.setT = (t) => {
-  $("hook").classList.toggle("hide", !(t >= D.hook.a && t < D.hook.b));
-  $("hookshade").classList.toggle("hide", !(t >= D.hook.a && t < D.hook.b));
+  const onHook = !!H && t >= H.a && t < H.b;
+  $("hook").classList.toggle("hide", !onHook);
+  $("hookshade").classList.toggle("hide", !onHook);
+  const timed = (id, list) => { const x = (list || []).find((c) => t >= c.a && t < c.b); $(id).classList.toggle("hide", !x); if (x) $(id).textContent = x.text; };
+  timed("clock", D.clock); timed("label", D.labels);
+  const S = D.split && t >= D.split.a && t < D.split.b ? D.split : null;
+  for (const id of ["splitline", "splittop", "splitbot"]) $(id).classList.toggle("hide", !S);
+  if (S) { $("splittop").textContent = S.top; $("splitbot").textContent = S.bottom; }
+  $("splittop").classList.toggle("hide", !S || !S.top); $("splitbot").classList.toggle("hide", !S || !S.bottom);
   const c = D.caps.find((c) => t >= c.a && t < c.b);
   $("cap").classList.toggle("hide", !c);
   if (c) {
