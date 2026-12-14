@@ -241,11 +241,15 @@ const namedPeriod = (x) => { const m = NAMED_PERIOD.exec(x); return !!m && OWN_S
 // What is said in someone's voice is not the narrator addressing the listener: the quoted spans go
 // before the listener-address patterns are tried ("...heard a male voice say, "It's okay; I'm going to help you.""
 // stands alone). A quote opened and never closed runs to the end of the line.
+// The narrator speaking as "I" ("When I started on this one, I expected the usual shape.") is about the
+// episode, not the case. Highway names ("I-90") are not it.
+const FIRST_PERSON = /\b(I|my|My|me)\b(?!-\d)/;
 const outsideQuotes = (x) => x.replace(/"[^"]*"|\u201c[^\u201d]*\u201d|\u201c[^\u201d]*$/g, " ").replace(/\s+/g, " ").trim();
 export function standsAlone(text, { joined = false } = {}) {
   const x = String(text || "").replace(/^["\u201c]/, "").trim();
   if (!x) return false;
-  if (ADDRESSES.test(outsideQuotes(String(text || "").trim()))) return false;
+  const narration = outsideQuotes(String(text || "").trim());
+  if (ADDRESSES.test(narration) || FIRST_PERSON.test(narration)) return false;
   if (joined) return true;
   return !(ABOUT_THE_STORY.test(x) || (POINTS_BACK.test(x) && !namedPeriod(x)) || LEANS_BACK.test(x) || /^(still|yet)\b/i.test(x));
 }

@@ -382,6 +382,9 @@ test("quoted speech is not the narrator addressing the listener, and a named per
   assert.equal(standsAlone("That fall semester, five female University of Idaho students were renting a house together off campus."), true);
   assert.equal(standsAlone("There is one more ordinary thread tying him to that third floor, though."), false);
   for (const t of ["That night, five students were home.", "That happened in a rented house.", "That fall, it never got that far.", "Now let's go to Dylan Mortensen.", "You'll see why in a moment."]) assert.equal(standsAlone(t), false, t);
+  // The narrator speaking as "I" is about the episode, not the case (found on the Paul and Paris draft's status chain).
+  assert.equal(standsAlone("When I started on this one, I expected the usual shape."), false);
+  assert.equal(standsAlone("The crash closed Interstate I-90 for six hours."), true);
   // The same words outside the quotes are still the narrator.
   assert.equal(standsAlone("I'm going to help you, he said."), false);
 });
