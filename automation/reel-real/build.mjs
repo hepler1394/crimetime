@@ -178,7 +178,7 @@ export function defaultPicture(items, ctx) {
  *   outDir: where everything is written (default the draft's reel-real). The downloaded material
  *     is always read from the draft's reel-real/src.
  *   picture(items, ctx) -> Shot[]: what is on screen (default defaultPicture); the end card is added.
- *   overlay: extra fields for overlay.html: clock, labels [{a, b, text}], part, bigWave, split {a, b, top, bottom}.
+ *   overlay: extra fields for overlay.html, or a function (items, { endAt, total }) -> those fields once the items have `at` and `dur`: clock [{a, b, text, min, from}], clockBig, labels [{a, b, text}], part, bigWave, split {a, b, top, bottom}.
  *   hookLines: shrink the on-screen hook until it fits that many lines. coverHook: the cover's text when it differs from the on-screen hook (a series part carries its label there).
  *   endStatus: a line on the end card. kicker: the hook's yellow line. coverKinds: restrict the cover's frames.
  */
@@ -282,7 +282,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     const peak = Math.max(...env) || 1;
     return { a: it.at, b: it.at + it.dur, fps: FPS, env: env.map((v) => +Math.pow(v / peak, 0.7).toFixed(3)), label: `Released recording: ${f.officeName}`.slice(0, 70) };
   });
-  const overlay = { hook: hookText ? { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker, text: hookText, ...(hookLines ? { maxLines: hookLines } : {}) } : null, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title, ...extraOverlay };
+  const overlay = { hook: hookText ? { a: 0, b: Math.min(3.6, items[0].dur + 0.4), kicker, text: hookText, ...(hookLines ? { maxLines: hookLines } : {}) } : null, caps, credits, waves, end: [endAt, TOTAL + 1], logo: pathToFileURL(join(ROOT, "images", "logo.png")).href, title: ep.title, ...(typeof extraOverlay === "function" ? extraOverlay(items, { endAt, total: TOTAL }) : extraOverlay) };
   if (endStatus) overlay.endStatus = endStatus;
   await writeFile(join(WORK, "overlay.json"), JSON.stringify(overlay, null, 1));
   const OV = join(WORK, "ov");

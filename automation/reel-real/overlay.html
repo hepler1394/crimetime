@@ -40,6 +40,8 @@
   /* the format's own fields: a part badge, a clock readout, labels, the split's divider */
   #part{position:absolute;left:84px;top:178px;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--white);background:rgba(5,5,5,.72);padding:9px 14px 7px;border-left:6px solid var(--hot)}
   #clock{position:absolute;left:84px;top:1060px;font:600 56px/1 "IBM Plex Mono",monospace;letter-spacing:.06em;color:var(--tape);background:rgba(5,5,5,.78);padding:12px 18px 8px}
+  /* the minute-by-minute clock: large, in the top third, under the hook's two lines */
+  #clock.big{left:0;right:0;top:520px;text-align:center;font:600 168px/1 "IBM Plex Mono",monospace;letter-spacing:.02em;padding:14px 0 6px;background:rgba(5,5,5,.8);border-top:6px solid var(--tape);border-bottom:6px solid var(--tape)}
   #label{position:absolute;left:84px;top:1375px;max-width:820px;font:600 28px/1.3 "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--white);background:rgba(5,5,5,.78);padding:9px 14px 7px;border-left:6px solid var(--tape)}
   #splitline{position:absolute;left:0;right:0;top:958px;height:4px;background:var(--tape)}
   #splittop,#splitbot{position:absolute;left:0;font:600 26px/1 "IBM Plex Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#050505;background:var(--tape);padding:9px 14px 7px}
@@ -104,6 +106,11 @@ window.setT = (t) => {
   if (onHook && H.maxLines && !fitted) fitHook();
   const timed = (id, list) => { const x = (list || []).find((c) => t >= c.a && t < c.b); $(id).classList.toggle("hide", !x); if (x) $(id).textContent = x.text; };
   timed("clock", D.clock); timed("label", D.labels);
+  // A clock entry with `min` (minutes since midnight) counts forward from the entry's `from` to it over its first 0.7 s, a minute at a time.
+  const ck = (D.clock || []).find((c) => t >= c.a && t < c.b);
+  if (ck && ck.min != null) { let m = ck.min; if (ck.from != null && t < ck.a + 0.7) m = Math.round(ck.from + (ck.min - ck.from) * Math.min(1, (t - ck.a) / 0.6)); const h = Math.floor(m / 60) % 24; $("clock").textContent = (h % 12 || 12) + ":" + String(m % 60).padStart(2, "0") + " " + (h < 12 ? "AM" : "PM"); }
+  $("clock").classList.toggle("big", !!D.clockBig);
+  if (D.clockBig && onHook) $("clock").classList.add("hide");
   const S = D.split && t >= D.split.a && t < D.split.b ? D.split : null;
   for (const id of ["splitline", "splittop", "splitbot"]) $(id).classList.toggle("hide", !S);
   if (S) { $("splittop").textContent = S.top; $("splitbot").textContent = S.bottom; }

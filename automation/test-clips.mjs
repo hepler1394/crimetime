@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (series is built)", async () => {
+test("the format registry names every format, and each stub says it is not built (series and clock are built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (name !== "episode" && name !== "series") assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (name !== "episode" && name !== "series" && name !== "clock") assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -483,4 +483,106 @@ test("a leading date, year or named period before a full clause is not a back-re
   assert.equal(standsAlone("That night in October 1999, five students were home."), true);
   assert.equal(standsAlone("That night, five students were home."), false);
   assert.equal(standsAlone("That night in 1999, he left."), false);
+});
+
+// Format 3, Minute by minute: the times a document records, and a clock told over its page.
+import { findTimes, timeline, timesIn } from "./reel-real/times.mjs";
+import { beatDur } from "./reel-real/formats/clock.mjs";
+
+const wordsOf = (str) => str.split(/\s+/).map((t, i) => [i * 10, 0, i * 10 + 9, 5, t]);
+
+test("findTimes reads twelve- and twenty-four-hour times", () => {
+  const t = findTimes(wordsOf("at 4:04 a.m. and again at 1604 hours, then 4:17 AM"));
+  assert.deepEqual(t.map((x) => x.text), ["4:04 a.m.", "1604 hours", "4:17 AM"]);
+  assert.deepEqual(t.map((x) => x.minutes), [244, 964, 257]);
+  assert.deepEqual([t[0].from, t[0].to], [1, 2]);
+});
+
+test("findTimes ignores scores and verses", () => {
+  assert.deepEqual(findTimes(wordsOf("a 3:2 ratio")), []);
+  assert.deepEqual(findTimes(wordsOf("as John 3:16 says")), []);
+});
+
+test("a time with seconds reads as its hour and minute", () => {
+  const t = findTimes(wordsOf("At approximately 16:39:16 the vehicle stopped"));
+  assert.deepEqual(t.map((x) => [x.text, x.minutes]), [["16:39:16", 999]]);
+  assert.deepEqual(timesIn("It was 16:39:16 when the van stopped."), [999]);
+});
+
+const docWith = (id, str) => ({ id, title: id, wordsByPage: { "1": { words: wordsOf(str) } } });
+
+test("timeline needs four distinct times", () => {
+  const three = docWith("a", "At 4:00 a.m. one. At 4:04 a.m. two. At 4:10 a.m. three. Again 4:04 a.m. four.");
+  assert.equal(timeline([three]), null);
+  const four = docWith("b", "At 4:00 a.m. one. At 4:04 a.m. two. At 4:10 a.m. three. Again 4:04 a.m. dup. At 4:17 a.m. four.");
+  const tl = timeline([three, four]);
+  assert.equal(tl.doc.id, "b");
+  assert.deepEqual(tl.beats.map((b) => b.minutes), [240, 244, 250, 257]);
+  assert.equal(tl.beats[0].page, 1);
+});
+
+test("beat durations shorten by 0.15 s to a floor of 1.2 s", () => {
+  assert.equal(beatDur(0), 2.2);
+  assert.equal(+beatDur(1).toFixed(2), 2.05);
+  assert.equal(beatDur(7), 1.2);
+  assert.equal(beatDur(20), 1.2);
+});
+
+const clockPrep = (status) => {
+  const T = (n, text, o = {}) => cand(n, { text, material: true, ...o });
+  const cands = [
+    T(0, "Four students were killed in a house on King Road in Moscow, Idaho."),
+    T(1, "At 4:00 a.m., a neighbor heard a thud through the wall."),
+    T(2, "Detectives later reviewed the video from the street."),
+    T(3, "At 4:04 a.m., she heard a dog barking."),
+    T(4, "At 4:10 a.m., a white car drove past the house."),
+    T(5, "At 4:17 a.m., the car left the street."),
+    T(6, status, { status: true }),
+  ];
+  const doc = docWith("aff", "At 4:00 a.m. a thud. At 4:04 a.m. a dog. At 4:10 a.m. a car. At 4:17 a.m. it left.");
+  return { cands, byN: new Map(cands.map((c) => [c.n, c])), ep: { title: "Test case", clipKicker: "The victims" }, dir: "none", material: { documents: [doc], footage: [] }, places: [] };
+};
+
+test("clock voices a time sentence only when it stands alone, and a pronoun line with no antecedent is a silent beat", async () => {
+  const prep = clockPrep("He was sentenced to life in prison.");
+  const vs = await FORMATS.clock.variants(prep, planCtx());
+  assert.deepEqual(vs.map((v) => v.key), ["clock-aff"]);
+  const plan = await FORMATS.clock.plan(prep, vs[0], planCtx());
+  assert.ok(plan.items, JSON.stringify(plan));
+  assert.deepEqual(plan.items.map((i) => i.kind), ["voice", "beat", "voice"]);
+  assert.deepEqual(plan.items[0].n, [0, 1]);
+  assert.equal(plan.items[1].dur, 2.05);
+  assert.deepEqual(plan.items[2].n, [4, 5]);
+  assert.equal(plan.hookText.startsWith("Four students"), true);
+  // The sentence that states 4:04 a.m. is never voiced: it opens on "she" and its predecessor is not in the clip.
+  assert.ok(!plan.items.some((i) => (i.n || []).includes(3)));
+});
+
+test("clock narrates the status as standaloneStatus gives it, and never a pronoun-led one", async () => {
+  const lone = clockPrep("He was sentenced to life in prison.");
+  const none = await FORMATS.clock.plan(lone, { key: "clock-aff", doc: "aff" }, planCtx());
+  assert.ok(!none.items.some((i) => (i.n || []).includes(6)), "a pronoun-led status is not narrated");
+  const named = clockPrep("Kohberger was sentenced to life in prison.");
+  const ok = await FORMATS.clock.plan(named, { key: "clock-aff", doc: "aff" }, planCtx());
+  assert.ok(ok.items[ok.items.length - 1].n.includes(6), "the status statement closes the clip");
+  assert.match(ok.items[ok.items.length - 1].text, /sentenced to life/);
+});
+
+test("clock's picture shows each beat's page with its time highlighted, and the overlay ticks the time", async () => {
+  const prep = clockPrep("Kohberger was sentenced to life in prison.");
+  const plan = await FORMATS.clock.plan(prep, { key: "clock-aff", doc: "aff" }, planCtx());
+  let at = 0.08;
+  for (const it of plan.items) { it.dur = it.kind === "beat" ? it.dur : it.end - it.start; it.at = at; at += it.dur; }
+  const endAt = at + 0.25;
+  const shots = plan.picture(plan.items, { material: prep.material, places: [], endAt });
+  assert.equal(shots[0].a, 0);
+  const last = shots[shots.length - 1];
+  assert.ok(Math.abs(last.a + last.dur - endAt) < 0.01);
+  for (let i = 1; i < shots.length; i++) assert.ok(Math.abs(shots[i].a - (shots[i - 1].a + shots[i - 1].dur)) < 0.01, `gap before shot ${i}`);
+  assert.ok(shots.filter((s) => s.type === "doc" && s.hl?.length).length >= 4);
+  assert.ok(!shots.some((s) => s.type === "map"));
+  const ov = plan.overlay(plan.items, { endAt });
+  assert.deepEqual(ov.clock.map((c) => c.text), ["4:00 AM", "4:04 AM", "4:10 AM", "4:17 AM"]);
+  assert.equal(ov.clockBig, true);
+  assert.equal(ov.clock[1].from, 240);
 });

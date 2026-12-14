@@ -160,7 +160,7 @@ export async function makeClip(format, id, { key = null, force = false, plan: dr
       await renderPlaces(usedPlaces, join(outDir, "work"), { say });
     }
     const prev = await previousCovers(here, ep.slug);
-    const overlay = { ...(plan.overlay || {}), ...(plan.part ? { part: plan.part } : {}) };
+    const overlay = typeof plan.overlay === "function" ? (its, c) => ({ ...plan.overlay(its, c), ...(plan.part ? { part: plan.part } : {}) }) : { ...(plan.overlay || {}), ...(plan.part ? { part: plan.part } : {}) };
     const res = await build({ draftDir: dir, ep, items, material, places: usedPlaces, hookText: plan.hookText, prevCovers: prev, say, outDir,
       ...(plan.picture ? { picture: plan.picture } : {}), overlay, endStatus, aerialMax: fmt.aerialMax, coverKinds: plan.coverKinds || null,
       ...(plan.coverHook ? { coverHook: plan.coverHook } : {}), ...(plan.hookLines ? { hookLines: plan.hookLines } : {}) });

@@ -13,6 +13,7 @@
 // episode reel's material rule; the driver does not apply it to clips.
 
 import series from "./series.mjs";
+import clock from "./clock.mjs";
 
 const NOT_YET = { none: "not built yet" };
 const stub = (name, seconds, aerialMax, clone) => ({
@@ -33,7 +34,7 @@ export const FORMATS = {
   episode,
   tape: stub("tape", [20, 52], 0, true),
   footage: stub("footage", [30, 60], 0, true),
-  clock: stub("clock", [30, 52], 1, true),
+  clock,
   twostories: stub("twostories", [30, 52], 0, true),
   file: stub("file", [30, 52], 0, true),
   update: stub("update", [15, 27], 1, true),
