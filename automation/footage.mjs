@@ -102,7 +102,8 @@ const ff = (a, label) => run("ffmpeg", ["-y", "-v", "error", ...a], label);
 const probe = (f) => {
   const j = JSON.parse(run("ffprobe", ["-v", "error", "-print_format", "json", "-show_streams", "-show_format", f], "probe"));
   const v = (j.streams || []).find((s) => s.codec_type === "video") || {};
-  return { seconds: +(j.format?.duration || 0), width: +v.width || 0, height: +v.height || 0 };
+  const [fn, fd] = String(v.avg_frame_rate || v.r_frame_rate || "0/1").split("/").map(Number);
+  return { seconds: +(j.format?.duration || 0), width: +v.width || 0, height: +v.height || 0, fps: fd ? +(fn / fd).toFixed(3) : 0 };
 };
 
 const caseDir = (c) => join(FOOTAGE, c);
@@ -201,6 +202,18 @@ async function find() {
 /* ---------------------------------------------------------------------- clip */
 // The cut itself, shared by --clip and --restore. Clips are not in git: they are
 // downloads, and sources.json holds everything needed to make them again.
+// The video filter a library clip is cut through. Vertical is the format, so the frame is cropped, not
+// letterboxed. The rate is set to 30 first so the clip runs as long as its .wav whatever the source's rate (a
+// 60 fps upload played at half speed and a 25 fps one at 1.2x through the old zoompan, which stamps frames by
+// count: R84 OS2). No push is baked in: the weekly reel's takes add their own zoom (reel-real/shots.mjs
+// VARIANTS) and a footage piece must show the frames of the moment heard, unmoved. Exported for a test.
+export const clipFilter = (xf) => [
+  `fps=30`,
+  `scale=1080:1920:force_original_aspect_ratio=increase`,
+  `crop=1080:1920:(iw-1080)*${xf.toFixed(3)}:(ih-1920)/2`,
+  `setsar=1`,
+].join(",");
+
 async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   const id = src.id;
   const dur = clipSeconds(inS, outS);
@@ -225,12 +238,7 @@ async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   // Vertical is the format, so the frame has to be cropped, not letterboxed - a
   // pillarboxed 16:9 in a reel reads as a repost. Cover-scale, crop to 9:16 at
   // the chosen centre, and hold a very slow push so the shot is never static.
-  const vf = [
-    `scale=1080:1920:force_original_aspect_ratio=increase`,
-    `crop=1080:1920:(iw-1080)*${xf.toFixed(3)}:(ih-1920)/2`,
-    `zoompan=z='min(zoom+0.0006,1.10)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1080x1920:fps=30`,
-    `setsar=1`,
-  ].join(",");
+  const vf = clipFilter(xf);
   ff(["-ss", lead.toFixed(2), "-i", raw, "-t", dur.toFixed(2), "-vf", vf, "-an",
     "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-r", "30", file], "clip video");
   // The clip's own audio is kept beside it: a cold open needs the real voice,
@@ -239,7 +247,9 @@ async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   ff(["-ss", lead.toFixed(2), "-i", raw, "-t", dur.toFixed(2), "-vn", "-ac", "2", "-ar", "48000", wav], "clip audio");
   await rm(work, { recursive: true, force: true });
 
-  const rec = { id: clipId, file: `clips/${clipId}.mp4`, audio: `clips/${clipId}.wav`, in: inS, out: +(inS + dur).toFixed(2), seconds: +dur.toFixed(2), label, x: xf, source: id, ...fields, cut: new Date().toISOString() };
+  // sourceFps: the downloaded section's frame rate. A clip cut before 2026-12-14 has none and was cut through the old
+  // zoompan chain (retimed unless the source was 30 fps, with a baked push); Task 17 re-cuts those.
+  const rec = { id: clipId, file: `clips/${clipId}.mp4`, audio: `clips/${clipId}.wav`, in: inS, out: +(inS + dur).toFixed(2), seconds: +dur.toFixed(2), label, x: xf, source: id, ...fields, sourceFps: meta.fps || null, cut: new Date().toISOString() };
   return { rec, bytes: (await stat(file)).size, meta };
 }
 

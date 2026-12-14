@@ -3589,3 +3589,25 @@ test("R84 OS1: a plan whose hook has no usable cut holds the clip, nothing rende
     assert.equal(built, false);
   } finally { rmSync(w.drafts, { recursive: true, force: true }); }
 });
+
+import { clipFilter as clipFilterR84 } from "./footage.mjs";
+import { spawnSync as spawnR84 } from "node:child_process";
+
+test("R84 OS2: cut()'s filter chain keeps a source's duration at any frame rate and pushes nothing", () => {
+  assert.doesNotMatch(clipFilterR84(0.5), /zoompan/, "a footage piece shows no push");
+  const dir = join(process.env.CTS_FPS_DIR || tmpdir(), "r84-fps");
+  mkdirSync(dir, { recursive: true });
+  const probe = (f) => +spawnR84("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], { encoding: "utf8" }).stdout.trim();
+  try {
+    for (const fps of [25, 30, 60]) {
+      const src = join(dir, `src${fps}.mp4`), out = join(dir, `cut${fps}.mp4`);
+      let r = spawnR84("ffmpeg", ["-y", "-v", "error", "-f", "lavfi", "-i", `testsrc=size=640x360:rate=${fps}:duration=4`, "-pix_fmt", "yuv420p", src], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      // The same arguments cut() gives ffmpeg, minus the seek and the length it adds (the whole 4 s source goes through).
+      r = spawnR84("ffmpeg", ["-y", "-v", "error", "-i", src, "-vf", clipFilterR84(0.5), "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "30", "-pix_fmt", "yuv420p", "-r", "30", out], { encoding: "utf8" });
+      assert.equal(r.status, 0, r.stderr);
+      const d = probe(out);
+      assert.ok(Math.abs(d - 4) < 0.1, `${fps} fps source: the cut is ${d} s, the source and its audio are 4 s`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
