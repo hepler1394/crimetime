@@ -30,3 +30,13 @@ export async function notifyCory(text, log = console.log) {
   } catch (e) { log(`Telegram notice skipped: ${e.message}`); }
   return false;
 }
+
+// A picture for Cory with a line under it. The relay takes JSON text only ({ agent, to, body }) and the
+// Hermes bridge is handed a prompt, so neither has a route that carries a file: the photo goes as its
+// caption and the public address of the page, which opens in Telegram's own preview. `send` is the text
+// transport (tests pass a stub); `file` is kept in the signature so a relay with a photo route can take
+// it without callers changing.
+export async function notifyCoryPhoto(file, caption, { url = "", log = console.log, send = notifyCory } = {}) {
+  if (!url) log(`No public address for ${file}; sending the caption alone.`);
+  return send([caption, url].filter(Boolean).join("\n"), log);
+}

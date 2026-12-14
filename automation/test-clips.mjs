@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (tape, footage, series, clock, twostories and file are built)", async () => {
+test("the format registry names every format, and each stub says it is not built (only the episode reel is built elsewhere; every other format is built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (!["episode", "tape", "footage", "series", "clock", "twostories", "file", "update"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (!["episode", "tape", "footage", "series", "clock", "twostories", "file", "update", "camera"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -2773,4 +2773,214 @@ test("R77: documents are the court record only when every document credit names 
   assert.match(src("episode-clip.mjs"), /showsOf\(items, res\.credits\)/);
   assert.match(src("episode-reel-real.mjs"), /showsOf\(items, res\.credits\)/);
   assert.doesNotMatch(src("episode-reel-real.mjs") + src("episode-clip.mjs"), /"the court record itself"/);
+});
+
+// ---- Task 13: format 8, on camera -------------------------------------------------------------------------
+import cameraFormat, { cameraScript, locateReading, cutReading, askCory, NO_ROUTE } from "./reel-real/formats/camera.mjs";
+import { notifyCoryPhoto } from "./notify-cory.mjs";
+import { cameraStep } from "./clips-step.mjs";
+import { readFileSync as readCam } from "node:fs";
+
+const CAM_THING = ["a muddy boot print", "a torn glove", "a brass key", "a blue tarp", "a cracked phone", "a bent shovel", "a wet receipt"];
+const camText = (n) => `Detectives found ${CAM_THING[n % 7]} number ${n} beside the locked shed on King Road.`;
+function camPrep(over = {}) {
+  const cands = Array.from({ length: 30 }, (_, n) => ({ n, words: 15, text: camText(n), docs: n === 12 ? [{ doc: "d1", page: 3, from: 40, to: 52, score: 0.9, distinctive: 3 }] : n === 13 ? [{ doc: "d1", page: 3, from: 60, to: 70, score: 0.7, distinctive: 2 }] : [], footage: [], places: [], material: n === 12 || n === 13, status: false, question: false }));
+  cands[29] = { ...cands[29], text: "Smith has pleaded not guilty and is awaiting trial in Ada County.", status: true, words: 12 };
+  return { id: "cam-ep", dir: "none", cands, byN: new Map(cands.map((c) => [c.n, c])), ep: { title: "The King Road case", clips: [] }, material: { documents: [{ id: "d1", title: "Probable cause affidavit", officeName: "Ada County", url: "https://example.gov/aff.pdf" }] }, ...over };
+}
+
+test("cameraScript ends on the status sentence and opens on a cold-reading line", () => {
+  const r = cameraScript(camPrep());
+  assert.ok(!r.hold, r.hold);
+  assert.ok(r.sentences.length >= 3 && r.sentences.length <= 5, `${r.sentences.length} sentences`);
+  assert.equal(r.sentences[r.sentences.length - 1].n, 29, "the status sentence is last");
+  assert.equal(r.sentences[0].n, 12, "the strongest document line opens");
+  assert.deepEqual(r.page, { doc: "d1", page: 3, from: 40, to: 52 });
+  assert.ok(!/^(that|this|it|he|she|they|but|and|so)\b/i.test(r.sentences[0].text), "reads cold");
+  const ns = r.sentences.map((c) => c.n);
+  assert.deepEqual(ns, [...ns].sort((a, b) => a - b), "story order, status last");
+  const words = r.sentences.reduce((a, c) => a + c.words, 0);
+  assert.ok(words >= 48 && words <= 85, `${words} words`);
+});
+
+test("cameraScript opens on the series part 1 hook when the episode has one, and holds when no sentence has a document behind it", () => {
+  const prep = camPrep();
+  prep.cands[20] = { ...prep.cands[20], docs: [{ doc: "d1", page: 5, from: 1, to: 9, score: 0.5, distinctive: 1 }], material: true };
+  prep.byN.set(20, prep.cands[20]);
+  prep.ep.clips = [{ key: "series-1", hook: "Detectives found a wet receipt number 20 beside the locked shed..." }];
+  const r = cameraScript(prep);
+  assert.equal(r.sentences[0].n, 20, "the series hook wins over a stronger page");
+  assert.deepEqual(r.page, { doc: "d1", page: 5, from: 1, to: 9 });
+  const bare = camPrep();
+  bare.cands.forEach((c) => { c.docs = []; });
+  assert.match(cameraScript(bare).hold, /document/);
+});
+
+const said = (text, t0 = 0, step = 0.4) => text.split(/\s+/).map((w, i) => ({ w, s: +(t0 + i * step).toFixed(2), e: +(t0 + i * step + 0.3).toFixed(2) }));
+const S = (n, text) => ({ n, text });
+
+test("a changed number in Cory's reading holds the clip", () => {
+  const r = locateReading([S(1, "Police say four people were found dead at the house on King Road.")], said("Police say five people were found dead at the house on King Road."));
+  assert.match(r.hold, /five/);
+  assert.match(r.hold, /sentence 1/);
+  assert.match(locateReading([S(1, "Four people were found dead at the house on King Road.")], said("Five people were found dead at the house on King Road.")).hold, /five/i);
+});
+
+test("a dropped not, or a changed name, holds the clip; a changed small word does not", () => {
+  assert.match(locateReading([S(1, "Smith has not been charged with any crime in the case.")], said("Smith has been charged with any crime in the case.")).hold, /not/);
+  assert.match(locateReading([S(1, "Officers spoke to Daniel Reyes outside the house on King Road.")], said("Officers spoke to David Reyes outside the house on King Road.")).hold, /Daniel|David/);
+  const ok = locateReading([S(1, "Officers spoke to Daniel Reyes outside the house on King Road.")], said("Officers spoke to Daniel Reyes outside of the house on King Road."));
+  assert.ok(ok.spans, ok.hold);
+});
+
+test("a sentence that is not in the recording holds it", () => {
+  const r = locateReading([S(1, "Detectives found a muddy boot print beside the locked shed.")], said("Thanks for watching and see you next week everyone."));
+  assert.match(r.hold, /not in the recording/);
+});
+
+test("restarts and filler between sentences are cut: the last full take of each sentence is the one used", () => {
+  const one = "Detectives found a muddy boot print beside the locked shed on King Road.";
+  const two = "Smith has pleaded not guilty and is awaiting trial in Ada County.";
+  // um, a false start, the full take, a breath and an um, the second sentence once.
+  const heard = [...said("um", 0, 0.4), ...said("Detectives found a muddy", 1, 0.4), ...said(one, 4, 0.4), ...said("okay um", 8, 0.4), ...said(two, 10, 0.4)];
+  const located = locateReading([S(1, one), S(2, two)], heard);
+  assert.ok(located.spans, located.hold);
+  const [a, b] = located.spans;
+  assert.equal(heard[a.i].s, 4, "the full take, not the false start at 1 s");
+  assert.equal(heard[b.i].s, 10);
+  const cuts = cutReading(located.spans, heard, "x.mp4", (f, t0, t1) => [{ t: t0, db: -20 }, { t: (t0 + t1) / 2, db: -50 }, { t: t1, db: -30 }]);
+  assert.ok(cuts[0].start >= 3.2 && cuts[0].start < 4, `starts in the pause before the full take (${cuts[0].start})`);
+  assert.ok(cuts[0].end > heard[a.j].e && cuts[0].end < 10, `ends in the pause after it (${cuts[0].end})`);
+  assert.ok(cuts[1].start > cuts[0].end - 0.001 && cuts[1].start < 10, "the filler between them is in neither piece");
+  assert.ok(cuts[0].words[0].s >= 0.2 && cuts[0].words[0].s < 1.0, "words are timed from the cut");
+});
+
+function camDir(files) {
+  const d = mkdtempSync(join(tmpdir(), "oncam-"));
+  for (const f of files) writeFileSync(join(d, f), "x");
+  return d;
+}
+
+test("camera variants: no route and no video is a none; each video is a variant named for its file", async () => {
+  assert.equal(cameraFormat.name, "camera");
+  assert.deepEqual([cameraFormat.seconds, cameraFormat.aerialMax, cameraFormat.clone], [[20, 42], 0, false]);
+  assert.equal(NO_ROUTE, "no route for Cory's video yet");
+  // The real folder for an id that has none.
+  assert.deepEqual(await cameraFormat.variants({ id: "no-such-episode-for-camera" }), { none: NO_ROUTE });
+  assert.deepEqual(await cameraFormat.variants({}), { none: NO_ROUTE });
+  const empty = camDir(["notes.txt"]);
+  assert.deepEqual(await cameraFormat.variants(camPrep(), { cameraDir: empty }), { none: NO_ROUTE });
+  const d = camDir(["Cory Take 2.MOV", "a.mp4", "readme.md"]);
+  const vs = await cameraFormat.variants(camPrep(), { cameraDir: d });
+  assert.deepEqual(vs.map((v) => v.key), ["camera-a", "camera-cory-take-2"]);
+  assert.ok(vs.every((v) => /^[a-z0-9][a-z0-9-]*$/.test(v.key) && existsSync(v.file)));
+  rmSync(empty, { recursive: true, force: true }); rmSync(d, { recursive: true, force: true });
+});
+
+test("camera plan: one camera item per sentence, the document under each, the status narrated; a changed number holds", async () => {
+  const prep = camPrep();
+  const script = cameraScript(prep);
+  const dir = camDir(["a.mp4"]);
+  const text = script.sentences.map((c) => c.text);
+  let t = 1;
+  const heard = text.flatMap((x) => { const w = said(x, t); t = w[w.length - 1].e + 1.5; return w; });
+  const ctx = { cameraDir: dir, asr: async () => heard, levels: (f, a, b) => [{ t: (a + b) / 2, db: -40 }], say: () => {} };
+  const variant = { key: "camera-a", file: join(dir, "a.mp4") };
+  const plan = await cameraFormat.plan(prep, variant, ctx);
+  assert.ok(plan.items, plan.hold);
+  assert.equal(plan.items.length, script.sentences.length);
+  for (const it of plan.items) { assert.equal(it.kind, "camera"); assert.equal(it.src, variant.file); assert.ok(it.end > it.start); assert.equal(it.bottom.type, "doc"); assert.equal(it.bottom.doc, "d1"); }
+  assert.deepEqual(plan.items[0].bottom.hl, [[40, 52]], "the opener's line is highlighted");
+  assert.deepEqual(plan.items[1].bottom.hl, [[60, 70]], "a sentence the same page bears out has its own line");
+  assert.deepEqual(plan.items[plan.items.length - 1].bottom.hl, [], "a sentence the page does not bear out is shown with nothing highlighted");
+  assert.ok(plan.items[plan.items.length - 1].cand.status);
+  assert.deepEqual(plan.coverKinds, ["camera"]);
+  assert.equal(plan.items[0].text, script.sentences[0].text);
+  // The same reading with one number changed is held with the word he said.
+  const wrong = heard.map((h) => (h.w === "12" ? { ...h, w: "13" } : h));
+  const hold = await cameraFormat.plan(prep, variant, { ...ctx, asr: async () => wrong });
+  assert.match(hold.hold, /13/);
+  // A transcription that fails is a hold, not a crash.
+  assert.match((await cameraFormat.plan(prep, variant, { ...ctx, asr: async () => { throw new Error("no python"); } })).hold, /transcribed/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("camera plan checks the sentences Cory was sent, and holds when the script changed after", async () => {
+  const prep = camPrep();
+  const script = cameraScript(prep);
+  const dir = camDir(["a.mp4"]);
+  writeFileSync(join(dir, "script.json"), JSON.stringify({ page: script.page, sentences: script.sentences.map((c) => ({ n: c.n, text: c.text })) }));
+  const variant = { key: "camera-a", file: join(dir, "a.mp4") };
+  const dry = await cameraFormat.plan(prep, variant, { cameraDir: dir, dry: true });
+  assert.equal(dry.items.length, script.sentences.length, "a dry plan needs no recording");
+  prep.byN.set(12, { ...prep.byN.get(12), text: "Detectives found a different boot print beside the shed." });
+  assert.match((await cameraFormat.plan(prep, variant, { cameraDir: dir, dry: true })).hold, /changed after it was sent/);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("notifyCoryPhoto sends the caption and the page's address over the text transport; no address, the caption alone", async () => {
+  const sent = [];
+  assert.equal(await notifyCoryPhoto("page3.png", "Affidavit, page 3", { url: "https://example.gov/a.pdf#page=3", send: async (t) => { sent.push(t); return true; }, log: () => {} }), true);
+  assert.deepEqual(sent, ["Affidavit, page 3\nhttps://example.gov/a.pdf#page=3"]);
+  await notifyCoryPhoto("page3.png", "Affidavit, page 3", { send: async (t) => { sent.push(t); return false; }, log: () => {} });
+  assert.equal(sent[1], "Affidavit, page 3");
+});
+
+test("askCory sends the sentences, then the page, and saves what it sent; never twice, never without a route", async () => {
+  const prep = camPrep();
+  const dir = mkdtempSync(join(tmpdir(), "ask-"));
+  const texts = [], photos = [], log = [];
+  const deps = { dir, say: (m) => log.push(m), prepare: async () => prep, notify: async (t) => { texts.push(t); return true; }, notifyPhoto: async (f, c, o) => { photos.push([f, c, o]); return true; }, pageImage: async () => "page3.png" };
+  // No route for the reply: nothing is sent.
+  assert.deepEqual(await askCory("cam-ep", { ...deps, route: false }), { sent: false, why: NO_ROUTE });
+  assert.equal(texts.length, 0);
+  assert.deepEqual(await askCory("cam-ep", { ...deps, route: true }), { sent: true });
+  assert.equal(texts.length, 1);
+  const script = cameraScript(prep);
+  for (const c of script.sentences) assert.ok(texts[0].includes(c.text), c.text);
+  assert.match(texts[0], /Probable cause affidavit, page 3/);
+  assert.doesNotMatch(texts[0], /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u, "no emojis");
+  assert.deepEqual(photos, [["page3.png", "Probable cause affidavit, page 3. Ada County", { url: "https://example.gov/aff.pdf#page=3" }]]);
+  const saved = JSON.parse(readCam(join(dir, "script.json"), "utf8"));
+  assert.deepEqual(saved.sentences.map((s) => s.n), script.sentences.map((c) => c.n));
+  assert.equal((await askCory("cam-ep", { ...deps, route: true })).why, "already asked");
+  assert.equal(texts.length, 1);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("askCory: a failed send, a failed page and a script with nothing to read never throw, and a failed text leaves nothing saved", async () => {
+  const prep = camPrep();
+  const mk = () => mkdtempSync(join(tmpdir(), "ask-"));
+  const base = { route: true, say: () => {}, prepare: async () => prep, pageImage: async () => "p.png" };
+  const d1 = mk();
+  assert.equal((await askCory("x", { ...base, dir: d1, notify: async () => false, notifyPhoto: async () => true })).sent, false);
+  assert.equal(existsSync(join(d1, "script.json")), false, "so the next run asks again");
+  const d2 = mk();
+  assert.equal((await askCory("x", { ...base, dir: d2, notify: async () => { throw new Error("relay down"); }, notifyPhoto: async () => true })).sent, false);
+  const d3 = mk();
+  assert.equal((await askCory("x", { ...base, dir: d3, notify: async () => true, notifyPhoto: async () => { throw new Error("no photo"); } })).sent, true, "the text went; the page is a log line");
+  const d4 = mk();
+  const bare = camPrep(); bare.cands.forEach((c) => { c.docs = []; });
+  const r = await askCory("x", { ...base, dir: d4, prepare: async () => bare, notify: async () => { throw new Error("must not send"); } });
+  assert.equal(r.sent, false);
+  assert.match(r.why, /document/);
+  for (const d of [d1, d2, d3, d4]) rmSync(d, { recursive: true, force: true });
+});
+
+test("cameraStep (the weekly job's guard) never throws: a module that will not load, a throwing ask, a throwing send", async () => {
+  const log = [];
+  const say = (m) => log.push(m);
+  assert.equal(await cameraStep("ep", { say, importer: async () => { throw new Error("syntax error in camera.mjs"); } }), false);
+  assert.match(log[0], /syntax error/);
+  assert.equal(await cameraStep("ep", { say, importer: async () => ({ askCory: async () => { throw new Error("boom"); } }) }), false);
+  const dir = mkdtempSync(join(tmpdir(), "ask-"));
+  assert.equal(await cameraStep("cam-ep", { say, route: true, dir, prepare: async () => camPrep(), notify: async () => { throw new Error("relay down"); }, notifyPhoto: async () => true, pageImage: async () => "p.png" }), false);
+  assert.equal(await cameraStep("cam-ep", { say, route: true, dir, prepare: async () => camPrep(), notify: async () => true, notifyPhoto: async () => true, pageImage: async () => "p.png" }), true);
+  // Not sent without a route: the weekly job's real call sends nothing today.
+  assert.equal(await cameraStep("cam-ep", { say }), false);
+  rmSync(dir, { recursive: true, force: true });
+  // The weekly job calls it only after a publish, through this guard.
+  const w = readCam(join(HERE12, "episode-weekly.mjs"), "utf8");
+  assert.match(w, /if \(pub\) await cameraAsk\(draft\.id\)/);
+  assert.match(w, /cameraStep\(id\)/);
 });

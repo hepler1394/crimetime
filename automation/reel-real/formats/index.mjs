@@ -19,13 +19,7 @@ import twostories from "./twostories.mjs";
 import file from "./file.mjs";
 import footage from "./footage.mjs";
 import update from "./update.mjs";
-
-const NOT_YET = { none: "not built yet" };
-const stub = (name, seconds, aerialMax, clone) => ({
-  name, seconds, aerialMax, clone,
-  variants: async () => NOT_YET,
-  plan: async () => ({ hold: `the ${name} format is not built yet` }),
-});
+import camera from "./camera.mjs";
 
 const episode = {
   name: "episode", seconds: [30, 60], aerialMax: 1, clone: true,
@@ -44,5 +38,5 @@ export const FORMATS = {
   file,
   update,
   series,
-  camera: stub("camera", [20, 42], 0, false),
+  camera,
 };

@@ -13,3 +13,16 @@ export async function clipsStep(newEpisode, { dry = false, notify = null, say = 
     return false;
   }
 }
+
+// The Monday on-camera message (reel-real/formats/camera.mjs askCory), guarded the same way: a camera.mjs that
+// fails to load, or a send that throws, is a log line. Never changes the weekly job's exit code. Resolves true
+// when the message went out, false otherwise (including when it is deliberately not sent).
+export async function cameraStep(episodeId, { say = console.log, importer = () => import("./reel-real/formats/camera.mjs"), ...deps } = {}) {
+  try {
+    const r = await (await importer()).askCory(episodeId, { say, ...deps });
+    return !!r?.sent;
+  } catch (e) {
+    say(`camera: the on-camera message failed. ${e.message}`);
+    return false;
+  }
+}

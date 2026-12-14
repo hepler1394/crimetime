@@ -177,6 +177,12 @@ const clipsStep = async (newEpisode, o = {}) => {
   try { return await (await import("./clips-step.mjs")).clipsStep(newEpisode, { ...o, notify }); } catch (e) { console.error(`clips: ${e.message}`); return false; }
 };
 
+// Cory's on-camera message for a published episode (reel-real/formats/camera.mjs): the sentences to read and the page they
+// come from. Guarded like the clip step: a failure is a log line, never a change to the episode's exit code.
+const cameraAsk = async (id) => {
+  try { return await (await import("./clips-step.mjs")).cameraStep(id); } catch (e) { console.error(`camera: ${e.message}`); return false; }
+};
+
 // A typo in the flags is not a failed job: say so and stop before anything is sent.
 if (args.includes("--dry") && !args.includes("--clips-only")) { console.error("--dry is only for --clips-only: it would otherwise run the whole episode job"); process.exit(2); }
 
@@ -370,6 +376,8 @@ try {
         `\nThe full list is in automation/studio/drafts/${draft.id}/fact-check.md. Clear them in the studio and press Publish, or tell Claude to. Took ${mins} min.`;
   console.log(`\n${msg}${reelLine}`);
   await notify(msg + reelLine);
+  // Only a published episode is asked about: Cory films the week's new detail.
+  if (pub) await cameraAsk(draft.id);
   // The week's clips, whether or not the episode published; its series only when it did.
   await clipsStep(pub ? draft.id : null);
   // Built and held is not a success. This used to exit 0, so Task Scheduler showed Last Result 0
