@@ -153,27 +153,56 @@ export function unaccountedIn(words, s, e) {
   return Math.max(0, e - s - said);
 }
 
+// WORDS LEFT OUT ARE HEARD AGAIN WITH EVERY PARAGRAPH THEY TOUCH (2026-12-13)
+//
+// A DROPPED run is found by its script words, and those name their paragraphs exactly (pis, first
+// and last). Its seconds do not: nothing was heard, so they are where the NEXT heard word starts,
+// and the audit files every finding under the paragraph whose audio holds its seconds. Words left
+// out at the end of paragraph 4 were therefore heard again on paragraph 5 alone, which is all
+// there, and cleared as "not there on a second listen". A run that crosses a join had the same
+// problem from the other side. So a DROPPED finding is heard again on one cut running from the
+// first paragraph its words belong to through the one it was filed under, compared with those
+// paragraphs' script together. Everything else is still heard on its own paragraph, cut as before:
+// a longer clip is a different decode, and on Kohberger that alone once flipped a verdict.
+export function confirmRange(f) {
+  if (f.pi == null) return null;
+  if (f.kind !== "DROPPED" || !Array.isArray(f.pis)) return [f.pi, f.pi];
+  return [Math.min(f.pi, f.pis[0]), Math.max(f.pi, f.pis[1])];
+}
+const rangeKey = ([a, b]) => `${a}-${b}`;
+
 // findings: from compareWords, each with pi. spans: from paragraphSpans.
-// Returns { kept, dropped, checked, ran } - findings partitioned, and which paragraphs were heard again.
+// Returns { kept, dropped, checked, ran } - findings partitioned, and which stretches were heard
+// again: each checked entry is { pi, to, ... }, paragraphs pi through to.
 export async function confirmFindings(voice, findings, paras, spans, { work, python = "python", asr, audioOk = [], pad = 0.15, say = () => {} } = {}) {
-  const flagged = [...new Set(findings.filter((f) => f.pi != null && spans[f.pi]).map((f) => f.pi))].sort((a, b) => a - b);
+  const ranges = new Map();
+  for (const f of findings) {
+    const r = confirmRange(f);
+    if (r && spans[r[0]] && spans[r[1]]) ranges.set(rangeKey(r), r);
+  }
+  const flagged = [...ranges.values()].sort((x, y) => x[0] - y[0] || x[1] - y[1]);
   if (!flagged.length) return { kept: findings, dropped: [], checked: [], ran: false };
 
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   const cuts = [];
-  for (const pi of flagged) {
+  const name = ([a, b]) => `p${String(a).padStart(3, "0")}${b > a ? `-${String(b).padStart(3, "0")}` : ""}.wav`;
+  for (const range of flagged) {
+    const key = rangeKey(range);
     // The cut also covers any extra passage in the paragraph: speech nobody transcribed can sit
     // past the last word the paragraph's span was read from. Only those: widened for every
     // finding, a MISHEARD whose seconds ran into the next paragraph took the start of it into
     // the cut, and turbo decoded the longer clip differently (Kohberger paragraph 5, 2026-12-13,
     // confirmed a "Goncalves" that the same audio had cleared on 12-04).
-    let [s, e] = spans[pi];
-    for (const f of findings) if (f.pi === pi && f.seconds && (f.kind === "REPEATED" || f.kind === "UNHEARD")) { s = Math.min(s, f.seconds[0]); e = Math.max(e, f.seconds[1]); }
-    const out = join(work, `p${String(pi).padStart(3, "0")}.wav`);
+    let s = spans[range[0]][0], e = spans[range[1]][1];
+    for (const f of findings) {
+      const r = confirmRange(f);
+      if (r && rangeKey(r) === key && f.seconds && (f.kind === "REPEATED" || f.kind === "UNHEARD")) { s = Math.min(s, f.seconds[0]); e = Math.max(e, f.seconds[1]); }
+    }
+    const out = join(work, name(range));
     const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-ss", Math.max(0, s - pad).toFixed(3), "-to", (e + pad).toFixed(3), "-i", voice, "-ac", "1", "-ar", "16000", out],
       { encoding: "utf8", windowsHide: true });
-    if (r.status === 0) cuts.push({ pi, file: out, from: Math.max(0, s - pad) });
+    if (r.status === 0) cuts.push({ key, range, file: out, from: Math.max(0, s - pad) });
   }
   if (!cuts.length) return { kept: findings, dropped: [], checked: [], ran: false };
 
@@ -202,21 +231,22 @@ export async function confirmFindings(voice, findings, paras, spans, { work, pyt
   for (const c of cuts) {
     const off = c.from;
     const onClock = (words[c.file] || []).map((w) => ({ ...w, s: w.s + off, e: (w.e ?? w.s) + off }));
-    secondWords.set(c.pi, onClock);
-    const again = compareWords([paras[c.pi]], onClock, audioOk).findings;
-    secondPass.set(c.pi, again);
-    checked.push({ pi: c.pi, clean: again.length === 0, again: again.map((f) => `${f.kind}: ${f.text}`) });
+    secondWords.set(c.key, onClock);
+    const again = compareWords(paras.slice(c.range[0], c.range[1] + 1), onClock, audioOk).findings;
+    secondPass.set(c.key, again);
+    checked.push({ pi: c.range[0], to: c.range[1], key: c.key, clean: again.length === 0, again: again.map((f) => `${f.kind}: ${f.text}`) });
   }
   const kept = [], dropped = [];
   let quiet = null;
   for (const f of findings) {
-    if (f.pi == null || !secondPass.has(f.pi)) { kept.push(f); continue; }
-    const again = secondPass.get(f.pi);
+    const range = confirmRange(f), key = range && rangeKey(range);
+    if (!key || !secondPass.has(key)) { kept.push(f); continue; }
+    const again = secondPass.get(key);
     const match = again.find((g) => sameComplaint(f, g));
     if (match) { kept.push(f); continue; }
     if ((f.kind === "REPEATED" || f.kind === "UNHEARD") && f.seconds) {
       if (!quiet) quiet = silences(voice, SPEECH_DB, 0.1);
-      const t = heldByTiming(f, { speech: speechIn(quiet, f.seconds[0], f.seconds[1]), second: secondWords.get(f.pi) });
+      const t = heldByTiming(f, { speech: speechIn(quiet, f.seconds[0], f.seconds[1]), second: secondWords.get(key) });
       if (t.held) { kept.push({ ...f, by: "timing", why: t.why }); continue; }
       dropped.push({ ...f, why: t.why });
       continue;
@@ -224,9 +254,10 @@ export async function confirmFindings(voice, findings, paras, spans, { work, pyt
     dropped.push({ ...f, why: again.length ? `the second pass heard it differently again (${again[0].text})` : "not there on a second listen" });
   }
   for (const c of checked) {
-    const heldHere = kept.filter((f) => f.pi === c.pi).length;
-    const byTiming = kept.filter((f) => f.pi === c.pi && f.by === "timing");
-    say(`  paragraph ${c.pi}: ${heldHere ? `confirmed (${heldHere})${byTiming.length ? ` - ${byTiming.length} by timing: ${byTiming[0].why}` : ""}` : c.clean ? "clean on a second listen" : `unstable - the second pass heard ${c.again[0]}`}`);
+    const here = kept.filter((f) => { const r = confirmRange(f); return r && rangeKey(r) === c.key; });
+    const byTiming = here.filter((f) => f.by === "timing");
+    const label = c.to > c.pi ? `paragraphs ${c.pi}-${c.to}` : `paragraph ${c.pi}`;
+    say(`  ${label}: ${here.length ? `confirmed (${here.length})${byTiming.length ? ` - ${byTiming.length} by timing: ${byTiming[0].why}` : ""}` : c.clean ? "clean on a second listen" : `unstable - the second pass heard ${c.again[0]}`}`);
   }
   return { kept, dropped, checked, ran: true };
 }

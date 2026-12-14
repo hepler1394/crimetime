@@ -597,6 +597,44 @@ A clean audit still means nothing was caught.
 cleared that case; the new code holds it, and clears the same transcripts laid over
 silence.
 
+### Words left out at a paragraph's edge (2026-12-13)
+
+The Baseline Brief audit also noted that a DROPPED run crossing a paragraph join was
+checked against one paragraph only. It was worse than that. A DROPPED run is found by
+its script words, but nothing of it was heard, so its seconds are where the next heard
+word starts. The audit filed every finding under the paragraph whose audio held its
+seconds, so words left out at the end of paragraph 4 were filed under paragraph 5. The
+second listen heard paragraph 5, found it whole, and cleared the finding as "not there
+on a second listen". The repair would have re-voiced paragraph 5 and left 4 as it was.
+
+- `compareWords` records `pis` on a DROPPED finding: the first and last paragraph its
+  words come from.
+- `episode-audit.mjs` no longer re-files a DROPPED finding by its seconds; it stays
+  with the paragraph its words belong to.
+- `confirmRange` (`audio-confirm.mjs`) gives the paragraphs a finding is heard again
+  on. A DROPPED run gets one cut from the first paragraph it touches through the last,
+  or through the one it was filed under (the reel audit still files by seconds), and is
+  compared with those paragraphs' script together. Every other finding is still cut on
+  its own paragraph exactly as before.
+- The repair list (`audioAudit.paragraphs`) takes every paragraph a dropped run touches.
+
+A second hole sat in front of that one. A difference that is only about how a number
+is written is not a finding, and that rule also caught runs where nothing was heard at
+all, so a dropped run with a number word in it ("with three other women", "Melissa in
+2009") was never reported. The rule now applies only when something was heard. On the
+23 transcripts on disk that adds three first-pass findings. Kohberger paragraph 21 and
+Bundy paragraph 26 are medium.en skipping words (it stretched "on" over 3.3 s and "for"
+over 3.7 s), and turbo clears both. The third is real. Gilgo Beach: Eight Names, as
+published on 2026-11-24, leaves "Melissa in 2009." out of paragraph 47, the list of the
+victims: turbo does not hear it either, and the voice track has 0.53 s of silence
+between "Maureen in 2007." and "Then Megan and Amber", where the line would take well
+over a second.
+
+`test-audio-dropped.mjs` covers the paragraph-end case, a run across a join, a run with
+a number in it, and end-to-end runs through `confirmFindings`. The old code cleared the
+paragraph-end drop; the new code holds it, and still clears a run only the first listen
+missed.
+
 ### What holds an episode and what does not
 
 Held: levels, length, dead air, a confirmed word finding, a splice seam that steps

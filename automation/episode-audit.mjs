@@ -53,7 +53,7 @@ import { VOICE_STARTS_AT } from "./episode-music.mjs";
 import { compareWords } from "./audio-compare.mjs";
 import { spoken, pronounceOk } from "./pronounce.mjs";
 import { paragraphSpans, paragraphAt, silences, probe } from "./audio-paragraphs.mjs";
-import { confirmFindings, untranscribed, SPEECH_DB } from "./audio-confirm.mjs";
+import { confirmFindings, confirmRange, untranscribed, SPEECH_DB } from "./audio-confirm.mjs";
 import { measure, delivery, repeats, LIMITS } from "./audio-delivery.mjs";
 import { buildDigest } from "./episode-digest.mjs";
 
@@ -129,9 +129,12 @@ if (!sp.ok && sp.why) say(`Paragraph boundaries: ${sp.why}`);
 
 // The aligner numbers a difference by the script word it stopped at, so a word that really
 // belongs to the next paragraph gets reported against this one. The clock does not have that
-// problem: put each finding in the paragraph whose audio contains it.
+// problem: put each finding in the paragraph whose audio contains it. Not a DROPPED run: nothing
+// of it was heard, so its seconds are where the next heard word starts, and words left out at
+// the end of paragraph 4 would be filed under paragraph 5 - heard again there, found whole, and
+// cleared; or repaired there, and never fixed. Its own script words say where it belongs.
 let candidates = cmp.findings.map((f) => {
-  if (!sp.spans.length || !f.seconds) return f;
+  if (!sp.spans.length || !f.seconds || f.kind === "DROPPED") return f;
   const owner = paragraphAt(sp.spans, f.seconds[0]);
   const inside = sp.spans[owner] && f.seconds[0] >= sp.spans[owner][0] && f.seconds[0] <= sp.spans[owner][1];
   return inside && owner !== f.pi ? { ...f, pi: owner, movedFrom: f.pi } : f;
@@ -183,7 +186,9 @@ if (rep?.ok) {
 /* ------------------------------------------------------------------ 5. report */
 findings.sort((a, b) => a.at - b.at);
 const blocking = findings;
-const parasToFix = [...new Set(findings.filter((f) => f.pi != null).map((f) => f.pi))].sort((a, b) => a - b);
+// A run left out across a join is fixed by re-voicing every paragraph it took words from.
+const fixes = (f) => { const [a, b] = confirmRange(f); return Array.from({ length: b - a + 1 }, (_, n) => a + n); };
+const parasToFix = [...new Set(findings.filter((f) => f.pi != null).flatMap(fixes))].sort((a, b) => a - b);
 const md = [`# Audio audit: ${ep.title}`, "", `Audited ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. ${clock(seconds)}, ${I} LUFS, true peak ${TP} dBFS. ${A.length} script words, ${B.length} heard.`, "",
   findings.length ? `**${findings.length} thing(s) to fix before this goes out.** Paragraphs: ${parasToFix.join(", ") || "none (levels only)"}.` : "**Nothing caught.** That means no stutter, dropped line or changed consonant survived a second listen; it does not mean a person would find nothing.", "",
   ...findings.map((f) => `- ${f.at ? clock(f.at) : "whole file"}  ${f.kind}${f.pi != null ? ` (paragraph ${f.pi})` : ""}: ${f.text}`),

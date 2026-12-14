@@ -102,6 +102,9 @@ export function compareWords(paras, heardWords, audioOk = []) {
   const mark = (pi, s, e) => { const p = paraTimes[pi] || (paraTimes[pi] = { first: s, last: e }); if (s < p.first) p.first = s; if (e > p.last) p.last = e; };
 
   const diffs = [], bPi = new Array(B.length).fill(null); let i = 0, j = 0;
+  // The paragraphs a run of script words belongs to, first and last: a run the voice left out
+  // can start at the end of one paragraph and run into the next.
+  const spanOf = (a, b) => b > a ? [A[a].pi, A[b - 1].pi] : null;
   while (i < A.length && j < B.length) {
     if (A[i].w === B[j].w) { mark(A[i].pi, B[j].s, B[j].e || B[j].s); bPi[j] = A[i].pi; i++; j++; continue; }
     // Resync on the nearest run of k matching words. Three is safe in running text; near the
@@ -118,10 +121,10 @@ export function compareWords(paras, heardWords, audioOk = []) {
       if (A.length - i > 6 && B.length - j > 6) break;                       // mid-text: do not resync on one word
     }
     if (!best) best = (A.length - i <= 6 || B.length - j <= 6) ? [A.length - i, B.length - j] : [1, 1];
-    diffs.push({ pi: A[Math.min(i, A.length - 1)].pi, at: B[Math.min(j, B.length - 1)].s, script: A.slice(i, i + best[0]).map((x) => x.w), heard: B.slice(j, j + best[1]), next: B[j + best[1]]?.w || "", nextScript: A[i + best[0]]?.w || "" });
+    diffs.push({ pi: A[Math.min(i, A.length - 1)].pi, pis: spanOf(i, i + best[0]), at: B[Math.min(j, B.length - 1)].s, script: A.slice(i, i + best[0]).map((x) => x.w), heard: B.slice(j, j + best[1]), next: B[j + best[1]]?.w || "", nextScript: A[i + best[0]]?.w || "" });
     i += best[0]; j += best[1];
   }
-  if (i < A.length) diffs.push({ pi: A[i].pi, at: B.length ? B[B.length - 1].s : 0, script: A.slice(i).map((x) => x.w), heard: [], next: "", nextScript: "" });
+  if (i < A.length) diffs.push({ pi: A[i].pi, pis: spanOf(i, A.length), at: B.length ? B[B.length - 1].s : 0, script: A.slice(i).map((x) => x.w), heard: [], next: "", nextScript: "" });
   if (j < B.length) diffs.push({ pi: A.length ? A[A.length - 1].pi : 0, at: B[j].s, script: [], heard: B.slice(j), next: "", nextScript: "" });
 
   const okNames = new Set(audioOk.flatMap((n) => tokens(n)));
@@ -161,7 +164,10 @@ export function compareWords(paras, heardWords, audioOk = []) {
     // maps "One" to "1", so "Capital One" read as "Capstone Mutual" used to disappear here
     // without ever being considered - the exact shape of the failure this gate exists for.
     // Judge what is left with the numbers and the small words taken out.
-    if (/\d/.test(sJoin) || /\d/.test(hJoin)) {
+    // Only when something was heard: a run with nothing heard is not a number spelled another
+    // way, it is words left out, and before 2026-12-13 any such run with a number in it - "with
+    // three other women", "two days after she" - went past this line unreported.
+    if ((/\d/.test(sJoin) || /\d/.test(hJoin)) && d.heard.length) {
       // A lone letter is what is left of "a.m." after the punctuation goes; it is not evidence.
       const core = (ws) => ws.filter((w) => w.length > 1 && !NUMBERISH.test(w) && !SMALL.has(w));
       const sc = core(d.script), hc = core(d.heard.map((x) => x.w));
@@ -180,7 +186,7 @@ export function compareWords(paras, heardWords, audioOk = []) {
       if (weak.length) findings.push({ kind: "ARTIFACT", at: d.at, pi: d.pi, ...ev(d), text: `heard "${d.heard.map((x) => x.w).join(" ")}", which is not in the script (confidence ${Math.min(...weak.map((x) => x.p)).toFixed(2)}): a stutter or a stray sound` });
       continue;
     }
-    if (!d.heard.length) { if (d.script.length >= 3) findings.push({ kind: "DROPPED", at: d.at, pi: d.pi, ...ev(d), text: `"${d.script.join(" ")}" is in the script and was not heard` }); continue; }
+    if (!d.heard.length) { if (d.script.length >= 3) findings.push({ kind: "DROPPED", at: d.at, pi: d.pi, pis: d.pis, ...ev(d), text: `"${d.script.join(" ")}" is in the script and was not heard` }); continue; }
     // A respelled name is judged here and nowhere else: every rule below forgives by sound.
     if (d.script.some((w) => alias.has(w))) {
       const realJoin = d.script.map((w) => alias.has(w) ? alias.get(w)[0] : w).join("");
