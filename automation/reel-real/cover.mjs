@@ -83,7 +83,9 @@ export function coverLine({ hook, frame, printed = "", lines = [] }) {
 }
 
 // The words printed on the page a document frame shows ("" for footage and aerial frames).
-async function printedOn(frame) {
+export async function printedOn(frame) {
+  // A frame that carries its own printed words (a recording's captions on screen) says so.
+  if (frame?.printed) return String(frame.printed);
   if (!frame?.words || !frame.page) return "";
   try { const w = JSON.parse(await readFile(frame.words, "utf8")); return (w.words?.[String(frame.page)]?.words || []).map((x) => x[4]).join(" "); }
   catch { return ""; }

@@ -214,9 +214,10 @@ export function documentTitle(firstPageText, fallback) {
 
 // A clip of the footage library as the formats see it. It is footage to the weekly reel; clipKind and the
 // three flags are what the clip records about itself (footage.mjs), so a format can refuse a clip on them.
-// A clip cut before kinds were recorded has no clipKind and is not taken for a recording.
+// The flags are passed as recorded, never made false: a clip cut before kinds were recorded has no clipKind
+// and no flags, so it is not taken for a recording and has not been checked.
 export const libraryFootage = (src, c) => ({ id: `lib-${c.id}`, kind: "video", url: src.url, via: src.channelUrl || null, office: src.channel, linkText: c.label, file: c.abs, external: true, seconds: c.seconds, library: true, hasAudio: true,
-  rights: src.rights, clipKind: c.kind || null, distress: !!c.distress, child: !!c.child, uncharged: !!c.uncharged });
+  rights: src.rights, clipKind: c.kind || null, distress: c.distress, child: c.child, uncharged: c.uncharged });
 
 /**
  * discover({ draftDir, research, extra, library, say }) -> material

@@ -19,7 +19,9 @@ import { makeItems } from "../items.mjs";
 import { standaloneStatus } from "../status.mjs";
 import { usable, opensCold, chainOf, seriesHook, HOOK_LINES, byOf } from "../lines.mjs";
 import { captionRecording } from "../recording-captions.mjs";
-import { join } from "node:path";
+import { busyWith } from "../idle.mjs";
+import { join, dirname } from "node:path";
+import { statSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
 export const NAME = "tape";
 const SECONDS = [20, 52];
@@ -61,8 +63,10 @@ export function recordingsIn(material) {
     const no = (why) => refused.push({ id: f.id, why });
     if (isLib && f.clipKind !== "recording") { no(f.clipKind ? `a ${f.clipKind} clip, not a recording` : "not marked as a recording in the library"); continue; }
     if (isLib && !TIERS.includes(f.rights)) { no(`the library tier is "${f.rights || "none"}"; only agency and court recordings are played`); continue; }
-    const flags = [f.distress && "distress", f.child && "a child", f.uncharged && "someone never charged"].filter(Boolean);
+    const flags = [f.distress === true && "distress", f.child === true && "a child", f.uncharged === true && "someone never charged"].filter(Boolean);
     if (flags.length) { no(`flagged for ${flags.join(" and ")}; a recording of that kind is never played`); continue; }
+    // Fails closed (R67): a recording is played only when all three flags were recorded, each false.
+    if (f.distress !== false || f.child !== false || f.uncharged !== false) { no("not checked for distress, a child or an uncharged person"); continue; }
     if (!(f.seconds >= MIN_REC)) { no(`runs ${f.seconds ?? "?"} s; a tape needs a recording of ${MIN_REC} s or more`); continue; }
     let end = f.seconds;
     if (end > MAX_REC) {
@@ -79,7 +83,7 @@ export function recordingsIn(material) {
 }
 
 const sayNone = (refused, failed) => {
-  const bits = [...refused.map((r) => `${r.id}: ${r.why}`), ...failed.map((r) => `${r.id}: its captions failed (${r.why})`)];
+  const bits = [...refused.map((r) => `${r.id}: ${r.why}`), ...failed.map((r) => (r.pending ? `${r.id}: ${r.why}` : `${r.id}: its captions failed (${r.why})`))];
   return bits.length ? `no recording can be a tape: ${bits.join("; ")}` : "no released recording of an agency or a court in the library or the episode's material";
 };
 
@@ -127,6 +131,63 @@ function opening(prep, by, okSet, f, status) {
 
 const lenOf = (it) => it.end - it.start;
 
+/* ---------------------------------------------------------------- captions, listened to once */
+
+// A recording is transcribed once: the result is kept beside the clip (the library's clips/ folder is
+// gitignored) or, for the episode's own material, in the draft's work folder. The key is everything the
+// result depends on: the file's path, size and mtime, the span, and the agency transcript.
+export function cacheKey(file, start, end, transcript = null) {
+  const s = statSync(file);
+  return JSON.stringify({ file, size: s.size, mtime: s.mtimeMs, start, end, transcript: transcript || null });
+}
+const cachePath = (prep, f, file) => (f.library ? `${file}.captions.json` : join(prep.REEL || "", "work", `captions-${String(f.id).replace(/[^A-Za-z0-9-]+/g, "-")}.json`));
+// A failure that is about this PC at this moment (a render running, a model not installed), not about the recording, is not kept.
+const transient = (r) => /render or audit is running|not installed/.test(r?.why || "");
+
+/**
+ * The captions of an eligible recording: the kept ones when the file is unchanged; else, only when
+ * nothing else is running (ctx.busy, idle.mjs's busyWith), a fresh transcription, kept. While busy
+ * with no kept result: { pending: true, why }. ctx.captionRecording and ctx.busy are for tests.
+ */
+export async function captionsFor(prep, r, ctx = {}) {
+  const f = r.f, file = fileOf(prep, f), transcript = f.transcript || null;
+  let key = null;
+  try { key = cacheKey(file, r.start, r.end, transcript); } catch { /* no such file: the listener says so */ }
+  const path = cachePath(prep, f, file);
+  if (key) { try { const c = JSON.parse(readFileSync(path, "utf8")); if (c.key === key && c.result) return c.result; } catch { /* none kept */ } }
+  const busy = (ctx.busy || busyWith)();
+  if (busy) return { ok: false, pending: true, words: [], mute: [], why: `captions pending: ${busy}` };
+  const res = await (ctx.captionRecording || captionRecording)(file, r.start, r.end, { transcript });
+  if (key && res && !transient(res)) { try { mkdirSync(dirname(path), { recursive: true }); writeFileSync(path, JSON.stringify({ key, result: res })); } catch { /* the next run listens again */ } }
+  return res;
+}
+
+/* ------------------------------------------------------------------ the cover's line */
+
+const SKIP = /^\[[^\]]*\]$/; // [inaudible], [address removed], [number removed]
+const SENTENCE_END = /[.?!]["\u201d]?$/;
+/**
+ * The recording's most striking line for the cover: the longest run of 4 to 12 words in the agreed
+ * captions with no [inaudible] and no removed span (a longer clean run gives its first sentence end
+ * within 12 words, else its first 12). { text, t0, t1 } with times from the start of the recording,
+ * or null when no run qualifies.
+ */
+export function strikingLine(words) {
+  const runs = [];
+  let cur = [];
+  for (const w of words || []) { if (SKIP.test(String(w.w).trim())) { runs.push(cur); cur = []; } else cur.push(w); }
+  runs.push(cur);
+  let best = null;
+  for (const run of runs) {
+    if (run.length < 4) continue;
+    let take = Math.min(run.length, 12);
+    if (run.length > 12) for (let e = 11; e >= 3; e--) if (SENTENCE_END.test(String(run[e].w))) { take = e + 1; break; }
+    if (!best || take > best.length) best = run.slice(0, take);
+  }
+  if (!best) return null;
+  return { text: best.map((w) => w.w).join(" ").replace(/[,;:\u2014]$/, ""), t0: best[0].t, t1: best[best.length - 1].t };
+}
+
 export default {
   name: NAME, seconds: SECONDS, aerialMax: 0, clone: true,
 
@@ -135,13 +196,13 @@ export default {
     const { eligible, refused } = recordingsIn(prep?.material);
     const out = [], failed = [];
     for (const r of eligible) {
-      const caption = await listen(fileOf(prep, r.f), r.start, r.end, { transcript: r.f.transcript || null });
+      const caption = await captionsFor(prep, r, { ...ctx, captionRecording: listen });
       if (caption?.ok) out.push({ key: keyOf(r.f.id), footageId: r.f.id, start: r.start, end: r.end, caption });
-      else failed.push({ id: r.f.id, why: caption?.why || "no captions" });
+      else failed.push({ id: r.f.id, why: caption?.why || "no captions", pending: !!caption?.pending });
     }
     if (!out.length) return { none: sayNone(refused, failed) };
     // What was left out, and why, for a person reading the list.
-    out.excluded = [...refused, ...failed.map((x) => ({ id: x.id, why: `its captions failed: ${x.why}` }))];
+    out.excluded = [...refused, ...failed.map((x) => ({ id: x.id, why: x.pending ? x.why : `its captions failed: ${x.why}` }))];
     return out;
   },
 
@@ -152,8 +213,8 @@ export default {
     const now = f ? recordingsIn({ footage: [f] }) : null;
     if (!now?.eligible.length) return { hold: f ? `the recording ${f.id} is no longer one a tape may play: ${now.refused[0]?.why || "it is not a recording"}` : `the recording ${variant.footageId} is no longer in the episode's material` };
     const rec = now.eligible[0];
-    const caption = variant.caption?.ok ? variant.caption : await (ctx.captionRecording || captionRecording)(fileOf(prep, f), rec.start, rec.end, { transcript: f.transcript || null });
-    if (!caption?.ok) return { hold: `the recording's captions failed: ${caption?.why || "none were made"}` };
+    const caption = variant.caption?.ok ? variant.caption : await captionsFor(prep, rec, ctx);
+    if (!caption?.ok) return { hold: caption?.pending ? caption.why : `the recording's captions failed: ${caption?.why || "none were made"}` };
 
     const by = byOf(prep);
     const okSet = new Set(usable(prep.cands, by).map((c) => c.n));
@@ -186,8 +247,13 @@ export default {
     }
 
     const twoPass = caption.source === "transcription";
+    // The cover: the waveform frame, a line the recording says in quotation marks (it may: the recording
+    // says it), and the office. With no clean line, the waveform frame and its label.
+    const line = strikingLine(caption.words);
     return {
       items, hookText: seriesHook(opener.text), hookLines: HOOK_LINES, centre: `footage:${f.id}`,
+      coverKinds: [], coverHook: line ? `\u201c${line.text}\u201d` : `${rec.office}${rec.date ? `, ${rec.date}` : ""}`,
+      coverFrame: coverFrameFor(line, `Audio: ${rec.office}`),
       ...(twoPass ? { captionExtra: "The words of the recording are transcribed from it, not an agency transcript; where two listens disagreed they read [inaudible]." } : {}),
       picture: pictureFor(),
       overlay: overlayFor(twoPass),
@@ -208,5 +274,17 @@ function overlayFor(twoPass) {
   return (items) => {
     const rec = items.find((it) => it.kind === "audio");
     return { bigWave: true, ...(twoPass && rec ? { labels: [{ a: rec.at, b: +(rec.at + rec.dur).toFixed(3), text: TRANSCRIBED }] } : {}) };
+  };
+}
+
+// The moment of the finished clip the cover is made from: the waveform with the line's captions up, and not
+// while the hook is still on screen. Its printed words are the line, which the recording itself says.
+function coverFrameFor(line, credit) {
+  return (items) => {
+    const rec = items.find((it) => it.kind === "audio");
+    const mid = line ? (line.t0 + line.t1) / 2 : rec.dur / 2;
+    let at = rec.at + mid;
+    if (at < 3.8 && rec.at + rec.dur - 0.3 > 3.8) at = 3.8;
+    return { at: +Math.min(at, rec.at + rec.dur - 0.2).toFixed(2), ...(line ? { printed: line.text } : {}), credit };
   };
 }

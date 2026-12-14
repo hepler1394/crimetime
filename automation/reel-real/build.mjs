@@ -210,10 +210,11 @@ export function defaultPicture(items, ctx) {
  *   picture(items, ctx) -> Shot[]: what is on screen (default defaultPicture); the end card is added.
  *   overlay: extra fields for overlay.html, or a function (items, { endAt, total }) -> those fields once the items have `at` and `dur`: clock [{a, b, text, min, from}], clockBig, labels [{a, b, text}], part, bigWave, split {a, b, top, bottom}.
  *   hookLines: shrink the on-screen hook until it fits that many lines. coverHook: the cover's text when it differs from the on-screen hook (a series part carries its label there).
+ *   coverFrame: { at, printed?, credit? } or (items, { endAt, total }) -> that: the moment of the finished clip the cover is made from when the clip has no frame of the wanted kinds (a tape: its waveform with a line of the recording), the words printed on it, and its credit.
  *   endStatus: a line on the end card. kicker: the hook's yellow line. coverKinds: restrict the cover's frames.
  */
 export async function build({ draftDir, ep, items, material, places, hookText, prevCovers, say = console.log,
-  outDir = join(draftDir, "reel-real"), picture = defaultPicture, overlay: extraOverlay = {}, endStatus = null, kicker = kickerOf(ep), aerialMax = 1, coverKinds = null, coverHook = hookText, hookLines = null }) {
+  outDir = join(draftDir, "reel-real"), picture = defaultPicture, overlay: extraOverlay = {}, endStatus = null, kicker = kickerOf(ep), aerialMax = 1, coverKinds = null, coverHook = hookText, hookLines = null, coverFrame = null }) {
   const REEL = outDir;
   const WORK = join(REEL, "work");
   const VOICE = join(draftDir, "voice.wav");
@@ -363,11 +364,12 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   for (const [n, at] of stills) ff(["-ss", at.toFixed(2), "-i", OUT, "-frames:v", "1", "-q:v", "2", join(REEL, n)], n);
   // The cover: the strongest frame of each kind (footage: the sharpest take; document: a close
   // highlight at its end; aerial: an orbit) and the hook.
-  const frameSrc = coverFrames(vis, kinds, { file: OUT, at: 1.2 });
+  const cf = typeof coverFrame === "function" ? coverFrame(items, { endAt, total: TOTAL }) : coverFrame;
+  const frameSrc = coverFrames(vis, kinds, { file: OUT, at: 1.2, ...(cf ? { at: cf.at, ...(cf.printed ? { printed: cf.printed } : {}) } : {}) });
   const primaryPlace = places[0] || null;
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: coverHook, prev: prevCovers, say,
     lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
-    sources: coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }) });
+    sources: { ...coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }), ...(cf?.credit ? { footage: cf.credit } : {}) } });
   const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start ?? null, srcEnd: it.end ?? null, text: it.text || it.quote || null, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null, src: it.kind === "camera" ? it.src : null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };
   await writeFile(join(WORK, "timeline.json"), JSON.stringify(timeline, null, 2));

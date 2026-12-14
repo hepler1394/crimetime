@@ -1836,7 +1836,7 @@ const mkTape = (o = {}, footage = [libRec("a1")]) => {
   return { prep, cs };
 };
 const secsBy = (m) => (n) => m[n] ?? 4;
-const tapeCtx = (secs, cap = async () => heardWords()) => ({ ...planCtx(secs), captionRecording: cap });
+const tapeCtx = (secs, cap = async () => heardWords()) => ({ ...planCtx(secs), captionRecording: cap, busy: () => "" });
 
 test("the tape is registered as a format of 20 to 52 s, no aerial, cloned narration", () => {
   assert.equal(FORMATS.tape.name, "tape");
@@ -1867,11 +1867,12 @@ test("recordingsIn: only a library recording of 10 s or more, at agency or court
 
 test("recordingsIn: audio from the episode's material counts; a long one is cut at a word, and one with no word times is refused", () => {
   const heard = Array.from({ length: 80 }, (_, i) => ({ w: `w${i}`, s: i * 0.5, e: i * 0.5 + 0.4 }));
+  const ok = { distress: false, child: false, uncharged: false };
   const m = { footage: [
-    { id: "audio1", kind: "audio", seconds: 14, file: "a.mp3", officeName: "Idaho State Police" },
-    { id: "audio2", kind: "audio", seconds: 120, file: "b.mp3", officeName: "Idaho State Police", heard },
-    { id: "audio3", kind: "audio", seconds: 120, file: "c.mp3", officeName: "Idaho State Police" },
-    { id: "audio4", kind: "audio", seconds: 14, file: "d.mp3", officeName: "Idaho State Police", distress: true },
+    { id: "audio1", kind: "audio", seconds: 14, file: "a.mp3", officeName: "Idaho State Police", ...ok },
+    { id: "audio2", kind: "audio", seconds: 120, file: "b.mp3", officeName: "Idaho State Police", heard, ...ok },
+    { id: "audio3", kind: "audio", seconds: 120, file: "c.mp3", officeName: "Idaho State Police", ...ok },
+    { id: "audio4", kind: "audio", seconds: 14, file: "d.mp3", officeName: "Idaho State Police", ...ok, distress: true },
   ] };
   const r = recordingsIn(m);
   assert.deepEqual(r.eligible.map((x) => [x.f.id, x.start, x.end]), [["audio1", 0, 14], ["audio2", 0, 29.9]]);
@@ -2045,5 +2046,159 @@ test("libraryFootage carries what the clip records about itself, so a format can
   assert.equal(f.distress, true);
   assert.equal(f.child, false);
   assert.equal(f.uncharged, true);
+  const bare = libraryFootage(src, { id: "z", abs: "C:/z.mp4", seconds: 12, kind: "recording" });
+  assert.equal(bare.distress, undefined, "a flag nobody recorded is not made false");
+  assert.equal(bare.child, undefined);
+  assert.equal(bare.uncharged, undefined);
   assert.equal(libraryFootage(src, { id: "y", abs: "C:/y.mp4", seconds: 3 }).clipKind, null, "a clip cut before kinds were recorded is not a recording");
+});
+
+// ---- Task 10, round 2: fails closed on unchecked recordings (R67), the cover (R68), captions listened to once (R69) ----
+import { cacheKey, captionsFor, strikingLine } from "./reel-real/formats/tape.mjs";
+import { coverLine, printedOn } from "./reel-real/cover.mjs";
+import { writeFileSync as wfile, readFileSync as rfile } from "node:fs";
+
+test("R67: material audio with no flags recorded is excluded as not checked; all three false is eligible; any true is excluded", () => {
+  const a = (id, o = {}) => ({ id, kind: "audio", seconds: 14, file: `${id}.mp3`, officeName: "Idaho State Police", ...o });
+  const ok = { distress: false, child: false, uncharged: false };
+  const r = recordingsIn({ footage: [a("bare"), a("clean", ok), a("some", { distress: false, child: false }), a("nullish", { ...ok, child: null }), a("d", { ...ok, distress: true }), a("c", { ...ok, child: true }), a("u", { ...ok, uncharged: true })] });
+  assert.deepEqual(r.eligible.map((x) => x.f.id), ["clean"]);
+  const why = Object.fromEntries(r.refused.map((x) => [x.id, x.why]));
+  for (const id of ["bare", "some", "nullish"]) assert.equal(why[id], "not checked for distress, a child or an uncharged person", id);
+  assert.match(why.d, /distress/);
+  assert.match(why.c, /child/);
+  assert.match(why.u, /never charged/);
+});
+
+test("R67: a library clip cut before the flags were recorded is not played", () => {
+  const r = recordingsIn({ footage: [libRec("old", { distress: undefined, child: undefined, uncharged: undefined })] });
+  assert.equal(r.eligible.length, 0);
+  assert.match(r.refused[0].why, /not checked/);
+});
+
+test("R68: the cover line is the longest clean run of 4 to 12 words", () => {
+  const W = (s) => s.split(" ").map((w, i) => ({ w, t: i }));
+  const a = strikingLine(W("Hello there. [inaudible] I am at the corner and he is running now. [inaudible] okay thanks"));
+  assert.equal(a.text, "I am at the corner and he is running now.", "10 clean words beat the 2 and 2 around them");
+  assert.equal(a.t0, 3);
+  assert.equal(a.t1, 12);
+  const long = strikingLine(W("one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen"));
+  assert.equal(long.text.split(" ").length, 12, "a long clean run gives its first 12");
+  const sentence = strikingLine(W("one two three four five six. seven eight nine ten eleven twelve thirteen fourteen"));
+  assert.equal(sentence.text, "one two three four five six.", "or up to a sentence end inside 12");
+});
+
+test("R68: the cover line skips runs with [inaudible] or a removed span, and is null when no run qualifies", () => {
+  const W = (s) => s.split(" ").map((w, i) => ({ w, t: i }));
+  const words = (...ws) => ws.map((w, i) => ({ w, t: i }));
+  assert.equal(strikingLine(W("a b c [inaudible] d e f")), null);
+  assert.equal(strikingLine(words("one", "two", "[address removed]", "three", "four")), null);
+  assert.equal(strikingLine(words("one", "two", "three", "[number removed]", "this", "one", "is", "clean", "enough")).text, "this one is clean enough");
+  assert.equal(strikingLine([]), null);
+  assert.equal(strikingLine(undefined), null);
+});
+
+test("R68: the tape hands build its cover: a quoted line from the recording, no kinds, a frame in the waveform, the audio credit", async () => {
+  const words = "Nine one one what is the address of your emergency".split(" ").map((w, i) => ({ w, t: 0.5 + i * 0.6 }));
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const cap = async () => ({ ok: true, source: "transcription", words, mute: [], why: "" });
+  const plan = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs, cap)))[0], tapeCtx(secs));
+  assert.equal(plan.coverHook, "\u201cNine one one what is the address of your emergency\u201d");
+  assert.deepEqual(plan.coverKinds, []);
+  const items = plan.items.map((it, k) => ({ ...it, at: 0.08 + k * 5, dur: k === 1 ? 20 : 5 }));
+  const f = plan.coverFrame(items, { endAt: 30 });
+  assert.equal(f.printed, "Nine one one what is the address of your emergency");
+  assert.equal(f.credit, "Audio: Sacramento County Sheriff");
+  const rec = items[1];
+  assert.ok(f.at >= 3.8 && f.at > rec.at && f.at < rec.at + rec.dur, "inside the recording and after the hook");
+  // The words are printed on that frame, so the cover may quote them.
+  const line = coverLine({ hook: plan.coverHook, frame: { file: "x", at: f.at, printed: f.printed }, printed: await printedOn({ printed: f.printed }), lines: [] });
+  assert.equal(line.from, plan.coverHook);
+  assert.equal(coverLine({ hook: plan.coverHook, frame: {}, printed: "", lines: [] }), null, "without the printed words a quotation is not allowed");
+  assert.deepEqual(coverFrames([], [], { file: "o.mp4", at: f.at, printed: f.printed }), { footage: { file: "o.mp4", at: f.at, printed: f.printed } });
+});
+
+test("R68: with no clean line the cover is the waveform with the label only", async () => {
+  const words = [{ w: "I", t: 0.1 }, { w: "[inaudible]", t: 0.5 }, { w: "no", t: 1 }];
+  const { prep } = mkTape({}, [libRec("long", { seconds: 20 })]);
+  const secs = secsBy({ 0: 4, 20: 4 });
+  const plan = await tape.plan(prep, (await tape.variants(prep, tapeCtx(secs, async () => ({ ok: true, source: "transcription", words, mute: [], why: "" }))))[0], tapeCtx(secs));
+  assert.equal(plan.coverHook, "Sacramento County Sheriff, April 25, 2018");
+  const f = plan.coverFrame(plan.items.map((it, k) => ({ ...it, at: 0.08 + k * 5, dur: 10 })), { endAt: 30 });
+  assert.equal(f.printed, undefined);
+  assert.equal(f.credit, "Audio: Sacramento County Sheriff");
+});
+
+// A real file for the cache to key on.
+const capFile = () => { const d = mkdtempSync(join(tmpdir(), "tapecap-")); const file = join(d, "clip.mp4"); wfile(file, "abcdef"); return { d, file }; };
+const libAt = (file) => libRec("c1", { file });
+
+test("R69: a kept result is used with no captioner call, and nothing is kept beside a missing file", async () => {
+  const { d, file } = capFile();
+  try {
+    const calls = [];
+    const cap = async () => { calls.push(1); return heardWords(); };
+    const prep = { REEL: d, material: {} };
+    const r = recordingsIn({ footage: [libAt(file)] }).eligible[0];
+    const first = await captionsFor(prep, r, { captionRecording: cap, busy: () => "" });
+    assert.equal(first.ok, true);
+    assert.equal(calls.length, 1);
+    assert.ok(existsSync(file + ".captions.json"), "kept next to the clip");
+    const again = await captionsFor(prep, r, { captionRecording: async () => { throw new Error("must not listen"); }, busy: () => "a render" });
+    assert.deepEqual(again, first, "a hit needs neither the captioner nor an idle PC");
+    // And through variants.
+    const vs = await tape.variants({ ...mkTape({}, [libAt(file)]).prep, REEL: d }, { captionRecording: async () => { throw new Error("must not listen"); }, busy: () => "a render" });
+    assert.equal(vs.length, 1);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("R69: a changed mtime, size, span or transcript misses", async () => {
+  const { d, file } = capFile();
+  try {
+    const k0 = cacheKey(file, 0, 12);
+    assert.equal(cacheKey(file, 0, 12), k0);
+    assert.notEqual(cacheKey(file, 0, 11), k0);
+    assert.notEqual(cacheKey(file, 0, 12, "agency words"), k0);
+    utimesSync(file, new Date(2020, 0, 1), new Date(2020, 0, 2));
+    assert.notEqual(cacheKey(file, 0, 12), k0);
+    const calls = [];
+    const cap = async () => { calls.push(1); return heardWords(); };
+    const prep = { REEL: d, material: {} };
+    const r = recordingsIn({ footage: [libAt(file)] }).eligible[0];
+    await captionsFor(prep, r, { captionRecording: cap, busy: () => "" });
+    utimesSync(file, new Date(2021, 0, 1), new Date(2021, 0, 2));
+    await captionsFor(prep, r, { captionRecording: cap, busy: () => "" });
+    assert.equal(calls.length, 2, "the file changed, so it was listened to again");
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("R69: a miss while something runs lists captions pending, calls no captioner and builds nothing from it", async () => {
+  const { d, file } = capFile();
+  try {
+    const prep = { ...mkTape({}, [libAt(file)]).prep, REEL: d };
+    const never = async () => { throw new Error("must not listen"); };
+    const v = await tape.variants(prep, { captionRecording: never, busy: () => "tts_clone.py running" });
+    assert.match(v.none, /captions pending/);
+    assert.match(v.none, /lib-c1/);
+    const p = await tape.plan(prep, { key: "tape-c1", footageId: "lib-c1", start: 0, end: 12 }, { ...planCtx(), captionRecording: never, busy: () => "tts_clone.py running" });
+    assert.match(p.hold, /captions pending/);
+    assert.equal(existsSync(file + ".captions.json"), false);
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+test("R69: a failure that is about this PC is not kept; one about the recording is, and material audio is kept in the draft's work folder", async () => {
+  const { d, file } = capFile();
+  try {
+    const prep = { REEL: d, material: {} };
+    const r = recordingsIn({ footage: [libAt(file)] }).eligible[0];
+    await captionsFor(prep, r, { captionRecording: async () => ({ ok: false, words: [], mute: [], why: "a render or audit is running (x)" }), busy: () => "" });
+    assert.equal(existsSync(file + ".captions.json"), false);
+    await captionsFor(prep, r, { captionRecording: async () => ({ ok: false, words: [], mute: [], why: "the two passes differ on a name" }), busy: () => "" });
+    assert.equal(JSON.parse(rfile(file + ".captions.json", "utf8")).result.why, "the two passes differ on a name");
+    mkdirSync(join(d, "work"));
+    const a = { id: "audio1", kind: "audio", seconds: 14, file, officeName: "ISP", external: true, distress: false, child: false, uncharged: false };
+    await captionsFor(prep, recordingsIn({ footage: [a] }).eligible[0], { captionRecording: async () => heardWords(), busy: () => "" });
+    assert.ok(existsSync(join(d, "work", "captions-audio1.json")));
+  } finally { rmSync(d, { recursive: true, force: true }); }
 });
