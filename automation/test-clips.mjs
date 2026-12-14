@@ -1105,6 +1105,20 @@ test("a reel whose episode is listed as posted is not in the pool", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("task 17 item 7: a reel or clip that carries only posted.tiktok is posted: not in the pool and not excluded", () => {
+  const dir = mkdtempSync(join(tmpdir(), "pool-"));
+  for (const id of ["e-new", "e-old"]) {
+    mkdirSync(join(dir, id, "reel-real"), { recursive: true });
+    writeFileSync(join(dir, id, "reel-real", "reel.mp4"), "x");
+    const R = { status: "built", rules: 2, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-old" ? { posted: { tiktok: { account: "crimetimesnacks", at: "2026-12-13T20:00:00Z", aiLabel: true } } } : {}) };
+    writeFileSync(join(dir, id, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", reelReal: R }));
+  }
+  const r = buildPool(dir, { today: "2026-12-14" });
+  assert.deepEqual(r.pool.map((c) => c.draft), ["e-new"]);
+  assert.deepEqual(r.excluded, []);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("the real views file lists the posted reels and every one is a draft", () => {
   const posted = readPosted();
   assert.equal(posted.length, 8);
@@ -1607,10 +1621,11 @@ test("the hunt on --plan lists uploads and never adds, picks or cuts; it never l
     listUploads: (u) => { calls.push(["list", u]); return [{ id: "v1", title: "Zebra case press conference", url: "u1", seconds: 600 }, { id: "v2", title: "Budget", url: "u2", seconds: 60 }]; },
     addSource: async () => { calls.push(["add"]); return { id: "v1" }; }, cutClip: async () => { calls.push(["cut"]); return { id: "c" }; },
     readCues: () => [], picks: async () => { calls.push(["picks"]); return []; },
+    aboutCase: async (label, ups) => { calls.push(["about"]); return ups.map((u) => u.id); },
   };
   const lines = [];
   const r = await huntEpisode("e1", { plan: true, say: (m) => lines.push(m), deps, table });
-  assert.deepEqual(calls, [["list", "https://www.youtube.com/@sheriff"]]);
+  assert.deepEqual(calls, [["list", "https://www.youtube.com/@sheriff"], ["about"]], "plan mode asks the model, and adds nothing");
   assert.deepEqual(r.channels[0].uploads.map((u) => u.id), ["v1"]);
   assert.match(lines.join("\n"), /Plan only: nothing was added/);
   assert.deepEqual(r.added, []);
@@ -1624,6 +1639,7 @@ test("the hunt without --plan cuts only kept picks, at faces blur, and survives 
     listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }, { id: "v2", title: "Zebra sentencing", url: "u2" }],
     addSource: async ({ url, rights }) => { if (url === "u1") throw new Error("restricted"); assert.equal(rights, "court"); return { id: "v2" }; },
     readCues: () => [{ t: 1, text: "x" }],
+    aboutCase: async (label, ups) => ups.map((u) => u.id),
     picks: async () => [{ in: 5, out: 20, kind: "court", why: "a", distress: false, child: false, uncharged: false }, { in: 30, out: 50, kind: "court", why: "b", distress: true, child: false, uncharged: false }],
     cutClip: async (o) => { cuts.push(o); return { id: `${o.id}-${o.in}` }; },
   };
@@ -1645,6 +1661,93 @@ test("caseTerms leaves out generic words and the words of the agency's own name"
   const src = ["Bryan Kohberger and the Moscow, Idaho Murders", "Moscow", "murders-in-moscow"];
   assert.deepEqual(caseTerms(src, "Idaho State Police"), ["bryan", "kohberger", "moscow"]);
   assert.deepEqual(caseTerms(["The Idaho Murders"], "Idaho State Police"), ["idaho"], "the case's own words stand when nothing else is left");
+});
+
+import { aboutPrompt, parseAbout, pickPrompt, caseLabelOf } from "./footage-hunt.mjs";
+
+const TASK17_TABLE = { "https://www.youtube.com/@court": { office: "Alpha County Superior Court", linkedFrom: "https://alpha.gov", checked: "2026-12-14" } };
+const task17Deps = (over = {}) => ({
+  readEpisode: () => ({ research: "Alpha County Superior Court heard it.", title: "Zebra", caseTitle: "Zebra", caseSlug: "zebra", slug: "zebra" }),
+  listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }, { id: "v2", title: "Zebra Road ribbon cutting", url: "u2" }],
+  addSource: async () => ({ id: "v1" }), cutClip: async () => ({ id: "c" }), readCues: () => [], picks: async () => [],
+  aboutCase: async (label, ups) => ups.map((u) => u.id),
+  ...over,
+});
+
+test("task 17 (a): an upload the model says is not about the case is never added and is recorded in notAbout", async () => {
+  const added = [], lines = [];
+  const deps = task17Deps({ addSource: async ({ url }) => { added.push(url); return { id: "v1" }; }, aboutCase: async () => ["v1"] });
+  const r = await huntEpisode("e1", { say: (m) => lines.push(m), deps, table: TASK17_TABLE });
+  assert.deepEqual(added, ["u1"]);
+  assert.deepEqual(r.notAbout, [{ id: "v2", title: "Zebra Road ribbon cutting", channel: "https://www.youtube.com/@court" }]);
+  assert.deepEqual(r.channels[0].uploads.map((u) => u.id), ["v1"]);
+  assert.match(lines.join("\n"), /v2  not about the case: Zebra Road ribbon cutting/);
+  assert.match(lines.join("\n"), /2 uploads, 2 name the case \(zebra\), 1 about it/);
+});
+
+test("task 17 (b): when aboutCase throws, nothing from that channel is added and the error is kept", async () => {
+  let added = 0; const lines = [];
+  const deps = task17Deps({ addSource: async () => { added++; return { id: "v1" }; }, aboutCase: async () => { throw new Error("model down"); } });
+  const r = await huntEpisode("e1", { say: (m) => lines.push(m), deps, table: TASK17_TABLE });
+  assert.equal(added, 0);
+  assert.match(r.channels[0].error, /model down/);
+  assert.match(lines.join("\n"), /model down/);
+  assert.deepEqual(r.added, []);
+});
+
+test("task 17: aboutCase is skipped when a channel has no matched uploads", async () => {
+  let asked = 0;
+  const deps = task17Deps({ listUploads: () => [{ id: "v9", title: "Budget", url: "u9" }], aboutCase: async () => { asked++; return []; } });
+  await huntEpisode("e1", { say: () => {}, deps, table: TASK17_TABLE });
+  assert.equal(asked, 0);
+});
+
+test("task 17 (c): picks gets the case label as its third argument; caseLabelOf drops a slug-shaped caseTitle", async () => {
+  const seen = [];
+  const deps = task17Deps({ listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }], picks: async (...a) => { seen.push(a); return []; } });
+  await huntEpisode("e1", { say: () => {}, deps, table: TASK17_TABLE });
+  assert.equal(seen.length, 1);
+  assert.equal(seen[0][0], "Zebra hearing");
+  assert.equal(seen[0][2], "Zebra");
+  assert.equal(caseLabelOf({ title: "The Zebra Murders", caseTitle: "zebra-murders" }), "The Zebra Murders");
+  assert.equal(caseLabelOf({ title: "The Zebra Murders", caseTitle: "Zebra" }), "The Zebra Murders (Zebra)");
+  assert.equal(caseLabelOf({ title: "Zebra", caseTitle: "Zebra" }), "Zebra");
+  assert.equal(caseLabelOf({ title: "Zebra", caseTitle: "" }), "Zebra");
+});
+
+test("task 17 (d): parseAbout keeps only real ids and throws on text that is not an about list", () => {
+  const ups = [{ id: "a", title: "A" }, { id: "b", title: "B" }];
+  assert.deepEqual(parseAbout('{"about":["a","zzz"]}', ups), ["a"]);
+  assert.deepEqual(parseAbout('Here: {"about":["a","b"]}', ups), ["a", "b"]);
+  assert.deepEqual(parseAbout('{"about":[]}', ups), []);
+  assert.throws(() => parseAbout("nope", ups));
+  assert.throws(() => parseAbout('{"picks":[]}', ups));
+});
+
+test("task 17 (e): the pick prompt names the case and the about prompt lists every upload", () => {
+  const p = pickPrompt("Zebra hearing", [{ t: 3, text: "hello" }], "The Zebra Murders");
+  assert.ok(p.user.startsWith("CASE: The Zebra Murders"));
+  assert.match(p.user, /TITLE: Zebra hearing/);
+  assert.match(p.user, /\[3\] hello/);
+  assert.match(p.system, /about the case named in CASE/);
+  assert.match(p.system, /\{"picks":\[\]\} when the video is about anything else/);
+  assert.match(p.system, /distress/);
+  const ups = [{ id: "v1", title: "One" }, { id: "v2", title: "Two" }];
+  const a = aboutPrompt("The Zebra Murders", ups);
+  assert.ok(a.user.startsWith("CASE: The Zebra Murders"));
+  for (const u of ups) assert.ok(a.user.includes(`${u.id}  ${u.title}`));
+  assert.match(a.system, /\{"about":/);
+  assert.match(a.system, /When unsure, leave it out/);
+});
+
+test("task 17 (f): plan mode asks aboutCase and never adds", async () => {
+  let asked = 0, added = 0; const lines = [];
+  const deps = task17Deps({ addSource: async () => { added++; return { id: "v1" }; }, aboutCase: async () => { asked++; return ["v1"]; } });
+  const r = await huntEpisode("e1", { plan: true, say: (m) => lines.push(m), deps, table: TASK17_TABLE });
+  assert.equal(asked, 1);
+  assert.equal(added, 0);
+  assert.deepEqual(r.channels[0].uploads.map((u) => u.id), ["v1"]);
+  assert.deepEqual(r.notAbout.map((u) => u.id), ["v2"]);
 });
 
 // ---- Task 9: captions of real recordings and face blurring ----
@@ -2499,7 +2602,7 @@ test("the cutter's cap is one constant, and the hunt cuts what the cutter would:
   const deps = {
     readEpisode: () => ({ research: "Alpha County Superior Court heard it.", title: "Zebra", caseTitle: "Zebra", caseSlug: "zebra", slug: "zebra" }),
     listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }],
-    addSource: async () => ({ id: "v1" }), readCues: () => [{ t: 1, text: "x" }], picks: async () => [pick],
+    addSource: async () => ({ id: "v1" }), readCues: () => [{ t: 1, text: "x" }], picks: async () => [pick], aboutCase: async (label, ups) => ups.map((u) => u.id),
     cutClip: async (o) => { cuts.push(o); return { id: `${o.id}-${o.in}` }; },
   };
   await huntMod.huntEpisode("e1", { say: () => {}, deps, table });

@@ -6,11 +6,16 @@
 //
 // Only channels recorded in reel-real/channels.mjs are touched (each one is linked from an
 // official site). --plan lists what it would add, from yt-dlp's metadata alone; it downloads
-// nothing and writes nothing. Without --plan, each upload whose title names the case is added to
-// the footage library at the channel's tier (metadata and captions only), a model reads the
-// captions and proposes 4 to 40 second sections, picks marked distress, child or uncharged are
-// dropped, and each remaining section is cut: the only step that downloads, and only that
-// section. Faces in every clip default to blur; this script never sets keep.
+// nothing and writes nothing. Without --plan, each upload whose title names the case is first
+// confirmed by a model: it reads the matched titles of a channel and says which are about the case
+// (a title that shares only a first name or a common word with it is not), and nothing is added
+// before that answer; if it fails, nothing from that channel is added. --plan asks the model too,
+// so it shows what a real hunt would add. Each confirmed upload is added to the footage library at
+// the channel's tier (metadata and captions only), a model reads the captions and proposes 4 to 40
+// second sections (its prompt names the case and asks for nothing when the video is about another),
+// picks marked distress, child or uncharged are dropped, and each remaining section is cut: the only
+// step that downloads, and only that section. Faces in every clip default to blur; this script never
+// sets keep.
 //
 // Exit 0 when it ran, 2 when it could not (no such episode, nothing to do is still 0).
 
@@ -109,13 +114,49 @@ const readCues = (caseSlug, id) => {
   return existsSync(f) ? JSON.parse(readFileSync(f, "utf8")) : [];
 };
 
-const PICK_SYSTEM = `You choose short sections of an agency's own released video for a true-crime short. You get the video's title and its captions with times in seconds. Return ONLY a JSON object: {"picks":[{"in":seconds,"out":seconds,"kind":"bodycam|dashcam|interview|recording|court|press","why":"one plain sentence","distress":boolean,"child":boolean,"uncharged":boolean}]}. Each section is 4 to 40 seconds, starts and ends on a pause between sentences, and is something the agency said or showed about the case. Set distress true when a victim or a victim's family is in distress (a 911 call, a scene of grief), child true when a child is heard or seen, uncharged true when the section names or accuses someone who was never charged. Never invent a time that is not in the captions. Return {"picks":[]} when nothing qualifies.`;
+// The case as the model is told it: the episode title, and the case title when it is a real name rather than a slug.
+export function caseLabelOf(ep) {
+  const t = String(ep?.title || "").trim(), c = String(ep?.caseTitle || "").trim();
+  return c && c !== t && !/^[a-z0-9]+(-[a-z0-9]+)+$/.test(c) ? `${t} (${c})` : t;
+}
 
-async function modelPicks(title, cues) {
+const ABOUT_SYSTEM = `You are given a true-crime case and the titles of uploads from an official agency's channel. Return ONLY a JSON object: {"about":["id", ...]} listing the uploads whose title shows they are about this case: its victims, the accused, the investigation or the court case. An upload about another case, or one that shares only a first name, a place or a common word with the case, is not about it. When unsure, leave it out.`;
+
+export function aboutPrompt(caseLabel, uploads) {
+  return { system: ABOUT_SYSTEM, user: `CASE: ${caseLabel}\n\n${uploads.map((u) => `${u.id}  ${u.title}`).join("\n")}` };
+}
+
+// The ids the model confirmed, only ones that were asked about. Text that is not an {"about": [...]} object throws, so the hunt fails closed.
+export function parseAbout(text, uploads) {
+  const m = /\{[\s\S]*\}/.exec(String(text || ""));
+  if (!m) throw new Error("the model's answer had no JSON object");
+  let j;
+  try { j = JSON.parse(m[0]); } catch { throw new Error("the model's answer was not valid JSON"); }
+  if (!Array.isArray(j?.about)) throw new Error("the model's answer had no about list");
+  const known = new Set(uploads.map((u) => u.id));
+  return [...new Set(j.about.map(String))].filter((id) => known.has(id));
+}
+
+async function modelAbout(caseLabel, uploads) {
   const { chat, loadConfig } = await import("./llm.mjs");
   const cfg = await loadConfig();
+  const { system, user } = aboutPrompt(caseLabel, uploads);
+  const r = await chat(system, user, { ...cfg, jsonMode: true, role: "checker" });
+  return parseAbout(r.text, uploads);
+}
+
+const PICK_SYSTEM = `You choose short sections of an agency's own released video for a true-crime short. You get the case, the video's title and its captions with times in seconds. Return ONLY a JSON object: {"picks":[{"in":seconds,"out":seconds,"kind":"bodycam|dashcam|interview|recording|court|press","why":"one plain sentence","distress":boolean,"child":boolean,"uncharged":boolean}]}. Each section is 4 to 40 seconds, starts and ends on a pause between sentences, and is something the agency said or showed about the case named in CASE. Set distress true when a victim or a victim's family is in distress (a 911 call, a scene of grief), child true when a child is heard or seen, uncharged true when the section names or accuses someone who was never charged. Never invent a time that is not in the captions. Return {"picks":[]} when the video is about anything else, or when nothing qualifies.`;
+
+export function pickPrompt(title, cues, caseLabel) {
   const lines = cues.map((c) => `[${Math.round(c.t)}] ${c.text}`).join("\n").slice(0, 60000);
-  const r = await chat(PICK_SYSTEM, `TITLE: ${title}\n\nCAPTIONS:\n${lines}`, { ...cfg, jsonMode: true, role: "checker" });
+  return { system: PICK_SYSTEM, user: `CASE: ${caseLabel}\n\nTITLE: ${title}\n\nCAPTIONS:\n${lines}` };
+}
+
+async function modelPicks(title, cues, caseLabel) {
+  const { chat, loadConfig } = await import("./llm.mjs");
+  const cfg = await loadConfig();
+  const { system, user } = pickPrompt(title, cues, caseLabel);
+  const r = await chat(system, user, { ...cfg, jsonMode: true, role: "checker" });
   return parsePicks(r.text);
 }
 
@@ -126,7 +167,7 @@ const realDeps = () => ({
     const ep = existsSync(join(dir, "episode.json")) ? JSON.parse(readFileSync(join(dir, "episode.json"), "utf8")) : {};
     return { research: readFileSync(join(dir, "research.md"), "utf8"), title: ep.title || "", caseTitle: ep.caseTitle || "", caseSlug: ep.caseSlug || "", slug: ep.slug || "" };
   },
-  listUploads, addSource, cutClip, readCues, picks: modelPicks,
+  listUploads, addSource, cutClip, readCues, picks: modelPicks, aboutCase: modelAbout,
 });
 
 /* ----------------------------------------------------------------------- the hunt */
@@ -135,7 +176,8 @@ export async function huntEpisode(episodeId, { plan = false, say = console.log, 
   const ep = deps.readEpisode(episodeId);
   const caseSlug = canonicalSlug(ep.caseSlug || ep.slug);
   const sources = [ep.title, ep.caseTitle, ep.caseSlug];
-  const result = { episode: episodeId, caseSlug, terms: caseTerms(sources), channels: [], added: [], cut: [], dropped: [] };
+  const result = { episode: episodeId, caseSlug, terms: caseTerms(sources), channels: [], added: [], cut: [], dropped: [], notAbout: [] };
+  const caseLabel = caseLabelOf(ep);
   const channels = channelsFor(ep.research, table);
   say(`${episodeId}: case ${caseSlug}; ${channels.length} accepted channel${channels.length === 1 ? "" : "s"} for the agencies its research names.`);
   for (const ch of channels) {
@@ -145,15 +187,23 @@ export async function huntEpisode(episodeId, { plan = false, say = console.log, 
     result.channels.push(entry);
     let uploads;
     try { uploads = deps.listUploads(ch.url); } catch (e) { entry.error = e.message; say(`  ${ch.office}: ${e.message}`); continue; }
-    entry.uploads = uploads.filter((u) => titleNamesCase(u.title, terms) && !isNewsTitle(u.title));
-    say(`  ${ch.office} (${ch.url}): ${uploads.length} uploads, ${entry.uploads.length} name the case (${terms.join(", ")})`);
+    const matched = uploads.filter((u) => titleNamesCase(u.title, terms) && !isNewsTitle(u.title));
+    // A title that merely contains a case word is not enough: the model confirms before anything is added. Fail closed.
+    let confirmed = [];
+    if (matched.length) {
+      try { confirmed = new Set(await deps.aboutCase(caseLabel, matched.map((u) => ({ id: u.id, title: u.title })))); }
+      catch (e) { entry.error = e.message; say(`  ${ch.office}: could not confirm the uploads are about the case, nothing added (${e.message})`); continue; }
+    }
+    entry.uploads = matched.filter((u) => confirmed.has?.(u.id));
+    say(`  ${ch.office} (${ch.url}): ${uploads.length} uploads, ${matched.length} name the case (${terms.join(", ")}), ${entry.uploads.length} about it`);
+    for (const u of matched) if (!confirmed.has?.(u.id)) { say(`    ${u.id}  not about the case: ${u.title}`); result.notAbout.push({ id: u.id, title: u.title, channel: ch.url }); }
     for (const u of entry.uploads) say(`    ${u.id}  ${u.title}${u.seconds ? `  (${Math.round(u.seconds / 60)} min)` : ""}`);
     if (plan) continue;
     for (const u of entry.uploads) {
       try {
         const added = await deps.addSource({ url: u.url, case: caseSlug, rights: ch.rights, note: `${ch.office}, found by the footage hunt for ${episodeId}` });
         result.added.push(added.id);
-        const picks = await deps.picks(u.title, deps.readCues(caseSlug, added.id));
+        const picks = await deps.picks(u.title, deps.readCues(caseSlug, added.id), caseLabel);
         for (const p of picks) {
           if (!keepPick(p)) { result.dropped.push({ id: added.id, pick: p }); continue; }
           const q = clampPick(p);

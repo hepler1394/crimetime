@@ -283,13 +283,13 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
     episodes.push({ id, slug: ep.slug, title: ep.title, caseSlug: ep.caseSlug, publishDate: ep.publishDate, audioAudit: ep.audioAudit });
     const base = { draft: id, caseSlug: ep.caseSlug, publishDate: ep.publishDate };
     for (const c of ep.clips || []) {
-      if (c.postedTikTok || !clipReady(dir, ep, c).ok) continue;
+      if (c.postedTikTok || c.posted?.tiktok || !clipReady(dir, ep, c).ok) continue;
       const set = setOf(c);
       pool.push({ ...base, key: c.key, format: c.format, path: `${id}/${c.dir}`, ...(set ? { index: set.index, of: set.of, part: c.part } : {}), hook: c.hook,
         coverKind: c.coverInfo?.kind || null, coverStyle: c.coverInfo?.style || null, centre: c.centre || null, builtAt: c.builtAt });
     }
     const R = ep.reelReal;
-    if (R && !R.postedTikTok && !posted.includes(id)) {
+    if (R && !R.postedTikTok && !R.posted?.tiktok && !posted.includes(id)) {
       const why = reelRulesWhy(ep) || (() => { const g = reelReady(dir, ep); return g.ok ? null : g.reason; })();
       if (!why) pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
       else if (R.status === "built") excluded.push({ id, title: ep.title || id, reason: why });
