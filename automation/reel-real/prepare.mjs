@@ -13,8 +13,24 @@ import { candidates } from "./select.mjs";
 import { findPlaces } from "./places.mjs";
 import { locate } from "./locate.mjs";
 import { asr } from "./items.mjs";
+import { canonicalSlug } from "../case-canon.mjs";
 
 const here = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+// Where the case's footage library lives. The hunt files it under the canonical slug, so an episode whose
+// caseSlug is an alias still finds it; a library made by hand under the alias keeps working.
+export function libraryPathFor(ep, root = join(here, "studio", "footage"), exists = existsSync) {
+  const own = ep.caseSlug || ep.slug;
+  if (!own) return null;
+  const canon = canonicalSlug(own);
+  const first = join(root, canon, "sources.json");
+  if (exists(first)) return first;
+  if (ep.caseSlug && ep.caseSlug !== canon) {
+    const alias = join(root, ep.caseSlug, "sources.json");
+    if (exists(alias)) return alias;
+  }
+  return null;
+}
 export const DRAFTS = join(here, "studio", "drafts");
 const readJson = async (p) => { try { return JSON.parse(await readFile(p, "utf8")); } catch { return null; } };
 
@@ -58,8 +74,8 @@ export async function prepareEpisode(id, { say }) {
   say(`\n== ${ep.title} (${id})`);
   const research = existsSync(join(dir, "research.md")) ? await readFile(join(dir, "research.md"), "utf8") : "";
   const extra = (await readJson(join(REEL, "material-add.json")))?.add || [];
-  const libPath = join(here, "studio", "footage", ep.caseSlug || "-", "sources.json");
-  const library = await readJson(libPath);
+  const libPath = libraryPathFor(ep);
+  const library = libPath ? await readJson(libPath) : null;
   if (library) for (const s of library.sources || []) for (const c of s.clips || []) { c.abs = join(dirname(libPath), c.file); if (c.audio) c.audioAbs = join(dirname(libPath), c.audio); }
   const material = await discover({ draftDir: dir, research, extra, library, say });
   for (const d of material.documents) {

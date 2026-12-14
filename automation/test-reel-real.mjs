@@ -12,6 +12,7 @@ import { reelReady } from "./reel-real/gate.mjs";
 import { chooseCover, coverText, coverSources, quotesOnMaterial, coverLine, coverDocs } from "./reel-real/cover.mjs";
 import { filingRank, linksIn, tidyTitle } from "./reel-real/material.mjs";
 import { holdReason } from "./episode-reel-real.mjs";
+import { libraryPathFor } from "./reel-real/prepare.mjs";
 
 /* ------------------------------------------------------------ allowlist */
 test("government, police and court hosts are official", () => {
@@ -310,4 +311,18 @@ test("a cover line other than the hook has to read cold", () => {
   const hook = "In early 1997, the Boulder County District Attorney's office brought a veteran homicide detective named Lou Smit out of retirement to look at the case fresh.";
   const r = coverLine({ hook, frame: { line: "By then a new District Attorney, Mary Lacy, had taken the case away from the police." }, printed: "", lines: ["Lou Smit believed an intruder killed JonBenet."] });
   assert.equal(r.text, "Lou Smit believed an intruder killed JonBenet.");
+});
+
+test("libraryPathFor finds the library under the canonical slug, then a hand-made alias folder", () => {
+  const root = join("fake", "footage");
+  const canon = join(root, "erik-and-lyle-the-menendez-brothers", "sources.json");
+  const alias = join(root, "menendez-the-parole-years", "sources.json");
+  const ep = { caseSlug: "menendez-the-parole-years" };
+  assert.equal(libraryPathFor(ep, root, (p) => p === canon), canon);
+  assert.equal(libraryPathFor(ep, root, (p) => p === alias), alias);
+  assert.equal(libraryPathFor(ep, root, (p) => p === canon || p === alias), canon);
+  assert.equal(libraryPathFor({ caseSlug: "gabby-petito" }, root, () => false), null);
+  const seen = [];
+  libraryPathFor({ slug: "x" }, root, (p) => { seen.push(p); return false; });
+  assert.deepEqual(seen, [join(root, "x", "sources.json")]);
 });
