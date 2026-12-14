@@ -94,3 +94,31 @@ export function takes(item, work, srcRoot = join(work, "..")) {
   return out;
 }
 
+/**
+ * rangeTake(item, work, from, dur, srcRoot?) -> { file, secs }: the footage from `from` for `dur` seconds,
+ * stabilised and oversized exactly as a take is (vidstabtransform smoothing=10:zoom=2:optzoom=0, hqdn3d,
+ * the same frame), but never slowed, interpolated or moved: a short clip's piece is shown as the moment
+ * its sound comes from (review I6). The caller passes the blurred copy (shots.mjs facesBlurred).
+ * run and exists are for tests.
+ */
+export function rangeTake(item, work, from, dur, srcRoot = join(work, ".."), { run: ffmpeg = run, exists = existsSync, probe = probeSize } = {}) {
+  const src = item.external ? item.file : join(srcRoot, "src", item.file);
+  const tag = `${basename(item.file).replace(/\W+/g, "-").slice(0, 40)}-r${Math.round(from * 100)}-${Math.round(dur * 100)}`;
+  const file = join(work, `range-${tag}.mp4`);
+  if (!exists(file)) {
+    const size = item.width && item.height ? { w: item.width, h: item.height } : probe(src);
+    const trf = `stab-${tag}.trf`;
+    const cut = ["-ss", from.toFixed(3), "-t", dur.toFixed(3), "-i", src];
+    ffmpeg([...cut, "-vf", `vidstabdetect=shakiness=5:accuracy=15:result=${trf}`, "-f", "null", "-"], "stab detect", work);
+    ffmpeg([...cut, "-filter_complex", `[0:v]vidstabtransform=input=${trf}:smoothing=10:zoom=2:optzoom=0,hqdn3d=2:2:4:4,fps=${FPS},${frameFilter(size.h > size.w)},unsharp=7:7:0.5,format=yuv420p[v]`,
+      "-map", "[v]", "-an", "-c:v", "libx264", "-crf", "14", "-preset", "medium", file], "range", work);
+  }
+  return { file, secs: +dur.toFixed(2) };
+}
+
+function probeSize(file) {
+  const r = spawnSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0:s=x", file], { encoding: "utf8", windowsHide: true });
+  const m = /^(\d+)x(\d+)/.exec((r.stdout || "").trim());
+  if (!m) throw new Error(`cannot read the size of ${file}`);
+  return { w: +m[1], h: +m[2] };
+}

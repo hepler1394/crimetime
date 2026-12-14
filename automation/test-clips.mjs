@@ -2431,7 +2431,7 @@ test("the audio items carry the captions' words and mutes, the piece's span and 
   assert.match(ov.labels[0].text, /^Captions transcribed from the recording$/);
 });
 
-test("the picture is the footage itself: the hook over the first piece, the closing line over the last, a shot to every 3 s, no waveform", async () => {
+test("the picture is the footage itself: the hook over the first piece, the closing line over the last, a take to every 3 s under them, no waveform", async () => {
   const { prep } = mkFoot([vclip("b1", { seconds: 10 }), vclip("b2", { seconds: 10 }), vclip("b3", { seconds: 10 })]);
   const ctx = footCtx(secsBy({ 0: 5, 20: 5 }));
   const [v] = await footage.variants(prep, ctx);
@@ -2439,7 +2439,8 @@ test("the picture is the footage itself: the hook over the first piece, the clos
   const items = plan.items.map((it, k) => ({ ...it, at: k === 0 ? 0.08 : 0, dur: it.end - it.start }));
   let t = 0.08; for (const it of items) { it.at = +t.toFixed(3); t += it.dur; }
   const shots = plan.picture(items, { endAt: t });
-  assert.ok(shots.every((s) => s.type === "footage" && s.dur <= 3.01 && s.dur > 0));
+  assert.ok(shots.every((s) => s.type === "footage" && s.dur > 0));
+  assert.ok(shots.filter((s) => s.srcAt == null).every((s) => s.dur <= 3.01), "takes under the opener and closer, one to every 3 s; a piece is one shot of its own frames (R82 I6)");
   assert.deepEqual([...new Set(shots.filter((s) => s.item === "line1").map((s) => s.id))], ["lib-b1"]);
   assert.deepEqual([...new Set(shots.filter((s) => s.item === "line2").map((s) => s.id))], ["lib-b3"]);
   assert.deepEqual([...new Set(shots.filter((s) => s.item === "rec2").map((s) => s.id))], ["lib-b2"]);
@@ -3211,4 +3212,68 @@ test("R82 I5: --updates goes on past a row that throws", async () => {
     make: async (f, id, o) => { if (o.key === "update-1") throw new Error("voice-line crashed"); return { ready: true }; } });
   assert.ok(r.held.some((h) => h.key === "update-1" && /build failed: voice-line crashed/.test(h.why)), JSON.stringify(r.held));
   assert.deepEqual(inserted, ["update-2"], "the next row is still built and queued");
+});
+
+import { makeShotCtx as shotCtxR82, renderShot as renderShotR82 } from "./reel-real/shots.mjs";
+import { rangeTake as rangeTakeR82 } from "./reel-real/footage.mjs";
+
+test("R82 I6: a footage piece's picture is its own frames: one shot from the piece's start, takes only under the opener and closer", async () => {
+  const { prep } = mkFoot([vclip("b1", { seconds: 10 }), vclip("b2", { seconds: 10 }), vclip("b3", { seconds: 10 })]);
+  const ctx = footCtx(secsBy({ 0: 5, 20: 5 }));
+  const [v] = await footage.variants(prep, ctx);
+  const plan = await footage.plan(prep, v, ctx);
+  const items = plan.items.map((it) => ({ ...it, dur: it.end - it.start }));
+  let t = 0.08; for (const it of items) { it.at = +t.toFixed(3); t += it.dur + 0.3; }
+  const shots = plan.picture(items, { endAt: t });
+  for (const it of items.filter((i) => i.kind === "audio")) {
+    const mine = shots.filter((s) => s.item === it.id);
+    assert.equal(mine.length, 1, `${it.id} is one shot, not takes cut every 3 s`);
+    assert.equal(mine[0].id, it.footageId);
+    assert.equal(mine[0].srcAt, it.start, `${it.id} starts at its own start in the clip`);
+    assert.equal(mine[0].a, it.at);
+  }
+  for (const s of shots.filter((x) => !/^rec/.test(x.item))) assert.equal(s.srcAt, undefined, "the opener and closer are takes");
+  assert.ok(Math.abs(shots.reduce((a, s) => a + s.dur, 0) - t) < 0.01, "the shots cover the clip");
+});
+
+test("R82 I6: a ranged footage shot renders the blurred range with no push, no retiming and no other seek", async () => {
+  const work = mkdtempSync(join(tmpdir(), "i6-"));
+  try {
+    const item = { ...vclip("b1"), file: join(work, "b1.mp4") };
+    const blurCalls = [], rangeCalls = [], ffCalls = [];
+    const ctx = shotCtxR82({ material: { footage: [item], documents: [] }, work, srcRoot: work,
+      blur: (f) => { blurCalls.push(f.id); return { ...f, file: join(work, "blur-b1.mp4") }; },
+      rangeTake: (f, w, from, dur) => { rangeCalls.push([f.file, from, dur]); return { file: join(work, `range-${from}.mp4`), secs: dur }; } });
+    ctx.ffmpeg = (args, label) => ffCalls.push([args, label]);
+    const shot = { type: "footage", id: item.id, a: 6.1, dur: 7.4, srcAt: 2.25, item: "rec1", file: join(work, "s.mp4") };
+    await renderShotR82(shot, 3, ctx);
+    assert.deepEqual(blurCalls, ["lib-b1"], "through the faces step");
+    assert.deepEqual(rangeCalls, [[join(work, "blur-b1.mp4"), 2.25, 7.4]], "the piece's own range, from the blurred copy");
+    assert.equal(ffCalls.length, 1);
+    const args = ffCalls[0][0].join(" ");
+    assert.ok(args.includes(join(work, "range-2.25.mp4")));
+    assert.doesNotMatch(args, /zoompan|minterpolate|setpts=\d/, "no push and no retiming");
+    assert.doesNotMatch(args, /-ss/, "the range already starts at the piece");
+    assert.match(args, new RegExp(`-frames:v ${Math.round(7.4 * 30)}`));
+    assert.equal(shot.kind, "footage");
+    assert.equal(ctx.credits.length, 1);
+    // A shot with no srcAt (the opener, the closer, the weekly reel) still comes from the takes.
+    assert.equal(typeof ctx.takesFor, "function");
+  } finally { rmSync(work, { recursive: true, force: true }); }
+});
+
+test("R82 I6: rangeTake stabilises the piece's own seconds as the takes do, with no slowing and no interpolation", () => {
+  const work = mkdtempSync(join(tmpdir(), "i6r-"));
+  try {
+    const calls = [];
+    const out = rangeTakeR82({ id: "lib-b1", external: true, file: join(work, "b1.mp4"), width: 1080, height: 1920 }, work, 2.25, 7.4, work, { run: (args) => calls.push(args), exists: () => false });
+    assert.equal(calls.length, 2);
+    const [detect, xform] = calls.map((a) => a.join(" "));
+    for (const a of [detect, xform]) { assert.match(a, /-ss 2\.250 -t 7\.400 -i /); }
+    assert.match(detect, /vidstabdetect=shakiness=5:accuracy=15/);
+    assert.match(xform, /vidstabtransform=input=[^:]+:smoothing=10:zoom=2:optzoom=0,hqdn3d=2:2:4:4,fps=30,/);
+    assert.doesNotMatch(xform, /minterpolate|setpts=\d|zoompan/);
+    assert.equal(out.secs, 7.4);
+    assert.ok(out.file.startsWith(work));
+  } finally { rmSync(work, { recursive: true, force: true }); }
 });

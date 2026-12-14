@@ -173,16 +173,18 @@ export default {
   },
 };
 
-// The picture is the footage itself, a shot to about every three seconds (a take is three seconds long).
-// The opening sentence is heard over the first piece's footage and the closing one over the last piece's; a
-// piece's own sound plays over its own footage.
+// The picture is the footage itself. A piece is one shot of its own frames from its own start (srcAt), so
+// what is seen is the moment that is heard (review I6): never a take from elsewhere in the clip, never slowed
+// or pushed in. The opening sentence is heard over takes of the first piece's footage and the closing one over
+// takes of the last piece's, a shot to about every three seconds (a take is three seconds long).
 function pictureFor(recs) {
   const first = recs[0].footageId, last = recs[recs.length - 1].footageId;
   return (items, { endAt }) => {
     const shots = [];
     items.forEach((it, k) => {
       const a = k === 0 ? 0 : it.at, b = k < items.length - 1 ? items[k + 1].at : endAt;
-      const id = it.kind === "audio" ? it.footageId : k === 0 ? first : last;
+      if (it.kind === "audio") { shots.push({ type: "footage", id: it.footageId, a: +a.toFixed(3), dur: +(b - a).toFixed(3), srcAt: +(it.start + (a - it.at)).toFixed(3), item: it.id }); return; }
+      const id = k === 0 ? first : last;
       const n = Math.max(1, Math.ceil((b - a) / 3.0));
       for (let i = 0; i < n; i++) shots.push({ type: "footage", id, a: +(a + ((b - a) * i) / n).toFixed(3), dur: +((b - a) / n).toFixed(3), item: it.id });
     });

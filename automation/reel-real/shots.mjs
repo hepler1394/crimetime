@@ -1,7 +1,8 @@
 // The picture track's shot renderers, shared by the weekly reel and the short-video formats.
 // build.mjs decides what is on screen when; this turns one shot description into a 1080x1920
 // mp4 of exactly its length. Shot types:
-//   footage  a clean take of released footage, slowly pushed in
+//   footage  a clean take of released footage, slowly pushed in; or, with srcAt, the footage's own
+//            frames from srcAt for the shot's length (a short-video piece whose sound is playing)
 //   doc      a page of a court document with the narrated words highlighted
 //   title    a document's own title page
 //   map      a clip of the aerial map render
@@ -15,7 +16,7 @@ import { spawnSync } from "node:child_process";
 import { join, dirname, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tokens } from "../audio-compare.mjs";
-import { takes } from "./footage.mjs";
+import { takes, rangeTake } from "./footage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FPS = 30;
@@ -54,12 +55,15 @@ export function facesBlurred(item, work, { srcRoot = join(work, ".."), run = spa
  * the document camera, the map segment rotation and the running credits. Nothing here writes
  * outside `work`; `srcRoot` is where the downloaded material lives.
  */
-export function makeShotCtx({ material, work, srcRoot, items = [] }) {
+// blur and rangeTake are for tests.
+export function makeShotCtx({ material, work, srcRoot, items = [], blur = facesBlurred, rangeTake: ranged = rangeTake }) {
   const fById = new Map(material.footage.map((f) => [f.id, f]));
   const dById = new Map(material.documents.map((d) => [d.id, d]));
   const srcOf = (f) => (f.external ? f.file : join(srcRoot, "src", f.file));
   const takeCache = new Map();
-  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(facesBlurred(fById.get(id), work, { srcRoot }), work, srcRoot)); return takeCache.get(id); };
+  const takesFor = (id) => { if (!takeCache.has(id)) takeCache.set(id, takes(blur(fById.get(id), work, { srcRoot }), work, srcRoot)); return takeCache.get(id); };
+  // A piece of footage from its own start, through the same faces step as every take.
+  const rangeFor = (id, from, dur) => ranged(blur(fById.get(id), work, { srcRoot }), work, from, dur, srcRoot);
   // covered: the page with personal identifiers (date of birth, Social Security number) blacked out, for a shot that shows the whole page.
   const pageImg = (d, page, covered = false) => {
     const png = join(d.dir, covered ? `page${page}-covered.png` : `page${page}.png`);
@@ -95,7 +99,7 @@ export function makeShotCtx({ material, work, srcRoot, items = [] }) {
   };
   // The sentence heard under a shot: the cover may use it when the hook cannot go over that picture.
   const lineOf = (v) => items.find((it) => it.id === v.item)?.text || null;
-  return { fById, dById, srcOf, work, takesFor, pageImg, camOn, titleRange, mapSeg, lineOf, fUse: new Map(), credits: [] };
+  return { fById, dById, srcOf, work, takesFor, rangeFor, pageImg, camOn, titleRange, mapSeg, lineOf, fUse: new Map(), credits: [] };
 }
 
 const probeSize = (file) => {
@@ -143,7 +147,15 @@ const renderDark = (v, out, h) => ff(["-f", "lavfi", "-i", `color=c=0x050505:s=$
 async function renderOne(v, out, ctx, i, h = H) {
   const n = frames(v.dur);
   const band = (oy, draw) => (h === H ? draw(out) : cropped(draw, out, h, Math.round(oy ?? (H - h) / 2), `${v.type} band ${i}`));
-  if (v.type === "footage") {
+  if (v.type === "footage" && v.srcAt != null) {
+    // The piece whose sound is playing: its own frames from srcAt, blurred, stabilised, graded, never pushed
+    // in or retimed. Past the clip's end the last frame is held to fill the shot.
+    const f = ctx.fById.get(v.id), r = ctx.rangeFor(v.id, v.srcAt, v.dur);
+    await band(null, async (o) => (ctx.ffmpeg || ff)(["-i", r.file, "-vf", `scale=${W}:${H}:flags=lanczos,fps=${FPS},${v.dark ? DARK : GRADE},tpad=stop_mode=clone:stop_duration=${Math.ceil(v.dur) + 1},trim=end_frame=${n},setpts=PTS-STARTPTS`,
+      "-an", "-frames:v", String(n), ...enc, o], `footage piece ${i}`));
+    v.kind = "footage"; v.still = { file: r.file, at: Math.max(0, Math.min(r.secs, v.dur) / 2), line: ctx.lineOf(v) };
+    ctx.credits.push({ a: v.a, b: v.a + v.dur, text: `Video: ${f.officeName}${f.label ? `. ${f.label}` : ""}`.slice(0, 120) });
+  } else if (v.type === "footage") {
     const f = ctx.fById.get(v.id), tk = ctx.takesFor(v.id);
     if (!tk.length) throw new Error(`no clean frames in ${f.file}`);
     const u = ctx.fUse.get(v.id) || 0; ctx.fUse.set(v.id, u + 1);
