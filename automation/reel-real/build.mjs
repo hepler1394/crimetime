@@ -70,6 +70,10 @@ function chunk(ws) {
   return chunks;
 }
 
+// An audio item whose picture is the video it came from (the footage format) shows no waveform over it, and
+// that picture keeps its own "Video:" credit; every other released recording is drawn as a waveform and credited as audio.
+export const showsWave = (it) => it.kind === "audio" && !it.onVideo;
+
 // What a released recording shows over its waveform: the item's own label (the tape names the date), else
 // the office alone.
 export const waveLabel = (it, f) => (it.label ? it.label.slice(0, 90) : `Released recording: ${f.officeName}`.slice(0, 70));
@@ -222,6 +226,8 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   await mkdir(join(WORK, "aud"), { recursive: true });
   const fById = new Map(material.footage.map((f) => [f.id, f]));
   const srcOf = (f) => (f.external ? f.file : join(draftDir, "reel-real", "src", f.file));
+  // A library clip's sound is its .wav; its mp4 has none.
+  const soundOf = (f) => f.audioFile || srcOf(f);
 
   /* ---------------- audio timeline: each piece cut in its pauses, crossfaded 0.10 s */
   // Fades and overlaps fit inside the air each cut actually has (locate's headAir / tailAir): a
@@ -253,7 +259,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     if (it.kind === "beat") continue;
     const f = join(WORK, "aud", `${String(k).padStart(2, "0")}-${it.id}.wav`);
     const fades = `afade=t=in:st=0:d=${it.fadeIn.toFixed(3)},afade=t=out:st=${(it.dur - it.fadeOut).toFixed(3)}:d=${it.fadeOut.toFixed(3)}`;
-    const src = it.kind === "voice" ? VOICE : it.kind === "camera" ? it.src : srcOf(fById.get(it.footageId));
+    const src = it.kind === "voice" ? VOICE : it.kind === "camera" ? it.src : soundOf(fById.get(it.footageId));
     const recNorm = "highpass=f=90,lowpass=f=7000,loudnorm=I=-17:TP=-2";
     const chain = it.kind === "voice" ? `${VOICE_CHAIN},${fades}` : `${recNorm},${fades}`;
     // A released recording's private spans (an address, a telephone number: recording-captions.mjs)
@@ -294,7 +300,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     v.dur = +(v.dur - under).toFixed(3);
   }
   // Audio items name their source over the waveform; their credit replaces the picture's.
-  for (const it of items.filter((x) => x.kind === "audio")) {
+  for (const it of items.filter(showsWave)) {
     const f = fById.get(it.footageId);
     for (const c of credits) if (c.a >= it.at - 0.01 && c.a < it.at + it.dur) c.text = `Audio: ${f.officeName}`;
   }
@@ -320,9 +326,9 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
     for (const c of chunk(ws)) caps.push({ a: c[0].t - 0.06, b: 0, words: c });
   }
   caps.forEach((c, i) => { if (!c.quote) c.b = i < caps.length - 1 ? Math.min(caps[i + 1].a, c.words[c.words.length - 1].t + 1.4) : c.words[c.words.length - 1].t + 1.2; });
-  const waves = items.filter((it) => it.kind === "audio").map((it) => {
+  const waves = items.filter(showsWave).map((it) => {
     const f = fById.get(it.footageId);
-    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(it.start), "-t", String(it.dur), "-i", srcOf(f), "-ac", "1", "-ar", "12000", "-f", "s16le", "-"], { maxBuffer: 64e6, windowsHide: true });
+    const r = spawnSync("ffmpeg", ["-v", "error", "-ss", String(it.start), "-t", String(it.dur), "-i", soundOf(f), "-ac", "1", "-ar", "12000", "-f", "s16le", "-"], { maxBuffer: 64e6, windowsHide: true });
     const s = new Int16Array(r.stdout.buffer, r.stdout.byteOffset, Math.floor(r.stdout.length / 2));
     const per = 12000 / FPS, env = [];
     for (let i = 0; i < s.length; i += per) { let acc = 0; for (let j = i; j < Math.min(s.length, i + per); j++) acc += s[j] * s[j]; env.push(Math.sqrt(acc / per) / 32768); }

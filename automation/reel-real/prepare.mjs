@@ -60,7 +60,7 @@ export async function prepareEpisode(id, { say }) {
   const extra = (await readJson(join(REEL, "material-add.json")))?.add || [];
   const libPath = join(here, "studio", "footage", ep.caseSlug || "-", "sources.json");
   const library = await readJson(libPath);
-  if (library) for (const s of library.sources || []) for (const c of s.clips || []) c.abs = join(dirname(libPath), c.file);
+  if (library) for (const s of library.sources || []) for (const c of s.clips || []) { c.abs = join(dirname(libPath), c.file); if (c.audio) c.audioAbs = join(dirname(libPath), c.audio); }
   const material = await discover({ draftDir: dir, research, extra, library, say });
   for (const d of material.documents) {
     d.wordsByPage = JSON.parse(await readFile(join(d.dir, "words.json"), "utf8")).words;

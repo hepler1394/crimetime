@@ -19,14 +19,18 @@ import { spawnSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { OFFICIAL_CHANNELS, officialChannel } from "./reel-real/channels.mjs";
-import { KINDS, addSource, cutClip, flagOf } from "./footage.mjs";
+import { KINDS, clipSeconds, addSource, cutClip, flagOf } from "./footage.mjs";
 import { canonicalSlug } from "./case-canon.mjs";
 
 const here = fileURLToPath(new URL(".", import.meta.url));
 const DRAFTS = join(here, "studio", "drafts");
 const MIN_S = 4, MAX_S = 40;
 
-// A pick the formats may cut: a section of 4 to 40 seconds of a known kind, never one that
+// What the cutter makes of a pick: footage.mjs cuts at most MAX_CLIP_S from its start (clipSeconds), so a longer
+// pick is clamped to that here. The flags hold for the whole section, so they hold for the part kept.
+export const clampPick = (p) => ({ ...p, out: p.in + clipSeconds(p.in, p.out) });
+
+// A pick the formats may cut: a section of 4 to 40 seconds of a known kind (cut to its first MAX_CLIP_S), never one that
 // carries a victim's or a family's distress, a child, or someone who was never charged.
 export function keepPick(p) {
   if (!p || typeof p !== "object") return false;
@@ -149,7 +153,8 @@ export async function huntEpisode(episodeId, { plan = false, say = console.log, 
         const picks = await deps.picks(u.title, deps.readCues(caseSlug, added.id));
         for (const p of picks) {
           if (!keepPick(p)) { result.dropped.push({ id: added.id, pick: p }); continue; }
-          const c = await deps.cutClip({ id: added.id, case: caseSlug, in: p.in, out: p.out, label: `${ch.office}, ${u.title}`.slice(0, 120), kind: p.kind, faces: "blur", distress: p.distress, child: p.child, uncharged: p.uncharged });
+          const q = clampPick(p);
+          const c = await deps.cutClip({ id: added.id, case: caseSlug, in: q.in, out: q.out, label: `${ch.office}, ${u.title}`.slice(0, 120), kind: p.kind, faces: "blur", distress: p.distress, child: p.child, uncharged: p.uncharged });
           result.cut.push(c.id);
         }
       } catch (e) { say(`    ${u.id}: ${e.message}`); }

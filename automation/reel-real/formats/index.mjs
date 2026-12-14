@@ -17,6 +17,7 @@ import series from "./series.mjs";
 import clock from "./clock.mjs";
 import twostories from "./twostories.mjs";
 import file from "./file.mjs";
+import footage from "./footage.mjs";
 
 const NOT_YET = { none: "not built yet" };
 const stub = (name, seconds, aerialMax, clone) => ({
@@ -36,7 +37,7 @@ const episode = {
 export const FORMATS = {
   episode,
   tape,
-  footage: stub("footage", [30, 60], 0, true),
+  footage,
   clock,
   twostories,
   file,

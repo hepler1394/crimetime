@@ -217,7 +217,9 @@ export function documentTitle(firstPageText, fallback) {
 // The flags are passed as recorded, never made false: a clip cut before kinds were recorded has no clipKind
 // and no flags, so it is not taken for a recording and has not been checked.
 export const libraryFootage = (src, c) => ({ id: `lib-${c.id}`, kind: "video", url: src.url, via: src.channelUrl || null, office: src.channel, linkText: c.label, file: c.abs, external: true, seconds: c.seconds, library: true, hasAudio: true,
-  rights: src.rights, clipKind: c.kind || null, distress: c.distress, child: c.child, uncharged: c.uncharged });
+  rights: src.rights, clipKind: c.kind || null, distress: c.distress, child: c.child, uncharged: c.uncharged,
+  // The clip's mp4 is the picture only; its sound is the .wav beside it. sourceId groups the clips of one upload.
+  audioFile: c.audioAbs || null, sourceId: src.id || null });
 
 /**
  * discover({ draftDir, research, extra, library, say }) -> material

@@ -49,6 +49,10 @@ const YTDLP = ["D:/Dev/GitHub/Glasswing/resources/bin/yt-dlp.exe", "yt-dlp"].fin
 const TIERS = ["agency", "court", "public", "news", "owned"];
 
 export const KINDS = ["bodycam", "dashcam", "interview", "recording", "court", "press"];
+// The longest section a clip is cut to. The cutter and the footage hunt both read this one number.
+export const MAX_CLIP_S = 30;
+// What a section from inS to outS is cut to: its own length, never past the cap.
+export const clipSeconds = (inS, outS) => Math.min(MAX_CLIP_S, outS - inS);
 
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i > -1 && args[i + 1] ? args[i + 1] : d; };
@@ -193,7 +197,7 @@ async function find() {
 // downloads, and sources.json holds everything needed to make them again.
 async function cut(c, src, { inS, outS, label, xf, fields = clipFields() }) {
   const id = src.id;
-  const dur = Math.min(30, outS - inS);
+  const dur = clipSeconds(inS, outS);
 
   const work = join(caseDir(c), ".work");
   await rm(work, { recursive: true, force: true });

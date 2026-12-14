@@ -142,14 +142,14 @@ test("makeClip does not start while something renders", async () => {
   assert.match(r.busy, /render.lock/);
 });
 
-test("the format registry names every format, and each stub says it is not built (tape, series, clock, twostories and file are built)", async () => {
+test("the format registry names every format, and each stub says it is not built (tape, footage, series, clock, twostories and file are built)", async () => {
   assert.deepEqual(Object.keys(FORMATS).sort(), ["camera", "clock", "episode", "file", "footage", "series", "tape", "twostories", "update"]);
   for (const [name, f] of Object.entries(FORMATS)) {
     assert.equal(f.name, name);
     assert.ok(Array.isArray(f.seconds) && f.seconds[0] < f.seconds[1], name);
     assert.equal(typeof f.aerialMax, "number");
     assert.equal(typeof f.clone, "boolean");
-    if (!["episode", "tape", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
+    if (!["episode", "tape", "footage", "series", "clock", "twostories", "file"].includes(name)) assert.deepEqual(await f.variants({}), { none: "not built yet" });
   }
 });
 
@@ -2264,4 +2264,245 @@ test("R71: a disagreement is cached; a crashed pass is not, and the next call ru
     assert.equal(ok.ok, true);
     assert.equal(existsSync(file + ".captions.json"), true, "a result is kept");
   } finally { rmSync(d, { recursive: true, force: true }); }
+});
+
+// ---- Task 11: format 2, the footage ----
+import footage, { clipsIn as footageClips, piecesOf, RANK as FOOTAGE_RANK } from "./reel-real/formats/footage.mjs";
+import * as tapeMod from "./reel-real/formats/tape.mjs";
+import * as footageLib from "./footage.mjs";
+import * as huntMod from "./footage-hunt.mjs";
+import * as buildMod from "./reel-real/build.mjs";
+
+// A library clip as prepare gives it to a format: picture in the mp4, sound in the wav beside it.
+const vclip = (id, o = {}) => ({ id: `lib-${id}`, kind: "video", library: true, external: true, file: `C:/lib/${id}.mp4`, audioFile: `C:/lib/${id}.wav`, sourceId: "SRC1", seconds: 8, clipKind: "bodycam", rights: "agency",
+  distress: false, child: false, uncharged: false, office: "Alpha County Sheriff", officeName: "Alpha County Sheriff", linkText: "Alpha County Sheriff, April 25, 2018", ...o });
+// Words every 0.6 s from 0 to `to`, with a 1.2 s pause after each `pauseAt` second mark.
+const talk = (to, pauses = []) => { const w = []; let t = 0; while (t < to - 0.7) { w.push({ w: `w${w.length}`, t: +t.toFixed(2) }); t += 0.6; if (pauses.some((p) => Math.abs(t - p) < 0.31)) t += 1.2; } return w; };
+const heardClip = (src = "transcription", pauses = []) => async (file, a, b) => ({ ok: true, source: src, why: "", mute: [], words: talk(b - a, pauses) });
+const footCtx = (secs, cap = heardClip()) => ({ ...planCtx(secs), captionRecording: cap, busy: () => "" });
+const mkFoot = (footageList) => {
+  const cs = Array.from({ length: 30 }, (_, n) => cand(n, { text: `Deputies logged report number ${n} at the county office.` }));
+  cs[0] = cand(0, { text: "On April 25, 2018, Sacramento County deputies arrested a man at a home in Citrus Heights.", words: 15 });
+  cs[20] = cand(20, { text: "The case is set for trial next year.", status: true, words: 8 });
+  return { cs, prep: { cands: cs, byN: new Map(cs.map((c) => [c.n, c])), ep: { title: "Test case" }, dir: "none", REEL: "none", research: "", material: { documents: [], footage: footageList }, places: [] } };
+};
+
+test("the footage is registered as a format of 30 to 60 s, no aerial, cloned narration", () => {
+  assert.equal(FORMATS.footage.name, "footage");
+  assert.deepEqual(FORMATS.footage.seconds, [30, 60]);
+  assert.equal(FORMATS.footage.aerialMax, 0);
+  assert.equal(FORMATS.footage.clone, true);
+  assert.deepEqual(FOOTAGE_RANK, ["bodycam", "dashcam", "interview", "court", "press"]);
+});
+
+test("press conferences only when nothing else: a source with one press and two bodycam clips yields bodycam pieces only", async () => {
+  const list = [vclip("p1", { clipKind: "press", seconds: 14 }), vclip("b1", { seconds: 14 }), vclip("b2", { seconds: 14 })];
+  const { prep } = mkFoot(list);
+  const vs = await footage.variants(prep, footCtx(secsBy({}), heardClip("transcription", [7])));
+  assert.equal(vs.length, 1);
+  assert.equal(vs[0].key, "footage-src1");
+  assert.deepEqual([...new Set(vs[0].pieces.map((p) => p.footageId))].sort(), ["lib-b1", "lib-b2"]);
+  assert.match(vs.excluded.find((x) => x.id === "lib-p1").why, /press conference.*nothing else/);
+  const plan = await footage.plan(prep, vs[0], footCtx(secsBy({}), heardClip("transcription", [7])));
+  assert.ok(plan.items.filter((i) => i.kind === "audio").every((i) => i.footageId !== "lib-p1"));
+  // With nothing else in the source, the press conferences are played.
+  const only = mkFoot([vclip("p1", { clipKind: "press", seconds: 8 }), vclip("p2", { clipKind: "press", seconds: 8 }), vclip("p3", { clipKind: "press", seconds: 8 })]);
+  const v2 = await footage.variants(only.prep, footCtx());
+  assert.deepEqual([...new Set(v2[0].pieces.map((p) => p.footageId))].sort(), ["lib-p1", "lib-p2", "lib-p3"]);
+});
+
+test("no narration over people talking: no voice item overlaps an audio item, laid out as the build lays them", async () => {
+  const { prep } = mkFoot([vclip("b1", { seconds: 14 }), vclip("b2", { seconds: 14 })]);
+  const ctx = footCtx(secsBy({ 0: 5, 20: 5 }), heardClip("transcription", [7]));
+  const [v] = await footage.variants(prep, ctx);
+  const plan = await footage.plan(prep, v, ctx);
+  assert.equal(plan.hold, undefined);
+  let t = 0;
+  const span = plan.items.map((it) => { const d = it.end - it.start, r = { kind: it.kind, a: t, b: t + d }; t += d; return r; });
+  const aud = span.filter((x) => x.kind === "audio"), voc = span.filter((x) => x.kind === "voice");
+  assert.ok(aud.length >= 3 && aud.length <= 4);
+  for (const a of aud) for (const x of voc) assert.ok(x.b <= a.a || x.a >= a.b, "a voice item overlaps a piece of footage");
+  assert.deepEqual(plan.items.map((i) => i.kind), ["voice", ...aud.map(() => "audio"), "voice"], "the hook first, the pieces together, the closing line last");
+});
+
+test("clipsIn: a clip is played only with a kind, agency or court tier, all three flags false, 4 s or more and a sound file", () => {
+  const m = { footage: [vclip("ok"), vclip("court", { clipKind: "court", rights: "court" }), vclip("news", { rights: "news" }), vclip("rec", { clipKind: "recording" }), vclip("nokind", { clipKind: null }),
+    vclip("dist", { distress: true }), vclip("unset", { child: null }), vclip("undef", { uncharged: undefined }), vclip("short", { seconds: 3.5 }), vclip("mute", { audioFile: null }),
+    { id: "video1", kind: "video", seconds: 40, file: "x.mp4" }, { id: "audio1", kind: "audio", seconds: 40, file: "x.mp3" }] };
+  const r = footageClips(m);
+  assert.deepEqual([...r.sources.values()].flat().map((x) => x.f.id), ["lib-ok", "lib-court"]);
+  const why = Object.fromEntries(r.refused.map((x) => [x.id, x.why]));
+  assert.match(why["lib-news"], /news/);
+  assert.match(why["lib-rec"], /recording clip/);
+  assert.match(why["lib-nokind"], /kind/);
+  assert.match(why["lib-dist"], /distress/);
+  assert.match(why["lib-unset"], /not checked for distress, a child or an uncharged person/);
+  assert.match(why["lib-undef"], /not checked/);
+  assert.match(why["lib-short"], /4 s/);
+  assert.match(why["lib-mute"], /sound file/);
+  assert.equal(why.video1, undefined);
+});
+
+test("the flag gate is the tape's one: the same function says why, for both formats", () => {
+  assert.equal(tapeMod.flagsWhy(vclip("a")), null);
+  assert.match(tapeMod.flagsWhy(vclip("a", { child: true })), /a child/);
+  assert.match(tapeMod.flagsWhy(vclip("a", { distress: null })), /not checked/);
+  const t = tapeMod.recordingsIn({ footage: [vclip("a", { clipKind: "recording", child: null })] });
+  assert.equal(t.refused[0].why, tapeMod.flagsWhy(vclip("a", { child: null })));
+});
+
+test("a source needs two clips, and three pieces with speech; each exclusion says why", async () => {
+  const one = mkFoot([vclip("b1", { seconds: 10 })]);
+  assert.match((await footage.variants(one.prep, footCtx())).none, /needs 2 or more/);
+  const two = mkFoot([vclip("b1", { seconds: 10 }), vclip("b2", { seconds: 10 })]);
+  assert.match((await footage.variants(two.prep, footCtx())).none, /2 usable pieces; a footage clip needs 3/);
+  const other = mkFoot([vclip("b1", { sourceId: "A" }), vclip("b2", { sourceId: "A" }), vclip("b3", { sourceId: "A" }), vclip("c1", { sourceId: "B" }), vclip("c2", { sourceId: "B" }), vclip("c3", { sourceId: "B" })]);
+  assert.deepEqual((await footage.variants(other.prep, footCtx())).map((v) => v.key), ["footage-a", "footage-b"]);
+  assert.match((await footage.variants({ material: { footage: [] } }, footCtx())).none, /no released video/);
+});
+
+test("a clip whose captions fail is not used, and the pieces come from its listened-to words, never listened to twice", async () => {
+  const { prep } = mkFoot([vclip("b1"), vclip("b2"), vclip("b3"), vclip("bad")]);
+  const files = [];
+  const cap = async (file, a, b) => { files.push(file); return file.includes("bad") ? { ok: false, words: [], mute: [], why: "the two passes heard \"Smith\" and \"Smyth\", which differ on a name" } : heardClip()(file, a, b); };
+  const [v] = await footage.variants(prep, footCtx(null, cap));
+  assert.deepEqual([...new Set(v.pieces.map((p) => p.footageId))].sort(), ["lib-b1", "lib-b2", "lib-b3"]);
+  assert.match((await footage.variants(prep, footCtx(null, cap))).excluded.find((x) => x.id === "lib-bad").why, /its captions failed: the two passes heard/);
+  assert.ok(files.every((f) => f.endsWith(".wav")), "the sound file is listened to, not the silent mp4");
+});
+
+test("piecesOf: a clip of 12 s or less is one piece; a longer one is cut at pauses into pieces of 4 to 12 s; words and mutes are on the piece's clock", () => {
+  const words = talk(30, [8, 17, 25]);
+  const p = piecesOf({ words, mute: [] }, 30);
+  assert.ok(p.length >= 3);
+  for (const x of p) assert.ok(x.end - x.start >= 4 && x.end - x.start <= 12, `${x.start}-${x.end}`);
+  for (let i = 1; i < p.length; i++) assert.equal(p[i].start, p[i - 1].end, "pieces follow on from each other");
+  for (const x of p) assert.ok(x.words[0].t < 1, "the first word of a piece is near its start");
+  const gaps = words.filter((w, k) => k && w.t - words[k - 1].t >= 0.7);
+  for (const x of p.slice(1)) assert.ok(gaps.some((g) => Math.abs(g.t - 0.1 - x.start) < 0.02), "cut in a pause, just before the word that follows it");
+  const one = piecesOf({ words: talk(9), mute: [] }, 9);
+  assert.deepEqual([one.length, one[0].start, one[0].end], [1, 0, 9]);
+  assert.deepEqual(piecesOf({ words: talk(3), mute: [] }, 3), [], "under 4 s");
+  assert.deepEqual(piecesOf({ words: talk(30), mute: [] }, 30), [], "a long clip with no pause has no place to cut");
+  // A muted span (an address) moves with its piece; the only pause that lay inside it is not cut at.
+  const m = [{ from: 9.5, to: 10.9, why: "address", i: 14, j: 16 }];
+  const q = piecesOf({ words, mute: m }, 30);
+  const inside = q.find((x) => x.mute.length);
+  assert.ok(inside);
+  assert.equal(+(inside.mute[0].from + inside.start).toFixed(2), 9.5);
+  assert.ok(inside.mute[0].to <= inside.end - inside.start);
+  const across = piecesOf({ words, mute: [{ from: 7.1, to: 10.9, why: "phone", i: 12, j: 16 }] }, 30);
+  assert.deepEqual(across, [], "the one pause within reach of the first piece is inside a muted span, so there is no place to cut");
+});
+
+test("a plan keeps three or four pieces in 60 s with the two sentences, best kinds first, in the order they happened", async () => {
+  const { prep } = mkFoot([vclip("b1", { seconds: 9 }), vclip("i1", { clipKind: "interview", seconds: 9 }), vclip("c1", { clipKind: "court", seconds: 9 }), vclip("d1", { clipKind: "dashcam", seconds: 9 }), vclip("b2", { seconds: 9 })]);
+  const ids = (plan) => plan.items.filter((i) => i.kind === "audio").map((i) => i.footageId);
+  const ctx = footCtx(secsBy({ 0: 7, 20: 7 }));
+  const [v] = await footage.variants(prep, ctx);
+  const four = await footage.plan(prep, v, ctx);
+  assert.deepEqual(ids(four), ["lib-b1", "lib-i1", "lib-d1", "lib-b2"], "body camera, dash camera and the interview beat the court stream, which is left out; library order");
+  assert.ok(lengthOfItems(four.items) <= 60);
+  const three = await footage.plan(prep, v, footCtx(secsBy({ 0: 12, 20: 12 })));
+  assert.deepEqual(ids(three), ["lib-b1", "lib-d1", "lib-b2"], "a fourth piece would run past 60 s");
+  assert.match((await footage.plan(prep, v, footCtx(secsBy({ 0: 20, 20: 20 })))).hold, /1 piece fit in 60 s/);
+});
+const lengthOfItems = (items) => items.reduce((a, it) => a + (it.end - it.start) - 0.1, 0) + 3.9;
+
+test("the audio items carry the captions' words and mutes, the piece's span and the agency's credit; nothing sets faces", async () => {
+  const mute = [{ from: 1.2, to: 2.4, why: "address", i: 2, j: 3 }];
+  const words = [{ w: "I", t: 0.2 }, { w: "[address removed]", t: 1.3 }, { w: "okay", t: 3.0 }, { w: "stop", t: 4.0 }, { w: "now", t: 5 }];
+  const { prep } = mkFoot([vclip("b1", { seconds: 9 }), vclip("b2", { seconds: 9 }), vclip("b3", { seconds: 9 })]);
+  const ctx = footCtx(secsBy({ 0: 4, 20: 4 }), async () => ({ ok: true, source: "agency-transcript", words, mute, why: "" }));
+  const [v] = await footage.variants(prep, ctx);
+  const plan = await footage.plan(prep, v, ctx);
+  const rec = plan.items.find((i) => i.kind === "audio");
+  assert.deepEqual(rec.capWords, words);
+  assert.deepEqual(rec.mute, mute);
+  assert.equal([rec.start, rec.end].join(), "0,9");
+  assert.equal(rec.label, "Released video: Alpha County Sheriff, April 25, 2018");
+  assert.equal(rec.onVideo, true);
+  assert.doesNotMatch(JSON.stringify(plan.items), /"keep"/);
+  assert.equal(plan.captionExtra, undefined, "an agency transcript needs no note");
+  const two = await footage.plan(prep, (await footage.variants(prep, footCtx(secsBy({ 0: 4, 20: 4 }), async () => ({ ok: true, source: "transcription", words, mute: [], why: "" }))))[0], ctx);
+  assert.match(two.captionExtra, /transcribed from it/);
+  const ov = two.overlay(two.items.map((it, k) => ({ ...it, at: 0.08 + k * 5, dur: 5 })), { endAt: 25 });
+  assert.equal(ov.labels.length, 3);
+  assert.match(ov.labels[0].text, /^Captions transcribed from the recording$/);
+});
+
+test("the picture is the footage itself: the hook over the first piece, the closing line over the last, a shot to every 3 s, no waveform", async () => {
+  const { prep } = mkFoot([vclip("b1", { seconds: 10 }), vclip("b2", { seconds: 10 }), vclip("b3", { seconds: 10 })]);
+  const ctx = footCtx(secsBy({ 0: 5, 20: 5 }));
+  const [v] = await footage.variants(prep, ctx);
+  const plan = await footage.plan(prep, v, ctx);
+  const items = plan.items.map((it, k) => ({ ...it, at: k === 0 ? 0.08 : 0, dur: it.end - it.start }));
+  let t = 0.08; for (const it of items) { it.at = +t.toFixed(3); t += it.dur; }
+  const shots = plan.picture(items, { endAt: t });
+  assert.ok(shots.every((s) => s.type === "footage" && s.dur <= 3.01 && s.dur > 0));
+  assert.deepEqual([...new Set(shots.filter((s) => s.item === "line1").map((s) => s.id))], ["lib-b1"]);
+  assert.deepEqual([...new Set(shots.filter((s) => s.item === "line2").map((s) => s.id))], ["lib-b3"]);
+  assert.deepEqual([...new Set(shots.filter((s) => s.item === "rec2").map((s) => s.id))], ["lib-b2"]);
+  assert.equal(shots[0].a, 0);
+  assert.ok(Math.abs(shots.reduce((a, s) => a + s.dur, 0) - t) < 0.01, "the shots cover the clip");
+  assert.ok(plan.coverKinds.includes("footage"));
+  assert.equal(plan.overlay(items, { endAt: t }).bigWave, undefined);
+  assert.equal(buildMod.showsWave(items[1]), false, "a piece on its own video draws no waveform and keeps the video credit");
+  assert.equal(buildMod.showsWave({ kind: "audio" }), true, "a tape's recording still does");
+  assert.equal(buildMod.showsWave(items[0]), false);
+});
+
+test("a plan is held when a clip it was made from is no longer eligible, and when no sentence can open it", async () => {
+  const list = [vclip("b1"), vclip("b2"), vclip("b3")];
+  const { prep } = mkFoot(list);
+  const [v] = await footage.variants(prep, footCtx());
+  const flagged = mkFoot([vclip("b1"), vclip("b2", { distress: true }), vclip("b3")]);
+  assert.match((await footage.plan(flagged.prep, v, footCtx())).hold, /lib-b2 is no longer one a footage clip may play/);
+  const bare = { ...prep, cands: prep.cands.map((c) => ({ ...c, words: 3 })) };
+  assert.match((await footage.plan(bare, v, footCtx())).hold, /no sentence of the script can open/);
+});
+
+test("faces: a library clip's footage item has no faces field, so every shot of it is blurred (R66); only an explicit keep is not", () => {
+  const f = libraryFootage({ url: "u", rights: "agency", channel: "Alpha", id: "SRC1" }, { id: "x-1", label: "l", abs: "C:/lib/x-1.mp4", seconds: 9, kind: "bodycam" });
+  assert.equal(f.faces, undefined);
+  const calls = [];
+  const run = (...a) => { calls.push(a); return { status: 0 }; };
+  const out = facesBlurred({ ...f, id: "lib-x-1" }, join(tmpdir(), "cts-faces-none"), { run });
+  assert.equal(calls.length, 1, "blurred");
+  assert.notEqual(out.file, f.file);
+  assert.equal(facesBlurred({ ...f, faces: "keep" }, tmpdir(), { run }).file, f.file);
+});
+
+test("libraryFootage carries its source and the sound file; a library clip's captions are read from the wav", async () => {
+  const src = { id: "SRC1", url: "https://youtu.be/x", channel: "Idaho State Police", rights: "agency" };
+  const f = libraryFootage(src, { id: "x-1", label: "l", abs: "C:/lib/x-1.mp4", audioAbs: "C:/lib/x-1.wav", seconds: 12, kind: "bodycam" });
+  assert.equal(f.sourceId, "SRC1");
+  assert.equal(f.audioFile, "C:/lib/x-1.wav");
+  assert.equal(libraryFootage(src, { id: "y", abs: "C:/y.mp4", seconds: 3 }).audioFile, null);
+  assert.equal(tapeMod.fileOf({}, f), "C:/lib/x-1.wav");
+  assert.equal(tapeMod.fileOf({}, { ...f, audioFile: null }), "C:/lib/x-1.mp4");
+});
+
+test("the cutter's cap is one constant, and the hunt cuts what the cutter would: a 35 s pick is clamped to 30 s", async () => {
+  assert.equal(footageLib.MAX_CLIP_S, 30);
+  assert.equal(footageLib.clipSeconds(100, 135), 30);
+  assert.equal(footageLib.clipSeconds(100, 112), 12);
+  const pick = { in: 100, out: 135, kind: "bodycam", why: "x", distress: false, child: false, uncharged: false };
+  assert.equal(huntMod.keepPick(pick), true, "35 s is a pick the model may make");
+  const q = huntMod.clampPick(pick);
+  assert.equal(q.out - q.in, footageLib.clipSeconds(pick.in, pick.out));
+  assert.equal(q.out - q.in, 30);
+  assert.equal(huntMod.clampPick({ ...pick, out: 112 }).out, 112, "a short pick is left alone");
+  const table = { "https://www.youtube.com/@court": { office: "Alpha County Superior Court", linkedFrom: "https://alpha.gov", checked: "2026-12-14" } };
+  const cuts = [];
+  const deps = {
+    readEpisode: () => ({ research: "Alpha County Superior Court heard it.", title: "Zebra", caseTitle: "Zebra", caseSlug: "zebra", slug: "zebra" }),
+    listUploads: () => [{ id: "v1", title: "Zebra hearing", url: "u1" }],
+    addSource: async () => ({ id: "v1" }), readCues: () => [{ t: 1, text: "x" }], picks: async () => [pick],
+    cutClip: async (o) => { cuts.push(o); return { id: `${o.id}-${o.in}` }; },
+  };
+  await huntMod.huntEpisode("e1", { say: () => {}, deps, table });
+  assert.equal(cuts.length, 1);
+  assert.equal(cuts[0].out - cuts[0].in, 30, "the cut asked for is the cut made");
+  assert.equal(cuts[0].in, 100);
 });

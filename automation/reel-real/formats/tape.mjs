@@ -30,18 +30,33 @@ export const MIN_REC = 10;
 export const MAX_REC = 30;
 // The recording's share of the clip's speech (narration and recording, the end card not counted).
 export const TAPE_SHARE = 0.6;
-const TIERS = ["agency", "court"];
+export const TIERS = ["agency", "court"];
 const LONGEST_LINE = 40;
-const TRANSCRIBED = "Captions transcribed from the recording";
+export const TRANSCRIBED = "Captions transcribed from the recording";
+export const TRANSCRIBED_NOTE = "The words of the recording are transcribed from it, not an agency transcript; where two listens disagreed they read [inaudible].";
 
 const MONTH = "(January|February|March|April|May|June|July|August|September|October|November|December)";
 const DAY_DATE = new RegExp(`\\b${MONTH} \\d{1,2}, \\d{4}\\b`);
 const MONTH_DATE = new RegExp(`\\b${MONTH} \\d{4}\\b`);
 // The date a clip's own label gives ("Sacramento County DA, April 25, 2018"), or null; never guessed.
-const dateOf = (label) => (DAY_DATE.exec(label || "") || MONTH_DATE.exec(label || ""))?.[0] || null;
+export const dateOf = (label) => (DAY_DATE.exec(label || "") || MONTH_DATE.exec(label || ""))?.[0] || null;
 
 const keyOf = (id) => `tape-${String(id).toLowerCase().replace(/^lib-/, "").replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "")}`;
-const fileOf = (prep, f) => (f.external ? f.file : join(prep.REEL || "", "src", f.file));
+// What is listened to: a library clip's mp4 holds the picture only (footage.mjs cuts it with no sound), its
+// sound is the .wav beside it (audioFile); material audio is its own file.
+export const fileOf = (prep, f) => f.audioFile || (f.external ? f.file : join(prep.REEL || "", "src", f.file));
+
+/**
+ * Why a recording or a clip may not be played, from the three flags it carries, or null when it may.
+ * Fails closed (R67): it is played only when all three were recorded, each false. Shared by every
+ * format that plays a real person's words.
+ */
+export function flagsWhy(f) {
+  const flags = [f.distress === true && "distress", f.child === true && "a child", f.uncharged === true && "someone never charged"].filter(Boolean);
+  if (flags.length) return `flagged for ${flags.join(" and ")}; a recording of that kind is never played`;
+  if (f.distress !== false || f.child !== false || f.uncharged !== false) return "not checked for distress, a child or an uncharged person";
+  return null;
+}
 
 /** The recording's part of the speech: seconds of recording over seconds of recording and narration. */
 export const shareOf = (rec, voices) => rec / (rec + voices.reduce((a, b) => a + b, 0));
@@ -63,10 +78,8 @@ export function recordingsIn(material) {
     const no = (why) => refused.push({ id: f.id, why });
     if (isLib && f.clipKind !== "recording") { no(f.clipKind ? `a ${f.clipKind} clip, not a recording` : "not marked as a recording in the library"); continue; }
     if (isLib && !TIERS.includes(f.rights)) { no(`the library tier is "${f.rights || "none"}"; only agency and court recordings are played`); continue; }
-    const flags = [f.distress === true && "distress", f.child === true && "a child", f.uncharged === true && "someone never charged"].filter(Boolean);
-    if (flags.length) { no(`flagged for ${flags.join(" and ")}; a recording of that kind is never played`); continue; }
-    // Fails closed (R67): a recording is played only when all three flags were recorded, each false.
-    if (f.distress !== false || f.child !== false || f.uncharged !== false) { no("not checked for distress, a child or an uncharged person"); continue; }
+    const unfit = flagsWhy(f);
+    if (unfit) { no(unfit); continue; }
     if (!(f.seconds >= MIN_REC)) { no(`runs ${f.seconds ?? "?"} s; a tape needs a recording of ${MIN_REC} s or more`); continue; }
     let end = f.seconds;
     if (end > MAX_REC) {
@@ -98,7 +111,7 @@ const closes = (ch, by, okSet, taken) => ch.length && ch.every((n) => okSet.has(
  * The closing sentence: where the accused stands when the script's status stands alone; else the
  * sentence after the one that quotes the recording; else the sentence after the opening one.
  */
-function closing(prep, by, okSet, f, opener) {
+export function closing(prep, by, okSet, f, opener) {
   const taken = new Set(opener);
   const st = standaloneStatus(prep.cands, by);
   if (st && !st.hold) {
@@ -120,7 +133,7 @@ function closing(prep, by, okSet, f, opener) {
  * well it matches the recording's label (who, where, when), then one that carries material, then
  * the earliest. null when no sentence qualifies.
  */
-function opening(prep, by, okSet, f, status) {
+export function opening(prep, by, okSet, f, status) {
   const taken = new Set(status);
   const asVideo = { ...f, kind: "video" };
   const roots = prep.cands.filter((c) => (c.joinPrev == null || !by.has(c.joinPrev)) && !c.inQuote && c.words >= 6 && !c.question && !c.status && opensCold(c.text) && !pronounSubject(c.text));
@@ -130,6 +143,12 @@ function opening(prep, by, okSet, f, status) {
 }
 
 const lenOf = (it) => it.end - it.start;
+
+/** One narration line cut from the voice as a single piece (so a recording can sit between lines), or null. */
+export async function cutLine(mk, { dir, by, material }, lines, id) {
+  const voiced = (await mk({ dir, lines, by, material })).filter((it) => it.kind === "voice");
+  return voiced.length === 1 ? { ...voiced[0], id } : null;
+}
 
 /* ---------------------------------------------------------------- captions, listened to once */
 
@@ -225,11 +244,7 @@ export default {
     if (!open) return { hold: "no sentence of the script can open the tape: each one needs a line before it, or opens on a pronoun, or is not one that stands alone" };
     const close = closing(prep, by, okSet, f, open);
 
-    // The narration is cut one sentence at a time, so the recording can sit between them.
-    const cut = async (lines, id) => {
-      const voiced = (await mk({ dir, lines, by, material })).filter((it) => it.kind === "voice");
-      return voiced.length === 1 ? { ...voiced[0], id } : null;
-    };
+    const cut = (lines, id) => cutLine(mk, { dir, by, material }, lines, id);
     const opener = await cut(open, "line1");
     if (!opener) return { hold: "the opening sentence could not be cut from the voice as one piece" };
     const closer = close.length ? await cut(close, "line2") : null;
@@ -255,7 +270,7 @@ export default {
       items, hookText: seriesHook(opener.text), hookLines: HOOK_LINES, centre: `footage:${f.id}`,
       coverKinds: [], coverHook: line ? `\u201c${line.text}\u201d` : `${rec.office}${rec.date ? `, ${rec.date}` : ""}`,
       coverFrame: coverFrameFor(line, `Audio: ${rec.office}`),
-      ...(twoPass ? { captionExtra: "The words of the recording are transcribed from it, not an agency transcript; where two listens disagreed they read [inaudible]." } : {}),
+      ...(twoPass ? { captionExtra: TRANSCRIBED_NOTE } : {}),
       picture: pictureFor(),
       overlay: overlayFor(twoPass),
     };
