@@ -1,9 +1,9 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1288,
+    "totalOnFile": 1289,
     "baked": 150,
-    "updated": "2026-12-14T14:28:03.067Z"
+    "updated": "2026-12-15T14:08:52.680Z"
   },
   "items": [
     {
@@ -51,6 +51,21 @@
         "ViCAP Missing Persons"
       ],
       "publication": "2014-06-12T07:00:00"
+    },
+    {
+      "uid": "203b05f61b0c411788cf419bdd114426",
+      "title": "TEXAS ISLAMIC CENTER FIRES",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires/@@images/image/large",
+      "office": "San Antonio",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information"
+      ],
+      "publication": "2026-12-09T08:57:00"
     },
     {
       "uid": "fd3ab5c138124a9489026a8b4e8c0383",
@@ -2273,21 +2288,6 @@
         "White-Collar Crime"
       ],
       "publication": "2026-07-23T10:57:00"
-    },
-    {
-      "uid": "a9c83daab608499a95ee547a51d55231",
-      "title": "ONITA ROSTAS",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/onita-rostas/@@images/image/large",
-      "office": "Kansas City",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/cei/onita-rostas",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2024-12-09T14:39:00"
     }
   ]
 }
