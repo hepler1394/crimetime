@@ -662,3 +662,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 596. [auto 2026-12-13] Published podcast episode from the studio: "The Touch DNA of JonBenet" (00:25:32)
 597. [auto 2026-12-13] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:29:18)
 598. [auto 2026-12-13] Published podcast episode from the studio: "Amanda Knox and the Murder of Meredith Kercher" (00:24:27)
+599. [auto 2026-12-15] Published blog post from research notes: "The Timeline and Trials of Lori Vallow Daybell" (1690 words, 5 sources)
+600. [auto 2026-12-15] Published new quiz: "Familial DNA: Rules and Science" (5 questions)

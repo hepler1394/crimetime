@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-11T15:02:23.904Z"
+    "updated": "2026-12-15T15:01:58.175Z"
   },
   "quizzes": [
+    {
+      "slug": "familial-dna-rules-and-science",
+      "title": "Familial DNA: Rules and Science",
+      "tag": "Detective Skills",
+      "description": "Investigators use familial DNA when standard CODIS hits run cold. Let's unpack the rules, the science, and where it's legal.",
+      "created": "2026-12-15",
+      "sourceTopic": "How Familial DNA Searching Works, and Where It Is Allowed",
+      "questions": [
+        {
+          "q": "How does familial DNA searching differ from standard forensic DNA matching in CODIS?",
+          "options": [
+            "It compares mitochondrial DNA instead of nuclear DNA",
+            "It looks for partial matches indicating close biological relatives",
+            "It requires a full 100 percent locus match across all markers",
+            "It only sequences the Y-chromosome of female suspects"
+          ],
+          "answer": 1,
+          "explain": "A standard CODIS search demands an exact profile match. Familial searches deliberately look for deliberate partial matches, pointing detectives toward parents, children, or siblings."
+        },
+        {
+          "q": "Which state was the first in the United States to formally authorize familial DNA searching in 2008?",
+          "options": [
+            "New York",
+            "Texas",
+            "California",
+            "Florida"
+          ],
+          "answer": 2,
+          "explain": "California became the first state to establish a formal familial DNA policy in 2008. The protocol famously led investigators to the Grim Sleeper suspect, Lonnie Franklin Jr."
+        },
+        {
+          "q": "Which type of search is strictly prohibited under the FBI's National DNA Index System (NDIS) operational rules?",
+          "options": [
+            "Direct suspect profile comparisons",
+            "Familial searches run across the entire national database",
+            "State-level partial match inquiries",
+            "Post-conviction exoneration testing"
+          ],
+          "answer": 1,
+          "explain": "Federal regulations bar investigators from running intentional familial DNA searches through NDIS at the national level. States must set their own policies for state-level databases."
+        },
+        {
+          "q": "Which marker is most commonly examined alongside autosomal STRs to verify a male paternal line in familial searching?",
+          "options": [
+            "X-STR markers",
+            "Y-STR markers",
+            "Single nucleotide polymorphisms",
+            "Epigenetic methylation tags"
+          ],
+          "answer": 1,
+          "explain": "When a familial partial match suggests a male relative, analysts run Y-STR testing. Because the Y-chromosome passes virtually unchanged from father to son, it confirms or excludes the paternal lineage."
+        },
+        {
+          "q": "As of 2023, which U.S. state has explicitly banned familial DNA searching by statute?",
+          "options": [
+            "Maryland",
+            "Illinois",
+            "Pennsylvania",
+            "Ohio"
+          ],
+          "answer": 0,
+          "explain": "Maryland explicitly banned familial DNA searches of government databases by statute in 2008, and later placed strict statutory restrictions on investigative genetic genealogy in 2021."
+        }
+      ]
+    },
     {
       "slug": "inside-offender-profiling",
       "title": "Inside Offender Profiling",

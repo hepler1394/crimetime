@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-15T14:09:14.757Z",
-  "improvementsShipped": 598,
+  "generated": "2026-12-15T15:02:08.018Z",
+  "improvementsShipped": 600,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,11 +11,11 @@
   },
   "counts": {
     "episodes": 29,
-    "posts": 38,
+    "posts": 39,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 34,
-    "quizQuestions": 170,
+    "quizzes": 35,
+    "quizQuestions": 175,
     "fbiCases": 150,
     "videos": 1,
     "topicsQueued": 107,
@@ -27,21 +27,21 @@
       "date": "2026-12-09"
     },
     "post": {
-      "title": "The intersection of true crime media and the legal system",
-      "date": "2026-12-11"
+      "title": "The Timeline and Trials of Lori Vallow Daybell",
+      "date": "2026-12-15"
     },
     "quiz": {
-      "title": "Inside Offender Profiling",
-      "created": "2026-12-11"
+      "title": "Familial DNA: Rules and Science",
+      "created": "2026-12-15"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-15T14:08:52.077Z",
-    "blogJson": "2026-12-15T14:08:47.279Z",
+    "episodesJson": "2026-12-15T15:00:03.733Z",
+    "blogJson": "2026-12-15T15:01:36.466Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-11T15:02:23.904Z",
-    "fbiJson": "2026-12-15T14:08:52.680Z",
-    "css": "2026-12-15T14:08:47.372Z"
+    "quizzesJson": "2026-12-15T15:01:58.175Z",
+    "fbiJson": "2026-12-15T15:00:04.693Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
     "What a medical examiner determines and what they don't",
