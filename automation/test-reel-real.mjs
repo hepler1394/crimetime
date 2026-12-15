@@ -412,3 +412,56 @@ test("master() refuses a bed-only mix that would need more than 20 dB of gain", 
     assert.throws(() => master(inp, join(dir, "out.wav")), /^Error: the mix measures -?[\d.]+ LUFS; reaching -14 would need \+[\d.]+ dB, so something in it is missing or silent$/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+/* ------------------------------------------------------------ mastering keeps time and float */
+// Mono f32 samples of a file's first channel, as a Float32Array.
+const samplesOf = (f) => {
+  const r = spawnSync("ffmpeg", ["-v", "error", "-i", f, "-af", "pan=mono|c0=c0", "-f", "f32le", "-"], { windowsHide: true, maxBuffer: 512e6 });
+  assert.equal(r.status, 0, String(r.stderr));
+  const b = r.stdout;
+  return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length - (b.length % 4)));
+};
+const genF32 = (dir, name, graph, secs) => {
+  const f = join(dir, name);
+  const r = spawnSync("ffmpeg", ["-y", "-v", "error", "-filter_complex", graph, "-map", "[o]", "-t", String(secs), "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", f], { encoding: "utf8", windowsHide: true });
+  assert.equal(r.status, 0, r.stderr);
+  return f;
+};
+test("master() keeps an onset where it was and the length the same", { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "loud-"));
+  try {
+    // 1.0 s of silence, then a 1 kHz burst of 1 s, then silence to 4 s. The target and ceiling are set so the limiter bites and a second pass is needed.
+    const inp = genF32(dir, "in.wav", "aevalsrc='if(between(t,1,2),0.1*sin(2*PI*1000*t),0)|if(between(t,1,2),0.1*sin(2*PI*1000*t),0)':s=48000[o]", 4);
+    const out = join(dir, "out.wav");
+    const r = master(inp, out, { target: -12, tp: -12 });
+    assert.ok(r.passes >= 2, `needs at least two passes to prove the delay does not add up, got ${r.passes}`);
+    const onset = (a) => a.findIndex((v) => Math.abs(v) > 0.01);
+    const a = samplesOf(inp), b = samplesOf(out);
+    const ia = onset(a);
+    // the output is louder; find its onset at 5% of its own peak
+    let pk = 0; for (const v of b) pk = Math.max(pk, Math.abs(v));
+    const ib = b.findIndex((v) => Math.abs(v) > 0.05 * pk);
+    assert.ok(ia > 40000, `input onset ${ia}`);
+    assert.ok(Math.abs(ib - ia) <= 48, `onset moved from ${ia} to ${ib}`);
+    assert.ok(Math.abs(b.length - a.length) <= 48, `length ${a.length} -> ${b.length}`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+test("master() holds a float mix that peaks over full scale under the ceiling without clipping", { skip: !haveFfmpeg && "ffmpeg is not on PATH" }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "loud-"));
+  try {
+    // A 1 kHz tone at +3 dBFS peak, in a float WAV (ffmpeg's volume on a float output keeps the overs).
+    const inp = genF32(dir, "in.wav", "aevalsrc=0.5*sin(2*PI*1000*t)|0.5*sin(2*PI*1000*t):s=48000,volume=15dB:precision=float[o]", 6);
+    let pk = 0; for (const v of samplesOf(inp)) pk = Math.max(pk, Math.abs(v));
+    assert.ok(pk > 1.2, `the raw mix peaks at ${pk}, over full scale`);
+    const out = join(dir, "out.wav");
+    master(inp, out);
+    const m = measure(out);
+    assert.ok(m.TP <= -1.0, `TP ${m.TP}`);
+    const b = samplesOf(out);
+    let run = 0, longest = 0, top = 0;
+    for (const v of b) top = Math.max(top, Math.abs(v));
+    for (const v of b) { if (Math.abs(v) >= top * 0.999) { run++; longest = Math.max(longest, run); } else run = 0; }
+    assert.ok(top < 0.95, `output peak ${top}`);
+    assert.ok(longest < 4, `a flat run of ${longest} samples at the peak`);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

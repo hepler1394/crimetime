@@ -26,7 +26,7 @@ export const TP_CEILING = -1.0; // what master() promises; the audit holds above
 
 export function master(inWav, outWav, { target = -14, tp = -2.0, ff = realFf, ffErr = realFfErr } = {}) {
   const limit = Math.pow(10, tp / 20).toFixed(4);
-  const step = (src, dst, gain) => ff(["-i", src, "-af", `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${limit}:level=false:attack=5:release=50,aresample=48000`, "-ar", "48000", "-ac", "2", dst], "master");
+  const step = (src, dst, gain) => ff(["-i", src, "-af", `volume=${gain.toFixed(2)}dB,aresample=192000,alimiter=limit=${limit}:level=false:attack=5:release=50:latency=1,aresample=48000`, "-c:a", "pcm_f32le", "-ar", "48000", "-ac", "2", dst], "master");
   const ok = (m) => Math.abs(m.I - target) <= 0.5 && m.TP <= TP_CEILING;
   let m = measure(inWav, { ffErr });
   if (!Number.isFinite(m.I)) throw new Error(`master: could not measure ${inWav}`);
