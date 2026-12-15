@@ -847,7 +847,8 @@ The on-screen hook is a whole sentence or a clause that opens on its subject, ne
    JSON included; a page gone offline is read from the Wayback Machine); charging papers and
    sworn statements are taken before motions and notices, at most six documents. Everything is
    downloaded into `reel-real/src/` with a SHA-256 and written to `reel-real/sources.json`, with
-   what was refused and why. The case's footage library (`studio/footage/<case>`) is used only at
+   what was refused and why. The case's footage library (`studio/footage/<case>`, the case's canonical slug from
+   `case-canon.mjs`, where the footage hunt files it) is used only at
    the agency and court tiers.
 2. **Places** (`reel-real/places.mjs`). The towns and landmarks the script names, geocoded with
    Nominatim, flown over in MapLibre on USGS / USDA NAIP imagery (public domain) with the place's
@@ -899,7 +900,9 @@ from before 2026-12-09 with no `reelReal` record still posts its trailer.
 Since 2026-12-14 the weekly reel is one of nine short-video formats, and one clip goes out a day
 at 18:00 Central on TikTok and Instagram. Spec:
 `docs/superpowers/specs/2026-12-13-short-video-formats-design.md`. Every clip is 1080x1920 at
-30 fps, -14 LUFS with a true peak under -1 dB, carries the case's kicker (victims first, `ep.clipKicker`)
+30 fps, -14 LUFS with a true peak under -1 dB (the mix is mastered in measured passes by
+`reel-real/loudness.mjs` with a limiter at -2 dBTP; a mix that would need more than 20 dB of gain is refused
+as broken), carries the case's kicker (victims first, `ep.clipKicker`)
 over the hook, credits whatever is on screen, and ends on "Full episode: CrimeTimeSnacks.com". The
 satellite zoom appears at most once in a clip, and only in the episode reel and the series: a format
 that plans its own picture (every other one) never renders or credits an aerial. Narration is whole
@@ -907,11 +910,19 @@ sentences of the episode's script cut from the audited `voice.wav`; only the upd
 sentence, and that sentence is audited. On screen is only the record: the allowlist hosts of
 `reel-real/allowlist.mjs` and the footage library's `agency` and `court` tiers, never news.
 
-**What exists (2026-12-14).** Three formats have built a clip: the episode reel, the clock (Kohberger)
-and the update (Petito). The tape, the footage, two stories, the file and the series have no clip yet:
-the series parts tried so far are held, each with its reason in the draft's `episode.json`, and the other
-four have no build on record. The on-camera clip has no route (below). Every weekly reel built before 2026-12-14 is out of the daily rotation until it is
-rebuilt (see "The gates").
+**What exists (2026-12-14).** Three formats have built clips: the episode reel (Petito and
+JonBenet: Thirty Years rebuilt under the current rules), the clock (Kohberger, Murders in Moscow: The Plea,
+JonBenet: Thirty Years, The Touch DNA of JonBenet, Laci Peterson, Petito) and the update (Petito, and the
+Moscow case on the Kohberger draft). Held, each with its reason in the draft's `episode.json`: the Bradley
+clock (its plan runs 23 s), the Amanda Knox update (the episode has no document to show under it), the
+Menendez footage clip (every sentence that says where the brothers stand runs into the next with no pause,
+so the status line cannot be cut clean until that paragraph is re-voiced) and the series parts tried so far.
+The tape, two stories and the file have no clip: no episode has a released recording of an agency or a
+court, none has a said-and-record pair the format accepts, and the FBI Vault answers the material fetch
+with 403 for Zodiac's two files, so the file format has nothing it may open until a copy it can fetch
+(the National Archives, say) is named. The on-camera clip has no route (below). Every weekly reel built
+before 2026-12-14 is out of the daily rotation until it is rebuilt (see "The gates"). The first plan filled
+7 of the next 14 days; the rest are skipped, not filled.
 
 **The formats** (key in `episode-clip.mjs`, length range the audit holds it to):
 
@@ -964,7 +975,9 @@ by the court" or "by the investigators"), says "Every word is from the episode" 
 (the tape and the footage say the narration is the episode's and the recordings are heard as released),
 and ends with the clip's own reference, `Ref: cts-xxxxxx`.
 
-**Building one by hand.**
+**Building one by hand.** From a worktree, set `CTS_STUDIO_ASSETS` to the main checkout's `automation/studio` (the voice
+venv and the reference recording are not in git; without it the update's clone fails with an empty
+"chatterbox:" error) and `CTS_RENDER_LOCK` to its `render.lock`.
 
 ```
 node automation/episode-clip.mjs --eligible <episode-id>          # which formats the episode supports, and why not the rest
@@ -997,7 +1010,9 @@ since it was built; a repaired or re-voiced episode makes its old clips fail unt
 days of slots, `queued`, `scheduled`, `posted`, `held` or `skipped`. Posted slots are never trimmed:
 the file is the record of what went out, with each platform's link or `failed:reason`. Rules: no format
 two days running, none more than twice in a week, no case two days running, and the same piece of
-material is never the centre of two clips. The back catalog goes most-viewed case first
+material is never the centre of two clips. A piece of material is the file itself, by its bytes: the same
+PDF in two episodes of one case is one piece, and so is a footage-library clip. An approved update goes in
+ahead of the queue on the first of the next six days with no update and no clip of its case beside it. The back catalog goes most-viewed case first
 (`clips-views.json` `views`), then the formats a case has not had. A day with nothing eligible is
 `skipped`, never filled; under ten days queued is a line in the Monday message. A case with an approved
 update or a correction dated after its episode that changes where the accused stands is stale and its
