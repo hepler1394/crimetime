@@ -225,15 +225,37 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
   return q;
 }
 
-// An approved update's clip takes the first day from tomorrow that is not pinned (a series day, or one
-// already posted or scheduled); every movable slot from there moves back one movable day, and a skipped
-// day absorbs the push. -> a new queue.
+// An approved update's clip takes the first day in the next seven (from tomorrow) that is not pinned (a
+// series day, or one already posted or scheduled) and whose neighbours keep the rotation: the slot before
+// it and the slot that will sit after it are neither an update nor the clip's case. Every movable slot from
+// there moves back one movable day, and a skipped day absorbs the push. When no day of the seven keeps the
+// rotation the update takes the first unpinned day anyway (timeliness wins) and q.notes says so. -> a new queue.
 export function insertUpdate(queue, clip, today) {
   const q = clone(queue || emptyQueue());
   const by = new Map(q.slots.map((s) => [s.date, s]));
   const pinned = (s) => s && (s.series || s.status === "posted" || s.status === "scheduled");
-  let carry = slotFor({ ...clip, format: "update" }, { date: "", at: "" });
-  for (let d = addDays(today, 1); ; d = addDays(d, 1)) {
+  const counts = (s) => s && s.status !== "skipped" && s.status !== "held";
+  const slot = slotFor({ ...clip, format: "update" }, { date: "", at: "" });
+  const mine = caseOf(slot);
+  const breaks = (s) => counts(s) && (s.format === "update" || caseOf(s) === mine);
+  const free = (d) => !pinned(by.get(d));
+  // the slot that sits on d+1 once d takes the update: the pinned one there, else whatever is on d now
+  const after = (d) => (pinned(by.get(addDays(d, 1))) ? by.get(addDays(d, 1)) : by.get(d));
+  let first = null, chosen = null, d = addDays(today, 1);
+  for (let i = 0; i < 7; i++, d = addDays(d, 1)) {
+    if (!free(d)) continue;
+    if (first == null) first = d;
+    if (!breaks(by.get(addDays(d, -1))) && !breaks(after(d))) { chosen = d; break; }
+  }
+  if (chosen == null) {
+    chosen = first;
+    if (chosen == null) { chosen = addDays(today, 1); while (!free(chosen)) chosen = addDays(chosen, 1); }
+    const nb = [by.get(addDays(chosen, -1)), after(chosen)].find(breaks);
+    q.notes = q.notes || [];
+    q.notes.push(`update ${slot.draft}/${slot.key} on ${chosen} sits beside ${nb ? `${nb.format} ${caseOf(nb)}` : "no clip"}; no day in the next seven kept the rotation`);
+  }
+  let carry = slot;
+  for (d = chosen; ; d = addDays(d, 1)) {
     const here = by.get(d);
     if (pinned(here)) continue;
     by.set(d, { ...carry, date: d, at: chicagoAt(d) });

@@ -1176,6 +1176,43 @@ test("an update pushes the queue back one day", () => {
   assert.deepEqual(daysOf(r2).map((s) => s.key), ["k0", "update-1", "k1", "k3"]);
 });
 
+test("an inserted update keeps the rotation at its seams", () => {
+  const mk = (date, key, format, cs, extra = {}) => ({ date, at: `${date}T18:00`, status: "queued", draft: "d", key, format, case: cs, ...extra });
+  const dates = (n) => slotsFrom("2026-12-14", n).map((s) => s.date);
+  const upd = (cs) => ({ draft: "dU", key: `update-${cs}`, caseSlug: cs, path: `dU/clips/update-${cs}` });
+  const keysOf = (q) => daysOf(q).map((s) => s.key);
+  const w = dates(9);
+  // 1: an update for A is queued tomorrow; a second, for B, does not land beside it.
+  const q1 = { slots: [mk(w[0], "t0", "tape", "x0"), mk(w[1], "uA", "update", "A"), mk(w[2], "t2", "tape", "x2"), mk(w[3], "c3", "clock", "x3"), mk(w[4], "t4", "tape", "x4")] };
+  const r1 = insertUpdate(q1, upd("B"), "2026-12-14");
+  assert.deepEqual(keysOf(r1), ["t0", "uA", "t2", "update-B", "c3", "t4"], "first day whose neighbours are neither an update nor B; the rest shift by one");
+  assert.equal(r1.notes, undefined, "no note when the rotation holds");
+  // 2: tomorrow holds a clock of case A; an update for A may not land tomorrow or the day after.
+  const q2 = { slots: [mk(w[0], "t0", "tape", "x0"), mk(w[1], "cA", "clock", "A"), mk(w[2], "t2", "tape", "x2"), mk(w[3], "t3", "tape", "x3")] };
+  const r2 = insertUpdate(q2, upd("A"), "2026-12-14");
+  assert.equal(r2.slots.find((s) => s.date === w[1]).key, "cA", "tomorrow keeps its clip");
+  assert.equal(r2.slots.find((s) => s.date === w[2]).key, "t2", "the day after is still next to case A");
+  assert.equal(r2.slots.find((s) => s.date === w[3]).key, "update-A", "it lands on the first day with no case A beside it");
+  assert.equal(r2.slots.find((s) => s.date === w[4]).key, "t3");
+  // 3: an empty queue lands tomorrow.
+  const r3 = insertUpdate({ slots: [] }, upd("A"), "2026-12-14");
+  assert.deepEqual(r3.slots.map((s) => s.date), [w[1]]);
+  assert.equal(r3.notes, undefined);
+  // 4: every candidate day has an update or case A beside it: tomorrow, with a note.
+  const q4 = { slots: [mk(w[0], "x", "tape", "z"), ...[1, 2, 3, 4, 5, 6, 7].map((i) => mk(w[i], `u${i}`, i % 2 ? "update" : "clock", i % 2 ? "Q" : "A"))] };
+  const r4 = insertUpdate(q4, upd("A"), "2026-12-14");
+  assert.equal(r4.slots.find((s) => s.date === w[1]).key, "update-A", "tomorrow");
+  assert.equal(r4.notes.length, 1);
+  assert.match(r4.notes[0], /^update dU\/update-A on 2026-12-15 sits beside .+; no day in the next seven kept the rotation$/);
+  // 5: pinned days are never moved.
+  const q5 = { slots: [mk(w[0], "t0", "tape", "x0"), mk(w[1], "p1", "tape", "x1", { status: "posted" }), mk(w[2], "t2", "tape", "x2"), mk(w[3], "s3", "tape", "x3", { series: true }), mk(w[4], "t4", "tape", "x4")] };
+  const r5 = insertUpdate(q5, upd("B"), "2026-12-14");
+  assert.equal(r5.slots.find((s) => s.date === w[1]).key, "p1");
+  assert.equal(r5.slots.find((s) => s.date === w[3]).key, "s3");
+  assert.equal(r5.slots.find((s) => s.date === w[2]).key, "update-B");
+  assert.equal(r5.slots.find((s) => s.date === w[4]).key, "t2", "the push skips the series day");
+});
+
 // ---- the weekly build and the Monday message (Task 15) -----------------------------------------------
 import { buildWeek, mondayMessage, inputsChanged, runClipsStep } from "./clips-week.mjs";
 import { utimesSync } from "node:fs";
