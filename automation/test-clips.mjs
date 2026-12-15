@@ -1203,7 +1203,7 @@ test("an inserted update keeps the rotation at its seams", () => {
   const r4 = insertUpdate(q4, upd("A"), "2026-12-14");
   assert.equal(r4.slots.find((s) => s.date === w[1]).key, "update-A", "tomorrow");
   assert.equal(r4.notes.length, 1);
-  assert.match(r4.notes[0], /^update dU\/update-A on 2026-12-15 sits beside .+; no day in the next seven kept the rotation$/);
+  assert.match(r4.notes[0], /^update dU\/update-A on 2026-12-15 sits beside .+; no day in the next six kept the rotation$/);
   // 5: pinned days are never moved.
   const q5 = { slots: [mk(w[0], "t0", "tape", "x0"), mk(w[1], "p1", "tape", "x1", { status: "posted" }), mk(w[2], "t2", "tape", "x2"), mk(w[3], "s3", "tape", "x3", { series: true }), mk(w[4], "t4", "tape", "x4")] };
   const r5 = insertUpdate(q5, upd("B"), "2026-12-14");
@@ -1211,6 +1211,19 @@ test("an inserted update keeps the rotation at its seams", () => {
   assert.equal(r5.slots.find((s) => s.date === w[3]).key, "s3");
   assert.equal(r5.slots.find((s) => s.date === w[2]).key, "update-B");
   assert.equal(r5.slots.find((s) => s.date === w[4]).key, "t2", "the push skips the series day");
+  // 6: a skipped tomorrow absorbs the push, so the day after it keeps its own slot as the neighbour.
+  const q6 = { slots: [mk(w[0], "t0", "tape", "x0"), { date: w[1], at: `${w[1]}T18:00`, status: "skipped", reason: "none" }, mk(w[2], "uA", "update", "A"), mk(w[3], "t3", "tape", "x3")] };
+  const r6 = insertUpdate(q6, upd("B"), "2026-12-14");
+  assert.notEqual(r6.slots.find((s) => s.date === w[1]).key, "update-B", "not tomorrow: an update sits on the day after");
+  assert.equal(r6.slots.find((s) => s.date === w[4]).key, "update-B");
+  const q6b = { slots: [mk(w[0], "t0", "tape", "x0"), mk(w[2], "cB", "clock", "B"), mk(w[3], "t3", "tape", "x3")] };
+  assert.notEqual(insertUpdate(q6b, upd("B"), "2026-12-14").slots.find((s) => s.date === w[1])?.key, "update-B", "an empty tomorrow with a clip of the same case after it is refused too");
+  // 7: offsets 1-6 all unacceptable: the fallback day, never offset 7.
+  const q7 = { slots: [mk(w[0], "x", "tape", "z"), ...[1, 2, 3, 4, 5, 6, 7].map((i) => mk(w[i], `u${i}`, "update", `Q${i}`))] };
+  const r7 = insertUpdate(q7, upd("A"), "2026-12-14");
+  assert.equal(r7.slots.find((s) => s.date === w[1]).key, "update-A");
+  assert.ok(r7.slots.every((s) => s.date <= w[8]) && !r7.slots.some((s) => s.key === "update-A" && s.date === w[7]));
+  assert.equal(r7.notes.length, 1);
 });
 
 // ---- the weekly build and the Monday message (Task 15) -----------------------------------------------
