@@ -89,8 +89,33 @@ for (let r = 1; r <= rounds && remaining.length; r++) {
     // is on; re-voicing ten paragraphs is the difference between half an hour and
     // under a minute.
     const cArgs = cloneArgs({ ep, jsonl, outdir: rdir, seed: seedBase + 101 * r });
-    if (args.includes("--fal")) run(process.execPath, [join(here, "render-fal.mjs"), ...cArgs], "fal render");
-    else if (args.includes("--remote")) run(process.execPath, [join(here, "render-remote.mjs"), ...cArgs, "--device", "cuda"], "remote render");
+    if (args.includes("--fal")) {
+      // fal puts a content checker in front of the model, and it refuses plain reporting about a
+      // child victim: "Fourteen-year-old Libby German secretly recorded the man approaching her"
+      // came back 422 content_policy_violation on 2026-12-15. A refusal used to end the repair and
+      // hold the episode. The same model runs on this PC with the same reference and seed, so a
+      // paragraph fal will not voice is voiced here, and the rest still go to fal.
+      const refused = new Set();
+      for (let tries = 0; tries < 12; tries++) {
+        const pending = toRender.filter((i) => !refused.has(i) && !existsSync(join(rdir, pName(i))));
+        if (!pending.length) break;
+        const jl = join(rdir, `paragraphs-fal-${tries}.jsonl`);
+        await writeFile(jl, pending.map((i) => JSON.stringify({ i, text: textOf(i).spoken })).join("\n"), "utf8");
+        const f = spawnSync(process.execPath, [join(here, "render-fal.mjs"), ...cloneArgs({ ep, jsonl: jl, outdir: rdir, seed: seedBase + 101 * r })], { encoding: "utf8", windowsHide: true, maxBuffer: 256 * 1024 * 1024 });
+        if (f.status === 0) break;
+        const msg = `${f.stdout || ""}${f.stderr || ""}`;
+        const m = /content_policy_violation|flagged by a content checker/.test(msg) && msg.match(/p(\d{3})\.wav: chatterbox: 422/);
+        if (!m) die("fal render", `fal render: ${msg.trim().slice(-400)}`);
+        refused.add(Number(m[1]));
+        say(`  paragraph ${Number(m[1])}: fal's content checker refused it; it is cloned on this PC instead`);
+      }
+      const local = toRender.filter((i) => !existsSync(join(rdir, pName(i))));
+      if (local.length) {
+        const jl = join(rdir, "paragraphs-local.jsonl");
+        await writeFile(jl, local.map((i) => JSON.stringify({ i, text: textOf(i).spoken })).join("\n"), "utf8");
+        run(VENV_PY, [join(STUDIO, "tts_clone.py"), ...cloneArgs({ ep, jsonl: jl, outdir: rdir, seed: seedBase + 101 * r })], "chatterbox");
+      }
+    } else if (args.includes("--remote")) run(process.execPath, [join(here, "render-remote.mjs"), ...cArgs, "--device", "cuda"], "remote render");
     else run(VENV_PY, [join(STUDIO, "tts_clone.py"), ...cArgs], "chatterbox");
   }
   say(`Round ${r}: listening to ${remaining.length} paragraph(s)...`);
