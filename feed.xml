@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 16 Dec 2026 21:13:29 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 21:17:01 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -289,10 +289,10 @@ But after going completely silent for thirteen years, the killer made a fatal mi
 
 But after going completely silent for thirteen years, the killer made a fatal mistake. He decided to reach out one more time, mailing items to law enforcement that would finally unravel his double life as a family man and security alarm installer. We&apos;ll trace the timeline from his chilling childhood fantasies to the digital footprint that brought him down.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:28:18</itunes:duration>
+      <itunes:duration>00:28:06</itunes:duration>
       <itunes:episode>18</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-btk-floppy-disk-r2.mp3" length="27175017" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-btk-floppy-disk-r3.mp3" length="26973978" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-btk-floppy-disk.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-btk-floppy-disk.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
