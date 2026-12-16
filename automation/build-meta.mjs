@@ -30,9 +30,10 @@ for (const f of (await readdir(ROOT)).filter((x) => x.endsWith(".html"))) {
     // a .png name, announced as a wide card). They take the site's 1200x630 card, with its
     // size, so a crawler does not have to fetch it to lay the preview out.
     const before = html;
-    html = html
-      .replace(/(<meta\s+(?:property="og:image"|name="twitter:image")\s+content=")[^"]*\/images\/logo\.png(">)/gi, `$1${SITE}${DEFAULT_SHARE_IMAGE}$2`)
-      .replace(/(<meta\s+(?:property="og:image:alt"|name="twitter:image:alt")\s+content=")CrimeTimeSnacks logo(">)/gi, `$1${SHARE_ALT}$2`);
+    html = html.replace(/(<meta\s+(?:property="og:image"|name="twitter:image")\s+content=")[^"]*\/images\/logo\.png(">)/gi, `$1${SITE}${DEFAULT_SHARE_IMAGE}$2`);
+    // Only a page that shows the share card gets the card's alt. merch.html's image really is a
+    // logo: renaming its "logo" alt here made every second run of this file flip it (2026-12-16).
+    if (altFor(html) === SHARE_ALT) html = html.replace(/(<meta\s+(?:property="og:image:alt"|name="twitter:image:alt")\s+content=")CrimeTimeSnacks logo(">)/gi, `$1${SHARE_ALT}$2`);
     if (html.includes(`property="og:image" content="${SITE}${DEFAULT_SHARE_IMAGE}"`) && !html.includes('property="og:image:width"')) {
       html = html.replace(/(<meta\s+property="og:image"\s+content="[^"]*">)/i, `$1\n    <meta property="og:image:width" content="${SHARE_W}">\n    <meta property="og:image:height" content="${SHARE_H}">`);
     }
