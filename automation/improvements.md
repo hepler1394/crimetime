@@ -673,3 +673,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 607. [auto 2026-12-16] Published podcast episode from the studio: "Ted Bundy and the Murder of Kimberly Leach" (00:28:24)
 608. [auto 2026-12-16] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:29:23)
 609. [auto 2026-12-16] Published podcast episode from the studio: "The Disappearance of Maura Murray" (00:23:14)
+610. [auto 2026-12-16] Published podcast episode from the studio: "The Doomsday Mom" (00:29:05)
