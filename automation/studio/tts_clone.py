@@ -32,7 +32,16 @@ def log(msg):
 
 
 def chunk(text, limit=MAX_CHARS):
-    """Sentence groups under `limit` chars; a single long sentence splits on commas."""
+    """Sentence groups under `limit` chars; a single long sentence splits on commas.
+
+    A line break is a hard piece boundary: the text either side is generated apart and
+    joined on the breath, which is true silence. Script paragraphs never hold one; a
+    repair's "spoken" text uses it to give one sentence clean air on both sides, so a
+    clip can cut it out (Menendez, 2026-12-15). render-fal.mjs's chunk() is the same.
+    """
+    parts = [p for p in re.split(r"\s*\n\s*", text.strip()) if p]
+    if len(parts) > 1:
+        return [c for p in parts for c in chunk(p, limit)]
     sentences = re.split(r"(?<=[.!?])\s+", text.strip())
     out, buf = [], ""
     for s in sentences:

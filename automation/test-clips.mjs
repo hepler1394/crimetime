@@ -3900,3 +3900,22 @@ test("a queued slot takes the pool's current centre on a replan; a posted slot k
   const q2 = planSlots(posted, [mk("d1", A)], { today: "2026-12-14" });
   assert.equal(q2.slots.find((s) => s.status === "posted").centre, "doc:doc3");
 });
+
+test("a line break in spoken text is a hard piece boundary, the same in tts_clone.py and render-fal.mjs", async () => {
+  const { chunk } = await import("./render-fal.mjs");
+  const { spawnSync } = await import("node:child_process");
+  const p74 = "The parole board is not going to retry 1989. It is not going to decide whether Jose Menendez abused his sons. Gascón said he believed it, Hochman called it lies, and Judge Ryan ruled it would not have changed the verdict. None of that is the board's question. The board's question is narrower and harder. Are these two men, today, a danger to the public?";
+  const split = p74.replace(" Gascón", "\nGascón").replace(" None of that", "\nNone of that");
+  // No line break: the paragraph chunks as it always has (two sentences ride with the status line).
+  assert.deepEqual(chunk(p74).map((c) => c.slice(0, 12)), ["The parole b", "None of that"]);
+  // A line break either side of a sentence makes it a piece of its own.
+  const got = chunk(split);
+  assert.equal(got.length, 3);
+  assert.ok(got[1].startsWith("Gascón") && got[1].endsWith("verdict."));
+  assert.equal(got.join(" "), p74, "no word is lost or moved");
+  assert.deepEqual(chunk("One.\n\n  Two."), ["One.", "Two."]);
+  // The local clone chunks identically: render-fal.mjs is a transcription of tts_clone.py and must stay one.
+  const py = spawnSync("python", ["-I", "-c", "import json,sys,importlib.util as u;s=u.spec_from_file_location('t',sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m);print(json.dumps([m.chunk(t) for t in json.loads(sys.stdin.buffer.read().decode('utf-8'))]))", join(import.meta.dirname, "studio", "tts_clone.py")], { input: JSON.stringify([p74, split, "One.\n\n  Two."]), encoding: "utf8" });
+  if (py.status !== 0) { assert.fail(`python could not load tts_clone.py: ${(py.stderr || "").slice(-300)}`); }
+  assert.deepEqual(JSON.parse(py.stdout), [chunk(p74), got, chunk("One.\n\n  Two.")]);
+});

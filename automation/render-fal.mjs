@@ -55,7 +55,12 @@ async function falKey() {
 
 // --- exactly tts_clone.py's chunk() ------------------------------------------
 
+// A line break is a hard piece boundary: the text either side is generated apart and joined on the
+// breath, which is true silence. Script paragraphs never hold one; a repair's "spoken" text uses it
+// to give one sentence clean air on both sides, so a clip can cut it out (Menendez, 2026-12-15).
 export function chunk(text, limit = MAX_CHARS) {
+  const parts = text.trim().split(/\s*\n\s*/).filter(Boolean);
+  if (parts.length > 1) return parts.flatMap((p) => chunk(p, limit));
   const sentences = text.trim().split(/(?<=[.!?])\s+/);
   const outPieces = [];
   let buf = "";
