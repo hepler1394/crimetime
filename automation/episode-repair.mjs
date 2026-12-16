@@ -23,6 +23,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import { compareWords } from "./audio-compare.mjs";
 import { spoken, pronounceOk } from "./pronounce.mjs";
 import { VENV_PY, cloneArgs, asrArgs } from "./voice-line.mjs";
@@ -69,6 +70,7 @@ const run = (cmd, a, label, env) => {
   return r;
 };
 const pName = (i) => `p${String(i).padStart(3, "0")}.wav`;
+const TURBO = process.env.CTS_CONFIRM_MODEL || join(homedir(), ".cache", "crimetime", "faster-whisper-large-v3-turbo");
 
 let remaining = [...want].sort((a, b) => a - b);
 const accepted = {}, history = {};
@@ -130,6 +132,29 @@ for (let r = 1; r <= rounds && remaining.length; r++) {
     (history[i] ||= []).push({ round: r, findings: findings.map((x) => `${x.kind}: ${x.text}`) });
     if (findings.length) { next.push(i); say(`  paragraph ${i}: still wrong (${findings[0].text})`); }
     else { accepted[i] = f; await copyFile(f, join(work, "accepted", pName(i))); say(`  paragraph ${i}: clean`); }
+  }
+  // A take medium.en refused gets a second listen on large-v3-turbo, as the audit's findings do.
+  // medium.en writes the voiced "Gonsalvez" as "Gonzalez" by habit, so a Kohberger paragraph that
+  // names Kaylee Goncalves could not pass a repair however it was said: the corrected 1:56 a.m.
+  // line failed six takes running on the name alone (2026-12-16). A take is accepted here only
+  // when turbo's own transcript of it compares clean, and the whole-file audit hears it again.
+  if (next.length && existsSync(join(TURBO, "model.bin"))) {
+    try {
+      const heard2 = join(rdir, "heard-turbo.json");
+      const r2 = spawnSync("python", asrArgs(heard2, next.map((i) => join(rdir, pName(i)))),
+        { encoding: "utf8", windowsHide: true, maxBuffer: 256 * 1024 * 1024, env: { ...process.env, PYTHONIOENCODING: "utf-8", ASR_MODEL: TURBO } });
+      if (r2.status !== 0) throw new Error((r2.stderr || r2.stdout || "").trim().slice(-200));
+      const words2 = JSON.parse(await readFile(heard2, "utf8"));
+      for (const i of [...next]) {
+        const f = join(rdir, pName(i));
+        const { findings } = compareWords([textOf(i).spoken], words2[f] || [], [...(ep.audioOk || []), ...pronounceOk()]);
+        history[i][history[i].length - 1].turbo = findings.map((x) => `${x.kind}: ${x.text}`);
+        if (findings.length || !(words2[f] || []).length) continue;
+        next.splice(next.indexOf(i), 1);
+        accepted[i] = f; await copyFile(f, join(work, "accepted", pName(i)));
+        say(`  paragraph ${i}: clean on a second listen (large-v3-turbo)`);
+      }
+    } catch (e) { say(`  second listen failed (${e.message}); the refusals stand`); }
   }
   remaining = next;
 }
