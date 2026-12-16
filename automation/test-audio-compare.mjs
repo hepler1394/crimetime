@@ -278,3 +278,10 @@ test("a decimal is voiced in words and judged against what was heard", () => {
   assert.deepEqual(kinds(spoken("He cashed in about 5.32 million dollars at the casino."), "He cashed in about $532 million at the casino."), ["MISHEARD"]);
   assert.deepEqual(kinds(spoken("It shared only 70.7 centimorgans of DNA."), "It shared only 70 .7 centimorgans of DNA."), []);
 });
+test("a time with seconds is said in words and heard as itself", () => {
+  const script = "The time on that call is 11:55:42 a.m. She asked for help.";
+  assert.equal(spoken(script), "The time on that call is eleven fifty-five a.m. and forty-two seconds. She asked for help.");
+  assert.deepEqual(kinds(spoken(script), "The time on that call is 11:55 a.m. and 42 seconds. She asked for help."), []);
+  assert.deepEqual(kinds(spoken(script), "The time on that call is eleven fifty-five a.m. and forty-two seconds. She asked for help."), []);
+  assert.notDeepEqual(kinds(spoken(script), "The time on that call is 11,055 a.m. and 42 seconds. She asked for help."), []);
+});

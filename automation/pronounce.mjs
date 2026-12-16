@@ -32,12 +32,18 @@ const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
   "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty"];
 const upTo59 = (n) => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "");
+// A time with seconds ("11:55:42 a.m.", a 911 call log) is said "eleven fifty-five a.m. and
+// forty-two seconds". Written out, the clone read it in the thousands on every take, and the
+// Kohberger correction was held on that one line three repairs running (2026-12-16).
 export function clockWords(text) {
-  return String(text ?? "").replace(/(?<![\d:.,$])\b([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(\s*[ap]\.?\s?m\.?(?![a-z]))?/gi, (all, h, m, ampm) => {
+  return String(text ?? "").replace(/(?<![\d:.,$])\b([01]?\d|2[0-3]):([0-5]\d)(?::([0-5]\d))?(?![:\d])(\s*[ap]\.?\s?m\.?(?![a-z]))?/gi, (all, h, m, s, ampm, at, str) => {
     const H = +h, M = +m;
     const hour = upTo59(H);
     const said = M === 0 ? (ampm ? hour : `${hour} o'clock`) : M < 10 ? `${hour} oh ${ONES[M]}` : `${hour} ${upTo59(M)}`;
-    return said + (ampm ? (/^\s/.test(ampm) ? ampm : " " + ampm) : "");
+    // "a.m." that also ends the sentence gives its full stop to the seconds.
+    const ends = ampm && /\.$/.test(ampm) && /^(\s+["'\u201c]?[A-Z]|\s*$)/.test(str.slice(at + all.length));
+    const secs = s == null ? "" : ` and ${upTo59(+s)} ${+s === 1 ? "second" : "seconds"}${ends ? "." : ""}`;
+    return said + (ampm ? (/^\s/.test(ampm) ? ampm : " " + ampm) : "") + secs;
   });
 }
 

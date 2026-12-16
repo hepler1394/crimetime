@@ -144,7 +144,8 @@ repo, push to main deploys) plus the automation that runs the show. Read
   the take it replaces, or a loud paragraph keeps its seam through every repair.
 - Every number in the audio is judged by its value (2026-12-15). The clone read every clock time in the
   thousands ("8:30 p.m." as "eight thousand thirty") in every live episode, and the audit let it through
-  because a difference that was only numbers counted as spelling. `pronounce.mjs` now says times as words;
+  because a difference that was only numbers counted as spelling. `pronounce.mjs` now says times as words (with seconds too: "11:55:42 a.m." is "eleven fifty-five a.m. and
+  forty-two seconds", 2026-12-16, after Kohberger held three repairs running on that line);
   `audio-compare.mjs` holds a time read in the thousands, a different year, and any number whose value
   differs ("1,600 names" voiced "600", unit "2201" as "2001"), while "1,600", "sixteen hundred" and a
   transcriber's "1 600" still agree. Cory, that night: "i can never ever ever have a bad podcast again".
