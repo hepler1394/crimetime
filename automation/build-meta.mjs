@@ -12,6 +12,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const SITE = "https://www.crimetimesnacks.com";
 const SKIP = new Set(["editor.html"]); // internal tool
+// The share card's own description, never "logo": back-filling "CrimeTimeSnacks logo" made the next
+// run rewrite it to SHARE_ALT, so every build that ran this twice changed eight pages (2026-12-16).
+const altFor = (html) => html.includes(`${SITE}${DEFAULT_SHARE_IMAGE}`) ? SHARE_ALT : "CrimeTimeSnacks logo";
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
@@ -37,14 +40,14 @@ for (const f of (await readdir(ROOT)).filter((x) => x.endsWith(".html"))) {
     if (html.includes('property="og:image"') && !html.includes('property="og:image:alt"')) {
       html = html.replace(
         /(<meta\s+property="og:image"\s+content="[^"]*">)/i,
-        `$1\n    <meta property="og:image:alt" content="CrimeTimeSnacks logo">`
+        `$1\n    <meta property="og:image:alt" content="${altFor(html)}">`
       );
       touched = true;
     }
     if (html.includes('name="twitter:image"') && !html.includes('name="twitter:image:alt"')) {
       html = html.replace(
         /(<meta\s+name="twitter:image"\s+content="[^"]*">)/i,
-        `$1\n    <meta name="twitter:image:alt" content="CrimeTimeSnacks logo">`
+        `$1\n    <meta name="twitter:image:alt" content="${altFor(html)}">`
       );
       touched = true;
     }
