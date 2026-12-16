@@ -141,7 +141,9 @@ repo, push to main deploys) plus the automation that runs the show. Read
   openai/whisper-large-v3-turbo --quantization int8`); without it the confirm pass falls back to
   medium.en. Repairs render on new seeds each round (`episode-repair.mjs --seed-base`): fixed seeds
   gave back the same takes run after run. A spliced paragraph is levelled to its neighbours, not to
-  the take it replaces, or a loud paragraph keeps its seam through every repair.
+  the take it replaces, or a loud paragraph keeps its seam through every repair. A repair take that
+  medium.en refuses is heard again by turbo and kept only if turbo's transcript is clean (2026-12-16:
+  Kohberger's corrected 1:56 a.m. line failed six takes on "Gonzalez" before that).
 - Every number in the audio is judged by its value (2026-12-15). The clone read every clock time in the
   thousands ("8:30 p.m." as "eight thousand thirty") in every live episode, and the audit let it through
   because a difference that was only numbers counted as spelling. `pronounce.mjs` now says times as words (with seconds too: "11:55:42 a.m." is "eleven fifty-five a.m. and
