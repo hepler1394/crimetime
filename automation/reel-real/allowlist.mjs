@@ -27,6 +27,7 @@ export const OFFICIAL_HOSTS = {
   "supremecourt.gov": "Supreme Court of the United States",
   "nycourts.gov": "New York State Unified Court System",
   "courts.ca.gov": "Judicial Branch of California",
+  "echr.coe.int": "European Court of Human Rights", // HUDOC, the Court's own judgments and press releases
   "sccourts.org": "South Carolina Judicial Branch", // the state court system's own site: Supreme Court opinions and orders
   "latahcountyid.gov": "Latah County, Idaho",
   "fbi.gov": "Federal Bureau of Investigation",
