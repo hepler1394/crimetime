@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-16",
+      "where": "Episode: Bryan Kohberger and the Moscow, Idaho Murders",
+      "url": "/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html",
+      "wrong": "The episode said Madison Mogen and Kaylee Goncalves got home at 1:56 a.m.; the probable cause affidavit says 1:56 is when a ride picked them up downtown, in front of the Grub Truck. It said the surviving roommates spent several hours trying to reach their housemates; the first officer's report shows Bethany Funke's calls to them between 4:21 and 4:31 a.m., after which she told him she went back to sleep. It gave the words the surviving roommate heard as an exact quote; the affidavit gives them as \"something to the effect of\" those words. It said she told investigators she did not recognize the man; the affidavit says only that she did not say she recognized him. It said several potential relatives declined to give DNA; the court's order says one brother was contacted and declined. It put the suspect's phone near the house around 9:00 a.m.; the affidavit says it left Pullman about 9:00 and used service covering the house between 9:12 and 9:21 a.m. The voice also read times of day as numbers in the thousands.",
+      "fixed": "Those passages now follow the court record (the probable cause affidavit, the Moscow Police Department's released reports, and the February 19, 2025 order on the genetic genealogy evidence) and were re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-16",
       "where": "Episode: The One Who Talked: The Murders of Paul and Paris Bradley",
       "url": "/episodes/the-one-who-talked-paul-and-paris-bradley.html",
       "wrong": "The episode said Shetisha Sheeley was murdered in 2013; the Ohio Supreme Court's opinion in State v. Madison says her family last heard from her in September 2012, and her body was found in July 2013. It called Ronald Newberry's Ford Edge black; the trial record describes it as navy or dark blue. It said two bullets were recovered; that is the count from Paris Bradley's body, and two more were found in the burned car. The voice also read times of day as numbers in the thousands, and read the $5.32 million he cashed in as $532 million.",
