@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 16 Dec 2026 15:06:38 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 15:26:48 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -169,10 +169,10 @@ From his early murders in Washington and Utah to his brazen escape from a Colora
 
 But his arrival in Florida in 1978 brought a new level of horror when a twelve-year-old girl disappeared from her school. We&apos;ll walk through the timeline, the escapes, and the stolen car in Pensacola that finally brought his cross-country reign to a halt.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:28:13</itunes:duration>
+      <itunes:duration>00:28:24</itunes:duration>
       <itunes:episode>23</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/ted-bundy-and-the-murder-of-kimberly-leach-r2.mp3" length="27081835" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/ted-bundy-and-the-murder-of-kimberly-leach-r3.mp3" length="27262393" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/ted-bundy-and-the-murder-of-kimberly-leach.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/ted-bundy-and-the-murder-of-kimberly-leach.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>

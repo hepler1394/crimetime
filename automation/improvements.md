@@ -670,3 +670,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 604. [auto 2026-12-16] Published podcast episode from the studio: "The One Who Talked: The Murders of Paul and Paris Bradley" (00:22:02)
 605. [auto 2026-12-16] Published podcast episode from the studio: "Bryan Kohberger and the Moscow, Idaho Murders" (00:24:58)
 606. [auto 2026-12-16] Published podcast episode from the studio: "The Touch DNA of JonBenet" (00:25:20)
+607. [auto 2026-12-16] Published podcast episode from the studio: "Ted Bundy and the Murder of Kimberly Leach" (00:28:24)
