@@ -1,11 +1,72 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1289,
+    "totalOnFile": 1291,
     "baked": 150,
-    "updated": "2026-12-15T15:00:04.693Z"
+    "updated": "2026-12-16T08:42:01.200Z"
   },
   "items": [
+    {
+      "uid": "714f55301390415ab1e90f821f668f8c",
+      "title": "JECRI RAFAEL ZERPA BELMONTE",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte/@@images/image/large",
+      "office": "Denver",
+      "reward": "Reward up to $20,000 for information leading to the arrest of Jecri Rafael Zerpa Belmonte.",
+      "url": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
+      "subjects": [
+        "Violent Crime - Murders"
+      ],
+      "publication": "2026-09-22T10:20:00"
+    },
+    {
+      "uid": "203b05f61b0c411788cf419bdd114426",
+      "title": "TEXAS ISLAMIC CENTER FIRES",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires/@@images/image/large",
+      "office": "San Antonio",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information",
+        "Case of the Week"
+      ],
+      "publication": "2026-12-09T08:57:00"
+    },
+    {
+      "uid": "72675fec4a6b4d3f996110cf4a62eb11",
+      "title": "JESSICA BAJOREK",
+      "kind": "missing",
+      "image": "https://www.fbi.gov/wanted/kidnap/jessica-bajorek/@@images/image/large",
+      "office": "Little Rock",
+      "reward": "Reward up to $10,000 for information leading to the identification, arrest, or conviction of the subject(s) involved in the disappearance or death of Jessica Bajorek.",
+      "url": "https://www.fbi.gov/wanted/kidnap/jessica-bajorek",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Kidnappings and Missing Persons"
+      ],
+      "publication": "2026-12-15T09:59:00"
+    },
+    {
+      "uid": "2e690715d9064803973209c0da8d72eb",
+      "title": "RODNEY “ROCKY” PADILLA AND LAWRENCE “LARRY” MARTENS - HONOLULU, HAWAII",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/rodney-rocky-padilla-and-lawrence-larry-martens---honolulu-hawaii/padillamartens.jpg/@@images/image/large",
+      "office": "FBI",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/rodney-rocky-padilla-and-lawrence-larry-martens---honolulu-hawaii",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "ViCAP Homicides and Sexual Assaults"
+      ],
+      "publication": "2026-12-15T13:34:00"
+    },
     {
       "uid": "677908658a25476ab841613784ad291f",
       "title": "AMIT PATEL",
@@ -22,22 +83,6 @@
       "publication": "2025-01-14T14:13:00"
     },
     {
-      "uid": "714f55301390415ab1e90f821f668f8c",
-      "title": "JECRI RAFAEL ZERPA BELMONTE",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte/@@images/image/large",
-      "office": "Denver",
-      "reward": "Reward up to $20,000 for information leading to the arrest of Jecri Rafael Zerpa Belmonte.",
-      "url": "https://www.fbi.gov/wanted/murders/jecri-rafael-zerpa-belmonte",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
-      "subjects": [
-        "Violent Crime - Murders",
-        "Case of the Week"
-      ],
-      "publication": "2026-09-22T10:20:00"
-    },
-    {
       "uid": "bf588314-24f6-42e5-996e-4f9a33faf076",
       "title": "TAMMIE JANE BRILEY - BATTLE CREEK, MICHIGAN",
       "kind": "missing",
@@ -51,21 +96,6 @@
         "ViCAP Missing Persons"
       ],
       "publication": "2014-06-12T07:00:00"
-    },
-    {
-      "uid": "203b05f61b0c411788cf419bdd114426",
-      "title": "TEXAS ISLAMIC CENTER FIRES",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires/@@images/image/large",
-      "office": "San Antonio",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information"
-      ],
-      "publication": "2026-12-09T08:57:00"
     },
     {
       "uid": "fd3ab5c138124a9489026a8b4e8c0383",
@@ -2258,36 +2288,6 @@
         "Criminal Enterprise Investigations"
       ],
       "publication": "2025-11-06T09:56:00"
-    },
-    {
-      "uid": "10d62a2c73a2441ab02eaf0d5ad88c63",
-      "title": "JULIO CESAR MONTERO PINZON",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/julio-cesar-montero-pinzon/@@images/image/large",
-      "office": "New York",
-      "reward": "The United States Department of State’s Transnational Organized Crime Rewards Program is offering a reward of up to $10 million for information leading to the arrest and/or conviction of Julio Cesar Montero Pinzon.",
-      "url": "https://www.fbi.gov/wanted/cei/julio-cesar-montero-pinzon",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND EXTREMELY DANGEROUS",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2025-11-06T10:24:00"
-    },
-    {
-      "uid": "6432636baed2441c9a4c0ae9b4bc4323",
-      "title": "CARLOS ANDRES RENDON-BERMUDEZ",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/wcc/carlos-andres-rendon-bermudez/@@images/image/large",
-      "office": "San Juan",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/wcc/carlos-andres-rendon-bermudez",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED AN ESCAPE RISK",
-      "subjects": [
-        "White-Collar Crime"
-      ],
-      "publication": "2026-07-23T10:57:00"
     }
   ]
 }
