@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-15",
+      "where": "Blog: The Delphi Case, from Bridge Guy to Trial",
+      "url": "/blog-posts/delphi-case-from-bridge-guy-to-trial.html",
+      "wrong": "The post said Abby Williams and Libby German were dropped off at 1:30 p.m. The probable cause affidavit says investigators believe they were dropped off at 1:49 p.m.; 1:30 p.m. is the time Richard Allen said he arrived at the trail.",
+      "fixed": "The post now gives about 1:49 p.m., from the affidavit (page 2) and the Hoosier Harvestore video it describes (page 3)."
+    },
+    {
+      "date": "2026-12-15",
+      "where": "Blog: The Disappearance of Maura Murray",
+      "url": "/blog-posts/the-disappearance-of-maura-murray.html",
+      "wrong": "A heading and a later sentence called a reported fingerprint match a fact. The match has been described only by a police officer in Ohio who investigated an unrelated fraud case; New Hampshire authorities have not announced it, and the man has denied any involvement.",
+      "fixed": "The heading now reads \"A Fingerprint Report from Ohio\" and the later sentence refers to \"that report\"."
+    },
+    {
       "date": "2026-12-13",
       "where": "Episode: Amanda Knox and the Murder of Meredith Kercher",
       "url": "/episodes/amanda-knox-and-the-murder-of-meredith-kercher.html",

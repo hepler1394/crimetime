@@ -52,6 +52,11 @@ export const OFFICIAL_HOSTS = {
   "firstda.co": "Colorado First Judicial District Attorney", // linked from jeffco.us
   "lapdonline.org": "Los Angeles Police Department", // linked from lacity.gov's directory
   "hawaiipolice.com": "Hawaii Police Department (media archive)", // links its successor, hawaiipolice.gov
+  // Checked 2026-12-15: the State of Indiana's orthoimagery services, linked from
+  // in.gov/gis/geoinsights/posts/indianas-imagery-services; the service itself says "Access to Indiana
+  // Geographic Information Office Orthoimagery is governed by Creative Commons 0 (CC0)". Leaf-off,
+  // 3 to 6 inch: the Monon High Bridge deck and the trail show, where NAIP's leaf-on 0.6 m does not.
+  "di-ingov.img.arcgis.com": "Indiana Geographic Information Office orthoimagery (CC0)",
 };
 
 // File hosts an official page may link its releases to. Never accepted on their own.
