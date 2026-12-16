@@ -200,3 +200,19 @@ test("a clock time voiced in the thousands is caught, said right it is not", () 
   assert.deepEqual(kinds("police had more than 1,600 people in their index", "police had more than 1600 people in their index"), []);
   assert.deepEqual(kinds("police had more than 1,600 people in their index", "police had more than one thousand six hundred people in their index"), []);
 });
+
+test("a time said right but written glued is not a finding; a misread one glued is", () => {
+  const script = spoken("Around 10:30 that night, Warwick saw Alex carry a sleeping JJ upstairs.");
+  assert.deepEqual(kinds(script, "Around 1030 that night, Warwick saw Alex carry a sleeping JJ upstairs."), []);
+  const s2 = spoken("Detectives believe it happened between 4:00 and 4:25 a.m. that morning.");
+  assert.notDeepEqual(kinds(s2, "Detectives believe it happened between 4 ,000 and 4,025 a.m. that morning."), []);
+  assert.deepEqual(kinds(s2, "Detectives believe it happened between 4 and 4:25 a.m. that morning."), []);
+  // A year the transcriber heard as extra words is not a time.
+  assert.deepEqual(kinds("Police had Chad and Lori in custody by the summer of 2020, and", "Police had Chad and Lori in custody by the summer of 2020, and"), []);
+});
+test("a different year is caught, the same year written alike is not", () => {
+  const script = "Valerie in 2000. Jessica in 2003. Maureen in 2007. Melissa in 2009. Then Megan and Amber";
+  assert.notDeepEqual(kinds(script, "Valerie in 2000. Jessica in 2007. Maureen in 2007. Then Megan and Amber"), []);
+  assert.deepEqual(kinds(script, "Valerie in 2000. Jessica in 2003. Maureen in 2007. Melissa in 2009. Then Megan and Amber"), []);
+  assert.deepEqual(kinds("he was arrested in 2023 and charged", "he was arrested in 2023 and charged"), []);
+});

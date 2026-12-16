@@ -171,9 +171,34 @@ export function compareWords(paras, heardWords, audioOk = []) {
     // "eight thousand thirty", which a transcriber writes "8 ,030" or "8,030". Every clock time
     // in every published episode went out that way and this line used to forgive all of them
     // (Cory, 2026-12-15). A three-digit group with a leading zero, or "thousand", is the tell.
-    const thousandish = (ws) => ws.some((w) => w === "thousand" || /^0\d\d$/.test(w) || /^\d{1,2}0\d\d$/.test(w));
-    const bigNumber = (ws) => ws.some((w) => w === "thousand" || /^\d{4,}$/.test(w) || /^0\d\d$/.test(w));
-    const readAsThousands = d.heard.length && thousandish(d.heard.map((x) => x.w)) && !bigNumber(d.script);
+    const hw = d.heard.map((x) => x.w);
+    const sNums = d.script.filter((w) => /^\d+$/.test(w)).map(Number);
+    // The glued forms the clone's mistake takes, built from the script's own hour and minute:
+    // "8 30" said "eight thousand thirty" is written "8030"; "4 20 5" (four twenty-five) "4025".
+    // A transcriber also writes a time said right as "1030", so a glued number counts only when
+    // it is this shape, never merely because it has four digits.
+    const glued = new Set();
+    sNums.forEach((h, k) => {
+      const m1 = sNums[k + 1], m2 = sNums[k + 2];
+      if (m1 == null || h > 23) return;
+      const mins = [m1]; if ([20, 30, 40, 50].includes(m1) && m2 >= 1 && m2 <= 9) mins.push(m1 + m2);
+      for (const m of mins) if (m < 60) glued.add(`${h}0${String(m).padStart(2, "0")}`);
+    });
+    const bigNumber = d.script.some((w) => w === "1000" || w === "thousand" || /^\d{4,}$/.test(w) || /^0\d\d$/.test(w));
+    // "eight thousand thirty" written out aligns "eight" and "thirty" and leaves a lone
+    // "thousand" with no script word against it; that is the same mistake.
+    const loneThousand = !d.script.length && hw.length && hw.every((w) => w === "thousand" || w === "1000");
+    const readAsThousands = loneThousand || (d.script.length && d.heard.length && !bigNumber &&
+      hw.some((w) => w === "thousand" || w === "1000" || /^0\d\d$/.test(w) || glued.has(w)));
+    // A year is written one way by every transcriber, so two different years are two different
+    // things said. Gilgo Beach went out saying "Jessica in 2007" for 2003 and dropping "Melissa in
+    // 2009"; the line below forgave it as numbers spelled another way (found 2026-12-13).
+    const years = (ws) => ws.filter((w) => /^(1[89]|20)\d\d$/.test(w));
+    const sy = years(d.script), hy = years(hw);
+    if (!readAsThousands && sy.length && hy.length && sy.join(" ") !== hy.join(" ")) {
+      findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${hw.join(" ")}": a different year` });
+      continue;
+    }
     if (readAsThousands) {
       findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${d.heard.map((x) => x.w).join(" ")}": a time read as a number in the thousands` });
       continue;
