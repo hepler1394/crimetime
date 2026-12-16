@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-15T15:02:08.018Z",
+  "generated": "2026-12-16T05:53:28.914Z",
   "improvementsShipped": 600,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
@@ -36,8 +36,8 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-15T15:00:03.733Z",
-    "blogJson": "2026-12-15T15:01:36.466Z",
+    "episodesJson": "2026-12-16T05:53:10.151Z",
+    "blogJson": "2026-12-16T04:18:06.738Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-15T15:01:58.175Z",
     "fbiJson": "2026-12-15T15:00:04.693Z",

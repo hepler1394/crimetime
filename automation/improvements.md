@@ -664,3 +664,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 598. [auto 2026-12-13] Published podcast episode from the studio: "Amanda Knox and the Murder of Meredith Kercher" (00:24:27)
 599. [auto 2026-12-15] Published blog post from research notes: "The Timeline and Trials of Lori Vallow Daybell" (1690 words, 5 sources)
 600. [auto 2026-12-15] Published new quiz: "Familial DNA: Rules and Science" (5 questions)
+601. [auto 2026-12-16] Published podcast episode from the studio: "The Delphi Murders" (00:24:51)
