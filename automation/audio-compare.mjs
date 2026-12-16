@@ -68,7 +68,10 @@ function numberValues(ws) {
     const dm = /^(\d+)d(\d+)(s|am|pm)?$/.exec(w0);
     // After "point" the digits are one number ("point 286") or said one at a time ("point 3 2").
     let said = null;
-    if (w0 === "point" && cur !== null && dec === null && /^\d+$/.test(ws[k + 1] || "")) {
+    // With nothing before it, "point two eight six" is a number with only a leading point:
+    // Murdaugh's ".286", voiced in words since 2026-12-16.
+    if (w0 === "point" && (cur !== null || !total) && dec === null && /^\d+$/.test(ws[k + 1] || "")) {
+      if (cur === null) cur = 0;
       said = ws[++k];
       while (/^\d$/.test(said.slice(-1)) && said.length < 6 && /^\d$/.test(ws[k + 1] || "") && /^\d$/.test(ws[k])) said += ws[++k];
     }
@@ -107,7 +110,8 @@ function sameNumbers(a, b) {
     if (v.some((x) => typeof x === "string")) {
       let acc = [[]];
       // "2 .07pm" is how a transcriber writes "two oh seven p.m.": "2 07" and "2 7" are it too.
-      const alts = (x) => { const [i, f] = x.split("."); return [x, `${i} ${f}`, `${i} ${Number(f)}`]; };
+      // "0.286" is also the ".286" a transcriber writes without its point, as "286".
+      const alts = (x) => { const [i, f] = x.split("."); return [x, `${i} ${f}`, `${i} ${Number(f)}`, ...(i === "0" ? [f] : [])]; };
       for (const x of v) acc = acc.flatMap((p) => (typeof x === "string" ? alts(x) : [String(x)]).map((f) => [...p, f]));
       return new Set(acc.map((p) => p.join(" ")));
     }

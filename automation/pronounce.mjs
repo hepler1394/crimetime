@@ -60,12 +60,38 @@ export function decimalWords(text) {
     `${upTo999(Number(i))} point ${[...f].map((d) => ONES[Number(d)]).join(" ")}`);
 }
 
+// A number with only a leading point is said "point two eight six" unless it is a calibre:
+// Murdaugh's ".286" blood alcohol content was heard as "28.6" (2026-12-16). ".22-caliber",
+// ".300 Blackout" and ".45 ACP" stay as written; "twenty-two caliber" is how they are said.
+const CALIBRE = /^\s*-?\s*(caliber|calibre|cal|rifles?|pistols?|revolvers?|handguns?|guns?|shotguns?|rounds?|bullets?|shells?|casings?|cartridges?|ammunition|ammo|magnum|mag|blackout|winchester|remington|acp|special|auto|colt|smith|swift|long|short|rimfire|wmr|spl|semi)\b/i;
+export function leadingPointWords(text) {
+  return String(text ?? "").replace(/(?<![\p{L}\p{N}.,$])\.(\d{1,4})(?!\d)/gu, (all, f, at, str) =>
+    CALIBRE.test(str.slice(at + all.length)) ? all : `point ${[...f].map((d) => ONES[Number(d)]).join(" ")}`);
+}
+
+// A number written with comma groups goes to the voice in words: "1,772-acre" is "one thousand
+// seven hundred seventy-two-acre". Written, the clone read Murdaugh's "1,772" as "one thousand
+// seven, seventy-two", and Bradley's "1,600 names" as "600" (2026-12-16). Money ("$4,000") and a
+// grouped number with a decimal part or an ordinal ending ("1,772nd") are left as written.
+const grouped = (n) => {
+  const parts = [];
+  for (const [v, name] of [[1e9, "billion"], [1e6, "million"], [1e3, "thousand"]]) if (n >= v) { parts.push(`${upTo999(Math.floor(n / v))} ${name}`); n %= v; }
+  if (n) parts.push(upTo999(n));
+  return parts.join(" ");
+};
+export function groupedWords(text) {
+  return String(text ?? "").replace(/(?<![\p{L}\p{N}.,$])(\d{1,3}(?:,\d{3})+)(?!\d|,\d|\.\d|[a-z])/gu, (all, n) => {
+    const v = Number(n.replace(/,/g, ""));
+    return v < 1e12 ? grouped(v) : all;
+  });
+}
+
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Whole words only, any case the script used; a possessive or plural rides along
 // ("Murdaugh's" becomes "Murdock's").
 export function spoken(text) {
-  let out = decimalWords(clockWords(String(text ?? "")));
+  let out = groupedWords(leadingPointWords(decimalWords(clockWords(String(text ?? "")))));
   for (const [word, say] of Object.entries(table())) {
     // Letter boundaries rather than \b, which does not count an accented letter as part of a
     // word ("Rosselló"). The respelling is voiced as written: in capitals it can be read out

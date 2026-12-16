@@ -296,3 +296,25 @@ test("a dollar sign the transcriber added is not a word the clone said", () => {
   assert.deepEqual(kinds(spoken(script), "They said he'd lost $51 million. That number was wrong."), ["MISHEARD"]);
   assert.deepEqual(kinds(spoken(script), "They said he'd won $5 .1 million. That number was wrong."), ["MISHEARD"]);
 });
+// 2026-12-16: Murdaugh held on "1,772-acre" (heard "1 007 72") and ".286" (heard "28.6"): both went
+// to the clone as digits. Both are voiced in words now, and a leading-point number is judged by value.
+test("a grouped number and a leading-point number are voiced in words", () => {
+  assert.equal(spoken("They shared a massive 1,772-acre estate."), "They shared a massive one thousand seven hundred seventy-two-acre estate.");
+  assert.equal(spoken("There were 1,600 names on it."), "There were one thousand six hundred names on it.");
+  assert.equal(spoken("Paul had a blood alcohol content of .286. That is more"), "Paul had a blood alcohol content of point two eight six. That is more");
+  for (const s of ["He paid $4,000 for it.", "a .22-caliber rifle for $1.82", "a .300 Blackout rifle", "a .45 ACP round", "a .38 Special revolver", "ran 1,234.5 miles", "the 1,772nd day"])
+    assert.equal(spoken(s), s, s);
+});
+test("a leading-point number is heard as itself, not as a different value", () => {
+  const script = spoken("The case file shows Paul had a blood alcohol content of .286. That is more than three times the limit.");
+  for (const h of [".286.", "0.286.", "point two eight six.", "point 286."])
+    assert.deepEqual(kinds(script, `The case file shows Paul had a blood alcohol content of ${h} That is more than three times the limit.`), [], h);
+  assert.deepEqual(kinds(script, "The case file shows Paul had a blood alcohol content of 28.6. That is more than three times the limit."), ["MISHEARD"]);
+});
+test("a grouped number said in words is heard as itself, a dropped group is not", () => {
+  const script = spoken("They shared a massive 1,772-acre estate in a small community called Islandton.");
+  for (const h of ["1,772-acre", "1772 acre", "one thousand seven hundred seventy-two acre", "seventeen hundred seventy-two acre"])
+    assert.deepEqual(kinds(script, `They shared a massive ${h} estate in a small community called Islandton.`), [], h);
+  for (const h of ["1,007 72 acre", "772 acre"])
+    assert.deepEqual(kinds(script, `They shared a massive ${h} estate in a small community called Islandton.`), ["MISHEARD"], h);
+});
