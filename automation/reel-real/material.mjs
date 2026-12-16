@@ -7,7 +7,7 @@
 //
 // Nothing here decides what goes in the reel; select.mjs does, from what this returns.
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
-import { existsSync, createReadStream } from "node:fs";
+import { existsSync, createReadStream, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join, dirname, extname } from "node:path";
@@ -157,13 +157,18 @@ async function printRelease(url, file, archived = null, html = null) {
   return { bytes: (await stat(file)).size, ct: "application/pdf", archived };
 }
 
-async function download(url, file, cap) {
+// A document is a PDF: a site's bot check answers 200 with an HTML page, and that page was saved as
+// "dnarelease.pdf" for BTK (2026-12-15), so the reel was held for a document that was never there.
+const looksPdf = (buf) => buf.subarray(0, 1024).includes("%PDF");
+const isPdfFile = (f) => { try { return looksPdf(readFileSync(f)); } catch { return false; } };
+async function download(url, file, cap, { pdf = false } = {}) {
   const r = await fetchHard(url, { headers: { "User-Agent": UA }, redirect: "follow", timeout: 300000 });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   const len = Number(r.headers.get("content-length") || 0);
   if (len && len > cap) { try { await r.body?.cancel(); } catch { /* ignore */ } throw new Error(`too large (${(len / 1e6).toFixed(0)} MB)`); }
   const buf = Buffer.from(await r.arrayBuffer());
   if (buf.length > cap) throw new Error(`too large (${(buf.length / 1e6).toFixed(0)} MB)`);
+  if (pdf && !looksPdf(buf)) throw new Error(`not a PDF (${(r.headers.get("content-type") || "no type").split(";")[0]}; a bot check or an error page)`);
   await mkdir(dirname(file), { recursive: true });
   await writeFile(file, buf);
   return { bytes: buf.length, ct: r.headers.get("content-type") || "", finalUrl: r.url };
@@ -318,18 +323,18 @@ export async function discover({ draftDir, research, extra = [], library = null,
     const name = slug(decodeURIComponent(new URL(c.url).pathname.split("/").pop() || c.linkText || "file"));
     let entry = cache[c.url];
     try {
-      if (!entry || !existsSync(join(SRC, entry.file))) {
+      if (!entry || !existsSync(join(SRC, entry.file)) || (c.kind === "document" && !isPdfFile(join(SRC, entry.file)))) {
         const ext = c.kind === "document" || c.kind === "release" ? ".pdf" : (extname(new URL(c.url).pathname).toLowerCase() || (c.kind === "archive" ? ".zip" : c.kind === "drive" ? ".bin" : ""));
         const file = `${name}-${createHash("sha1").update(c.url).digest("hex").slice(0, 6)}${ext}`;
         let got;
         if (c.kind === "release") got = await printRelease(c.printUrl, join(SRC, file), c.archived, c.html);
-        else try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6); }
+        else try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6, { pdf: c.kind === "document" }); }
         catch (e) {
           // The address is gone; the Wayback Machine may hold the file itself.
           // A snapshot named in material-add.json first: the lookup only reads HTML.
           const snap = (c.archivedHint && /^https?:\/\/web\.archive\.org\/web\/\d+/.test(c.archivedHint) ? c.archivedHint : null) || (await wayback(c.url).catch(() => null))?.snapshot;
           if (!snap) throw e;
-          got = await download(snap.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/"), join(SRC, file), CAP[c.kind] || 60e6);
+          got = await download(snap.replace(/\/web\/(\d+)(id_|if_|im_)?\//, "/web/$1id_/"), join(SRC, file), CAP[c.kind] || 60e6, { pdf: c.kind === "document" });
           got.archived = snap;
         }
         entry = { file, bytes: got.bytes, ct: got.ct, archived: got.archived || null, fetched: new Date().toISOString(), sha256: await sha256(join(SRC, file)) };
