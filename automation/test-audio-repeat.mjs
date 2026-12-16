@@ -54,7 +54,7 @@ test("a name spelled two ways in two readings is still one repeat", () => {
 
 test("small words twice, a number split in two, and a script that says it twice are not repeats", () => {
   assert.deepEqual(kinds("they drove away on the highway together", say("they drove away on the the highway together")), []);
-  assert.deepEqual(kinds("he took out four thousand dollars that week", say("he took out $4 000 000 that week")), []);
+  assert.deepEqual(kinds("he took out four million dollars that week", say("he took out $4 000 000 that week")), []);
   assert.deepEqual(kinds("It was a very, very long night for the family", say("It was a very, very long night for the family")), []);
   assert.deepEqual(kinds("Run, Forrest, run. Run, Forrest, run. That was the line.", say("Run, Forrest, run. Run, Forrest, run. That was the line.")), []);
 });

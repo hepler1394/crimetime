@@ -29,7 +29,11 @@ const ABBR = { dr: "doctor", mr: "mister", lt: "lieutenant", sgt: "sergeant", ca
 // held the Petito rewrite on 2026-12-02 ("three million dollars to Nichole" heard "$3 million to Nicole").
 const MAGNITUDE = /^(thousand|million|billion|trillion)$/;
 const dollars = (s) => s.replace(/\$\s?(\d[\d,.]*)(\s+(?:thousand|million|billion|trillion)\b)?/gi, "$1$2 dollars");
-export const tokens = (s) => dollars(String(s)).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, "").replace(/(\d),(\d)/g, "$1$2").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).flatMap((w) => SUFFIX[w] || [w]).map((w) => ABBR[w] || w).map((w) => NUMS[w] || w.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
+// A decimal stays one word, "6.5" as "6d5", so its point survives the punctuation going: without
+// it "6.5 miles" heard as "65 miles", or "$1.82" as "$182", read as the same digits (2026-12-16).
+// The transcriber's split "1 .6" is the same word. A number written with only a leading point
+// (".22-caliber") is left alone; it is said "twenty-two".
+export const tokens = (s) => dollars(String(s)).toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "").replace(/[’']/g, "").replace(/(\d),(\d)/g, "$1$2").replace(/(\d) ?\.(\d)/g, "$1d$2").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean).flatMap((w) => SUFFIX[w] || [w]).map((w) => ABBR[w] || w).map((w) => NUMS[w] || w.replace(/(\d+)(st|nd|rd|th)$/, "$1"));
 
 // A number however it is written. tokens() already turns "twenty" into "20", but not the forms
 // it has no digit for - "twenties", "forties", "fifteenth" - and those have to count as numbers
@@ -50,14 +54,30 @@ const ORDINAL = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, 
   fortieth: 40, fiftieth: 50, sixtieth: 60, seventieth: 70, eightieth: 80, ninetieth: 90, hundredth: 100, thousandth: 1000 };
 const BIG = { million: 1e6, billion: 1e9, trillion: 1e12, thousands: 1e3, hundreds: 100 };
 const QUIET = new Set(["dollar", "dollars", "percent"]);   // said with a number, never part of its value
-const numberish = (w) => /^\d+(am|pm|s)?$/.test(w) || BIG[w] != null || ORDINAL[w] != null || TENS_PLURAL[w] != null || QUIET.has(w);
+const numberish = (w) => /^\d+(d\d+)?(am|pm|s)?$/.test(w) || w === "point" || BIG[w] != null || ORDINAL[w] != null || TENS_PLURAL[w] != null || QUIET.has(w);
 function numberValues(ws) {
-  const out = []; let total = 0, cur = null;
-  const flush = () => { if (cur !== null || total) out.push(total + (cur ?? 0)); total = 0; cur = null; };
-  for (const w0 of ws) {
+  const out = []; let total = 0, cur = null, dec = null;
+  const flush = () => { if (dec !== null && !total) out.push(dec); else if (cur !== null || total) out.push(total + (cur ?? 0)); total = 0; cur = null; dec = null; };
+  for (let k = 0; k < ws.length; k++) {
+    const w0 = ws[k];
     if (w0 === "00" || QUIET.has(w0)) continue;                   // "4:00" is "four"; "$4" is "4 dollars"
     if (w0 === "and" && (cur !== null || total)) continue;        // "a hundred and twenty"
-    if (BIG[w0]) { total += (cur ?? 1) * BIG[w0]; cur = null; continue; }
+    // A decimal, written ("6d5", from "6.5") or said ("6 point 5"): kept as its text, "6.5".
+    const dm = /^(\d+)d(\d+)(s|am|pm)?$/.exec(w0);
+    // After "point" the digits are one number ("point 286") or said one at a time ("point 3 2").
+    let said = null;
+    if (w0 === "point" && cur !== null && dec === null && /^\d+$/.test(ws[k + 1] || "")) {
+      said = ws[++k];
+      while (/^\d$/.test(said.slice(-1)) && said.length < 6 && /^\d$/.test(ws[k + 1] || "") && /^\d$/.test(ws[k])) said += ws[++k];
+    }
+    if (dm || said !== null) {
+      const text = dm ? `${dm[1]}.${dm[2]}` : `${total + cur}.${said}`;
+      if (dm) flush(); else { total = 0; }
+      cur = Number(text); dec = text;
+      continue;
+    }
+    if (BIG[w0]) { total += Math.round((cur ?? 1) * BIG[w0]); cur = null; dec = null; continue; }   // "5.32 million"
+    if (dec !== null) flush();
     const w = TENS_PLURAL[w0] != null ? String(TENS_PLURAL[w0]) : ORDINAL[w0] != null ? String(ORDINAL[w0]) : w0.replace(/^(\d+)(s|am|pm)$/, "$1");
     if (!/^\d+$/.test(w)) { flush(); continue; }
     const n = Number(w);
@@ -78,8 +98,19 @@ function numberValues(ws) {
 // Two runs of numbers are the same when their values are, or when they are the same digits
 // written apart or together ("8 30" and "830", "20 24" and "2024"), a minute under ten padded
 // or not ("10 6" and "1006").
+// A decimal ("6.5", kept as text) matches itself and its two halves apart ("6 5": how a
+// transcriber sometimes writes "2:13 p.m.", as "2 .13pm"), never glued together ("65").
 function sameNumbers(a, b) {
-  const forms = (v) => new Set([v.join(" "), v.join(""), v.map((x, k) => (k && x < 10 ? "0" + x : String(x))).join("")]);
+  const forms = (v) => {
+    if (v.some((x) => typeof x === "string")) {
+      let acc = [[]];
+      // "2 .07pm" is how a transcriber writes "two oh seven p.m.": "2 07" and "2 7" are it too.
+      const alts = (x) => { const [i, f] = x.split("."); return [x, `${i} ${f}`, `${i} ${Number(f)}`]; };
+      for (const x of v) acc = acc.flatMap((p) => (typeof x === "string" ? alts(x) : [String(x)]).map((f) => [...p, f]));
+      return new Set(acc.map((p) => p.join(" ")));
+    }
+    return new Set([v.join(" "), v.join(""), v.map((x, k) => (k && x < 10 ? "0" + x : String(x))).join("")]);
+  };
   const fa = forms(a); for (const x of forms(b)) if (fa.has(x)) return true;
   return false;
 }
@@ -127,10 +158,24 @@ export function compareWords(paras, heardWords, audioOk = []) {
   const A = []; paras.forEach((t, pi) => tokens(t).forEach((w) => A.push({ w, pi })));
   // The transcriber's words arrive one at a time, so "$3" and "million" are two entries: the
   // "dollars" a "$" stands for is owed until the magnitude word after it, if there is one.
-  const B = []; let owed = null;
+  const B = []; let owed = null, prevRaw = "";
   heardWords.forEach((h) => {
     const at = { s: h.s, e: h.e ?? h.s, p: h.p };
     const raw = String(h.w).trim();
+    // A decimal the transcriber wrote as two words, "$3" ".9" or "70" ".7": one number again.
+    const frac = /^\.(\d+)(.*)$/.exec(raw), last = B[B.length - 1];
+    const lastNum = owed ? B[B.length - 1] : last;
+    if (frac && /\d$/.test(prevRaw) && lastNum && /^\d+$/.test(lastNum.w)) {
+      lastNum.w = `${lastNum.w}d${frac[1]}`;
+      prevRaw = raw;
+      const rest = tokens(frac[2]);
+      if (!rest.length) return;
+      if (owed && !(rest.length === 1 && MAGNITUDE.test(rest[0]))) { B.push(owed); owed = null; }
+      rest.forEach((w) => B.push({ w, ...at }));
+      if (owed) { B.push({ w: "dollars", ...at }); owed = null; }
+      return;
+    }
+    prevRaw = raw;
     const ts = tokens(raw.replace(/^\$/, ""));
     if (owed && !(ts.length === 1 && MAGNITUDE.test(ts[0]))) { B.push(owed); owed = null; }
     ts.forEach((w) => B.push({ w, ...at }));
@@ -239,7 +284,7 @@ export function compareWords(paras, heardWords, audioOk = []) {
       const mins = [m1]; if ([20, 30, 40, 50].includes(m1) && m2 >= 1 && m2 <= 9) mins.push(m1 + m2);
       for (const m of mins) if (m < 60) glued.add(`${h}0${String(m).padStart(2, "0")}`);
     });
-    const bigNumber = d.script.some((w) => w === "1000" || w === "thousand" || /^\d{4,}$/.test(w) || /^0\d\d$/.test(w));
+    const bigNumber = d.script.some((w) => w === "1000" || w === "thousand" || w === "million" || w === "billion" || w === "trillion" || /^\d{4,}$/.test(w) || /^0\d\d$/.test(w));
     // "eight thousand thirty" written out aligns "eight" and "thirty" and leaves a lone
     // "thousand" with no script word against it; that is the same mistake.
     const loneThousand = !d.script.length && hw.length && hw.every((w) => w === "thousand" || w === "1000");

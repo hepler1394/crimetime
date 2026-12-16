@@ -245,3 +245,36 @@ test("numbers split by the transcriber, said in words, or cut by the aligner are
   // An inserted number with nothing against it is the stray-sound rule's, not this one's.
   assert.deepEqual(k("Because he died in December 2019, he was never charged.", "Because he died in December 2019, he was never charged."), []);
 });
+
+// 2026-12-16: the decimal point went with the punctuation, so "6.5" heard as "65" and "$1.82" as
+// "$182" read as the same digits written together.
+test("a decimal that lost its point is a different number", () => {
+  assert.deepEqual(kinds("He was 6.5 miles from the house.", "He was 65 miles from the house."), ["MISHEARD"]);
+  assert.deepEqual(kinds("The stock fell to $1.82 a share.", "The stock fell to $182 a share."), ["MISHEARD"]);
+  assert.deepEqual(kinds("The DNA was 1.6 percent of the sample.", "The DNA was 16 percent of the sample."), ["MISHEARD"]);
+});
+test("a decimal written apart, said in words, or in millions is still itself", () => {
+  for (const h of ["He was 6.5 miles from the house.", "He was 6 .5 miles from the house.", "He was six point five miles from the house."])
+    assert.deepEqual(kinds("He was 6.5 miles from the house.", h), [], h);
+  for (const h of ["The casino paid $5.32 million that year.", "The casino paid 5.32 million dollars that year.", "The casino paid five point three two million dollars that year.", "The casino paid $5,320,000 that year."])
+    assert.deepEqual(kinds("The casino paid $5.32 million that year.", h), [], h);
+  assert.deepEqual(kinds(spoken("At 2:13 p.m., her phone recorded a man."), "At 2 .13pm, her phone recorded a man."), []);
+  assert.deepEqual(kinds("He owned a .22-caliber rifle.", "He owned a 22 caliber rifle."), []);
+  assert.deepEqual(kinds("He owned a .22-caliber rifle.", "He owned a .22 caliber rifle."), []);
+});
+test("a decimal the transcriber split into two words is one number", () => {
+  assert.deepEqual(kinds("It sold for 3.9 million dollars to buyers.", "It sold for $3 .9 million to buyers."), []);
+  assert.deepEqual(kinds("It shared only 70.7 centimorgans of DNA.", "It shared only 70 .7 centimorgans of DNA."), []);
+  assert.deepEqual(kinds("He cashed in about 5.32 million dollars at the casino.", "He cashed in about $532 million at the casino."), ["MISHEARD"]);
+});
+test("a clock time the transcriber wrote with a point is still the time", () => {
+  assert.deepEqual(kinds(spoken("At 2:07 p.m., Libby posted a photo."), "At 2 .07pm, Libby posted a photo."), []);
+  assert.deepEqual(kinds(spoken("At 2:13 p.m., her phone recorded a man."), "At 2 .13pm, her phone recorded a man."), []);
+});
+test("a decimal is voiced in words and judged against what was heard", () => {
+  assert.equal(spoken("about 5.32 million dollars"), "about five point three two million dollars");
+  assert.equal(spoken("a .22-caliber rifle for $1.82"), "a .22-caliber rifle for $1.82");
+  assert.deepEqual(kinds(spoken("He cashed in about 5.32 million dollars at the casino."), "He cashed in about $5.32 million at the casino."), []);
+  assert.deepEqual(kinds(spoken("He cashed in about 5.32 million dollars at the casino."), "He cashed in about $532 million at the casino."), ["MISHEARD"]);
+  assert.deepEqual(kinds(spoken("It shared only 70.7 centimorgans of DNA."), "It shared only 70 .7 centimorgans of DNA."), []);
+});

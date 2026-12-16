@@ -148,6 +148,10 @@ repo, push to main deploys) plus the automation that runs the show. Read
   `audio-compare.mjs` holds a time read in the thousands, a different year, and any number whose value
   differs ("1,600 names" voiced "600", unit "2201" as "2001"), while "1,600", "sixteen hundred" and a
   transcriber's "1 600" still agree. Cory, that night: "i can never ever ever have a bad podcast again".
+  A decimal keeps its point (2026-12-16): the comparer had dropped it with the punctuation, so "$5.32
+  million" heard as "$532 million" passed as the same digits (found in Bradley). Decimals are voiced in
+  words ("five point three two"); "6.5" heard "65" is held, while "6 .5", "six point five" and a
+  transcriber's "2 .13pm" for 2:13 p.m. still agree. Money with cents and ".22-caliber" are left as written.
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
 - The weekly reel is real material or nothing (2026-12-09, Cory: "Yes, every episode"). `episode-reel-real.mjs`

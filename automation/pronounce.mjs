@@ -41,12 +41,25 @@ export function clockWords(text) {
   });
 }
 
+// A decimal goes to the voice in words too, its fraction digit by digit: "5.32 million dollars"
+// is "five point three two million dollars". Written, the clone could read it as "five thirty-two
+// million", and the Bradley episode went out saying $532 million for $5.32 million (found
+// 2026-12-16). Money with cents ("$1.82") and a number with only a leading point (".22-caliber")
+// are left as they are.
+const TENS_ALL = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const upTo99 = (n) => n < 20 ? ONES[n] : TENS_ALL[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "");
+const upTo999 = (n) => n < 100 ? upTo99(n) : `${ONES[Math.floor(n / 100)]} hundred${n % 100 ? " " + upTo99(n % 100) : ""}`;
+export function decimalWords(text) {
+  return String(text ?? "").replace(/(?<![\d.,$])(\d{1,3})\.(\d{1,3})(?![\d.])/g, (all, i, f) =>
+    `${upTo999(Number(i))} point ${[...f].map((d) => ONES[Number(d)]).join(" ")}`);
+}
+
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Whole words only, any case the script used; a possessive or plural rides along
 // ("Murdaugh's" becomes "Murdock's").
 export function spoken(text) {
-  let out = clockWords(String(text ?? ""));
+  let out = decimalWords(clockWords(String(text ?? "")));
   for (const [word, say] of Object.entries(table())) {
     // Letter boundaries rather than \b, which does not count an accented letter as part of a
     // word ("Rosselló"). The respelling is voiced as written: in capitals it can be read out
