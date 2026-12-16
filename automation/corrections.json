@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-16",
+      "where": "Episode: The One Who Talked: The Murders of Paul and Paris Bradley",
+      "url": "/episodes/the-one-who-talked-paul-and-paris-bradley.html",
+      "wrong": "The episode said Shetisha Sheeley was murdered in 2013; the Ohio Supreme Court's opinion in State v. Madison says her family last heard from her in September 2012, and her body was found in July 2013. It called Ronald Newberry's Ford Edge black; the trial record describes it as navy or dark blue. It said two bullets were recovered; that is the count from Paris Bradley's body, and two more were found in the burned car. The voice also read times of day as numbers in the thousands, and read the $5.32 million he cashed in as $532 million.",
+      "fixed": "Those three passages now follow the court opinions (State v. Madison, 2020-Ohio-3735, and State v. Newberry, 2023-Ohio-3623) and were re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-16",
       "where": "Episode: The Trial and Appeals of Adnan Syed",
       "url": "/episodes/the-trial-and-appeals-of-adnan-syed.html",
       "wrong": "The episode said the jury deliberated for two hours; the Court of Special Appeals' account of the record says about three. It said post-conviction hearings ran from November 2010 to October 2012; the Circuit Court held a two-day hearing in October 2012. It said the cell phone expert's affidavit called his original testimony incorrect; the affidavit says that knowing about the disclaimer would have affected his testimony. It said Hae Min Lee's car was found behind a house that belonged to one of the alternative suspects; the State's motion said the place was known to one of them and that a person related to the family owned a house near it. It dated the breakup to December 1998; the court record gives the State's account as November 1998. A quotation from the 2019 opinion was missing a word. The voice also read times of day as numbers in the thousands.",
