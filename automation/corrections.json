@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-16",
+      "where": "Episode: The BTK Floppy Disk",
+      "url": "/episodes/the-btk-floppy-disk.html",
+      "wrong": "The episode said Dennis Rader shot Kevin Bright three times; in his guilty plea Rader described two shots, the first to the head. It said Rader told the court he scaled the Oteros' fence and forced his way in; he told the court he cut the phone lines and waited at the back door until it opened. It also attributed to his plea hearing details he did not give there (two to three weeks of stalking, hollow-point bullets, going back for a knife), and said he made Kevin tie up Kathryn when he told the court he could not remember which of them tied the other. The voice also read times of day as numbers in the thousands.",
+      "fixed": "Those passages now follow the transcript of Rader's guilty pleas (Sedgwick County District Court No. 05-CR-498, June 27, 2005) and were re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-16",
       "where": "Episode: The Zodiac Ciphers",
       "url": "/episodes/the-zodiac-ciphers.html",
       "wrong": "The episode swapped the wounds at Blue Rock Springs: Michael Mageau was shot in the neck, chest and shoulder, and Darlene Ferrin through her left arm and side. It put the Lake Herman Road attack between 11:05 and 11:10 p.m., when witnesses saw the couple alive; the sheriff's established time is 11:14 p.m., and the bodies were found at about 11:20, not 11:10, by a motorist who drove to Benicia police rather than phoning. It said the second car at Blue Rock Springs parked eighty feet away; Mageau said six or eight. It also gave 8:30 instead of 8 p.m. for the pickup, 11 p.m. instead of 11:05 to 11:10 for the last sighting, the sheriff instead of Napa police for the Berryessa call, about 9:40 instead of after 9:45 p.m. for the cab, and the wrong opening line for the April 1970 letter. The voice also read times of day as numbers in the thousands.",
