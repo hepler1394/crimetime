@@ -667,3 +667,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 601. [auto 2026-12-16] Published podcast episode from the studio: "The Delphi Murders" (00:24:51)
 602. [auto 2026-12-16] Published podcast episode from the studio: "Amanda Knox and the Murder of Meredith Kercher" (00:24:21)
 603. [auto 2026-12-16] Published podcast episode from the studio: "The Trial and Appeals of Adnan Syed" (00:23:30)
+604. [auto 2026-12-16] Published podcast episode from the studio: "The One Who Talked: The Murders of Paul and Paris Bradley" (00:22:02)
