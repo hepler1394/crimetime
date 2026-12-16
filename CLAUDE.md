@@ -152,7 +152,9 @@ repo, push to main deploys) plus the automation that runs the show. Read
   A decimal keeps its point (2026-12-16): the comparer had dropped it with the punctuation, so "$5.32
   million" heard as "$532 million" passed as the same digits (found in Bradley). Decimals are voiced in
   words ("five point three two"); "6.5" heard "65" is held, while "6 .5", "six point five" and a
-  transcriber's "2 .13pm" for 2:13 p.m. still agree. Money with cents and ".22-caliber" are left as written.
+  transcriber's "2 .13pm" for 2:13 p.m. still agree. Money with cents and ".22-caliber" are left as written. The
+  "dollars" a transcriber's "$" stands for is not a word the clone said when the script has none: Bradley held three good
+  takes of "he'd lost 5.1 million", heard "$5 .1 million" (2026-12-16).
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
 - The weekly reel is real material or nothing (2026-12-09, Cory: "Yes, every episode"). `episode-reel-real.mjs`

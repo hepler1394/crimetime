@@ -285,3 +285,14 @@ test("a time with seconds is said in words and heard as itself", () => {
   assert.deepEqual(kinds(spoken(script), "The time on that call is eleven fifty-five a.m. and forty-two seconds. She asked for help."), []);
   assert.notDeepEqual(kinds(spoken(script), "The time on that call is 11,055 a.m. and 42 seconds. She asked for help."), []);
 });
+// 2026-12-16: Bradley held three takes running on "he'd lost 5.1 million" - said right every time.
+// The script has no "dollars"; the transcriber wrote "$5 .1 million", and the "dollars" its "$"
+// stands for was judged a word the clone added. "he'd" heard as "he" is the same kind of thing.
+test("a dollar sign the transcriber added is not a word the clone said", () => {
+  const script = "They said he'd lost 5.1 million. That number was wrong.";
+  assert.deepEqual(kinds(spoken(script), "They said he'd lost $5 .1 million. That number was wrong."), []);
+  assert.deepEqual(kinds(spoken(script), "They said he lost $5 .1 million. That number was wrong."), []);
+  assert.deepEqual(kinds(spoken(script), "They said he'd lost $5.1 million. That number was wrong."), []);
+  assert.deepEqual(kinds(spoken(script), "They said he'd lost $51 million. That number was wrong."), ["MISHEARD"]);
+  assert.deepEqual(kinds(spoken(script), "They said he'd won $5 .1 million. That number was wrong."), ["MISHEARD"]);
+});

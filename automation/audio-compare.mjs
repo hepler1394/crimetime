@@ -40,6 +40,8 @@ export const tokens = (s) => dollars(String(s)).toLowerCase().normalize("NFD").r
 // too, or "women in their twenties" against "women in their 20s" reads as a mispronunciation.
 const NUMBERISH = /\d|^(zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(thir|four|fif|six|seven|eigh|nine)teen|(twen|thir|for|fif|six|seven|eigh|nine)t(y|ies|ieth)|hundred|thousand|million|billion|am|pm|oclock|first|second|third|(four|fif|six|seven|eigh|nin|ten|eleven|twelf)th)s?$/;
 
+// "he'd" is the token "hed"; a transcriber often hears the pronoun alone before a consonant.
+const CONTRACTED = { hed: "he", shed: "she", theyd: "they", youd: "you", wed: "we", id: "i" };
 const SMALL = new Set("a an the of to in on at by for from with as it its is was are were be that this these those they there their he she his her him them and or but so if then than not no".split(" "));
 
 // What the numbers in a run of tokens come to, in order: "1 1000 6 100" and "1600" are both
@@ -172,15 +174,15 @@ export function compareWords(paras, heardWords, audioOk = []) {
       if (!rest.length) return;
       if (owed && !(rest.length === 1 && MAGNITUDE.test(rest[0]))) { B.push(owed); owed = null; }
       rest.forEach((w) => B.push({ w, ...at }));
-      if (owed) { B.push({ w: "dollars", ...at }); owed = null; }
+      if (owed) { B.push({ w: "dollars", implied: true, ...at }); owed = null; }
       return;
     }
     prevRaw = raw;
     const ts = tokens(raw.replace(/^\$/, ""));
     if (owed && !(ts.length === 1 && MAGNITUDE.test(ts[0]))) { B.push(owed); owed = null; }
     ts.forEach((w) => B.push({ w, ...at }));
-    if (owed) { B.push({ w: "dollars", ...at }); owed = null; }
-    if (/^\$\s?\d/.test(raw)) owed = { w: "dollars", ...at };
+    if (owed) { B.push({ w: "dollars", implied: true, ...at }); owed = null; }
+    if (/^\$\s?\d/.test(raw)) owed = { w: "dollars", implied: true, ...at };
   });
   if (owed) B.push(owed);
 
@@ -254,6 +256,13 @@ export function compareWords(paras, heardWords, audioOk = []) {
     said: d.script.join(" "), heard: d.heard.map((x) => x.w).join(" ") });
   const findings = [];
   for (const d of diffs) {
+    // The "dollars" read into a transcriber's "$" is the transcriber's, not the clone's: where the
+    // script has no "dollars" ("he'd lost 5.1 million", heard "$5 .1 million") it is not a word
+    // the clone added. Bradley held three good takes on it (2026-12-16).
+    if (!d.script.includes("dollars") && d.heard.some((x) => x.implied)) {
+      d.heard = d.heard.filter((x) => !x.implied);
+      if (!d.script.length && !d.heard.length) continue;
+    }
     const sJoin = d.script.join(""), hJoin = d.heard.map((x) => x.w).join("");
     if (sJoin === hJoin) continue;                                             // "van life" / "vanlife"
     if (sJoin === hJoin + d.next || sJoin + d.nextScript === hJoin) continue;  // "bodycam" heard as "body cam", split across the anchor
@@ -312,7 +321,10 @@ export function compareWords(paras, heardWords, audioOk = []) {
     }
     if ((/\d/.test(sJoin) || /\d/.test(hJoin)) && d.heard.length) {
       // A lone letter is what is left of "a.m." after the punctuation goes; it is not evidence.
-      const core = (ws) => ws.filter((w) => w.length > 1 && !NUMBERISH.test(w) && !SMALL.has(w));
+      // "point" between two numbers is part of the decimal ("5 point 1" against "5d1"), and a
+      // contraction heard without its tail ("hed" as "he") is the same pronoun.
+      const core = (ws) => ws.map((w) => CONTRACTED[w] || w).filter((w, n, all) => w.length > 1 && !NUMBERISH.test(w) && !SMALL.has(w) &&
+        !(w === "point" && /^\d/.test(all[n - 1] || "") && /^\d/.test(all[n + 1] || "")));
       const sc = core(d.script), hc = core(d.heard.map((x) => x.w));
       if (!sc.length || !hc.length || sc.join(" ") === hc.join(" ")) continue;
       if (sc.length === hc.length && sc.every((w, n) => same(w, hc[n]) || allowed(w))) continue;
