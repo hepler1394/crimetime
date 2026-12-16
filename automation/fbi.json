@@ -1,11 +1,56 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1291,
+    "totalOnFile": 1292,
     "baked": 150,
-    "updated": "2026-12-16T08:42:01.200Z"
+    "updated": "2026-12-16T21:13:09.750Z"
   },
   "items": [
+    {
+      "uid": "10d62a2c73a2441ab02eaf0d5ad88c63",
+      "title": "JULIO CESAR MONTERO PINZON",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/julio-cesar-montero-pinzon/@@images/image/large",
+      "office": "New York",
+      "reward": "The United States Department of State’s Transnational Organized Crime Rewards Program is offering a reward of up to $10 million for information leading to the arrest and/or conviction of Julio Cesar Montero Pinzon.",
+      "url": "https://www.fbi.gov/wanted/cei/julio-cesar-montero-pinzon",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND EXTREMELY DANGEROUS",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2025-11-06T10:24:00"
+    },
+    {
+      "uid": "0460b4c07ded49749b0057832068ff23",
+      "title": "CARLOS ANDRES RIVERA VARELA",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/carlos-andres-rivera-varela/@@images/image/large",
+      "office": "New York",
+      "reward": "The United States Department of State’s Transnational Organized Crime Rewards Program is offering a reward of up to $10 million for information leading to the arrest and/or conviction of Carlos Andres Rivera Varela.",
+      "url": "https://www.fbi.gov/wanted/cei/carlos-andres-rivera-varela",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND EXTREMELY DANGEROUS",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2025-11-06T09:56:00"
+    },
+    {
+      "uid": "3de73f1efbf14569af13bda75bcb7eb4",
+      "title": "JULIO CESAR MONTERO PINZON",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/topten/julio-cesar-montero-pinzon/@@images/image/large",
+      "office": "New York",
+      "reward": "The United States Department of State’s Transnational Organized Crime Rewards Program is offering a reward of up to $10 million for information leading to the arrest and/or conviction of Julio Cesar Montero Pinzon.",
+      "url": "https://www.fbi.gov/wanted/topten/julio-cesar-montero-pinzon",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND EXTREMELY DANGEROUS",
+      "subjects": [
+        "Ten Most Wanted Fugitives"
+      ],
+      "publication": "2025-11-06T10:24:00"
+    },
     {
       "uid": "714f55301390415ab1e90f821f668f8c",
       "title": "JECRI RAFAEL ZERPA BELMONTE",
@@ -2242,52 +2287,6 @@
         "Seeking Information"
       ],
       "publication": "2026-08-10T12:19:00"
-    },
-    {
-      "uid": "b210d07f70a744f69e03b225b9935be2",
-      "title": "CHARLENE GAGNON - MANCHESTER, NEW HAMPSHIRE",
-      "kind": "missing",
-      "image": "https://www.fbi.gov/wanted/vicap/missing-persons/charlene-gagnon---manchester-new-hampshire/@@images/image/large",
-      "office": "FBI",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/vicap/missing-persons/charlene-gagnon---manchester-new-hampshire",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "ViCAP Missing Persons"
-      ],
-      "publication": "2026-08-10T10:25:00"
-    },
-    {
-      "uid": "729f26ab001d42b9b7fabba9dfb376a9",
-      "title": "DEATH INVESTIGATIONS - NORTH CAROLINA",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/death-investigations-north-carolina/lumbertonbennett.jpg/@@images/image/large",
-      "office": "Charlotte",
-      "reward": "Reward up to $75,000 for information leading to the discovery and apprehension of the person(s) responsible for the deaths of these women.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/death-investigations-north-carolina",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information",
-        "Indian Country"
-      ],
-      "publication": "2023-04-17T07:24:00"
-    },
-    {
-      "uid": "0460b4c07ded49749b0057832068ff23",
-      "title": "CARLOS ANDRES RIVERA VARELA",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/cei/carlos-andres-rivera-varela/@@images/image/large",
-      "office": "New York",
-      "reward": "The United States Department of State’s Transnational Organized Crime Rewards Program is offering a reward of up to $10 million for information leading to the arrest and/or conviction of Carlos Andres Rivera Varela.",
-      "url": "https://www.fbi.gov/wanted/cei/carlos-andres-rivera-varela",
-      "status": "na",
-      "warning": "SHOULD BE CONSIDERED ARMED AND EXTREMELY DANGEROUS",
-      "subjects": [
-        "Criminal Enterprise Investigations"
-      ],
-      "publication": "2025-11-06T09:56:00"
     }
   ]
 }
