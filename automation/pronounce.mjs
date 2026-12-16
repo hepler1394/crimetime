@@ -23,12 +23,30 @@ function table() {
   return cache;
 }
 
+// A clock time goes to the voice in words. Written "8:30 p.m." the clone read the colon as
+// nothing and said "eight thousand thirty p.m."; "2:13" came out "two thousand thirteen". Every
+// published episode with a time in it was voiced that way, about 170 of them, and the audit let
+// every one through because it forgives any difference that is only about how a number is
+// written (Cory, 2026-12-15). Only the voice changes; script, transcript and captions keep "8:30".
+const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven",
+  "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty"];
+const upTo59 = (n) => n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? "-" + ONES[n % 10] : "");
+export function clockWords(text) {
+  return String(text ?? "").replace(/(?<![\d:.,$])\b([01]?\d|2[0-3]):([0-5]\d)(?![:\d])(\s*[ap]\.?\s?m\.?(?![a-z]))?/gi, (all, h, m, ampm) => {
+    const H = +h, M = +m;
+    const hour = upTo59(H);
+    const said = M === 0 ? (ampm ? hour : `${hour} o'clock`) : M < 10 ? `${hour} oh ${ONES[M]}` : `${hour} ${upTo59(M)}`;
+    return said + (ampm ? (/^\s/.test(ampm) ? ampm : " " + ampm) : "");
+  });
+}
+
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Whole words only, any case the script used; a possessive or plural rides along
 // ("Murdaugh's" becomes "Murdock's").
 export function spoken(text) {
-  let out = String(text ?? "");
+  let out = clockWords(String(text ?? ""));
   for (const [word, say] of Object.entries(table())) {
     // Letter boundaries rather than \b, which does not count an accented letter as part of a
     // word ("Rosselló"). The respelling is voiced as written: in capitals it can be read out

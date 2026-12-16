@@ -185,3 +185,18 @@ test("a respelled name next to a word the transcriber joined is judged by its so
   assert.deepEqual(k("made several unanswered calls to Gonzalez's former longtime boyfriend, a fellow student."), ["MISHEARD"]);
   assert.deepEqual(k("made several unanswered calls to Consalves' former longtime boyfriend, a fellow student."), ["MISHEARD"]);
 });
+
+test("a clock time voiced in the thousands is caught, said right it is not", () => {
+  // Laci, 2026-12-15: "8:30 p.m." was voiced "eight thousand thirty" and heard "8 ,030 p .m.".
+  const script = spoken("Later that evening, around 8:30 p.m., Sharon Rocha spoke with her daughter on the phone.");
+  assert.match(script, /eight thirty p\.m\./);
+  assert.notDeepEqual(kinds(script, "Later that evening, around 8 ,030 p .m., Sharon Rocha spoke with her daughter on the phone."), []);
+  assert.notDeepEqual(kinds(script, "Later that evening, around 8,030 p.m., Sharon Rocha spoke with her daughter on the phone."), []);
+  assert.notDeepEqual(kinds(script, "Later that evening, around eight thousand thirty p.m., Sharon Rocha spoke with her daughter on the phone."), []);
+  assert.deepEqual(kinds(script, "Later that evening, around 8:30 p.m., Sharon Rocha spoke with her daughter on the phone."), []);
+  assert.deepEqual(kinds(script, "Later that evening, around 8.30 p.m., Sharon Rocha spoke with her daughter on the phone."), []);
+  assert.deepEqual(kinds(script, "Later that evening, around eight thirty p.m., Sharon Rocha spoke with her daughter on the phone."), []);
+  // A real thousand in the script is still only spelling.
+  assert.deepEqual(kinds("police had more than 1,600 people in their index", "police had more than 1600 people in their index"), []);
+  assert.deepEqual(kinds("police had more than 1,600 people in their index", "police had more than one thousand six hundred people in their index"), []);
+});

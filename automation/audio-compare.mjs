@@ -167,6 +167,17 @@ export function compareWords(paras, heardWords, audioOk = []) {
     // Only when something was heard: a run with nothing heard is not a number spelled another
     // way, it is words left out, and before 2026-12-13 any such run with a number in it - "with
     // three other women", "two days after she" - went past this line unreported.
+    // Except a number read in the thousands where the script has none: "8:30 p.m." voiced as
+    // "eight thousand thirty", which a transcriber writes "8 ,030" or "8,030". Every clock time
+    // in every published episode went out that way and this line used to forgive all of them
+    // (Cory, 2026-12-15). A three-digit group with a leading zero, or "thousand", is the tell.
+    const thousandish = (ws) => ws.some((w) => w === "thousand" || /^0\d\d$/.test(w) || /^\d{1,2}0\d\d$/.test(w));
+    const bigNumber = (ws) => ws.some((w) => w === "thousand" || /^\d{4,}$/.test(w) || /^0\d\d$/.test(w));
+    const readAsThousands = d.heard.length && thousandish(d.heard.map((x) => x.w)) && !bigNumber(d.script);
+    if (readAsThousands) {
+      findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${d.heard.map((x) => x.w).join(" ")}": a time read as a number in the thousands` });
+      continue;
+    }
     if ((/\d/.test(sJoin) || /\d/.test(hJoin)) && d.heard.length) {
       // A lone letter is what is left of "a.m." after the punctuation goes; it is not evidence.
       const core = (ws) => ws.filter((w) => w.length > 1 && !NUMBERISH.test(w) && !SMALL.has(w));
