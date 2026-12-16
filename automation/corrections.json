@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-16",
+      "where": "Episode: The Disappearance of Maura Murray",
+      "url": "/episodes/the-disappearance-of-maura-murray.html",
+      "wrong": "The episode stated as fact that fingerprints in Maura Murray's car matched a former West Point cadet, named him, and repeated a blog's report that a detective called him his number one suspect. The match has been described by a police officer in Ohio who investigated an unrelated case; it has not been announced by New Hampshire authorities, the man has denied any involvement, and the passage now says so without his name. The episode also called the July 2022 search in Landaff and Easton recent. The voice also read times of day as numbers in the thousands.",
+      "fixed": "That passage was rewritten to say only what is on the record and who said it, and was re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-16",
       "where": "Episode: The Disappearance of Laci Peterson",
       "url": "/episodes/the-disappearance-of-laci-peterson.html",
       "wrong": "The episode described a neighbor who saw Scott Peterson load a large object wrapped in tarps into his truck; no such witness is in the court record. A detective saw patio umbrellas and a tarp in the truck bed, and the tarp was the prosecution's theory. It said Conner was a full-term baby who had not breathed after birth; the record says he died before birth and was at 32 to 33 weeks. It said Laci's body was missing its neck and lower limbs; the autopsy, as the California Supreme Court describes it, found the head, forearms and one lower leg missing. It said Peterson never made a call to police about a sighting; a wiretap showed he made it days later, after telling his mother he had done it at once. It said a witness saw Laci at the warehouse with the boat the day before she vanished; a detective testified that two neighbors said she visited on December 20. It said he was on the phone with Amber Frey when he was arrested and had repainted his car; police had ended Frey's calls in February, and he had bought a car under his mother's name. It said Laci was eight months pregnant; the record puts her at about seven and a half. The voice also read times of day as numbers in the thousands.",
