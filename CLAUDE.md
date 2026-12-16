@@ -142,6 +142,12 @@ repo, push to main deploys) plus the automation that runs the show. Read
   medium.en. Repairs render on new seeds each round (`episode-repair.mjs --seed-base`): fixed seeds
   gave back the same takes run after run. A spliced paragraph is levelled to its neighbours, not to
   the take it replaces, or a loud paragraph keeps its seam through every repair.
+- Every number in the audio is judged by its value (2026-12-15). The clone read every clock time in the
+  thousands ("8:30 p.m." as "eight thousand thirty") in every live episode, and the audit let it through
+  because a difference that was only numbers counted as spelling. `pronounce.mjs` now says times as words;
+  `audio-compare.mjs` holds a time read in the thousands, a different year, and any number whose value
+  differs ("1,600 names" voiced "600", unit "2201" as "2001"), while "1,600", "sixteen hundred" and a
+  transcriber's "1 600" still agree. Cory, that night: "i can never ever ever have a bad podcast again".
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
 - The weekly reel is real material or nothing (2026-12-09, Cory: "Yes, every episode"). `episode-reel-real.mjs`

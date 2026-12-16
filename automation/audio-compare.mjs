@@ -38,6 +38,52 @@ const NUMBERISH = /\d|^(zero|one|two|three|four|five|six|seven|eight|nine|ten|el
 
 const SMALL = new Set("a an the of to in on at by for from with as it its is was are were be that this these those they there their he she his her him them and or but so if then than not no".split(" "));
 
+// What the numbers in a run of tokens come to, in order: "1 1000 6 100" and "1600" are both
+// [1600], "20 4" is [24], "8 30" is [8, 30], "507 dollars 000" ("$507" and ",000", which is how a
+// transcriber splits "$507,000") is [507000]. tokens() has already turned the number words into
+// digits; this puts the pieces back together the way they were said. Added 2026-12-15: the rule
+// below forgave any difference that was only numbers, so a clone that said "four hundred" for
+// "$4,000", or the wrong age, would have gone out as spelling.
+const TENS_PLURAL = { twenties: 20, thirties: 30, forties: 40, fifties: 50, sixties: 60, seventies: 70, eighties: 80, nineties: 90 };
+const ORDINAL = { first: 1, second: 2, third: 3, fourth: 4, fifth: 5, sixth: 6, seventh: 7, eighth: 8, ninth: 9, tenth: 10, eleventh: 11, twelfth: 12,
+  thirteenth: 13, fourteenth: 14, fifteenth: 15, sixteenth: 16, seventeenth: 17, eighteenth: 18, nineteenth: 19, twentieth: 20, thirtieth: 30,
+  fortieth: 40, fiftieth: 50, sixtieth: 60, seventieth: 70, eightieth: 80, ninetieth: 90, hundredth: 100, thousandth: 1000 };
+const BIG = { million: 1e6, billion: 1e9, trillion: 1e12, thousands: 1e3, hundreds: 100 };
+const QUIET = new Set(["dollar", "dollars", "percent"]);   // said with a number, never part of its value
+const numberish = (w) => /^\d+(am|pm|s)?$/.test(w) || BIG[w] != null || ORDINAL[w] != null || TENS_PLURAL[w] != null || QUIET.has(w);
+function numberValues(ws) {
+  const out = []; let total = 0, cur = null;
+  const flush = () => { if (cur !== null || total) out.push(total + (cur ?? 0)); total = 0; cur = null; };
+  for (const w0 of ws) {
+    if (w0 === "00" || QUIET.has(w0)) continue;                   // "4:00" is "four"; "$4" is "4 dollars"
+    if (w0 === "and" && (cur !== null || total)) continue;        // "a hundred and twenty"
+    if (BIG[w0]) { total += (cur ?? 1) * BIG[w0]; cur = null; continue; }
+    const w = TENS_PLURAL[w0] != null ? String(TENS_PLURAL[w0]) : ORDINAL[w0] != null ? String(ORDINAL[w0]) : w0.replace(/^(\d+)(s|am|pm)$/, "$1");
+    if (!/^\d+$/.test(w)) { flush(); continue; }
+    const n = Number(w);
+    if (w === "1000" && cur !== null && cur < 1000) { total += cur * 1000; cur = null; continue; }
+    if (w === "100" && cur !== null && cur < 100) { cur *= 100; continue; }
+    // A comma group: "4 000", "3 075", "5 321 770" are the transcriber's "4,000", "3,075", "5,321,770".
+    if (/^\d{3}$/.test(w) && cur !== null) { cur = cur * 1000 + n; continue; }
+    if (cur !== null) {
+      if (cur % 10 === 0 && cur % 100 >= 20 && n < 10) { cur += n; continue; }        // "20 4", "170 5"
+      if (cur >= 100 && cur % 100 === 0 && n < 100) { cur += n; continue; }            // "600 20"
+      flush();
+    } else if (total && n < 1000) { cur = n; continue; }                                // "4000 500"
+    cur = n;
+  }
+  flush();
+  return out;
+}
+// Two runs of numbers are the same when their values are, or when they are the same digits
+// written apart or together ("8 30" and "830", "20 24" and "2024"), a minute under ten padded
+// or not ("10 6" and "1006").
+function sameNumbers(a, b) {
+  const forms = (v) => new Set([v.join(" "), v.join(""), v.map((x, k) => (k && x < 10 ? "0" + x : String(x))).join("")]);
+  const fa = forms(a); for (const x of forms(b)) if (fa.has(x)) return true;
+  return false;
+}
+
 // Consonant skeleton: what is left when spelling guesses are taken out. "laundrie" and
 // "laundry" match, "capital" and "capra" do not.
 // Soft c is an s ("Cervi"/"Servi"), and s and z are one sound to a transcriber ("Coonts"/"Koontz").
@@ -121,7 +167,14 @@ export function compareWords(paras, heardWords, audioOk = []) {
       if (A.length - i > 6 && B.length - j > 6) break;                       // mid-text: do not resync on one word
     }
     if (!best) best = (A.length - i <= 6 || B.length - j <= 6) ? [A.length - i, B.length - j] : [1, 1];
-    diffs.push({ pi: A[Math.min(i, A.length - 1)].pi, pis: spanOf(i, i + best[0]), at: B[Math.min(j, B.length - 1)].s, script: A.slice(i, i + best[0]).map((x) => x.w), heard: B.slice(j, j + best[1]), next: B[j + best[1]]?.w || "", nextScript: A[i + best[0]]?.w || "" });
+    const around = [];
+    for (let k = 1; k <= 4 && i - k >= 0 && j - k >= 0 && A[i - k].w === B[j - k].w && numberish(A[i - k].w); k++) around.unshift(A[i - k].w);
+    const after = [];
+    for (let k = 0; k < 4 && A[i + best[0] + k] && B[j + best[1] + k] && A[i + best[0] + k].w === B[j + best[1] + k].w && numberish(A[i + best[0] + k].w); k++) after.push(A[i + best[0] + k].w);
+    // A transcriber's ",000" can land just past the matched "dollars": it belongs to the number.
+    const heardMore = [];
+    for (let k = j + best[1] + after.length; B[k] && /^\d{3}$/.test(B[k].w) && heardMore.length < 2; k++) heardMore.push(B[k].w);
+    diffs.push({ numsBefore: around, numsAfter: after, heardMore, pi: A[Math.min(i, A.length - 1)].pi, pis: spanOf(i, i + best[0]), at: B[Math.min(j, B.length - 1)].s, script: A.slice(i, i + best[0]).map((x) => x.w), heard: B.slice(j, j + best[1]), next: B[j + best[1]]?.w || "", nextScript: A[i + best[0]]?.w || "" });
     i += best[0]; j += best[1];
   }
   if (i < A.length) diffs.push({ pi: A[i].pi, pis: spanOf(i, A.length), at: B.length ? B[B.length - 1].s : 0, script: A.slice(i).map((x) => x.w), heard: [], next: "", nextScript: "" });
@@ -172,6 +225,8 @@ export function compareWords(paras, heardWords, audioOk = []) {
     // in every published episode went out that way and this line used to forgive all of them
     // (Cory, 2026-12-15). A three-digit group with a leading zero, or "thousand", is the tell.
     const hw = d.heard.map((x) => x.w);
+    // "8,044pm" comes through as "8" and "044pm": the time read in the thousands, with p.m. stuck on.
+    const hwT = hw.map((w) => w.replace(/^(\d+)(am|pm)$/, "$1"));
     const sNums = d.script.filter((w) => /^\d+$/.test(w)).map(Number);
     // The glued forms the clone's mistake takes, built from the script's own hour and minute:
     // "8 30" said "eight thousand thirty" is written "8030"; "4 20 5" (four twenty-five) "4025".
@@ -189,7 +244,7 @@ export function compareWords(paras, heardWords, audioOk = []) {
     // "thousand" with no script word against it; that is the same mistake.
     const loneThousand = !d.script.length && hw.length && hw.every((w) => w === "thousand" || w === "1000");
     const readAsThousands = loneThousand || (d.script.length && d.heard.length && !bigNumber &&
-      hw.some((w) => w === "thousand" || w === "1000" || /^0\d\d$/.test(w) || glued.has(w)));
+      hwT.some((w) => w === "thousand" || w === "1000" || /^0\d\d$/.test(w) || glued.has(w)));
     // A year is written one way by every transcriber, so two different years are two different
     // things said. Gilgo Beach went out saying "Jessica in 2007" for 2003 and dropping "Melissa in
     // 2009"; the line below forgave it as numbers spelled another way (found 2026-12-13).
@@ -201,6 +256,13 @@ export function compareWords(paras, heardWords, audioOk = []) {
     }
     if (readAsThousands) {
       findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${d.heard.map((x) => x.w).join(" ")}": a time read as a number in the thousands` });
+      continue;
+    }
+    // Any other number: forgiven as spelling only when the values agree.
+    const nb = d.numsBefore || [], na = d.numsAfter || [];
+    const sv = numberValues([...nb, ...d.script, ...na]), hv = numberValues([...nb, ...hw, ...na, ...(d.heardMore || [])]);
+    if (numberValues(d.script).length && numberValues(hw).length && !sameNumbers(sv, hv)) {
+      findings.push({ kind: "MISHEARD", at: d.at, pi: d.pi, ...ev(d), text: `script says "${d.script.join(" ")}", it sounds like "${hw.join(" ")}": a different number` });
       continue;
     }
     if ((/\d/.test(sJoin) || /\d/.test(hJoin)) && d.heard.length) {

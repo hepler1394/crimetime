@@ -216,3 +216,32 @@ test("a different year is caught, the same year written alike is not", () => {
   assert.deepEqual(kinds(script, "Valerie in 2000. Jessica in 2003. Maureen in 2007. Melissa in 2009. Then Megan and Amber"), []);
   assert.deepEqual(kinds("he was arrested in 2023 and charged", "he was arrested in 2023 and charged"), []);
 });
+test("a different amount, age or count is caught; the same number written another way is not", () => {
+  const k = (s, h) => kinds(spoken(s), h);
+  assert.notDeepEqual(k("She had saved $4,000 for the trip west.", "She had saved $400 for the trip west."), []);
+  assert.notDeepEqual(k("He was 25 years old when he was arrested.", "He was 35 years old when he was arrested."), []);
+  assert.notDeepEqual(k("Police interviewed 1,600 people that winter.", "Police interviewed 600 people that winter."), []);
+  for (const h of ["She had saved $4,000 for the trip west.", "She had saved four thousand dollars for the trip west.", "She had saved 4 000 for the trip west."])
+    assert.deepEqual(k("She had saved $4,000 for the trip west.", h), [], h);
+  for (const h of ["Police interviewed 1600 people that winter.", "Police interviewed sixteen hundred people that winter.", "Police interviewed one thousand six hundred people that winter."])
+    assert.deepEqual(k("Police interviewed 1,600 people that winter.", h), [], h);
+  assert.deepEqual(k("It was 10:06 p.m. when the call came in.", "It was 10:06 p.m. when the call came in."), []);
+  assert.deepEqual(k("It was 10:06 p.m. when the call came in.", "It was 1006 p.m. when the call came in."), []);
+  assert.deepEqual(k("It was 4:00 a.m. when the call came in.", "It was 4:00 a.m. when the call came in."), []);
+  assert.deepEqual(k("In 2024 the board met again.", "In twenty twenty-four the board met again."), []);
+  assert.deepEqual(k("She was in her twenties then.", "She was in her 20s then."), []);
+  assert.deepEqual(k("The ring cost $3.5 million in all.", "The ring cost $3.5 million in all."), []);
+  assert.deepEqual(k("He waited for four hours that night.", "He waited for for hours that night."), []);
+});
+
+test("numbers split by the transcriber, said in words, or cut by the aligner are one number", () => {
+  const k = (s, h) => kinds(spoken(s), h);
+  assert.deepEqual(k("He must serve at least 175 years before parole.", "He must serve at least one hundred and seventy-five years before parole."), []);
+  assert.deepEqual(k("It cost them a hundred and seventy-seven thousand dollars that year.", "It cost them $177 ,000 that year."), []);
+  assert.deepEqual(k("He was charged in 2023 with a thirty-seventh count.", "He was charged in 2023 with a 37th count."), []);
+  assert.deepEqual(k("Police had more than 1,600 names on the list.", "Police had more than 1 600 names on the list."), []);
+  // A time read in the thousands with p.m. stuck to it, as faster-whisper writes it.
+  assert.notDeepEqual(k("The timestamp on that video is 8:44 p.m. that night.", "The timestamp on that video is 8 ,044pm that night."), []);
+  // An inserted number with nothing against it is the stray-sound rule's, not this one's.
+  assert.deepEqual(k("Because he died in December 2019, he was never charged.", "Because he died in December 2019, he was never charged."), []);
+});
