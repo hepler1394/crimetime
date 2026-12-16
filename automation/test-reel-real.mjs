@@ -208,7 +208,9 @@ test("court boilerplate is not a reuse restriction; a real one still is", () => 
   assert.equal(republicationRestriction("Affidavits or declarations may not be used in evidence unless the court orders it."), null);
   assert.ok(republicationRestriction("Counsel (not intended for publication with opinion). This video may not be republished without written consent."));
   for (const u of ["https://www.weldda.com/News/x", "https://www.stanislaus-da.org/pdf/a.pdf", "https://www.lapdonline.org/newsroom/x/", "https://firstda.co/news-update/x/"]) assert.ok(officialSource(u).ok, u);
-  assert.equal(officialSource("https://hudoc.echr.coe.int/fre?i=001-189422").ok, false);
+  // HUDOC, the European Court of Human Rights' own case database, is a court host (d5a0605); a news site is not.
+  assert.ok(officialSource("https://hudoc.echr.coe.int/fre?i=001-189422").ok);
+  assert.equal(officialSource("https://www.nbcnews.com/news/us-news/x").ok, false);
 });
 
 test("someone's words are never the first thing heard, nor a cover over a picture that does not print them", () => {
