@@ -1596,7 +1596,7 @@ test("clips-post.mjs today exits 2 when nothing is ready, and its prompt file ho
   assert.equal(r.status, 2);
   assert.equal(JSON.parse(r.stdout).slots[0].ready, false);
   const prompt = readFileSyncP(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
-  for (const must of [/episode-clip\.mjs --updates/, /clips-post\.mjs today/, /crimetimesnacks/, /passport\/web\/account\/info/, /AI-generated content/, /instagram-profiles/, /never switch/i, /Video published/, /post list/i, /clips-post\.mjs mark/, /clips-post\.mjs views/, /Monday/, /never post .*not mark/i, /no emojis/i, /minimized|visible/i]) assert.match(prompt, must);
+  for (const must of [/episode-clip\.mjs --updates/, /clips-post\.mjs today/, /crimetimesnacks/, /passport\/web\/account\/info/, /AI-generated content/, /instagram-profiles/, /never switch/i, /switch back/i, /37423818383/, /Video published/, /post list/i, /clips-post\.mjs mark/, /clips-post\.mjs views/, /Monday/, /never post .*not mark/i, /no emojis/i, /minimized|visible/i]) assert.match(prompt, must);
   assert.doesNotMatch(prompt, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
   rmSync(f.root, { recursive: true, force: true });
 });

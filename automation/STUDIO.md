@@ -1047,7 +1047,8 @@ due, posts through Chrome, and writes the result back with `clips-post.mjs mark`
   also checked before any retry for a caption carrying the item's `ref`, so a clip is never posted twice
   (2026-12-09).
 - Instagram: the Chrome window is made visible first (a video attach fails when it is minimized), the
-  active profile is checked with the `instagram-profiles` skill, and the reel goes up with its cover
+  active profile is checked with the `instagram-profiles` skill (on another profile the task switches to
+  crimetimesnacks for the post and back afterwards, Cory 2026-12-15), and the reel goes up with its cover
   and caption. If it fails, TikTok's post stands, Cory gets one line, and the next run tries it again
   before anything new. The Graph API stays optional.
 - `mark <date> --tiktok <url|failed:reason> --instagram <url|failed:reason>` writes onto the queue slot

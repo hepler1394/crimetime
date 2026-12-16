@@ -18,7 +18,7 @@
     {
       "date": "2026-12-15",
       "at": "2026-12-16T00:00:00Z",
-      "status": "queued",
+      "status": "posted",
       "draft": "2026-11-30-bryan-kohberger-and-the-moscow-idaho-murders",
       "key": "update-477",
       "path": "2026-11-30-bryan-kohberger-and-the-moscow-idaho-murders/clips/update-477",
@@ -28,7 +28,10 @@
       "hook": "Judge Steven Hippler denied Bryan Kohberger's motion seeking his recusal over...",
       "coverKind": "document",
       "coverStyle": "block",
-      "centre": "sha:d53cf07437a693e9"
+      "centre": "sha:d53cf07437a693e9",
+      "tiktok": "https://www.tiktok.com/@crimetimesnacks/video/7719678964700138766",
+      "markedAt": "2026-12-16T02:22:25.438Z",
+      "instagram": "https://www.instagram.com/crimetimesnacks/reel/Dg_hLsNvM_O/"
     },
     {
       "date": "2026-12-16",

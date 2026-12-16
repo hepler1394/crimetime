@@ -21,8 +21,14 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
   TikTok wrong-account stop before anything was posted marks both, because Instagram is not tried either.
   A platform that was already posted keeps its link. A slot with nothing recorded is due on its own day
   only and would otherwise be lost.
-- Instagram: the active profile must be the crimetimesnacks profile, checked with the
-  `instagram-profiles` skill. If it is another profile, stop that platform, tell Cory, and never switch it.
+- Instagram: the reel goes on the crimetimesnacks profile. All of Cory's Instagram profiles share one login in
+  that Chrome, and other work leaves it on baseline_news. If it is on another profile, switch to
+  crimetimesnacks for the post and switch back afterwards (Cory, 2026-12-15: "yes switch it and switch back").
+  Switch the way the `instagram-profiles` skill says: match the switcher row on the exact lowercase username
+  `crimetimesnacks`, never on a display name, never `coryhepla` (frozen); then confirm `ds_user_id` is
+  37423818383 before anything is attached. Never sign out. If crimetimesnacks is not in the switcher or the
+  switch does not take, stop that platform, mark it `failed:` and tell Cory. TikTok is different: it never
+  switches (above).
 - Never retry a post without first looking at the platform's own list of posts (below). A clip is never
   posted twice; the double post of 2026-12-09 is why.
 - Never enter a password or a code. If a sign-in page appears, stop and tell Cory.
@@ -69,12 +75,15 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 5. Instagram, in Chrome, as the reels have gone up since 2026-09.
    - Make the Chrome window visible first (restore it if it is minimized, bring it to the front). A video
      attach fails in a minimized window.
-   - Check the active profile with the `instagram-profiles` skill. It must be crimetimesnacks.
+   - Read the active profile with the `instagram-profiles` skill and note which one it is. If it is not
+     crimetimesnacks, switch to crimetimesnacks as the rule above says and confirm `ds_user_id` 37423818383.
    - Look at the profile's recent reels before any retry; if one's caption contains the item's `ref`, the
      clip is already there: take its link.
    - Create a reel: attach `upload`, set `cover` as the cover, paste `caption`. Share.
    - The link is the reel's permalink. If it fails, TikTok's post stands: the failure is `failed:` and a
      short reason, and the next run tries Instagram again before it posts anything new.
+   - If you switched, switch back to the profile you found, after the last Instagram item (posted or failed),
+     and confirm it by `ds_user_id`. If the switch back does not take, tell Cory which profile it is left on.
 6. Mark each item as soon as its platforms are done, before the next item:
    `node automation/clips-post.mjs mark <date> --tiktok <url|failed:reason> --instagram <url|failed:reason>`
    Give only the platforms you attempted for that item (a retry of Instagram passes `--instagram` alone,
