@@ -676,3 +676,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 610. [auto 2026-12-16] Published podcast episode from the studio: "The Doomsday Mom" (00:29:05)
 611. [auto 2026-12-16] Published podcast episode from the studio: "The Zodiac Ciphers" (00:26:28)
 612. [auto 2026-12-16] Published podcast episode from the studio: "The BTK Floppy Disk" (00:28:06)
+613. [auto 2026-12-17] Published podcast episode from the studio: "The Murdaugh Family Murders" (00:29:34)
