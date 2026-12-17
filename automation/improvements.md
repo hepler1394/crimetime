@@ -686,3 +686,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 620. [auto 2026-12-17] Published podcast episode from the studio: "Delphi: The Appeal" (00:20:27)
 621. [auto 2026-12-17] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:06)
 622. [auto 2026-12-17] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:22)
+623. [auto 2026-12-17] Published podcast episode from the studio: "Hunting the Golden State Killer" (00:24:36)
