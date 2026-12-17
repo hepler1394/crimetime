@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-17",
+      "where": "Episode: Hunting the Golden State Killer",
+      "url": "/episodes/the-golden-state-killer.html",
+      "wrong": "The episode dated the shooting at Detective William McGowen to December 12, 1975; it was December 10. It said DeAngelo was identified on March 14, 2018; the prosecutors date it to March 18. It dated the Harrington murders to August 19, 1980; the record shows only that they were last heard from that night and found on August 21. It began the Visalia break-ins with a March 1974 burglary the record does not show; the prosecutors count more than a hundred from April 1974. It said Beth Snelling was punched and kicked; the prosecutors' account says she was kicked in the face three times. It placed the arrest in his side yard; he was arrested on his driveway. And it misquoted two words of his recorded words after the arrest. The voice also read times of day as numbers in the thousands, and said Rockland for Rocklin, the town where he went to college.",
+      "fixed": "Those passages now follow the People's factual basis read at the change of plea on June 29, 2020, and were re-voiced with every paragraph that has a time or number in it. The town is no longer named in that sentence, because the voice could not say it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-17",
       "where": "Episode: The Disappearance of Gabby Petito",
       "url": "/episodes/the-disappearance-of-gabby-petito.html",
       "wrong": "The episode said the Moab City Police Department investigated its own officers' handling of the August 12 stop; the review was done for the city by Captain Brandon Ratcliffe of the Price City Police Department after a formal complaint. It said the search of the Carlton Reserve began on September 17, 2021; Brian Laundrie was reported missing that day and the reserve search began on September 18. And it still described the Utah Supreme Court argument as scheduled; the court heard it on December 9, 2026. The voice also read times of day as numbers in the thousands.",
