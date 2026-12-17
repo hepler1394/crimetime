@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 17 Dec 2026 02:47:41 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 03:26:36 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -431,16 +431,26 @@ Eventually, a gruesome discovery on the roof would answer where she went, but it
       <link>https://www.crimetimesnacks.com/episodes/the-menendez-brothers-parole-years.html</link>
       <guid isPermaLink="false">cts-studio-the-menendez-brothers-parole-years</guid>
       <pubDate>Sat, 19 Sep 2026 10:46:49 GMT</pubDate>
-      <description>What happened to Lyle and Erik Menendez after the verdict: thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023. Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027. The murders and the trials are covered in an earlier episode, so this one tells 1989 once and spends its time on everything since.</description>
-      <content:encoded><![CDATA[<p>What happened to Lyle and Erik Menendez after the verdict: thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023. Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027. The murders and the trials are covered in an earlier episode, so this one tells 1989 once and spends its time on everything since.</p>
+      <description>Hey everyone, it&apos;s Cory. This time on CrimeTimeSnacks: what happened to Lyle and Erik Menendez after the verdict. Thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023.
+
+Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027.
+
+I covered the murders and the trials in an earlier episode, so this one tells 1989 once and spends its time on everything since.</description>
+      <content:encoded><![CDATA[<p>Hey everyone, it's Cory. This time on CrimeTimeSnacks: what happened to Lyle and Erik Menendez after the verdict. Thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023.</p>
+<p>Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027.</p>
+<p>I covered the murders and the trials in an earlier episode, so this one tells 1989 once and spends its time on everything since.</p>
 <p><a href="https://www.crimetimesnacks.com/episodes/the-menendez-brothers-parole-years.html">Read the full transcript of this episode</a></p>
 <p><a href="https://www.crimetimesnacks.com/cases/erik-and-lyle-the-menendez-brothers.html">Follow this case by email</a>: court dates, rulings and arrests, each checked against the article that reports it.</p>]]></content:encoded>
-      <itunes:summary>What happened to Lyle and Erik Menendez after the verdict: thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023. Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027. The murders and the trials are covered in an earlier episode, so this one tells 1989 once and spends its time on everything since.</itunes:summary>
+      <itunes:summary>Hey everyone, it&apos;s Cory. This time on CrimeTimeSnacks: what happened to Lyle and Erik Menendez after the verdict. Thirty years of appeals that went nowhere, the marriages inside prison walls, the TikTok generation that heard the abuse testimony differently, a letter found in a dresser, and a former Menudo member who came forward in 2023.
+
+Then the part that is still moving: one district attorney who asked for resentencing and another who called their defense self-serving lies, the May 2025 ruling that cut their sentences to fifty years to life, the parole board that said no three months later, the judge who refused a new trial, and the early parole hearing now set for March 2027.
+
+I covered the murders and the trials in an earlier episode, so this one tells 1989 once and spends its time on everything since.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:21:20</itunes:duration>
+      <itunes:duration>00:21:29</itunes:duration>
       <itunes:episode>11</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-menendez-brothers-parole-years-r2.mp3" length="20474733" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-menendez-brothers-parole-years-r3.mp3" length="20632304" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-menendez-brothers-parole-years.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-menendez-brothers-parole-years.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
