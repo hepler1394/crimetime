@@ -684,3 +684,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 618. [auto 2026-12-17] Published podcast episode from the studio: "JonBenet Ramsey: Thirty Years" (00:20:50)
 619. [auto 2026-12-17] Published podcast episode from the studio: "Gilgo Beach: Eight Names" (00:21:10)
 620. [auto 2026-12-17] Published podcast episode from the studio: "Delphi: The Appeal" (00:20:27)
+621. [auto 2026-12-17] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:06)
