@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 17 Dec 2026 00:26:57 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 00:54:35 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -326,16 +326,26 @@ Alex Murdaugh told investigators he had been napping at the house and then left 
       <link>https://www.crimetimesnacks.com/episodes/elisa-lam-and-the-cecil-hotel.html</link>
       <guid isPermaLink="false">cts-studio-elisa-lam-and-the-cecil-hotel</guid>
       <pubDate>Wed, 23 Sep 2026 03:34:17 GMT</pubDate>
-      <description>Elisa Lam was a Canadian student traveling alone through California when she vanished from a Los Angeles hotel. The only clue left behind was a security video from an elevator, which left millions of people guessing when the case took over the internet in 2013. The episode follows her journey down the coast, her struggles with mental health, her final known movements in downtown LA, and a hotel search restricted by legal limits. It ends with the discovery on the roof, the coroner&apos;s final conclusions, and how online sleuths built a mystery around the case.</description>
-      <content:encoded><![CDATA[<p>Elisa Lam was a Canadian student traveling alone through California when she vanished from a Los Angeles hotel. The only clue left behind was a security video from an elevator, which left millions of people guessing when the case took over the internet in 2013. The episode follows her journey down the coast, her struggles with mental health, her final known movements in downtown LA, and a hotel search restricted by legal limits. It ends with the discovery on the roof, the coroner's final conclusions, and how online sleuths built a mystery around the case.</p>
+      <description>I&apos;m Cory, and this week on CrimeTimeSnacks we are looking at a case that completely took over the internet in 2013. Elisa Lam was a Canadian student traveling alone through California. When she vanished from a notorious Los Angeles hotel, the only clue left behind was a bizarre security video from an elevator that left millions of people guessing.
+
+We will walk through Elisa&apos;s journey down the coast, her struggles with mental health, and her final known movements in downtown LA. The police had very little to go on, and the search of the massive hotel was restricted by legal limits, leaving her family desperate for answers.
+
+Eventually, a gruesome discovery on the roof would answer where she went, but it only sparked more questions. We are going to dig into the actual facts of the investigation, the coroner&apos;s final conclusions, and how online sleuths built a massive mystery out of a tragic reality.</description>
+      <content:encoded><![CDATA[<p>I'm Cory, and this week on CrimeTimeSnacks we are looking at a case that completely took over the internet in 2013. Elisa Lam was a Canadian student traveling alone through California. When she vanished from a notorious Los Angeles hotel, the only clue left behind was a bizarre security video from an elevator that left millions of people guessing.</p>
+<p>We will walk through Elisa's journey down the coast, her struggles with mental health, and her final known movements in downtown LA. The police had very little to go on, and the search of the massive hotel was restricted by legal limits, leaving her family desperate for answers.</p>
+<p>Eventually, a gruesome discovery on the roof would answer where she went, but it only sparked more questions. We are going to dig into the actual facts of the investigation, the coroner's final conclusions, and how online sleuths built a massive mystery out of a tragic reality.</p>
 <p><a href="https://www.crimetimesnacks.com/episodes/elisa-lam-and-the-cecil-hotel.html">Read the full transcript of this episode</a></p>
 <p><a href="https://www.crimetimesnacks.com/cases/elisa-lam.html">Follow this case by email</a>: court dates, rulings and arrests, each checked against the article that reports it.</p>]]></content:encoded>
-      <itunes:summary>Elisa Lam was a Canadian student traveling alone through California when she vanished from a Los Angeles hotel. The only clue left behind was a security video from an elevator, which left millions of people guessing when the case took over the internet in 2013. The episode follows her journey down the coast, her struggles with mental health, her final known movements in downtown LA, and a hotel search restricted by legal limits. It ends with the discovery on the roof, the coroner&apos;s final conclusions, and how online sleuths built a mystery around the case.</itunes:summary>
+      <itunes:summary>I&apos;m Cory, and this week on CrimeTimeSnacks we are looking at a case that completely took over the internet in 2013. Elisa Lam was a Canadian student traveling alone through California. When she vanished from a notorious Los Angeles hotel, the only clue left behind was a bizarre security video from an elevator that left millions of people guessing.
+
+We will walk through Elisa&apos;s journey down the coast, her struggles with mental health, and her final known movements in downtown LA. The police had very little to go on, and the search of the massive hotel was restricted by legal limits, leaving her family desperate for answers.
+
+Eventually, a gruesome discovery on the roof would answer where she went, but it only sparked more questions. We are going to dig into the actual facts of the investigation, the coroner&apos;s final conclusions, and how online sleuths built a massive mystery out of a tragic reality.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:24:40</itunes:duration>
+      <itunes:duration>00:24:44</itunes:duration>
       <itunes:episode>16</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/elisa-lam-and-the-cecil-hotel-r2.mp3" length="23675037" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/elisa-lam-and-the-cecil-hotel-r3.mp3" length="23743164" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/elisa-lam-and-the-cecil-hotel.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/elisa-lam-and-the-cecil-hotel.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
