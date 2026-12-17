@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-17",
+      "where": "Episode: The Disappearance of Gabby Petito",
+      "url": "/episodes/the-disappearance-of-gabby-petito.html",
+      "wrong": "The episode said the Moab City Police Department investigated its own officers' handling of the August 12 stop; the review was done for the city by Captain Brandon Ratcliffe of the Price City Police Department after a formal complaint. It said the search of the Carlton Reserve began on September 17, 2021; Brian Laundrie was reported missing that day and the reserve search began on September 18. And it still described the Utah Supreme Court argument as scheduled; the court heard it on December 9, 2026. The voice also read times of day as numbers in the thousands.",
+      "fixed": "Those passages now follow Moab City's published investigative review and the record of the December 9 argument, and were re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
+      "date": "2026-12-17",
       "where": "Episode: The Interrogation of Chris Watts",
       "url": "/episodes/the-interrogation-of-chris-watts.html",
       "wrong": "In the recording, the voice read times of day as numbers in the thousands (\"8:30 p.m.\" as \"eight thousand thirty\"); and one other number or date did not sound as the script has it.",
