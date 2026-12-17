@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 17 Dec 2026 11:46:11 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 12:02:19 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -44,7 +44,7 @@
       <itunes:explicit>false</itunes:explicit>
     </item>
     <item>
-      <title>Bryan Kohberger and the Moscow, Idaho Murders</title>
+      <title>The Idaho Four: Madison, Kaylee, Xana and Ethan</title>
       <link>https://www.crimetimesnacks.com/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html</link>
       <guid isPermaLink="false">cts-studio-bryan-kohberger-and-the-moscow-idaho-murders</guid>
       <pubDate>Fri, 04 Dec 2026 05:45:42 GMT</pubDate>
@@ -57,8 +57,8 @@
       <itunes:duration>00:24:58</itunes:duration>
       <itunes:episode>28</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/bryan-kohberger-and-the-moscow-idaho-murders-r2.mp3" length="23971804" type="audio/mpeg" />
-      <itunes:image href="https://www.crimetimesnacks.com/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/bryan-kohberger-and-the-moscow-idaho-murders-r3.mp3" length="23971806" type="audio/mpeg" />
+      <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-idaho-four.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/bryan-kohberger-and-the-moscow-idaho-murders.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
     </item>
