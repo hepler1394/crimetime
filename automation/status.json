@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-17T04:09:38.002Z",
-  "improvementsShipped": 616,
+  "generated": "2026-12-17T04:55:55.065Z",
+  "improvementsShipped": 617,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -36,7 +36,7 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-17T04:09:27.827Z",
+    "episodesJson": "2026-12-17T04:55:40.914Z",
     "blogJson": "2026-12-16T04:18:06.738Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-15T15:01:58.175Z",

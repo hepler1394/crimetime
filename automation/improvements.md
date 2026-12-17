@@ -681,3 +681,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 615. [auto 2026-12-17] Published podcast episode from the studio: "The Miami Apartment Stabbing" (00:21:16)
 616. [auto 2026-12-17] Published podcast episode from the studio: "The Menendez Brothers: The Parole Years" (00:21:29)
 617. [auto 2026-12-17] Published podcast episode from the studio: "Murders in Moscow: The Plea" (00:22:49)
+618. [auto 2026-12-17] Published podcast episode from the studio: "JonBenet Ramsey: Thirty Years" (00:20:50)
