@@ -1,11 +1,56 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1292,
+    "totalOnFile": 1293,
     "baked": 150,
-    "updated": "2026-12-17T13:25:09.926Z"
+    "updated": "2026-12-17T22:14:31.917Z"
   },
   "items": [
+    {
+      "uid": "712c3469993e4eb8ad706b65082b37ef",
+      "title": "SALOME FLORES APODACA",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/cei/salome-flores-apodaca/@@images/image/large",
+      "office": "Washington D.C.",
+      "reward": "Reward up to $35,000 for information leading directly to the arrest of Salome Flores Apodaca.",
+      "url": "https://www.fbi.gov/wanted/cei/salome-flores-apodaca",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS AND AN INTERNATIONAL FLIGHT RISK",
+      "subjects": [
+        "Criminal Enterprise Investigations"
+      ],
+      "publication": "2019-03-05T07:18:00"
+    },
+    {
+      "uid": "a70bd3607d824eacb19f296bdfac4a1b",
+      "title": "ROSA MARIE CAMACHO",
+      "kind": "missing",
+      "image": "https://www.fbi.gov/wanted/kidnap/rosa-marie-camacho/@@images/image/large",
+      "office": "New Haven",
+      "reward": "Reward up to $100,000 for information leading to the recovery of Rosa Marie Camacho and/or the arrest and prosecution of the individual(s) responsible for her disappearance.",
+      "url": "https://www.fbi.gov/wanted/kidnap/rosa-marie-camacho",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Kidnappings and Missing Persons"
+      ],
+      "publication": "2026-03-17T09:56:00"
+    },
+    {
+      "uid": "152256ec698f455d9b77c68b081fd5fd",
+      "title": "JOHN DOE - FREDERICK, MARYLAND",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/vicap/unidentified-persons/john-doe---frederick-maryland/@@images/image/large",
+      "office": "FBI",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/vicap/unidentified-persons/john-doe---frederick-maryland",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "ViCAP Unidentified Persons"
+      ],
+      "publication": "2026-12-17T08:36:00"
+    },
     {
       "uid": "10d62a2c73a2441ab02eaf0d5ad88c63",
       "title": "JULIO CESAR MONTERO PINZON",
@@ -2242,51 +2287,6 @@
         "ViCAP Homicides and Sexual Assaults"
       ],
       "publication": "2026-08-13T11:26:00"
-    },
-    {
-      "uid": "cbcf79b08004491e9f395edc6a8ef823",
-      "title": "AMBERLY MENDOZA",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/amberly-mendoza/@@images/image/large",
-      "office": "Phoenix",
-      "reward": "Reward up to $30,000 for information leading to the arrest and conviction of the individual(s) involved in the death of Amberly Mendoza.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/amberly-mendoza",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information"
-      ],
-      "publication": "2026-01-22T11:43:00"
-    },
-    {
-      "uid": "e142f8a3a1af4525819897aaf1abe5b3",
-      "title": "MURDERS IN ROSWELL, NEW MEXICO",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/murders-in-roswell-new-mexico/roswellhoffmann.jpg/@@images/image/large",
-      "office": "Albuquerque",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/seeking-info/murders-in-roswell-new-mexico",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information"
-      ],
-      "publication": "2026-08-11T07:51:00"
-    },
-    {
-      "uid": "2995d2f2225945088aa35c11995a95f9",
-      "title": "BANK ROBBERY - CLARKSVILLE, VIRGINIA",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/bank-robbery---clarksville-virginia/@@images/image/large",
-      "office": "Richmond",
-      "reward": "Reward up to $3,000 for information leading to the identification and arrest of the individual(s) involved in this bank robbery.",
-      "url": "https://www.fbi.gov/wanted/seeking-info/bank-robbery---clarksville-virginia",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information"
-      ],
-      "publication": "2026-08-10T12:19:00"
     }
   ]
 }
