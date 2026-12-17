@@ -2,6 +2,13 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-17",
+      "where": "Episode: Gilgo Beach: Eight Names",
+      "url": "/episodes/gilgo-beach-eight-names.html",
+      "wrong": "The episode listed Karen Vergata among the first-degree murder counts; Rex Heuermann pleaded guilty to three first-degree and four second-degree counts, and admitted her killing in his allocution without a charge. It described the sentence as three consecutive life terms, leaving out the consecutive 100 years to life. It put Melissa Barthelemy with a client on July 12, 2009; she was last seen on July 10. It said police traced the taunting calls to Massapequa; the calls came from Midtown Manhattan, and Massapequa is where her phone went the night she vanished. It said all four of the first women found were wrapped in burlap; three were, and Maureen Brainard-Barnes had been bound with belts. It said the DNA comparison used hair from bottles; the bottles were swabbed. It also misdated two discoveries, said Tanya Jackson was identified in 2025 when the identification was made in 2023 and announced in 2025, placed her daughter's remains near Jones Beach rather than at Gilgo Beach, and said the Heuermanns had two children together rather than a daughter and his stepson. The voice also read times of day as numbers in the thousands.",
+      "fixed": "Those passages now follow the Suffolk County District Attorney's April 8, 2026 plea release, the People's bail applications of July 2023 and January 2024, and the Nassau County District Attorney's December 18, 2025 release, and were re-voiced with every paragraph that has a time or number in it. The whole episode was checked against the script again."
+    },
+    {
       "date": "2026-12-16",
       "where": "Episode: JonBenet Ramsey: Thirty Years",
       "url": "/episodes/jonbenet-ramsey-thirty-years.html",
