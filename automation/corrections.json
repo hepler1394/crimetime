@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-17",
+      "where": "Episode: The Interrogation of Chris Watts",
+      "url": "/episodes/the-interrogation-of-chris-watts.html",
+      "wrong": "In the recording, the voice read times of day as numbers in the thousands (\"8:30 p.m.\" as \"eight thousand thirty\"); and one other number or date did not sound as the script has it.",
+      "fixed": "7 paragraphs were re-voiced and checked against the script. The words of the episode did not change."
+    },
+    {
+      "date": "2026-12-17",
       "where": "Episode: Delphi: The Appeal",
       "url": "/episodes/delphi-update-the-richard-allen-appeal.html",
       "wrong": "The episode said the girls were dropped off at 1:30 p.m.; the probable cause affidavit and the trial record as summarized in the State's appeal brief put it at about 1:49 p.m. It said they were reported missing at 5:30; the trial record says around 5:00 p.m. It said investigators found that a witness's description matched Richard Allen's car; the affidavit says the witnesses' descriptions were similar in nature to his 2016 Ford Focus. And it placed his account of that day after his arrest; he gave it in an interview on October 13, 2022, before the arrest, and the stock ticker came from what he told an officer in 2017. The voice also read times of day as numbers in the thousands.",
