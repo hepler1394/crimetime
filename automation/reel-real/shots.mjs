@@ -20,7 +20,7 @@ import { takes, rangeTake } from "./footage.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 export const FPS = 30;
-export const CREDIT_MAP = "Imagery: USGS / USDA NAIP. Map data © OpenStreetMap contributors";
+export const CREDIT_MAP = "Imagery: USGS / USDA NAIP. Map data © OpenStreetMap contributors, OpenFreeMap";
 export const W = 1080, H = 1920;
 export const CAMERA_H = 1056;
 

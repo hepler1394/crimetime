@@ -1,5 +1,5 @@
 // The real places an episode names, as moving aerial shots: USGS / USDA NAIP imagery (public
-// domain, continental US) with the place's OpenStreetMap outline, rendered frame by frame in
+// domain, continental US) with the place's OpenStreetMap outline and its street and place names, rendered frame by frame in
 // MapLibre and recorded with Playwright. No generated imagery and no sign-in.
 //
 // A place a private person lives at is shown no closer than the street, and never labelled
@@ -36,8 +36,10 @@ export function placeNames(script) {
   return { towns, marks };
 }
 
-async function nominatim(q) {
-  const u = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&countrycodes=us&limit=1&polygon_geojson=1&addressdetails=1`;
+// A town is looked up as a city (featureType=city: city, town, village or hamlet; "settlement" still allows counties): "Midland, Texas" alone gives the county, whose centre is
+// open oil field twenty miles from the town.
+async function nominatim(q, settlement = false) {
+  const u = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&countrycodes=us&limit=1&polygon_geojson=1&addressdetails=1${settlement ? "&featureType=city" : ""}`;
   const r = await fetch(u, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20000) });
   await new Promise((s) => setTimeout(s, 1100));
   if (!r.ok) return null;
@@ -49,19 +51,20 @@ const RESIDENTIAL = /^(house|residential|apartments|detached|semidetached_house|
 // Up to two places: the most-named landmark in the most-named town, and the town itself.
 export async function findPlaces(script, { cacheFile, say = console.log } = {}) {
   const cache = cacheFile && existsSync(cacheFile) ? JSON.parse(await readFile(cacheFile, "utf8")) : {};
-  const geo = async (q) => { if (!(q in cache)) { try { cache[q] = await nominatim(q); } catch { cache[q] = null; } if (cacheFile) await writeFile(cacheFile, JSON.stringify(cache, null, 1)); } return cache[q]; };
+  const geo = async (q, settlement = false) => { const k = settlement ? `city:${q}` : q; if (!(k in cache)) { try { cache[k] = await nominatim(q, settlement); } catch { cache[k] = null; } if (cacheFile) await writeFile(cacheFile, JSON.stringify(cache, null, 1)); } return cache[k]; };
+  const townAt = async (q) => (await geo(q, true)) || (await geo(q));
   const { towns, marks } = placeNames(script);
   const town = towns[0] || null;
   const out = [];
   for (const m of marks.slice(0, 6)) {
     const hit = (town && await geo(`${m.name}, ${town.name}`)) || null;
     if (!hit) continue;
-    if (town) { const tg = await geo(town.name); if (tg && Math.hypot(+hit.lat - +tg.lat, +hit.lon - +tg.lon) > 0.5) continue; }
+    if (town) { const tg = await townAt(town.name); if (tg && Math.hypot(+hit.lat - +tg.lat, +hit.lon - +tg.lon) > 0.5) continue; }
     out.push(placeRecord(`place${out.length + 1}`, m.name, town?.name || "", hit, [m.name]));
     break;
   }
   if (town) {
-    const tg = await geo(town.name);
+    const tg = await townAt(town.name);
     if (tg) out.push(placeRecord(`place${out.length + 1}`, town.name.split(",")[0], town.name, tg, [town.name, town.name.split(",")[0]], true));
   }
   for (const p of out) say(`  place: ${p.label} (${p.sub}) at ${p.center.map((x) => x.toFixed(4)).join(", ")}${p.private ? ", a residence: street level only" : ""}`);
@@ -77,7 +80,9 @@ function placeRecord(id, label, sub, hit, names, isTown = false) {
   const geom = hit.geojson && !isTown && !priv ? hit.geojson : null;
   return {
     id, label: priv ? (hit.address?.road || label) : label, sub: sub.replace(/, /, ", "), names, town: isTown, private: priv,
-    center: [+hit.lon, +hit.lat], zoom: priv ? Math.min(fit, 16.2) : fit, osm: { type: hit.osm_type, id: hit.osm_id, name: hit.display_name },
+    // A town is shown at its centre, close enough for its streets and names to read (Cory,
+    // 2026-12-17: town-wide shots "are boring and show nothing").
+    center: [+hit.lon, +hit.lat], zoom: priv ? Math.min(fit, 16.2) : isTown ? Math.max(fit, 15.4) : Math.max(fit, 15), osm: { type: hit.osm_type, id: hit.osm_id, name: hit.display_name },
     geojson: geom,
   };
 }
@@ -99,9 +104,18 @@ export function shotsFor(place) {
 // Renders each shot to work/map/<id>.mp4. Tiles are fetched in Node with retries and cached on
 // disk, because the imagery server answers some browser requests without CORS headers and
 // leaves black holes in a frame.
+// Bumped when the look changes, so shots rendered in an older style are not reused.
+export const MAP_STYLE = "3-named";
+const BLANK_TILE = 10000;
+
 export async function renderPlaces(places, work, { say = console.log } = {}) {
   const OUT = join(work, "map");
   await mkdir(OUT, { recursive: true });
+  const styleFile = join(OUT, "style.txt");
+  if ((existsSync(styleFile) ? (await readFile(styleFile, "utf8")).trim() : "") !== MAP_STYLE) {
+    for (const p of places) for (const id of Object.keys(shotsFor(p))) await rm(join(OUT, `${id}.mp4`), { force: true });
+    await writeFile(styleFile, MAP_STYLE);
+  }
   const todo = [];
   for (const p of places) for (const [id, S] of Object.entries(shotsFor(p))) if (!existsSync(join(OUT, `${id}.mp4`))) todo.push({ id, S, p });
   if (!todo.length) return;
@@ -116,10 +130,14 @@ export async function renderPlaces(places, work, { say = console.log } = {}) {
       const url = route.request().url();
       const f = join(CACHE, createHash("sha1").update(url).digest("hex") + ".jpg");
       let body = existsSync(f) ? await readFile(f) : null;
+      if (body && body.length < BLANK_TILE) body = null;
       for (let a = 0; !body && a < 5; a++) {
         try {
           const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30000) });
-          if (r.ok && (r.headers.get("content-type") || "").startsWith("image/")) { body = Buffer.from(await r.arrayBuffer()); await writeFile(f, body); fetched++; }
+          // The server sometimes answers 200 with an all-black 512 px tile (about 4.8 KB); real
+          // imagery is 30 KB and up. A blank one is retried, never cached, and counted as failed.
+          const buf = r.ok && (r.headers.get("content-type") || "").startsWith("image/") ? Buffer.from(await r.arrayBuffer()) : null;
+          if (buf && buf.length >= BLANK_TILE) { body = buf; await writeFile(f, body); fetched++; }
           else await new Promise((s) => setTimeout(s, 800 * (a + 1)));
         } catch { await new Promise((s) => setTimeout(s, 800 * (a + 1))); }
       }
