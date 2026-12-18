@@ -687,3 +687,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 621. [auto 2026-12-17] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:06)
 622. [auto 2026-12-17] Published podcast episode from the studio: "The Disappearance of Gabby Petito" (00:25:22)
 623. [auto 2026-12-17] Published podcast episode from the studio: "Hunting the Golden State Killer" (00:24:36)
+624. [auto 2026-12-18] Published blog post from research notes: "What a medical examiner determines and what they don't" (1525 words, 6 sources)
+625. [auto 2026-12-18] Published new quiz: "The Idaho Four Case File" (5 questions)

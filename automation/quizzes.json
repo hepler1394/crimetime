@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-15T15:01:58.175Z"
+    "updated": "2026-12-18T15:02:33.252Z"
   },
   "quizzes": [
+    {
+      "slug": "the-idaho-four-case-file",
+      "title": "The Idaho Four Case File",
+      "tag": "Case File",
+      "description": "Four lives taken in Moscow, Idaho. Let's look at what the probable cause affidavit actually documents.",
+      "created": "2026-12-18",
+      "sourceTopic": "The Idaho Four: Madison, Kaylee, Xana and Ethan",
+      "questions": [
+        {
+          "q": "In what city did the November 2022 off-campus homicides take place?",
+          "options": [
+            "Boise",
+            "Moscow",
+            "Coeur d'Alene",
+            "Pocatello"
+          ],
+          "answer": 1,
+          "explain": "The crime occurred at an off-campus home on King Road in Moscow, Idaho, home to the University of Idaho."
+        },
+        {
+          "q": "What critical item left at the scene yielded the touch DNA used by investigators?",
+          "options": [
+            "A knife sheath",
+            "A baseball cap",
+            "A glove",
+            "A cellphone case"
+          ],
+          "answer": 0,
+          "explain": "According to the probable cause affidavit, investigators recovered a tan leather Ka-Bar knife sheath on a bed next to one of the victims."
+        },
+        {
+          "q": "What specific vehicle make and model did investigators track on area surveillance footage?",
+          "options": [
+            "Honda Civic",
+            "Hyundai Elantra",
+            "Subaru Outback",
+            "Toyota Camry"
+          ],
+          "answer": 1,
+          "explain": "Detectives flagged a white 2011–2015 Hyundai Elantra seen passing the King Road residence multiple times during the early morning hours."
+        },
+        {
+          "q": "At what institution was suspect Bryan Kohberger a doctoral student at the time?",
+          "options": [
+            "University of Idaho",
+            "Washington State University",
+            "Gonzaga University",
+            "Boise State University"
+          ],
+          "answer": 1,
+          "explain": "Kohberger was a Ph.D. student in criminology at Washington State University in Pullman, just about nine miles across the state line."
+        },
+        {
+          "q": "Where was Bryan Kohberger arrested by law enforcement in late December 2022?",
+          "options": [
+            "Pullman, Washington",
+            "Monroe County, Pennsylvania",
+            "Reno, Nevada",
+            "Boise, Idaho"
+          ],
+          "answer": 1,
+          "explain": "Tactical units took him into custody at his parents' home in the Pocono Mountains region of Monroe County, Pennsylvania."
+        }
+      ]
+    },
     {
       "slug": "familial-dna-rules-and-science",
       "title": "Familial DNA: Rules and Science",

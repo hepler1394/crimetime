@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-18T12:59:24.170Z",
-  "improvementsShipped": 623,
+  "generated": "2026-12-18T15:02:44.072Z",
+  "improvementsShipped": 625,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,14 +11,14 @@
   },
   "counts": {
     "episodes": 29,
-    "posts": 39,
+    "posts": 40,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 35,
-    "quizQuestions": 175,
+    "quizzes": 36,
+    "quizQuestions": 180,
     "fbiCases": 150,
     "videos": 1,
-    "topicsQueued": 107,
+    "topicsQueued": 106,
     "topicsTotal": 126
   },
   "latest": {
@@ -27,28 +27,28 @@
       "date": "2026-12-09"
     },
     "post": {
-      "title": "The Timeline and Trials of Lori Vallow Daybell",
-      "date": "2026-12-15"
+      "title": "What a medical examiner determines and what they don't",
+      "date": "2026-12-18"
     },
     "quiz": {
-      "title": "Familial DNA: Rules and Science",
-      "created": "2026-12-15"
+      "title": "The Idaho Four Case File",
+      "created": "2026-12-18"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-18T12:59:01.951Z",
-    "blogJson": "2026-12-18T12:58:58.088Z",
+    "episodesJson": "2026-12-18T15:00:15.094Z",
+    "blogJson": "2026-12-18T15:02:13.075Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-15T15:01:58.175Z",
-    "fbiJson": "2026-12-18T12:59:02.324Z",
-    "css": "2026-12-18T12:58:58.183Z"
+    "quizzesJson": "2026-12-18T15:02:33.252Z",
+    "fbiJson": "2026-12-18T15:00:16.081Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
-    "What a medical examiner determines and what they don't",
     "How polygraph results are used and why courts distrust them",
     "The role of a grand jury, explained",
     "How investigators reconstruct a timeline of events",
     "Why false confessions happen",
-    "How trace evidence like fibers and soil solves cases"
+    "How trace evidence like fibers and soil solves cases",
+    "The difference between a person of interest and a suspect"
   ]
 }

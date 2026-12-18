@@ -5,6 +5,75 @@
   },
   "posts": [
     {
+      "slug": "what-a-medical-examiner-determines-and-what-they-don-t",
+      "title": "What a medical examiner determines and what they don't",
+      "date": "2026-12-18",
+      "category": "analysis",
+      "categoryLabel": "Analysis",
+      "image": "images/logo.png",
+      "author": "Cory",
+      "featured": false,
+      "excerpt": "A medical examiner determines the cause and manner of a person's death, but the process is methodical and often takes months to complete.",
+      "body": [
+        "You might assume every unexpected death gets a full scientific investigation. The national autopsy rate in the United States has actually sat below 10% for years. Most deaths are never investigated. When a person dies of a known illness while under a doctor's care, the attending physician signs the death certificate and the case ends there. But when a death is sudden, unexpected, or violent, it falls under the jurisdiction of a medical examiner or coroner.",
+        "There are approximately 2,400 death investigation systems in the country. They handle about 20% of all deaths, including those considered unnatural, traumatic, or suspicious. In most jurisdictions, medical examiners are physicians trained as pathologists. They apply their medical knowledge to examine the deceased and determine the cause, mechanism, and manner of death.",
+        "The system is currently facing a workforce crisis. There are approximately 700 board certified forensic pathologists practicing in the U.S. Based on the National Association of Medical Examiners accreditation workload standards, more than 1,200 are needed to serve the population. Overdose cases and homicides have increased caseloads significantly. The work these examiners do is methodical, and their findings carry immense weight in a courtroom.",
+        "## The steps of a death investigation",
+        "The investigation starts before anyone touches the body. A medical examiner or a trained investigator reviews the police report, witness statements, and the circumstances at the scene. They look at where the body was found, the position it was in, and whether there were medications or signs of a struggle nearby. Medical records are pulled whenever possible. A history of heart disease, cancer, psychiatric treatment, or substance use can change how the examiner reads the physical findings.",
+        "Once the body reaches the facility, the external examination begins. The examiner documents wounds, bruises, abrasions, scars, and tattoos. They look for three specific postmortem changes. Rigor mortis is the stiffening of muscles after death. Livor mortis is the gravity-driven pooling of blood that discolors the skin's lowest points. Algor mortis is the cooling of the body. None of these are precise on their own, but together they help build a timeline.",
+        "Many offices now scan every body with a CT scanner before making any cut. A postmortem CT scan can detect fractures, projectiles, internal bleeding, and foreign objects that might be missed. In one major office, the full autopsy rate dropped from roughly 85% to around 50% after adopting universal CT scanning. X-rays are also routinely used to locate bullets or bone fractures. When a full autopsy is warranted, it typically opens with a Y-shaped incision running from each shoulder to the breastbone and down to the pubic bone. Each organ is removed, inspected, and weighed.",
+        "## Cause, mechanism, and manner",
+        "A death certificate serves as the authoritative record of a person's death. It cites both the cause and the manner of death. The cause of death identifies the specific disease or injury that initiated the unbroken sequence of events producing the end result of death. The manner of death describes the overall circumstances. There are five possible manners of death: natural, accident, suicide, homicide, or undetermined.",
+        "The mechanism of death is distinct from the cause. Mechanisms are non-specific pathophysiologic derangements through which the cause of death exerts its lethality, such as exsanguination or ventricular fibrillation. A common error in death certification is substituting a mechanism for the cause of death. If a person exsanguinates, the medical examiner must determine why. If a transected iliac artery caused the exsanguination, and a gunshot wound caused the transection, the gunshot wound is the underlying cause of death.",
+        "In some cases, the cause of death remains undetermined if the evidence is inconclusive. The final determination affects public health data, research priorities, insurance claims, and legal proceedings. Medical examiners often lend their expertise by providing testimony as expert witnesses during criminal and civil trials.",
+        "## The murder of Travis Alexander",
+        "Medical examiner testimony was central to the trial of Jodi Ann Arias. On June 4, 2008, Travis Victor Alexander was murdered while taking a shower in his house in Mesa, Arizona. He sustained 27 stab wounds, a slit throat, and a single gunshot wound to the forehead. Arias admitted to killing Alexander but testified that she did it in self-defense, stating that he had attacked her when she dropped his camera.",
+        "Medical examiner Kevin Horn performed Alexander's autopsy. Horn testified that Alexander's jugular vein, common carotid artery, and trachea were slashed. He noted that Alexander had defensive wounds on his hands. Horn further testified that the cluster of stab wounds on Alexander's upper back were shallow, and that Alexander might have been dead when the gunshot was inflicted. Alexander's death was ruled a homicide.",
+        "The sequence of the injuries became a major point of contention. In a 2009 pretrial hearing, lead Mesa police detective Esteban Flores testified that it was apparent Alexander had been shot in the forehead first, based on his own review of the scene and a discussion with the medical examiner. During the trial, defense attorneys filed for a mistrial, arguing Flores perjured himself. Horn told jurors the gunshot probably would have incapacitated Alexander. Given the extensive defensive wounds to his hands, arms, and legs, it was not likely the shot came first.",
+        "## The aggravation phase in the Arias trial",
+        "Flores denied perjury and testified that he just misunderstood what the medical examiner told him. The sequence of the gunshot mattered heavily for the aggravation phase of the trial. On May 8, 2013, the jury convicted Arias of first-degree murder. Following the conviction, the prosecution was required to convince the jury that the murder was \"cruel, heinous, or depraved\" for them to determine that Arias was eligible for the death penalty.",
+        "The aggravation phase started on May 15, 2013. The only witness was the medical examiner who had performed the autopsy. Arias's attorneys provided brief arguments stating that the adrenaline rushing through Alexander's body may have prevented him from feeling much pain during his death. Prosecutor Juan Martinez showed photos of the corpse and the crime scene to the jury, then paused for two minutes of silence to illustrate how long he claimed that it took for Alexander to die. The jury determined Arias was eligible for the death penalty, but later deadlocked on the sentence.",
+        "The defense asked the Arizona Supreme Court to throw out the aggravating factor of cruelty. They argued the judge had allowed it to go forward based on the lead detective's original claim that the gunshot occurred first. The court declined to hear the appeal. As of 2026, Arias is housed at the Arizona Department of Corrections #281129, serving a sentence of life imprisonment without the possibility of parole.",
+        "## The death of Caylee Anthony",
+        "A medical examiner's findings can also leave crucial questions unanswered, forcing a jury to weigh competing theories. Caylee Marie Anthony was an American toddler who lived in Orlando, Florida, with her mother, Casey Marie Anthony, and her maternal grandparents. On July 15, 2008, Caylee's grandmother reported her missing in a 9-1-1 call, saying she had not seen the child for thirty-one days. Casey was charged with first-degree murder in October 2008.",
+        "On December 11, 2008, a meter reader named Roy Kronk called the police. Searchers found Caylee's skeletal remains with a blanket inside a laundry bag in a wooded area near the Anthony family residence. Investigative teams recovered duct tape hanging from hair attached to the skull, and some tissue left on the skull. On December 19, 2008, chief medical examiner Jan Garavaglia confirmed the remains were Caylee's.",
+        "Garavaglia determined the manner of death to be homicide based on physical and circumstantial evidence. She noted that the death had not been reported and that chloroform had been found in Casey's car. However, Garavaglia admitted on cross-examination that toxicology tests on Caylee's bones came up negative for volatile chemicals. She listed the cause of death as \"homicide by undetermined means\".",
+        "## Competing theories in the Anthony trial",
+        "During the 2011 trial, the prosecution and the defense presented opposing narratives that the medical evidence could not definitively resolve. Prosecutors alleged Casey used chloroform to incapacitate Caylee before suffocating her with duct tape. Lead defense counsel Jose Baez stated that Caylee had likely drowned accidentally in the family's swimming pool on June 16, 2008, and that Casey's father, George Anthony, had disposed of the body.",
+        "The defense called forensic pathologist Dr. Werner Spitz, who had performed an autopsy on Caylee. Spitz called Garavaglia's autopsy \"shoddy\" and said it was a failure that Caylee's skull was not opened during her examination. Spitz testified that his own autopsy could not determine whether the child's death was a homicide. He stated his opinion that the duct tape had been placed post-decomposition, noting that duct tape placed on skin would have had residual DNA.",
+        "Prosecutor Jeff Ashton told the jury in closing arguments that the state's case ultimately came down to the cause of death. He suggested that if the jury did not perceive first-degree murder when they saw the photograph of Caylee's skull with the duct tape, \"then so be it\". In July 2011, the jury found Casey not guilty of first-degree murder, aggravated child abuse, and aggravated manslaughter of a child. She was convicted of four misdemeanor counts of providing false information to a law enforcement officer. Review the trial transcripts and the autopsy reports to see what the physical evidence shows."
+      ],
+      "sourceTopic": "What a medical examiner determines and what they don't",
+      "caseSlug": null,
+      "relatedCases": [],
+      "sources": [
+        {
+          "title": "Murder of Travis Alexander",
+          "url": "https://en.wikipedia.org/wiki/Murder_of_Travis_Alexander"
+        },
+        {
+          "title": "Death of Caylee Anthony",
+          "url": "https://en.wikipedia.org/wiki/Death_of_Caylee_Anthony"
+        },
+        {
+          "title": "Who Determines the Cause of Death: Medical Examiners and Coroners ...",
+          "url": "https://thelegalguide.org/who-determines-cause-death-medical-examiners-coroners/"
+        },
+        {
+          "title": "Death Investigation in the United States: Forensic Pathology",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9616451/"
+        },
+        {
+          "title": "How Does a Medical Examiner Determine Cause of Death?",
+          "url": "https://legalhelp.us/how-does-a-medical-examiner-determine-cause-of-death/"
+        },
+        {
+          "title": "How Medical Examiners Determine Cause of Death",
+          "url": "https://thelegalguide.org/how-medical-examiners-determine-cause-death/"
+        }
+      ]
+    },
+    {
       "slug": "the-timeline-and-trials-of-lori-vallow-daybell",
       "title": "The Timeline and Trials of Lori Vallow Daybell",
       "date": "2026-12-15",
