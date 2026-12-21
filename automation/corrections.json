@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-21",
+      "where": "Episode: The Murdaugh Family Murders",
+      "url": "/episodes/the-murdaugh-family-murders.html",
+      "wrong": "The cloned voice said Colleton County three different ways: in two places the way South Carolinians say it, CALL-tun, in two as \"Colton\", and in two as \"Col-e-ton\". It also read Paul Murdaugh's blood alcohol content, .286, as 28.6.",
+      "fixed": "Five paragraphs were re-voiced with their words unchanged. Colleton County is now said CALL-tun all six times, and the blood alcohol content is read as point two eight six. The rest of the recording did not change."
+    },
+    {
+      "date": "2026-12-21",
       "where": "Episode: The Interrogation of Chris Watts",
       "url": "/episodes/the-interrogation-of-chris-watts.html",
       "wrong": "The episode said the published accounts split on whether Chris Watts was home when Officer Scott Coonrod arrived for the welfare check, that it could not settle which was right, and later described Watts opening his front door to the officer. It put Shanann Watts's phone between the couch cushions in the living room, and it called the minute his truck backed up to the garage on the neighbor's video unsettled, between 5:15 and 5:27 a.m.",
