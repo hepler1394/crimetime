@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 21 Dec 2026 09:38:11 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 11:52:58 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -332,10 +332,10 @@ Alex Murdaugh told investigators he had been napping at the house and then left 
 
 Alex Murdaugh told investigators he had been napping at the house and then left to visit his mother, who had dementia. But a video Paul recorded at the kennels, with Alex&apos;s voice in the background, told a different story. We are walking through the timeline, the botched crime scene, the 2023 trial, and the 2026 ruling that threw out the murder convictions. Alex Murdaugh is awaiting a new trial, set for April 2027, and is presumed innocent of the murders.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:29:34</itunes:duration>
+      <itunes:duration>00:29:36</itunes:duration>
       <itunes:episode>17</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-murdaugh-family-murders-r3.mp3" length="28384599" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-murdaugh-family-murders-r4.mp3" length="28413020" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-murdaugh-family-murders.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-murdaugh-family-murders.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>

@@ -693,3 +693,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 627. [auto 2026-12-21] Published podcast episode from the studio: "The Delphi Murders" (00:25:20)
 628. [auto 2026-12-21] Published podcast episode from the studio: "Caylee Anthony" (00:26:23)
 629. [auto 2026-12-21] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:15)
+630. [auto 2026-12-21] Published podcast episode from the studio: "The Murdaugh Family Murders" (00:29:36)
