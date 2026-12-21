@@ -1,0 +1,59 @@
+{
+  "_README": "Official material picked for a case before its episode is drafted (footage-first case picks, 2026-12-20), by the case slug in cases.json. reel-real/prepare.mjs adds it to the draft's own reel-real/material-add.json. Held to the same rules: allowlisted hosts only, a page that restricts reuse is refused.",
+  "yingying-zhang": {
+    "add": [
+      {
+        "url": "https://www.fbi.gov/video-repository/ui_police_search_for_missing_person_060917.mp4/@@download/file/UI_police_search_for_missing_person_060917.mp4",
+        "via": "https://www.fbi.gov/video-repository/ui_police_search_for_missing_person_060917.mp4/view",
+        "note": "FBI: Yingying Zhang is seen entering a black Saturn Astra on the east side of Goodwin Avenue in Urbana, June 9, 2017. Video provided by University of Illinois police."
+      }
+    ]
+  },
+  "samantha-koenig": {
+    "add": [
+      {
+        "url": "https://www.fbi.gov/news/stories/new-information-released-in-serial-killer-case",
+        "note": "FBI: new information released in the Israel Keyes case, with photographs (the Common Grounds coffee stand, the Matanuska Lake search, the rented car)."
+      },
+      {
+        "url": "https://www.fbi.gov/video-repository/israel-keyes-interview-may-24-2012/@@download/file/israel-keyes-interview-may-24-2012.mp4",
+        "via": "https://www.fbi.gov/video-repository/israel-keyes-interview-may-24-2012/view",
+        "note": "FBI: recorded interview of Israel Keyes, May 24, 2012"
+      },
+      {
+        "url": "https://www.fbi.gov/video-repository/israel-keyes-interview-may-29-2012.mp4/@@download/file/israel-keyes-interview-may-29-2012.mp4",
+        "via": "https://www.fbi.gov/video-repository/israel-keyes-interview-may-29-2012.mp4/view",
+        "note": "FBI: recorded interview of Israel Keyes, May 29, 2012"
+      },
+      {
+        "url": "https://www.fbi.gov/video-repository/israel-keyes-interview-june-7-2012/@@download/file/israel-keyes-interview-june-7-2012.mp4",
+        "via": "https://www.fbi.gov/video-repository/israel-keyes-interview-june-7-2012/view",
+        "note": "FBI: recorded interview of Israel Keyes, June 7, 2012"
+      },
+      {
+        "url": "https://www.fbi.gov/video-repository/israel-keyes-interview-july-26-2012/@@download/file/072612b1-0F9srlZgYfUy.mp4",
+        "via": "https://www.fbi.gov/video-repository/israel-keyes-interview-july-26-2012/view",
+        "note": "FBI: recorded interview of Israel Keyes, July 26, 2012"
+      },
+      {
+        "url": "https://www.fbi.gov/video-repository/israel-keyes-interview-november-29-2012.mp4/@@download/file/israel-keyes-interview-november-29-2012.mp4",
+        "via": "https://www.fbi.gov/video-repository/israel-keyes-interview-november-29-2012.mp4/view",
+        "note": "FBI: recorded interview of Israel Keyes, November 29, 2012"
+      }
+    ]
+  },
+  "jo-ann-and-adrienne-bain": {
+    "add": [
+      {
+        "url": "https://www.fbi.gov/video-repository/newss-mp4-guntown.mp4/@@download/file/guntown_ms.mp4",
+        "via": "https://www.fbi.gov/video-repository/newss-mp4-guntown.mp4/view",
+        "note": "FBI: Adam Mayes on security camera footage in a convenience store in Guntown, Mississippi, April 30, 2012"
+      },
+      {
+        "url": "https://www.fbi.gov/news/pressrel/press-releases/accused-tennessee-kidnapper-added-to-fbis-ten-most-wanted-fugitives-list",
+        "asDocument": true,
+        "note": "FBI: accused Tennessee kidnapper added to the Ten Most Wanted list, May 9, 2012"
+      }
+    ]
+  }
+}

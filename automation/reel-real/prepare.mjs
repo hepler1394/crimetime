@@ -74,6 +74,10 @@ export async function prepareEpisode(id, { say }) {
   say(`\n== ${ep.title} (${id})`);
   const research = existsSync(join(dir, "research.md")) ? await readFile(join(dir, "research.md"), "utf8") : "";
   const extra = (await readJson(join(REEL, "material-add.json")))?.add || [];
+  // Official material picked for the case before its draft existed (automation/case-material.json,
+  // committed because the drafts are not), by the case slug cases.json gives it.
+  const byCase = ((await readJson(join(here, "case-material.json"))) || {})[ep.caseSlug || ep.slug]?.add || [];
+  for (const a of byCase) if (!extra.some((x) => x.url === a.url)) extra.push(a);
   const libPath = libraryPathFor(ep);
   const library = libPath ? await readJson(libPath) : null;
   if (library) for (const s of library.sources || []) for (const c of s.clips || []) { c.abs = join(dirname(libPath), c.file); if (c.audio) c.audioAbs = join(dirname(libPath), c.audio); }
