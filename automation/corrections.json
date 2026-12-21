@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-21",
+      "where": "Episode: Delphi: The Appeal",
+      "url": "/episodes/delphi-update-the-richard-allen-appeal.html",
+      "wrong": "The episode was recorded before the Indiana Court of Appeals ruled. After its December 18, 2026 decision, the episode still said the court had not ruled, that a written decision could take months, and that Richard Allen was no longer an accused man but a convicted one with an appeal pending.",
+      "fixed": "Ten paragraphs were rewritten from the opinion itself and re-voiced: the opening, where things stand, the court's answer on each of the three issues, and the ending. Two of the three judges overturned the convictions and ordered a new trial; they held that his confessions were wrongly admitted and may not be used at a retrial, and that the trial court wrongly kept out the defense's ritual-killing and third-party evidence and the testimony of William Tobin. The court did not decide the search issue and expressed no opinion on his guilt or innocence. Judge Altice dissented and would have affirmed. The episode says that is not an acquittal and that he is presumed innocent unless a jury at a new trial convicts him. The rest of the recording did not change."
+    },
+    {
+      "date": "2026-12-21",
+      "where": "Episode: The Delphi Murders",
+      "url": "/episodes/the-delphi-murders.html",
+      "wrong": "Recorded before the December 18, 2026 ruling, the episode said the Court of Appeals had not yet ruled and that the convictions and the 130-year sentence still stood, and that Allen remained in Oklahoma while the appeal was pending. Twice it called him the convicted killer, it said the killer hid in plain sight, and it said the evidence sealed his fate.",
+      "fixed": "Eight paragraphs were rewritten and re-voiced. The episode now says the Indiana Court of Appeals overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions, with Judge Altice's dissent, that the court expressed no opinion on his guilt or innocence, and that until a jury at a new trial decides otherwise he is presumed innocent. The passages that called him the killer now describe the evidence the state presented. The rest of the recording did not change."
+    },
+    {
       "date": "2026-12-20",
       "where": "Blog: The Delphi Murders: Bridge Guy, Richard Allen and the Appeal",
       "url": "/blog-posts/delphi-case-from-bridge-guy-to-trial.html",
