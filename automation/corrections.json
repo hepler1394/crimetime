@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2026-12-21",
+      "where": "Episode: The Interrogation of Chris Watts",
+      "url": "/episodes/the-interrogation-of-chris-watts.html",
+      "wrong": "The episode said the published accounts split on whether Chris Watts was home when Officer Scott Coonrod arrived for the welfare check, that it could not settle which was right, and later described Watts opening his front door to the officer. It put Shanann Watts's phone between the couch cushions in the living room, and it called the minute his truck backed up to the garage on the neighbor's video unsettled, between 5:15 and 5:27 a.m.",
+      "fixed": "Six paragraphs were rewritten from the Frederick Police Department's sworn warrantless arrest affidavit and re-voiced. The officer was dispatched at about 1:40 p.m. and found every door and window locked; Watts told him the garage keypad did not work and that he was five minutes away, and the officer went in with his consent when Watts arrived. The episode now says some published accounts have him already home and that the affidavit does not. Her phone was upstairs, between two cushions of a sofa in the loft between the bedrooms. The affidavit puts the truck at 5:27 a.m.; the episode notes one secondary account gives about 5:15. The rest of the recording did not change."
+    },
+    {
+      "date": "2026-12-21",
       "where": "Episode: Delphi: The Appeal",
       "url": "/episodes/delphi-update-the-richard-allen-appeal.html",
       "wrong": "The episode was recorded before the Indiana Court of Appeals ruled. After its December 18, 2026 decision, the episode still said the court had not ruled, that a written decision could take months, and that Richard Allen was no longer an accused man but a convicted one with an appeal pending.",
