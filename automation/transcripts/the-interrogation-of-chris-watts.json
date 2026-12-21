@@ -2,9 +2,9 @@
  "slug": "the-interrogation-of-chris-watts",
  "title": "The Interrogation of Chris Watts",
  "language": "en",
- "duration": 1205.7,
+ "duration": 1214.9,
  "model": "episode script, timed to the recording",
- "generated": "2026-12-17",
+ "generated": "2026-12-21",
  "note": "This transcript is the episode script as written and fact-checked, timed to the recording. Timestamps are approximate within a sentence.",
  "segments": [
   {
@@ -103,7 +103,7 @@
    "text": "They met in 2010 through Facebook, and they married in Mecklenburg County on November 3, 2012."
   },
   {
-   "start": 90,
+   "start": 90.1,
    "end": 98.6,
    "text": "In 2013 they bought a five-bedroom home at 2825 Saratoga Trail in Frederick, Colorado, a community about 30 miles north of Denver."
   },
@@ -304,11 +304,11 @@
   },
   {
    "start": 248.3,
-   "end": 250.7,
+   "end": 250.8,
    "text": "She did it repeatedly, and nobody came to the door."
   },
   {
-   "start": 250.7,
+   "start": 250.8,
    "end": 251.8,
    "text": "So she did two things."
   },
@@ -344,1182 +344,1192 @@
   },
   {
    "start": 272.7,
-   "end": 277.5,
-   "text": "A Frederick police officer arrived at approximately 1:40 that afternoon to conduct a welfare check."
+   "end": 278.5,
+   "text": "A Frederick police officer was dispatched at approximately 1:40 that afternoon to conduct a welfare check."
   },
   {
-   "start": 277.5,
-   "end": 278.8,
+   "start": 278.5,
+   "end": 280,
    "text": "His name was Scott Coonrod."
   },
   {
-   "start": 278.8,
-   "end": 281.4,
-   "text": "Here is the first place the published accounts split."
+   "start": 280,
+   "end": 284.3,
+   "text": "The sworn police affidavit in this case sets out what happened when he got there."
   },
   {
-   "start": 281.4,
-   "end": 286.9,
-   "text": "One summary of the case says Watts would not give the officer permission to search the home until he got there himself."
+   "start": 284.3,
+   "end": 291.3,
+   "text": "Coonrod checked the windows and the doors, including the rear slider, and found every one of them locked, with no way into the house."
   },
   {
-   "start": 286.9,
-   "end": 296.4,
-   "text": "A detailed account of the interrogation says that when Coonrod arrived, Watts was already home, having told Anadarko he had a family emergency, and that he let the officer inside without hesitation."
+   "start": 291.3,
+   "end": 294.9,
+   "text": "He contacted Watts and asked for the code to the garage door keypad."
   },
   {
-   "start": 296.9,
-   "end": 300,
-   "text": "I can't settle that from here, and I am not going to pretend to."
+   "start": 294.9,
+   "end": 298.3,
+   "text": "Watts said it didn't work, but that he was only five minutes away."
   },
   {
-   "start": 300,
-   "end": 302.5,
-   "text": "What both versions agree on is what happened next."
+   "start": 298.3,
+   "end": 301.8,
+   "text": "When Watts arrived, Coonrod went into the house with his consent."
   },
   {
-   "start": 302.5,
-   "end": 305.3,
+   "start": 302.4,
+   "end": 308.3,
+   "text": "Some published accounts of this case say Watts was already home when the officer arrived, and let him in without hesitation."
+  },
+  {
+   "start": 308.3,
+   "end": 310.4,
+   "text": "The affidavit says he was five minutes away."
+  },
+  {
+   "start": 310.4,
+   "end": 313,
    "text": "The officer went through the house with Watts present."
   },
   {
-   "start": 305.3,
-   "end": 307.2,
+   "start": 313,
+   "end": 314.7,
    "text": "The family dog was inside, unharmed."
   },
   {
-   "start": 307.2,
-   "end": 309.5,
+   "start": 314.7,
+   "end": 316.9,
    "text": "There was no trace of Shanann or the children."
   },
   {
-   "start": 310,
-   "end": 313.7,
+   "start": 317.4,
+   "end": 321.2,
    "text": "What was in the house was almost everything Shanann would have needed to leave it."
   },
   {
-   "start": 313.7,
-   "end": 317.2,
+   "start": 321.2,
+   "end": 324.7,
    "text": "Her purse was on the kitchen island, with her keys and her medication inside."
   },
   {
-   "start": 317.2,
-   "end": 319.7,
+   "start": 324.7,
+   "end": 327.3,
    "text": "One account specifies that it was her lupus medication."
   },
   {
-   "start": 319.7,
-   "end": 320.9,
+   "start": 327.3,
+   "end": 328.5,
    "text": "Her shoes were by the door."
   },
   {
-   "start": 320.9,
-   "end": 324.3,
-   "text": "Her phone turned up wedged between the couch cushions in the living room."
+   "start": 328.5,
+   "end": 332.6,
+   "text": "Her phone was upstairs, between two cushions of a sofa in the loft between the bedrooms."
   },
   {
-   "start": 324.3,
-   "end": 327.4,
+   "start": 332.6,
+   "end": 335.7,
    "text": "Her car was parked in the garage with the girls' car seats still in it."
   },
   {
-   "start": 327.4,
-   "end": 329.4,
+   "start": 335.7,
+   "end": 337.8,
    "text": "And her wedding ring was on the bedside table."
   },
   {
-   "start": 330,
-   "end": 331.3,
+   "start": 338.4,
+   "end": 339.7,
    "text": "Watts had an explanation."
   },
   {
-   "start": 331.3,
-   "end": 338.6,
+   "start": 339.7,
+   "end": 347,
    "text": "He told police that Shanann had come home from her trip, and that the two of them had an emotional conversation about separating early that morning."
   },
   {
-   "start": 338.6,
-   "end": 342,
+   "start": 347,
+   "end": 350.3,
    "text": "He said that when he left for work at about 5:15, she was still at home."
   },
   {
-   "start": 342,
-   "end": 344.6,
+   "start": 350.3,
+   "end": 353,
    "text": "He said he did not know where she and the girls had gone."
   },
   {
-   "start": 345.3,
-   "end": 347.7,
-   "text": "The same account describes how he came across."
+   "start": 353.7,
+   "end": 357.5,
+   "text": "One detailed account of the interrogation describes how he came across."
   },
   {
-   "start": 347.7,
-   "end": 353.3,
+   "start": 357.5,
+   "end": 362.9,
    "text": "For a man whose pregnant wife and two daughters had been missing for hours, he appeared notably composed."
   },
   {
-   "start": 353.3,
-   "end": 354.9,
+   "start": 362.9,
+   "end": 364.5,
    "text": "He answered questions calmly."
   },
   {
-   "start": 354.9,
-   "end": 358.2,
+   "start": 364.5,
+   "end": 367.8,
    "text": "He did not ask the officer what steps would be taken to find them."
   },
   {
-   "start": 358.2,
-   "end": 359.7,
+   "start": 367.8,
+   "end": 369.3,
    "text": "He did not press for urgency."
   },
   {
-   "start": 359.7,
-   "end": 361.9,
+   "start": 369.3,
+   "end": 371.4,
    "text": "That flatness registered with Coonrod."
   },
   {
-   "start": 361.9,
-   "end": 364.5,
+   "start": 371.4,
+   "end": 374,
    "text": "At that stage it was just a note, not an accusation."
   },
   {
-   "start": 364.5,
-   "end": 365.3,
+   "start": 374,
+   "end": 374.8,
    "text": "But he noticed."
   },
   {
-   "start": 365.9,
-   "end": 370.9,
+   "start": 375.3,
+   "end": 380.4,
    "text": "The next day, Tuesday, August 14, a Denver7 reporter named Tomas Hoppough came to the house."
   },
   {
-   "start": 370.9,
-   "end": 372.6,
+   "start": 380.4,
+   "end": 382.1,
    "text": "Watts agreed to talk on camera."
   },
   {
-   "start": 372.6,
-   "end": 377.4,
+   "start": 382.1,
+   "end": 386.9,
    "text": "He stood on his front porch in a gray Anadarko shirt and asked for his family to come back."
   },
   {
-   "start": 377.4,
-   "end": 381,
+   "start": 386.9,
+   "end": 390.4,
    "text": "He gave interviews to two Denver stations, KMGH-TV and KUSA-TV."
   },
   {
-   "start": 381,
-   "end": 385.9,
+   "start": 390.4,
+   "end": 395.3,
    "text": "That porch footage became one of the most analyzed pieces of footage in modern true crime."
   },
   {
-   "start": 386.5,
-   "end": 389.2,
+   "start": 396,
+   "end": 398.6,
    "text": "People have catalogued what he did in that interview."
   },
   {
-   "start": 389.2,
-   "end": 391,
+   "start": 398.6,
+   "end": 400.5,
    "text": "He rocked back and forth on his heels."
   },
   {
-   "start": 391,
-   "end": 394,
+   "start": 400.5,
+   "end": 403.4,
    "text": "He could not hold consistent eye contact with the reporter."
   },
   {
-   "start": 394,
-   "end": 400.7,
+   "start": 403.4,
+   "end": 410.1,
    "text": "When he was asked what he would say to Shanann, he looked away, and a thin smile crossed his face for less than a second before he caught it."
   },
   {
-   "start": 401.3,
-   "end": 402.5,
+   "start": 410.7,
+   "end": 412,
    "text": "Then there were the words."
   },
   {
-   "start": 402.5,
-   "end": 405.7,
+   "start": 412,
+   "end": 415.1,
    "text": "He used the past tense when he talked about his wife and daughters."
   },
   {
-   "start": 405.7,
-   "end": 409.9,
+   "start": 415.1,
+   "end": 419.4,
    "text": "And on camera he said this: Shanann, Bella, Celeste, if you're out there, just come back."
   },
   {
-   "start": 409.9,
-   "end": 412.2,
+   "start": 419.4,
+   "end": 421.7,
    "text": "If somebody has her, just please bring her back."
   },
   {
-   "start": 412.2,
-   "end": 413.4,
+   "start": 421.7,
+   "end": 422.8,
    "text": "I need to see everybody."
   },
   {
-   "start": 413.4,
-   "end": 418.6,
+   "start": 422.8,
+   "end": 428.1,
    "text": "Hear that now, knowing what he had done the morning before, and it is the hardest part of the tape to sit through."
   },
   {
-   "start": 418.6,
-   "end": 421.9,
+   "start": 428.1,
+   "end": 431.4,
    "text": "He was asking the public to bring back a family he had already killed."
   },
   {
-   "start": 422.5,
-   "end": 428.8,
+   "start": 431.9,
+   "end": 438.2,
    "text": "None of that is evidence in any legal sense, and I want to be careful here, because people read body language wrong all the time."
   },
   {
-   "start": 428.8,
-   "end": 432.7,
+   "start": 438.2,
+   "end": 442.2,
    "text": "What the interview actually did was simpler and more useful to investigators."
   },
   {
-   "start": 432.7,
-   "end": 437.1,
+   "start": 442.2,
+   "end": 446.6,
    "text": "It put Chris Watts on the record, on video, committed to one specific version of events."
   },
   {
-   "start": 437.1,
-   "end": 439.6,
+   "start": 446.6,
+   "end": 449,
    "text": "And there is a gripping detail in the background."
   },
   {
-   "start": 439.6,
-   "end": 445.3,
+   "start": 449,
+   "end": 454.8,
    "text": "During one of those interviews you can hear investigators with search dogs working on the property while he talks."
   },
   {
-   "start": 445.9,
-   "end": 449.5,
+   "start": 455.3,
+   "end": 459,
    "text": "One more thing about that Monday, and this comes from the prosecution files."
   },
   {
-   "start": 449.5,
-   "end": 455.5,
+   "start": 459,
+   "end": 465,
    "text": "On the same day his family disappeared, Watts called his daughters' school to tell them the girls would no longer be attending."
   },
   {
-   "start": 455.5,
-   "end": 458,
+   "start": 465,
+   "end": 467.5,
    "text": "He also contacted a realtor about selling the house."
   },
   {
-   "start": 458,
-   "end": 461.6,
+   "start": 467.5,
+   "end": 471.1,
    "text": "Those are not the phone calls of a man who expects his family home for dinner."
   },
   {
-   "start": 462.2,
-   "end": 471.6,
-   "text": "What Watts did not know when he opened his front door to Officer Coonrod was that his next-door neighbor, Nate Trinastich, had a Vivint security system with a camera covering the front of the Watts home."
+   "start": 471.6,
+   "end": 480.6,
+   "text": "What Watts did not know when he let Officer Coonrod into his house was that his next-door neighbor, Nate Trinastich, had a Vivint security system with a camera covering the front of the Watts home."
   },
   {
-   "start": 471.6,
-   "end": 478.2,
+   "start": 480.6,
+   "end": 487.2,
    "text": "Trinastich had been watching the news coverage of the missing family that afternoon, and he realized his system might have caught something."
   },
   {
-   "start": 478.2,
-   "end": 480.8,
+   "start": 487.2,
+   "end": 489.7,
    "text": "He flagged the footage to investigators that same day."
   },
   {
-   "start": 481.4,
-   "end": 482.5,
+   "start": 490.3,
+   "end": 491.6,
    "text": "Here is what it showed."
   },
   {
-   "start": 482.5,
-   "end": 488.9,
+   "start": 491.6,
+   "end": 498.5,
    "text": "In the early morning of August 13, Watts backed his work truck up to his garage, which was a departure from his normal routine."
   },
   {
-   "start": 488.9,
-   "end": 496.5,
-   "text": "The detailed interrogation account puts that at 5:27 a.m. Another account puts it at approximately 5:15, so treat the exact minute as unsettled."
+   "start": 498.5,
+   "end": 505,
+   "text": "The police affidavit, describing that video, puts it at 5:27 a.m. One secondary account gives approximately 5:15."
   },
   {
-   "start": 496.5,
-   "end": 499,
+   "start": 505,
+   "end": 507.8,
    "text": "He spent more than five minutes loading the truck."
   },
   {
-   "start": 499,
-   "end": 503.5,
+   "start": 507.8,
+   "end": 512.7,
    "text": "The official description of the video says he loaded a gas can into the bed of the pickup."
   },
   {
-   "start": 504.1,
-   "end": 507.5,
+   "start": 513.3,
+   "end": 516.7,
    "text": "The camera's resolution could not show exactly what else he was moving."
   },
   {
-   "start": 507.5,
-   "end": 512.6,
+   "start": 516.7,
+   "end": 521.8,
    "text": "But the movements were deliberate and repeated, and they looked like someone handling heavy, awkward loads."
   },
   {
-   "start": 512.6,
-   "end": 518.9,
+   "start": 521.8,
+   "end": 528.1,
    "text": "Investigators later concluded that he was transporting his daughters and his wife's body to the remote oil site where they were found."
   },
   {
-   "start": 519.5,
-   "end": 521.5,
+   "start": 528.7,
+   "end": 530.7,
    "text": "Now put that next to what he told police."
   },
   {
-   "start": 521.5,
-   "end": 524.9,
+   "start": 530.7,
+   "end": 534.1,
    "text": "He said Shanann was still at home when he left for work at about 5:15."
   },
   {
-   "start": 524.9,
-   "end": 533.3,
+   "start": 534.1,
+   "end": 542.5,
    "text": "The footage showed him backing up to the garage and loading his truck at about that time, with no sign of Shanann or the children leaving the house under their own power."
   },
   {
-   "start": 533.3,
-   "end": 536.6,
+   "start": 542.5,
+   "end": 545.8,
    "text": "This single piece of evidence reframed the whole investigation."
   },
   {
-   "start": 536.6,
-   "end": 538.4,
+   "start": 545.8,
+   "end": 547.6,
    "text": "He was no longer a worried husband."
   },
   {
-   "start": 538.4,
-   "end": 541.5,
+   "start": 547.6,
+   "end": 550.7,
    "text": "He was a suspect whose story did not match the physical record."
   },
   {
-   "start": 542.2,
-   "end": 544.7,
+   "start": 551.3,
+   "end": 553.8,
    "text": "And the investigators did something smart with it."
   },
   {
-   "start": 544.7,
-   "end": 551.5,
+   "start": 553.8,
+   "end": 560.7,
    "text": "According to the interrogation analysis, Agent Coder made a decision to withhold the footage while Watts kept committing to his timeline."
   },
   {
-   "start": 551.5,
-   "end": 553.1,
+   "start": 560.7,
+   "end": 562.3,
    "text": "They did not confront him with it."
   },
   {
-   "start": 553.1,
-   "end": 554.4,
+   "start": 562.3,
+   "end": 563.6,
    "text": "They let him keep talking."
   },
   {
-   "start": 555,
-   "end": 559.7,
+   "start": 564.1,
+   "end": 568.8,
    "text": "The day after the disappearance, the FBI and the Colorado Bureau of Investigation joined the case."
   },
   {
-   "start": 559.7,
-   "end": 565.8,
+   "start": 568.8,
+   "end": 575,
    "text": "On August 14, FBI Special Agent Grahm Coder sat down with Watts at the Frederick Police Department for a lengthy first interview."
   },
   {
-   "start": 565.8,
-   "end": 567.3,
+   "start": 575,
+   "end": 576.4,
    "text": "Watts denied any involvement."
   },
   {
-   "start": 567.3,
-   "end": 569.7,
+   "start": 576.4,
+   "end": 578.8,
    "text": "He talked about his family in the past tense again."
   },
   {
-   "start": 569.7,
-   "end": 575.6,
+   "start": 578.8,
+   "end": 584.7,
    "text": "And he denied having an affair, which was a lie investigators uncovered that same night through phone and computer records."
   },
   {
-   "start": 576.1,
-   "end": 580.3,
+   "start": 585.3,
+   "end": 589.5,
    "text": "Hours of those interrogation tapes were later released, and ABC reported on what is in them."
   },
   {
-   "start": 580.3,
-   "end": 583.1,
+   "start": 589.5,
+   "end": 592.3,
    "text": "Watts admits to detectives that the marriage was in trouble."
   },
   {
-   "start": 583.1,
-   "end": 586.6,
+   "start": 592.3,
+   "end": 595.8,
    "text": "He says he told his wife, the morning she disappeared, that he was leaving her."
   },
   {
-   "start": 586.6,
-   "end": 590.6,
+   "start": 595.8,
+   "end": 599.7,
    "text": "He describes that conversation like this: Obviously it's getting pretty emotional."
   },
   {
-   "start": 590.6,
-   "end": 593.2,
+   "start": 599.7,
+   "end": 602.3,
    "text": "We're talking about we felt the disconnection was there."
   },
   {
-   "start": 593.2,
-   "end": 594.4,
+   "start": 602.3,
+   "end": 603.5,
    "text": "We're falling out of love."
   },
   {
-   "start": 594.9,
-   "end": 597.7,
+   "start": 604.1,
+   "end": 606.9,
    "text": "The lead detective does not hide what he thinks of that."
   },
   {
-   "start": 597.7,
-   "end": 602,
+   "start": 606.9,
+   "end": 611.2,
    "text": "He tells Watts: The day Shanann goes missing is the day you guys have marital discord."
   },
   {
-   "start": 602,
-   "end": 604.5,
+   "start": 611.2,
+   "end": 613.6,
    "text": "You can understand what I'm thinking about you."
   },
   {
-   "start": 605,
-   "end": 606.3,
+   "start": 614.2,
+   "end": 615.5,
    "text": "And Watts holds the line."
   },
   {
-   "start": 606.3,
-   "end": 611.6,
+   "start": 615.5,
+   "end": 620.7,
    "text": "He says: It honestly just makes me sick to my stomach because this is something that I would never do."
   },
   {
-   "start": 611.6,
-   "end": 614.4,
+   "start": 620.7,
+   "end": 623.6,
    "text": "There's no way I would harm anybody in my family at all."
   },
   {
-   "start": 614.4,
-   "end": 616.3,
+   "start": 623.6,
+   "end": 625.5,
    "text": "I am telling you the absolute truth."
   },
   {
-   "start": 616.3,
-   "end": 620.1,
+   "start": 625.5,
+   "end": 629.3,
    "text": "The ABC report makes an observation about those tapes that stuck with me."
   },
   {
-   "start": 620.1,
-   "end": 626,
+   "start": 629.3,
+   "end": 635.2,
    "text": "The sense you get, watching them, is that the Colorado detectives never really believed his story at any point."
   },
   {
-   "start": 626.6,
-   "end": 630.8,
+   "start": 635.7,
+   "end": 639.9,
    "text": "On August 15, two days after the disappearance, Watts agreed to take a polygraph."
   },
   {
-   "start": 630.8,
-   "end": 632.7,
+   "start": 639.9,
+   "end": 641.8,
    "text": "CBI Agent Tammy Lee administered it."
   },
   {
-   "start": 632.7,
-   "end": 645.4,
+   "start": 641.8,
+   "end": 654.6,
    "text": "One analysis of that decision says it reflected either extraordinary confidence in his ability to beat the instrument or, more likely, the kind of magical thinking you see in people who believe their own performance is more convincing than it is."
   },
   {
-   "start": 646,
-   "end": 647.3,
+   "start": 655.1,
+   "end": 656.4,
    "text": "He scored a negative 18."
   },
   {
-   "start": 647.3,
-   "end": 649.6,
+   "start": 656.4,
+   "end": 658.8,
    "text": "The threshold for deception is negative 4."
   },
   {
-   "start": 649.6,
-   "end": 653.9,
+   "start": 658.8,
+   "end": 663.1,
    "text": "The examiner told him he had shown clear deception on every relevant question."
   },
   {
-   "start": 653.9,
-   "end": 660.2,
+   "start": 663.1,
+   "end": 669.4,
    "text": "On the tapes, a detective puts it to him directly: It is completely clear that you were not honest during the testing."
   },
   {
-   "start": 660.2,
-   "end": 662,
+   "start": 669.4,
+   "end": 671.2,
    "text": "And I think you already know that."
   },
   {
-   "start": 662,
-   "end": 664,
+   "start": 671.2,
+   "end": 673.1,
    "text": "You did not pass the polygraph test."
   },
   {
-   "start": 664.5,
-   "end": 667.4,
+   "start": 673.7,
+   "end": 676.6,
    "text": "Here is what I think people get wrong about this moment."
   },
   {
-   "start": 667.4,
-   "end": 671.9,
+   "start": 676.6,
+   "end": 681,
    "text": "The polygraph results were not admissible in court, and the investigators knew that."
   },
   {
-   "start": 671.9,
-   "end": 675.2,
+   "start": 681,
+   "end": 684.4,
    "text": "The value of a polygraph in an interrogation is not scientific."
   },
   {
-   "start": 675.2,
-   "end": 676.3,
+   "start": 684.4,
+   "end": 685.5,
    "text": "It is psychological."
   },
   {
-   "start": 676.3,
-   "end": 678.2,
+   "start": 685.5,
+   "end": 687.4,
    "text": "It gives the investigators a lever."
   },
   {
-   "start": 678.2,
-   "end": 682.4,
+   "start": 687.4,
+   "end": 691.5,
    "text": "We know you're lying, the machine confirmed it, and now we need to talk about why."
   },
   {
-   "start": 682.9,
-   "end": 687.8,
+   "start": 692.1,
+   "end": 697,
    "text": "For two days Watts had been playing a worried husband cooperating with the people looking for his family."
   },
   {
-   "start": 687.8,
-   "end": 689.8,
+   "start": 697,
+   "end": 699,
    "text": "A failed polygraph ends that performance."
   },
   {
-   "start": 689.8,
-   "end": 693.1,
+   "start": 699,
+   "end": 702.2,
    "text": "The polite fiction that everyone in the room is on the same team is gone."
   },
   {
-   "start": 693.1,
-   "end": 697.2,
+   "start": 702.2,
+   "end": 706.4,
    "text": "He walked out of the polygraph room and into an interrogation where the rules had changed."
   },
   {
-   "start": 697.8,
-   "end": 700.4,
+   "start": 706.9,
+   "end": 709.6,
    "text": "What Coder and Lee did next is the part worth studying."
   },
   {
-   "start": 700.4,
-   "end": 701.3,
+   "start": 709.6,
+   "end": 710.5,
    "text": "They did not yell."
   },
   {
-   "start": 701.3,
-   "end": 703.4,
+   "start": 710.5,
+   "end": 712.5,
    "text": "They did not slam their hands on the table."
   },
   {
-   "start": 703.4,
-   "end": 705,
+   "start": 712.5,
+   "end": 714.1,
    "text": "They did not call him a murderer."
   },
   {
-   "start": 705,
-   "end": 712.3,
+   "start": 714.1,
+   "end": 721.4,
    "text": "The approach is built around what interrogation specialists call minimization, and it is about timing and sequencing rather than confrontation."
   },
   {
-   "start": 712.8,
-   "end": 716.6,
+   "start": 722,
+   "end": 725.8,
    "text": "The idea is that a guilty suspect already knows the interrogator suspects him."
   },
   {
-   "start": 716.6,
-   "end": 718.6,
+   "start": 725.8,
+   "end": 727.8,
    "text": "Push him with proof and he tends to dig in."
   },
   {
-   "start": 718.6,
-   "end": 722.2,
+   "start": 727.8,
+   "end": 731.4,
    "text": "So instead you offer him a psychologically manageable version of events."
   },
   {
-   "start": 722.2,
-   "end": 725.5,
+   "start": 731.4,
+   "end": 734.7,
    "text": "A way to confess without having to say the worst thing about himself."
   },
   {
-   "start": 725.5,
-   "end": 732.4,
+   "start": 734.7,
+   "end": 741.6,
    "text": "Agent Lee made a calculated offer of exactly that, a narrative out that would let Watts confess without admitting he had killed his daughters."
   },
   {
-   "start": 733,
-   "end": 737.1,
+   "start": 742.1,
+   "end": 746.2,
    "text": "Then police brought his father, Ronnie, into the interrogation room."
   },
   {
-   "start": 737.1,
-   "end": 739.3,
+   "start": 746.2,
+   "end": 748.4,
    "text": "That conversation is on the tapes too."
   },
   {
-   "start": 739.3,
-   "end": 741.6,
+   "start": 748.4,
+   "end": 750.8,
    "text": "And Watts confessed to his father first."
   },
   {
-   "start": 741.6,
-   "end": 744.7,
+   "start": 750.8,
+   "end": 753.9,
    "text": "He told his dad that Shanann had strangled the girls."
   },
   {
-   "start": 744.7,
-   "end": 747.7,
+   "start": 753.9,
+   "end": 756.9,
    "text": "His words on the tape are: They were, they were blue."
   },
   {
-   "start": 748.3,
-   "end": 751.5,
+   "start": 757.4,
+   "end": 760.6,
    "text": "When the detectives came back in, that was his story for them too."
   },
   {
-   "start": 751.5,
-   "end": 757.8,
+   "start": 760.6,
+   "end": 766.9,
    "text": "He claimed he had discovered Bella's body, that he found Shanann strangling Celeste, and that he strangled Shanann in a rage."
   },
   {
-   "start": 757.8,
-   "end": 761.1,
+   "start": 766.9,
+   "end": 770.3,
    "text": "On the tape he says: The evil that I saw when I walked behind Shanann."
   },
   {
-   "start": 761.1,
-   "end": 762.3,
+   "start": 770.3,
+   "end": 771.5,
    "text": "I didn't know what to do."
   },
   {
-   "start": 762.3,
-   "end": 763.5,
+   "start": 771.5,
+   "end": 772.7,
    "text": "None of this made sense."
   },
   {
-   "start": 764.1,
-   "end": 764.8,
+   "start": 773.2,
+   "end": 774,
    "text": "It was false."
   },
   {
-   "start": 764.8,
-   "end": 770.9,
+   "start": 774,
+   "end": 780.1,
    "text": "He had taken the way out that the agents left open, and he had used it to put the deaths of two children on their mother."
   },
   {
-   "start": 770.9,
-   "end": 774.2,
+   "start": 780.1,
+   "end": 783.4,
    "text": "But inside that lie was the admission investigators needed."
   },
   {
-   "start": 774.2,
-   "end": 779.3,
+   "start": 783.4,
+   "end": 788.5,
    "text": "He had killed Shanann, and he had driven all three of them to an Anadarko oil site where he worked."
   },
   {
-   "start": 779.3,
-   "end": 783,
+   "start": 788.5,
+   "end": 792.2,
    "text": "He marked the locations of the bodies on a photograph of the oil field."
   },
   {
-   "start": 783,
-   "end": 787.3,
+   "start": 792.2,
+   "end": 796.4,
    "text": "He was arrested that day, and Anadarko terminated his employment the same day."
   },
   {
-   "start": 787.9,
-   "end": 791,
+   "start": 797,
+   "end": 800.2,
    "text": "Investigators arrived at the oil site at 11:00 that night."
   },
   {
-   "start": 791,
-   "end": 792.9,
+   "start": 800.2,
+   "end": 802,
    "text": "It was a worksite called Cervi 319."
   },
   {
-   "start": 792.9,
-   "end": 796.6,
+   "start": 802,
+   "end": 805.7,
    "text": "They had the photograph Watts had marked, so they knew where to look."
   },
   {
-   "start": 797.2,
-   "end": 800.7,
+   "start": 806.3,
+   "end": 809.8,
    "text": "Bella and Celeste were recovered from separate crude-oil storage tanks."
   },
   {
-   "start": 800.7,
-   "end": 806.2,
+   "start": 809.8,
+   "end": 815.4,
    "text": "Each child's body had been pushed through a hatch at the top of a different tank, through that opening 8 inches across."
   },
   {
-   "start": 806.2,
-   "end": 814.7,
+   "start": 815.4,
+   "end": 823.8,
    "text": "The medical examiner wrote that Bella had scratches on her left buttock from being shoved through the hole, and that a tuft of blonde hair was found on the edge of one of the hatches."
   },
   {
-   "start": 814.7,
-   "end": 816.1,
+   "start": 823.8,
+   "end": 825.2,
    "text": "The girls had been smothered."
   },
   {
-   "start": 816.1,
-   "end": 818.5,
+   "start": 825.2,
+   "end": 827.7,
    "text": "Shanann was found buried in a shallow grave nearby."
   },
   {
-   "start": 818.5,
-   "end": 819.7,
+   "start": 827.7,
+   "end": 828.8,
    "text": "She had been strangled."
   },
   {
-   "start": 820.2,
-   "end": 826.1,
+   "start": 829.4,
+   "end": 835.3,
    "text": "A short, flippant piece I read about the investigators in this case makes one point that I think deserves to be said straight."
   },
   {
-   "start": 826.1,
-   "end": 827.8,
+   "start": 835.3,
+   "end": 837,
    "text": "Somebody had to search those tanks."
   },
   {
-   "start": 827.8,
-   "end": 830.8,
+   "start": 837,
+   "end": 840,
    "text": "Somebody had to sit in a room and listen to a father describe this."
   },
   {
-   "start": 830.8,
-   "end": 835.1,
+   "start": 840,
+   "end": 844.3,
    "text": "The people who do that work carry it home, and they do not get documentaries made about them."
   },
   {
-   "start": 835.7,
-   "end": 842.8,
+   "start": 844.9,
+   "end": 852,
    "text": "From the welfare check to the recovery, the case had gone from a missing persons report to a solved triple homicide in about 48 hours."
   },
   {
-   "start": 842.8,
-   "end": 849.6,
+   "start": 852,
+   "end": 858.7,
    "text": "One profile of the case says that speed obscured the depth of what the evidence actually revealed about the man and the method."
   },
   {
-   "start": 849.6,
-   "end": 850.3,
+   "start": 858.7,
+   "end": 859.4,
    "text": "That is fair."
   },
   {
-   "start": 850.3,
-   "end": 854.7,
+   "start": 859.4,
+   "end": 863.9,
    "text": "Because the confession he gave on August 15 was only the first of several versions."
   },
   {
-   "start": 855.3,
-   "end": 865.7,
+   "start": 864.4,
+   "end": 874.9,
    "text": "On August 20, prosecutors formally charged Watts with three counts of first-degree murder, plus an additional count for each child under a provision covering the death of a child under 12 by a person in a position of trust."
   },
   {
-   "start": 865.7,
-   "end": 871.5,
+   "start": 874.9,
+   "end": 880.7,
    "text": "He was also charged with unlawful termination of a pregnancy and with three counts of tampering with a deceased human body."
   },
   {
-   "start": 871.5,
-   "end": 873.8,
+   "start": 880.7,
+   "end": 883,
    "text": "He was denied bail at his first court appearance."
   },
   {
-   "start": 874.5,
-   "end": 875.9,
+   "start": 883.6,
+   "end": 885,
    "text": "The case never went to trial."
   },
   {
-   "start": 875.9,
-   "end": 883.1,
+   "start": 885,
+   "end": 892.2,
    "text": "On November 6, 2018, Watts pleaded guilty to multiple counts of first-degree murder under a plea agreement that took the death penalty off the table."
   },
   {
-   "start": 883.1,
-   "end": 887.4,
+   "start": 892.2,
+   "end": 896.5,
    "text": "The District Attorney of Weld County did not pursue it at the request of Shanann's family."
   },
   {
-   "start": 887.4,
-   "end": 891.2,
+   "start": 896.5,
+   "end": 900.4,
    "text": "They said they did not wish for any further deaths, and they supported the plea."
   },
   {
-   "start": 891.2,
-   "end": 894,
+   "start": 900.4,
+   "end": 903.2,
    "text": "Colorado abolished the death penalty altogether in 2020."
   },
   {
-   "start": 894.6,
-   "end": 901.4,
+   "start": 903.7,
+   "end": 910.6,
    "text": "On November 19 he was sentenced to five life terms without the possibility of parole, three of them consecutive and two concurrent."
   },
   {
-   "start": 901.4,
-   "end": 908,
+   "start": 910.6,
+   "end": 917.2,
    "text": "He got an additional 48 years for the unlawful termination of Shanann's pregnancy and 36 years for the three tampering counts."
   },
   {
-   "start": 908.6,
-   "end": 914.4,
+   "start": 917.7,
+   "end": 923.6,
    "text": "On December 3, 2018, he was transferred out of state because of what officials called security concerns."
   },
   {
-   "start": 914.4,
-   "end": 920.7,
+   "start": 923.6,
+   "end": 929.9,
    "text": "Two days later he arrived at Dodge Correctional Institution, a maximum-security prison in Waupun, Wisconsin."
   },
   {
-   "start": 920.7,
-   "end": 923.2,
+   "start": 929.9,
+   "end": 932.3,
    "text": "That is where he is serving those sentences."
   },
   {
-   "start": 923.7,
-   "end": 925.9,
+   "start": 932.9,
+   "end": 935.1,
    "text": "So what actually happened inside that house?"
   },
   {
-   "start": 925.9,
-   "end": 927.8,
+   "start": 935.1,
+   "end": 937,
    "text": "The version he gave his father was a lie."
   },
   {
-   "start": 927.8,
-   "end": 931.5,
+   "start": 937,
+   "end": 940.6,
    "text": "The second version came through his attorney, in an interview on Dr. Phil."
   },
   {
-   "start": 931.5,
-   "end": 935.2,
+   "start": 940.6,
+   "end": 944.3,
    "text": "In that account, Watts killed Shanann following an argument about divorce."
   },
   {
-   "start": 935.2,
-   "end": 939.2,
+   "start": 944.3,
+   "end": 948.4,
    "text": "During the attack, Bella came into the room, and he told her that her mother was ill."
   },
   {
-   "start": 939.8,
-   "end": 946.4,
+   "start": 948.9,
+   "end": 955.5,
    "text": "Then, according to the attorney, he loaded Shanann's body and the two girls, without their car seats, into the back seat of his work truck."
   },
   {
-   "start": 946.4,
-   "end": 948.1,
+   "start": 955.5,
+   "end": 957.3,
    "text": "The girls were alive for that drive."
   },
   {
-   "start": 948.1,
-   "end": 950.7,
+   "start": 957.3,
+   "end": 959.9,
    "text": "He smothered them at the oil site, one after the other."
   },
   {
-   "start": 950.7,
-   "end": 956.9,
+   "start": 959.9,
+   "end": 966.1,
    "text": "That lines up with the car seats left in Shanann's car, and it lines up with the investigators' reading of the neighbor's footage."
   },
   {
-   "start": 957.5,
-   "end": 967.6,
+   "start": 966.7,
+   "end": 976.7,
    "text": "In February 2019 he gave a prison interview to investigators, and the interrogation analysis describes that interview as the one that finally produced an account consistent with the physical evidence."
   },
   {
-   "start": 967.6,
-   "end": 971.6,
+   "start": 976.7,
+   "end": 980.7,
    "text": "A Colorado Bureau of Investigation report documents that follow-up interview."
   },
   {
-   "start": 972.1,
-   "end": 976.4,
+   "start": 981.3,
+   "end": 985.6,
    "text": "And then in June 2021, Inside Edition reported on letters he had written to a pen pal."
   },
   {
-   "start": 976.4,
-   "end": 980.1,
+   "start": 985.6,
+   "end": 989.3,
    "text": "In those letters he claimed he had planned the murders for several weeks."
   },
   {
-   "start": 980.1,
-   "end": 987.6,
+   "start": 989.3,
+   "end": 996.8,
    "text": "He claimed he had given Shanann oxycontin in an attempt to end her pregnancy, because he thought that would make it easier to be with his girlfriend."
   },
   {
-   "start": 987.6,
-   "end": 992.4,
+   "start": 996.8,
+   "end": 1001.5,
    "text": "And he wrote that he had first tried to smother his daughters in their beds at home, and failed."
   },
   {
-   "start": 992.9,
-   "end": 994.8,
+   "start": 1002.1,
+   "end": 1004,
    "text": "I want to be careful with that last set."
   },
   {
-   "start": 994.8,
-   "end": 1002.1,
+   "start": 1004,
+   "end": 1011.3,
    "text": "Those are the claims of a man who has now told this story at least four different ways, and each time the version has been shaped by who was listening."
   },
   {
-   "start": 1002.1,
-   "end": 1007,
+   "start": 1011.3,
+   "end": 1016.1,
    "text": "What the record shows for certain is the plea, the medical examiner's findings, and the footage."
   },
   {
-   "start": 1007,
-   "end": 1008.6,
+   "start": 1016.1,
+   "end": 1017.7,
    "text": "Everything else comes from him."
   },
   {
-   "start": 1009.1,
-   "end": 1011.3,
+   "start": 1018.3,
+   "end": 1020.4,
    "text": "The public side of this case was enormous."
   },
   {
-   "start": 1011.3,
-   "end": 1016,
+   "start": 1020.4,
+   "end": 1025.2,
    "text": "On November 29, 2018, Colorado authorities released the neighbor's surveillance footage."
   },
   {
-   "start": 1016,
-   "end": 1021.2,
+   "start": 1025.2,
+   "end": 1030.4,
    "text": "In December, the ABC series 20/20 interviewed Shanann's parents for the first time since the murders."
   },
   {
-   "start": 1021.2,
-   "end": 1029.4,
+   "start": 1030.4,
+   "end": 1038.6,
    "text": "The same month, HLN aired a special that included previously unreleased police body camera video and footage from inside the police station's interview rooms."
   },
   {
-   "start": 1030,
-   "end": 1044.9,
+   "start": 1039.1,
+   "end": 1054.1,
    "text": "Also that December, Dr. Phil put four analysts on a stage to examine Watts's motivations and psychological profile: Nancy Grace, the former FBI profiler Candice DeLong, the law enforcement consultant Steve Kardian, and the body-language expert Susan Constantine."
   },
   {
-   "start": 1044.9,
-   "end": 1050.9,
+   "start": 1054.1,
+   "end": 1060.1,
    "text": "In January 2019, The Dr. Oz Show did an in-studio interview with the neighbor who had helped investigators."
   },
   {
-   "start": 1051.5,
-   "end": 1053.4,
+   "start": 1060.6,
+   "end": 1062.6,
    "text": "Not all of that attention did any good."
   },
   {
-   "start": 1053.4,
-   "end": 1057.8,
+   "start": 1062.6,
+   "end": 1067,
    "text": "In January 2020, Lifetime premiered a film called Chris Watts: Confessions of a Killer."
   },
   {
-   "start": 1057.8,
-   "end": 1059.7,
+   "start": 1067,
+   "end": 1068.9,
    "text": "Shanann's family publicly objected."
   },
   {
-   "start": 1059.7,
-   "end": 1068,
+   "start": 1068.9,
+   "end": 1077.2,
    "text": "They said they had not been consulted, that they did not know about the film until it was already in development, and that they were receiving no compensation from it."
   },
   {
-   "start": 1068,
-   "end": 1073.3,
+   "start": 1077.2,
+   "end": 1082.4,
    "text": "They also said they were worried it would make worse the online harassment they were already living with."
   },
   {
-   "start": 1073.3,
-   "end": 1074.2,
+   "start": 1082.4,
+   "end": 1083.3,
    "text": "Think about that."
   },
   {
-   "start": 1074.2,
-   "end": 1077.2,
+   "start": 1083.3,
+   "end": 1086.3,
    "text": "The family of three murder victims, being harassed online."
   },
   {
-   "start": 1077.2,
-   "end": 1085.6,
+   "start": 1086.3,
+   "end": 1094.8,
    "text": "In September 2020, Netflix released American Murder: The Family Next Door, built from home videos, social media posts, text messages and law enforcement recordings."
   },
   {
-   "start": 1086.2,
-   "end": 1091.3,
+   "start": 1095.3,
+   "end": 1100.4,
    "text": "Coverage has widely tied this case to what criminologists call family annihilation, or familicide."
   },
   {
-   "start": 1091.3,
-   "end": 1096.4,
+   "start": 1100.4,
+   "end": 1105.6,
    "text": "Many of these crimes happen in August, before the school year starts, which can delay anyone noticing."
   },
   {
-   "start": 1096.4,
-   "end": 1099.3,
+   "start": 1105.6,
+   "end": 1108.4,
    "text": "Candice DeLong pointed out what makes this one unusual."
   },
   {
-   "start": 1099.3,
-   "end": 1103.2,
+   "start": 1108.4,
+   "end": 1112.3,
    "text": "In her words, family annihilators usually commit suicide after the murders."
   },
   {
-   "start": 1103.2,
-   "end": 1106.9,
+   "start": 1112.3,
+   "end": 1116,
    "text": "Watts did not, though he later claimed he had thought about it out of guilt."
   },
   {
-   "start": 1107.5,
-   "end": 1113.7,
+   "start": 1116.7,
+   "end": 1122.8,
    "text": "One profile puts him in a line with John List, who killed five family members in Westfield, New Jersey, in 1971."
   },
   {
-   "start": 1113.7,
-   "end": 1120.5,
+   "start": 1122.8,
+   "end": 1129.7,
    "text": "With Bradford Bishop, a State Department diplomat who killed his wife, his mother and his three sons in 1976 and vanished."
   },
   {
-   "start": 1120.5,
-   "end": 1126.7,
+   "start": 1129.7,
+   "end": 1135.8,
    "text": "And with Robert Fisher, who killed his wife and two children in Scottsdale, Arizona, in 2001 and disappeared."
   },
   {
-   "start": 1127.2,
-   "end": 1131.8,
+   "start": 1136.4,
+   "end": 1141,
    "text": "The researchers Neil Websdale and David Wilson describe what men like this share."
   },
   {
-   "start": 1131.8,
-   "end": 1133.7,
+   "start": 1141,
+   "end": 1142.9,
    "text": "A sense of owning the family unit."
   },
   {
-   "start": 1133.7,
-   "end": 1135.4,
+   "start": 1142.9,
+   "end": 1144.6,
    "text": "Obsessive image management."
   },
   {
-   "start": 1135.4,
-   "end": 1138.4,
+   "start": 1144.6,
+   "end": 1147.5,
    "text": "A triggering crisis that threatens the public self."
   },
   {
-   "start": 1138.4,
-   "end": 1142.5,
+   "start": 1147.5,
+   "end": 1151.7,
    "text": "And a way of thinking that frames killing as a solution rather than a crime."
   },
   {
-   "start": 1142.5,
-   "end": 1147.2,
+   "start": 1151.7,
+   "end": 1156.4,
    "text": "A bankruptcy, a pregnancy, an affair, and a household that ran on how things looked."
   },
   {
-   "start": 1147.2,
-   "end": 1150.3,
+   "start": 1156.4,
+   "end": 1159.5,
    "text": "According to that profile, Watts fits every category."
   },
   {
-   "start": 1150.9,
-   "end": 1153.4,
+   "start": 1160,
+   "end": 1162.5,
    "text": "So here is what I take from those forty-eight hours."
   },
   {
-   "start": 1153.4,
-   "end": 1157.9,
+   "start": 1162.5,
+   "end": 1167.1,
    "text": "The agents who got the confession did not yell, and they did not slam their hands on the table."
   },
   {
-   "start": 1157.9,
-   "end": 1164.9,
+   "start": 1167.1,
+   "end": 1174.1,
    "text": "It started with a friend, Nickole Atkinson, who knocked and rang the doorbell until she was sure nobody was coming, and then called the police."
   },
   {
-   "start": 1164.9,
-   "end": 1167.7,
+   "start": 1174.1,
+   "end": 1176.8,
    "text": "A patrol officer noticed that a husband seemed too calm."
   },
   {
-   "start": 1167.7,
-   "end": 1169.2,
+   "start": 1176.8,
+   "end": 1178.4,
    "text": "A neighbor checked his camera."
   },
   {
-   "start": 1169.2,
-   "end": 1172.3,
+   "start": 1178.4,
+   "end": 1181.4,
    "text": "An agent sat on the best evidence he had and let a man keep lying."
   },
   {
-   "start": 1172.3,
-   "end": 1175.6,
+   "start": 1181.4,
+   "end": 1184.7,
    "text": "A polygraph examiner gave him a number, and then offered him a door."
   },
   {
-   "start": 1176.1,
-   "end": 1178.7,
+   "start": 1185.3,
+   "end": 1187.8,
    "text": "He walked through it, and he lied on the way through."
   },
   {
-   "start": 1178.7,
-   "end": 1182.5,
+   "start": 1187.8,
+   "end": 1191.6,
    "text": "But he also gave up the one thing they needed, which was where his family was."
   },
   {
-   "start": 1182.5,
-   "end": 1183.2,
+   "start": 1191.6,
+   "end": 1192.4,
    "text": "Bella was four."
   },
   {
-   "start": 1183.2,
-   "end": 1184.2,
+   "start": 1192.4,
+   "end": 1193.4,
    "text": "Celeste was three."
   },
   {
-   "start": 1184.2,
-   "end": 1187.4,
+   "start": 1193.4,
+   "end": 1196.5,
    "text": "Shanann was thirty-four and fifteen weeks pregnant with Nico."
   },
   {
-   "start": 1187.9,
-   "end": 1192.4,
+   "start": 1197.1,
+   "end": 1201.5,
    "text": "The interrogation tapes, the neighbor's footage and the court record are all public."
   },
   {
-   "start": 1192.4,
-   "end": 1193.1,
+   "start": 1201.5,
+   "end": 1202.3,
    "text": "Read the file."
   },
   {
-   "start": 1193.1,
-   "end": 1194.5,
+   "start": 1202.3,
+   "end": 1203.7,
    "text": "Form your own conclusion."
   },
   {
-   "start": 1194.5,
-   "end": 1195.7,
+   "start": 1203.7,
+   "end": 1204.8,
    "text": "That's it for this one."
   },
   {
-   "start": 1195.7,
-   "end": 1197.3,
+   "start": 1204.8,
+   "end": 1206.4,
    "text": "Thanks for hanging out with me."
   },
   {
-   "start": 1197.3,
-   "end": 1200.4,
+   "start": 1206.4,
+   "end": 1209.6,
    "text": "This has been CrimeTimeSnacks, and I'll catch you next time."
   }
  ]
