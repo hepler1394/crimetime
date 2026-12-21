@@ -690,3 +690,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 624. [auto 2026-12-18] Published blog post from research notes: "What a medical examiner determines and what they don't" (1525 words, 6 sources)
 625. [auto 2026-12-18] Published new quiz: "The Idaho Four Case File" (5 questions)
 626. [auto 2026-12-21] Published podcast episode from the studio: "Delphi: The Appeal" (00:21:58)
+627. [auto 2026-12-21] Published podcast episode from the studio: "The Delphi Murders" (00:25:20)
