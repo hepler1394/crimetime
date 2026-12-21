@@ -689,3 +689,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 623. [auto 2026-12-17] Published podcast episode from the studio: "Hunting the Golden State Killer" (00:24:36)
 624. [auto 2026-12-18] Published blog post from research notes: "What a medical examiner determines and what they don't" (1525 words, 6 sources)
 625. [auto 2026-12-18] Published new quiz: "The Idaho Four Case File" (5 questions)
+626. [auto 2026-12-21] Published podcast episode from the studio: "Delphi: The Appeal" (00:21:58)
