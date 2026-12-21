@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21T03:02:20.205Z",
+  "generated": "2026-12-21T06:00:33.288Z",
   "improvementsShipped": 625,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
@@ -36,12 +36,12 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-18T15:00:15.094Z",
-    "blogJson": "2026-12-21T02:59:49.286Z",
+    "episodesJson": "2026-12-21T05:52:55.099Z",
+    "blogJson": "2026-12-21T05:52:51.075Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-18T15:02:33.252Z",
-    "fbiJson": "2026-12-20T21:44:53.043Z",
-    "css": "2026-11-28T20:33:54.394Z"
+    "fbiJson": "2026-12-21T05:52:55.542Z",
+    "css": "2026-12-21T05:52:51.169Z"
   },
   "nextTopics": [
     "How polygraph results are used and why courts distrust them",
