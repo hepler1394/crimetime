@@ -10,7 +10,7 @@
 
 import { readFile, writeFile, mkdir, stat, rm } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { SITE, esc, head, header, footer, tape, scripts, summaryOf, followForm } from "./shell.mjs";
@@ -54,7 +54,12 @@ const episodesOf = (c) => c.episodeSlugs.map((slug) => epBySlug[slug]).filter(Bo
 // What the public reads about the case. A row made from an episode carries a copy of that
 // episode's show notes as they stood on the day it was synced; the episode's notes as they
 // are now are the better source, so an edit to them reaches the case page.
-const summaryFor = (c) => summaryOf((!c.angle && epBySlug[c.episode_slug]?.description) || c.summary);
+// Except when the case has moved past those notes: a checked summary in community/case-facts.json
+// wins, the same way its status and years do. Added 2026-12-20 for Delphi, whose page read
+// "Open" over the 2022 notes ("no prominent suspects until recently") after the convictions
+// were overturned.
+const checkedFacts = JSON.parse(readFileSync(join(__dirname, "community", "case-facts.json"), "utf8")).cases || {};
+const summaryFor = (c) => summaryOf(checkedFacts[c.slug]?.summary || (!c.angle && epBySlug[c.episode_slug]?.description) || c.summary);
 
 // A case earns its place on the site by having an episode behind it. Listing a
 // case we have not covered sends people to a page with nothing on it but a form,

@@ -68,6 +68,7 @@ for (const r of rows) {
   const f = facts[r.slug];
   if (f?.status) r.status = f.status;
   if (f?.years) r.years = f.years;
+  if (f?.summary) r.summary = f.summary;
 }
 await sb("cts_cases?on_conflict=slug", { method: "POST", body: rows, prefer: "resolution=merge-duplicates,return=minimal" });
 const msg = `Synced ${rows.length} cases to Supabase (${rows.filter((r) => r.episode_slug).length} linked to episodes).`;

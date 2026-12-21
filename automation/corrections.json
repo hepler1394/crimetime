@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-20",
+      "where": "Blog: The Delphi Murders: Bridge Guy, Richard Allen and the Appeal",
+      "url": "/blog-posts/delphi-case-from-bridge-guy-to-trial.html",
+      "wrong": "After the Indiana Court of Appeals ruled on December 18, 2026, the post still said the court had not yet ruled on Richard Allen's appeal, and that until it did, the convictions and the 130-year sentence stood. It also said he remained in Oklahoma while the appeal was pending.",
+      "fixed": "The court overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions. The post now says so, quoting the opinion itself, with the dissent, and says that until a jury at a new trial decides otherwise he is presumed innocent."
+    },
+    {
+      "date": "2026-12-20",
+      "where": "Case page: The Delphi Murders",
+      "url": "/cases/the-delphi-murder-case-2017.html",
+      "wrong": "After the December 18, 2026 ruling, the case still read Convicted, 2017-2024, under a 2022 summary that said the case had no prominent suspects until recently.",
+      "fixed": "It now reads Open, 2017-present, and the summary says the Indiana Court of Appeals overturned the convictions and ordered a new trial, and that he is presumed innocent unless a jury at a new trial convicts him."
+    },
+    {
       "date": "2026-12-17",
       "where": "Episode: The Idaho Four: Madison, Kaylee, Xana and Ethan",
       "url": "/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html",
