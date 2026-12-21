@@ -16,11 +16,20 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const FILE = join(dirname(fileURLToPath(import.meta.url)), "pronunciations.json");
-let cache = null;
+let cache = null, heardCache = null;
 function table() {
   if (cache) return cache;
   try { cache = JSON.parse(readFileSync(FILE, "utf8")).words || {}; } catch { cache = {}; }
   return cache;
+}
+// "heard": what a transcriber writes for a respelled name said RIGHT, when that is neither the
+// real spelling nor the respelling. Colleton County is said CALL-tun by South Carolinians, and
+// large-v3-turbo writes that "Carlton", even primed with "Colleton" and even for counsel at the
+// state Supreme Court (2026-12-20). Without the entry a correct take of the name fails its check.
+function heardTable() {
+  if (heardCache) return heardCache;
+  try { heardCache = JSON.parse(readFileSync(FILE, "utf8")).heard || {}; } catch { heardCache = {}; }
+  return heardCache;
 }
 
 // A clock time goes to the voice in words. Written "8:30 p.m." the clone read the colon as
@@ -107,8 +116,10 @@ export function spoken(text) {
 // allow list instead, and a name on that list passes however it is heard: Golden State Killer
 // went through clean with the clone still saying "Rockland" for Rocklin, and the audit could
 // never have caught a bad "Murdaugh" either - the failure this file was written for.
+// A name with a "heard" entry also carries those spellings: [respelling, real, ...heard].
 export function pronounceAliases() {
-  return Object.entries(table()).map(([w, s]) => [s, w]);
+  const heard = heardTable();
+  return Object.entries(table()).map(([w, s]) => [s, w, ...(heard[w] || [])]);
 }
 
 // Kept for callers that still spread it into an allow list: names are judged by

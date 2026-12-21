@@ -141,6 +141,23 @@ test("a respelled name passes only as itself", () => {
   assert.deepEqual(m("Murdaw"), ["MISHEARD"]);
 });
 
+// 2026-12-21: Colleton County is said CALL-tun where it is, and the clone said it three ways in the
+// Murdaugh episode. Voiced "Callton", the name said right comes back "Callton", "Calton" or, from
+// large-v3-turbo, "Carlton" (it wrote that for counsel at the state Supreme Court too). "Carlton"
+// is on the name's "heard" list; it is not a pass for any other name.
+test("a name's heard spellings pass for that name only", () => {
+  const line = (name) => `In July 2022, a ${name} County grand jury indicted Alex on two counts of murder`;
+  assert.equal(spoken(line("Colleton")), line("Callton"));
+  const k = (said) => compareWords([spoken(line("Colleton"))], heard(line(said))).findings.map((f) => f.kind);
+  assert.deepEqual(k("Colleton"), []);
+  assert.deepEqual(k("Callton"), []);
+  assert.deepEqual(k("Calton"), []);
+  assert.deepEqual(k("Carlton"), []);
+  assert.deepEqual(k("Charlton"), ["MISHEARD"]);
+  const r = (said) => compareWords([spoken("He studied at Sierra College in Rocklin that spring")], heard(`He studied at Sierra College in ${said} that spring`)).findings.map((f) => f.kind);
+  assert.deepEqual(r("Carlton"), ["MISHEARD"]);
+});
+
 // 2026-11-09: The Touch DNA of JonBenet sat unpublished for two weeks on three of these. The
 // pronunciation list maps "JonBenet" to "JonBenét", which is the same token, and registering
 // that as an alias sent the name down the strict branch where "John Benet" can never pass.
