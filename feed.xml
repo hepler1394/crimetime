@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 21 Dec 2026 07:42:50 GMT</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 08:27:11 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -24,6 +24,25 @@
     <itunes:category text="True Crime" />
     <itunes:explicit>false</itunes:explicit>
     <podcast:guid>ff05e4d8-e162-5acf-a76f-16c2984325d9</podcast:guid>
+    <item>
+      <title>Caylee Anthony</title>
+      <link>https://www.crimetimesnacks.com/episodes/caylee-anthony.html</link>
+      <guid isPermaLink="false">cts-studio-caylee-anthony</guid>
+      <pubDate>Mon, 21 Dec 2026 08:27:09 GMT</pubDate>
+      <description>Caylee Anthony was reported missing on July 15, 2008, by her grandmother Cindy, who told dispatchers she had not seen the toddler for thirty-one days. The investigation uncovered an abandoned car with a strong odor, a non-existent nanny named Zanny, and false statements about employment. The episode covers the search for the missing child, the discovery of her remains, the first-degree murder trial, the defense&apos;s claims of an accidental drowning, and the controversial 2011 acquittal.</description>
+      <content:encoded><![CDATA[<p>Caylee Anthony was reported missing on July 15, 2008, by her grandmother Cindy, who told dispatchers she had not seen the toddler for thirty-one days. The investigation uncovered an abandoned car with a strong odor, a non-existent nanny named Zanny, and false statements about employment. The episode covers the search for the missing child, the discovery of her remains, the first-degree murder trial, the defense's claims of an accidental drowning, and the controversial 2011 acquittal.</p>
+<p><a href="https://www.crimetimesnacks.com/episodes/caylee-anthony.html">Read the full transcript of this episode</a></p>
+<p><a href="https://www.crimetimesnacks.com/cases/casey-anthony.html">Follow this case by email</a>: court dates, rulings and arrests, each checked against the article that reports it.</p>]]></content:encoded>
+      <itunes:summary>Caylee Anthony was reported missing on July 15, 2008, by her grandmother Cindy, who told dispatchers she had not seen the toddler for thirty-one days. The investigation uncovered an abandoned car with a strong odor, a non-existent nanny named Zanny, and false statements about employment. The episode covers the search for the missing child, the discovery of her remains, the first-degree murder trial, the defense&apos;s claims of an accidental drowning, and the controversial 2011 acquittal.</itunes:summary>
+      <itunes:author>Cory</itunes:author>
+      <itunes:duration>00:26:23</itunes:duration>
+      <itunes:episode>30</itunes:episode>
+      <itunes:episodeType>full</itunes:episodeType>
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/caylee-anthony.mp3" length="25335991" type="audio/mpeg" />
+      <itunes:image href="https://www.crimetimesnacks.com/images/episodes/caylee-anthony.jpg" />
+      <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/caylee-anthony.vtt" type="text/vtt" language="en" />
+      <itunes:explicit>false</itunes:explicit>
+    </item>
     <item>
       <title>The Delphi Murders</title>
       <link>https://www.crimetimesnacks.com/episodes/the-delphi-murders.html</link>
