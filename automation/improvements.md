@@ -694,3 +694,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 628. [auto 2026-12-21] Published podcast episode from the studio: "Caylee Anthony" (00:26:23)
 629. [auto 2026-12-21] Published podcast episode from the studio: "The Interrogation of Chris Watts" (00:20:15)
 630. [auto 2026-12-21] Published podcast episode from the studio: "The Murdaugh Family Murders" (00:29:36)
+631. [auto 2026-12-22] Published blog post from research notes: "The Murders of Laci and Conner Peterson" (1673 words, 6 sources)
+632. [auto 2026-12-22] Published new quiz: "The Caylee Anthony Case File" (5 questions)

@@ -6,7 +6,15 @@
     <atom:link href="https://www.crimetimesnacks.com/blog-feed.xml" rel="self" type="application/rss+xml"/>
     <description>True crime case updates, analysis, and the stories behind the headlines.</description>
     <language>en-us</language>
-    <lastBuildDate>Tue, 22 Dec 2026 14:19:19 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 15:01:49 GMT</lastBuildDate>
+    <item>
+      <title>The Murders of Laci and Conner Peterson</title>
+      <link>https://www.crimetimesnacks.com/blog-posts/the-murders-of-laci-and-conner-peterson.html</link>
+      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/the-murders-of-laci-and-conner-peterson.html</guid>
+      <category>Investigation</category>
+      <pubDate>Tue, 22 Dec 2026 12:00:00 GMT</pubDate>
+      <description>In 2004, Scott Peterson was convicted of murdering his pregnant wife Laci and their unborn son Conner, but his legal appeals continued for over 20 years.</description>
+    </item>
     <item>
       <title>What a medical examiner determines and what they don't</title>
       <link>https://www.crimetimesnacks.com/blog-posts/what-a-medical-examiner-determines-and-what-they-don-t.html</link>
@@ -238,14 +246,6 @@
       <category>Investigation</category>
       <pubDate>Fri, 14 Aug 2026 12:00:00 GMT</pubDate>
       <description>A cold case moves when a new lead exists: testable evidence, money for the lab, a database hit. The Sherri Rasmussen case shows how that works.</description>
-    </item>
-    <item>
-      <title>Why Eyewitness Testimony Is Less Reliable Than Jurors Think</title>
-      <link>https://www.crimetimesnacks.com/blog-posts/what-you-saw-and-what-happened-are-not-the-same-thing.html</link>
-      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/what-you-saw-and-what-happened-are-not-the-same-thing.html</guid>
-      <category>Analysis</category>
-      <pubDate>Tue, 04 Aug 2026 12:00:00 GMT</pubDate>
-      <description>Eyewitness misidentification played a role in 69 percent of 375 DNA exonerations. Here is what memory research says about why.</description>
     </item>
   </channel>
 </rss>

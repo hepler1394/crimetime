@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-18T15:02:33.252Z"
+    "updated": "2026-12-22T15:01:42.513Z"
   },
   "quizzes": [
+    {
+      "slug": "the-caylee-anthony-case-file",
+      "title": "The Caylee Anthony Case File",
+      "tag": "Episode Case",
+      "description": "Think you know the timeline of the 2008 disappearance and 2011 trial? Let's unpack what the court record actually shows.",
+      "created": "2026-12-22",
+      "sourceTopic": "Caylee Anthony",
+      "questions": [
+        {
+          "q": "How many days passed between Caylee Anthony's disappearance and the first 911 call reporting her missing?",
+          "options": [
+            "3 days",
+            "14 days",
+            "31 days",
+            "60 days"
+          ],
+          "answer": 2,
+          "explain": "Cindy Anthony placed the call on July 15, 2008. Casey later admitted Caylee had not been seen since June 16, a 31-day gap that defined the prosecution's timeline."
+        },
+        {
+          "q": "Casey Anthony claimed she had left Caylee with a babysitter by what name?",
+          "options": [
+            "Zenaida Fernandez-Gonzalez",
+            "Rachel Marie Davis",
+            "Elena Maria Delgado",
+            "Samantha Lynn Rivera"
+          ],
+          "answer": 0,
+          "explain": "Investigators tracked down an actual woman named Zenaida Fernandez-Gonzalez in Orlando, but quickly confirmed she had never met Casey or Caylee Anthony."
+        },
+        {
+          "q": "Where were Caylee Anthony's remains ultimately located in December 2008?",
+          "options": [
+            "Wekiwa Springs State Park",
+            "Wooded area near the Anthony home",
+            "Lake Underhill",
+            "An abandoned suburban warehouse"
+          ],
+          "answer": 1,
+          "explain": "A utility worker named Roy Kronk directed investigators to a wooded lot just a quarter-mile from the Anthony family residence on Suburban Drive."
+        },
+        {
+          "q": "What was the controversial air-sample evidence the prosecution introduced at trial?",
+          "options": [
+            "Trace amounts of gasoline",
+            "Pollen signatures from Georgia",
+            "Odor analysis from the car trunk",
+            "Fiber transfer from a laundry bag"
+          ],
+          "answer": 2,
+          "explain": "The state called Dr. Arpad Vass to present experimental gas chromatography tests on air from the trunk of Casey's Pontiac Sunfire, a technique the defense fiercely contested."
+        },
+        {
+          "q": "What was the jury's final verdict regarding the first-degree murder charge?",
+          "options": [
+            "Guilty",
+            "Not guilty",
+            "Mistrial due to hung jury",
+            "Dismissed by the judge"
+          ],
+          "answer": 1,
+          "explain": "On July 5, 2011, the jury acquitted Casey Anthony of first-degree murder, aggravated manslaughter, and child abuse, convicting her only on four misdemeanor counts of lying to law enforcement."
+        }
+      ]
+    },
     {
       "slug": "the-idaho-four-case-file",
       "title": "The Idaho Four Case File",

@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-22T14:19:21.796Z",
-  "improvementsShipped": 630,
+  "generated": "2026-12-22T15:01:51.545Z",
+  "improvementsShipped": 632,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,11 +11,11 @@
   },
   "counts": {
     "episodes": 30,
-    "posts": 40,
+    "posts": 41,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 36,
-    "quizQuestions": 180,
+    "quizzes": 37,
+    "quizQuestions": 185,
     "fbiCases": 150,
     "videos": 1,
     "topicsQueued": 106,
@@ -27,21 +27,21 @@
       "date": "2026-12-21"
     },
     "post": {
-      "title": "What a medical examiner determines and what they don't",
-      "date": "2026-12-18"
+      "title": "The Murders of Laci and Conner Peterson",
+      "date": "2026-12-22"
     },
     "quiz": {
-      "title": "The Idaho Four Case File",
-      "created": "2026-12-18"
+      "title": "The Caylee Anthony Case File",
+      "created": "2026-12-22"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-22T14:18:58.886Z",
-    "blogJson": "2026-12-22T14:18:54.254Z",
+    "episodesJson": "2026-12-22T15:00:07.821Z",
+    "blogJson": "2026-12-22T15:01:23.754Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-18T15:02:33.252Z",
-    "fbiJson": "2026-12-22T14:18:59.365Z",
-    "css": "2026-12-22T14:18:54.368Z"
+    "quizzesJson": "2026-12-22T15:01:42.513Z",
+    "fbiJson": "2026-12-22T15:00:08.735Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
     "How polygraph results are used and why courts distrust them",
