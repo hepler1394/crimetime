@@ -18,6 +18,31 @@
   },
   "episodes": [
     {
+      "guid": "cts-studio-teresa-halbach",
+      "title": "Teresa Halbach",
+      "slug": "teresa-halbach",
+      "date": "2026-12-23",
+      "pubDate": "Wed, 23 Dec 2026 04:09:58 GMT",
+      "duration": "00:27:44",
+      "description": "The Teresa Halbach murder conviction that became the subject of Making a Murderer. Steven Avery served 18 years for a sexual assault he did not commit before DNA evidence exonerated him in 2003. After filing a $36 million civil lawsuit against Manitowoc County for his wrongful conviction, Avery was arrested in 2005 for the murder of photographer Teresa Halbach. This episode covers Avery's early life, his wrongful conviction, the subsequent investigation into Halbach's death, and the legal battles that followed.",
+      "audio": "/audio/teresa-halbach.mp3",
+      "audioType": "audio/mpeg",
+      "audioBytes": 26625813,
+      "image": "/images/episodes/teresa-halbach.jpg",
+      "link": "",
+      "explicit": false,
+      "source": "studio",
+      "keywords": [
+        "Steven Avery",
+        "Teresa Halbach",
+        "Making a Murderer",
+        "Brendan Dassey",
+        "wrongful conviction",
+        "DNA exoneration"
+      ],
+      "caseSlug": "steven-avery"
+    },
+    {
       "guid": "cts-studio-caylee-anthony",
       "title": "Caylee Anthony",
       "slug": "caylee-anthony",
