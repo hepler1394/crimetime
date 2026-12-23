@@ -26,6 +26,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { chat, loadConfig } from "./llm.mjs";
 import { findRepeats } from "./script-repeats.mjs";
+import { mendOrphans } from "./script-orphans.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -221,6 +222,13 @@ if (args.includes("--repeats")) {
     }
   }
 
+  // A cut can take the sentence that introduced somebody. On 2026-12-21 it took Teresa Halbach out of
+  // her own episode and left "she was there to photograph a minivan". Every paragraph it touched is read
+  // against what comes before it, before the indexes move.
+  const originals = Object.fromEntries(ep.script.map((p, i) => [i, p]).filter(([i, p]) => script[i] !== p));
+  const mended = await mendOrphans({ script, originals, cfg, say });
+  if (mended.length) say(`${mended.length} cut paragraph(s) pointed at something no longer introduced; put right.`);
+
   // Empty paragraphs come out, and the chapter marks move with them.
   for (let pi = script.length - 1; pi >= 0; pi--) {
     if (String(script[pi]).trim()) continue;
@@ -251,7 +259,7 @@ if (args.includes("--repeats")) {
     factsToVerify: facts, factsChecked: [], factsHeld: [], factCheck: { checked: facts.length, unsupported: stillBad }, factsListedBy: listedBy() });
   await writeFile(epPath, JSON.stringify(freshR, null, 2) + "\n", "utf8");
   await rm(join(dir, "repeats-pending.json"), { force: true });
-  out({ ok: true, id, words, revised: touched, share: +after.share.toFixed(3), verdict: after.verdict,
+  out({ ok: true, id, words, revised: touched, mended: mended.map((m) => m.pi), share: +after.share.toFixed(3), verdict: after.verdict,
     was: +before.share.toFixed(3), wordsBefore: ep.scriptWords,
     claims: facts.length, unsupported: stillBad,
     message: `Cut the repetition in ${id}: ${touched} paragraph(s) edited, ${(before.share * 100).toFixed(1)}% -> ${(after.share * 100).toFixed(1)}% (${after.verdict}). ${ep.scriptWords} -> ${words} words. Fact list rebuilt against the edited script: ${facts.length} claims, ${stillBad} unsupported.` });
