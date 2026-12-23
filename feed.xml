@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 23 Dec 2026 09:13:56 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:14:22 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -380,10 +380,10 @@ We will walk through Elisa&apos;s journey down the coast, her struggles with men
 
 Eventually, a gruesome discovery on the roof would answer where she went, but it only sparked more questions. We are going to dig into the actual facts of the investigation, the coroner&apos;s final conclusions, and how online sleuths built a massive mystery out of a tragic reality.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:24:44</itunes:duration>
+      <itunes:duration>00:24:24</itunes:duration>
       <itunes:episode>16</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/elisa-lam-and-the-cecil-hotel-r3.mp3" length="23743164" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/elisa-lam-and-the-cecil-hotel-r4.mp3" length="23419664" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/elisa-lam-and-the-cecil-hotel.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/elisa-lam-and-the-cecil-hotel.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
