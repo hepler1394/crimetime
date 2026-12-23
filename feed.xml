@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Wed, 23 Dec 2026 09:13:24 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:13:56 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -303,10 +303,10 @@ We will trace the timeline of how a religious fiction author and a mother of thr
 
 We will trace the timeline of how a religious fiction author and a mother of three crossed paths, forming a small apocalyptic group. From the initial police inquiries to the discovery of a tragic crime scene, we will explore the documented evidence of how doomsday ideologies and financial motives merged into a series of unthinkable acts.</itunes:summary>
       <itunes:author>Cory</itunes:author>
-      <itunes:duration>00:29:05</itunes:duration>
+      <itunes:duration>00:29:19</itunes:duration>
       <itunes:episode>19</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-doomsday-mom-r4.mp3" length="27913966" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-doomsday-mom-r5.mp3" length="28147187" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-doomsday-mom.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-doomsday-mom.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
