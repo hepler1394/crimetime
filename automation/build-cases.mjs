@@ -27,8 +27,8 @@ async function fetchLive() {
   if (!url || !key) throw new Error("no anon credentials");
   const get = async (path) => { const r = await fetch(`${url}/rest/v1/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }); if (!r.ok) throw new Error(`${r.status} ${path}`); return r.json(); };
   const [cases, updates, counts] = await Promise.all([
-    get("cts_cases?select=*&order=featured.desc,updated_at.desc"),
-    get("cts_case_updates?select=case_slug,happened_on,title,summary,url,source&status=eq.approved&order=happened_on.desc&limit=2000"),
+    get("cts_cases?select=*&order=featured.desc,updated_at.desc,slug.asc"),
+    get("cts_case_updates?select=case_slug,happened_on,title,summary,url,source&status=eq.approved&order=happened_on.desc,id.asc&limit=2000"),
     get("cts_case_follow_counts?select=*"),
   ]);
   return { fetched: new Date().toISOString(), cases, updates, counts: Object.fromEntries(counts.map((c) => [c.slug, c.followers])) };

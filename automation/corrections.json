@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-23",
+      "where": "Episode: Teresa Halbach",
+      "url": "/episodes/teresa-halbach.html",
+      "wrong": "The episode, published the night before, said Steven Avery was charged with kidnapping and sexual assault on November 11, 2005, and that Brendan Dassey's lawyers filed his federal habeas petition in December 2015. It also left out the December 11, 2026 hearing on Dassey's request for a shorter sentence.",
+      "fixed": "Four paragraphs were rewritten and re-voiced. The state charged Avery on November 15, 2005, with first-degree intentional homicide and mutilating a corpse, and the sexual assault, kidnapping and false imprisonment counts were added in 2006. Dassey's petition was filed in October 2014. The December 11 hearing is now covered, including the opposition of Teresa Halbach's friends and family. One repeated sentence was also removed."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The Delphi Murders",
+      "url": "/episodes/the-delphi-murders.html",
+      "wrong": "An earlier edit that removed repeated passages also removed sentences that later ones relied on. The recording said \"that volunteer\" before mentioning a volunteer, \"that presumption\" without saying what was presumed, and \"that is when\" without giving a date.",
+      "fixed": "Three paragraphs were rewritten and re-voiced. The episode now says that searchers did not suspect foul play at first, that Kathy Shank was the volunteer who found the misfiled tip sheet naming Richard Allen, and that police first released the \"Down the hill\" recording on February 22, 2017."
+    },
+    {
       "date": "2026-12-21",
       "where": "Episode: The Murdaugh Family Murders",
       "url": "/episodes/the-murdaugh-family-murders.html",
