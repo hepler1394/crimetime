@@ -702,3 +702,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 636. [auto 2026-12-23] Published podcast episode from the studio: "The Disappearance of Maura Murray" (00:23:18)
 637. [auto 2026-12-23] Published podcast episode from the studio: "The Doomsday Mom" (00:29:19)
 638. [auto 2026-12-23] Published podcast episode from the studio: "Elisa Lam and the Cecil Hotel" (00:24:24)
+639. [auto 2026-12-23] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:29:24)
