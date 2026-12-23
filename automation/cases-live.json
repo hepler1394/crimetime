@@ -1,379 +1,22 @@
 {
-  "fetched": "2026-12-23T06:17:34.783Z",
+  "fetched": "2026-12-23T09:13:37.318Z",
   "cases": [
     {
-      "slug": "jonbenet-ramsey-dna",
-      "title": "JonBenet Ramsey: The DNA",
-      "summary": "What the touch DNA tested in 2008 did and did not prove, and why Boulder reopened testing in 2023.",
-      "angle": "What the touch DNA tested in 2008 did and did not prove, and why Boulder reopened testing in 2023.",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-touch-dna-of-jonbenet.jpg",
-      "episode_slug": "the-touch-dna-of-jonbenet",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "maura-murray",
-      "title": "Maura Murray",
-      "summary": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
-      "angle": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
-      "years": "2004-present",
-      "status": "cold",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-disappearance-of-maura-murray.jpg",
-      "episode_slug": "the-disappearance-of-maura-murray",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "steven-avery",
-      "title": "Steven Avery",
-      "summary": "Eighteen years for a rape he did not commit, then the Teresa Halbach murder conviction that Making a Murderer put on trial.",
-      "angle": "Eighteen years for a rape he did not commit, then the Teresa Halbach murder conviction that Making a Murderer put on trial.",
-      "years": "1985-present",
+      "slug": "adnan-syed",
+      "title": "Adnan Syed",
+      "summary": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
+      "angle": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
+      "years": "1999-present",
       "status": "convicted",
       "category": "case",
       "next_date": null,
       "next_label": "",
-      "image": "/images/episodes/teresa-halbach.jpg",
-      "episode_slug": "teresa-halbach",
+      "image": "/images/episodes/the-trial-and-appeals-of-adnan-syed.jpg",
+      "episode_slug": "the-trial-and-appeals-of-adnan-syed",
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "madeleine-mccann",
-      "title": "Madeleine McCann",
-      "summary": "The Praia da Luz apartment, the timeline of the checks, and the 2020 German suspect.",
-      "angle": "The Praia da Luz apartment, the timeline of the checks, and the 2020 German suspect.",
-      "years": "2007-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "tylenol-murders",
-      "title": "The Tylenol Murders",
-      "summary": "Seven deaths in Chicago in 1982, the case that invented tamper-proof packaging, and why nobody has been convicted.",
-      "angle": "Seven deaths in Chicago in 1982, the case that invented tamper-proof packaging, and why nobody has been convicted.",
-      "years": "1982",
-      "status": "cold",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "dnd-mcstay-family",
-      "title": "The McStay Family",
-      "summary": "A family gone from Fallbrook, graves in the Mojave three years later, and the business partner convicted in 2019.",
-      "angle": "A family gone from Fallbrook, graves in the Mojave three years later, and the business partner convicted in 2019.",
-      "years": "2010-2019",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "jonbenet-thirty-years",
-      "title": "JonBenet Ramsey: Thirty Years",
-      "summary": "Thirty years after December 26, 1996: the 2008 touch-DNA testing and the exoneration letter, the grand jury documents, Boulder Police's annual updates, and the department's December 2025 statement that it had conducted new interviews and re-tested evidence with current DNA technology. Nobody has ever been charged.",
-      "angle": "A follow-up to the 2022 episodes, timed to the thirtieth anniversary in December 2026. ONE short chapter recapping December 26 1996, the ransom note, the 5:52 a.m. call and the discovery in the basement. The rest is the thirty years since and what has moved recently: the 2008 touch-DNA testing and the exoneration letter, the grand jury documents, Boulder Police's annual updates, and the department's December 2025 statement that it had conducted new interviews and re-tested evidence with current DNA technology. Nobody has ever been charged; name no suspects.",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/jonbenet-ramsey-thirty-years.jpg",
-      "episode_slug": "jonbenet-ramsey-thirty-years",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "ted-bundy-escape",
-      "title": "Ted Bundy: The Two Escapes",
-      "summary": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
-      "angle": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
-      "years": "1977-1978",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/ted-bundy-and-the-murder-of-kimberly-leach.jpg",
-      "episode_slug": "ted-bundy-and-the-murder-of-kimberly-leach",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "erik-and-lyle-the-menendez-brothers",
-      "title": "ERIK AND LYLE: The Menendez Brothers",
-      "summary": "The Menendez brothers, Lyle and Erik, have been in prison for over 35 years. They were convicted in 1996 for the 1989 murders of their parents and sentenced to life in prison without the possibility of parole. This is their story.",
-      "angle": "",
-      "years": "1989-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/erik-and-lyle-the-menendez-brothers.jpg",
-      "episode_slug": "erik-and-lyle-the-menendez-brothers",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "the-delphi-murder-case-2017",
-      "title": "The Delphi Murder Case 2017",
-      "summary": "Abby Williams, 13, and Libby German, 14, disappeared from the Monon High Bridge Trail in Delphi, Indiana, on February 13, 2017, and were found dead the next day. Richard Allen was arrested in October 2022 and convicted of both murders in November 2024. On December 18, 2026, the Indiana Court of Appeals overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
-      "angle": "",
-      "years": "2017-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/crimetimesnacks-the-delphi-murder-case-2017.jpg",
-      "episode_slug": "crimetimesnacks-the-delphi-murder-case-2017",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "watts-family-murders",
-      "title": "Watts Family Murders",
-      "summary": "The Watts family murders occurred in August 2018 in Frederick, Colorado. Chris Watts, the father, killed his pregnant wife, Shanann, and their two young daughters, Bella and Celeste. The crime gained significant media attention due to its horrific nature and the subsequent investigation. Watts initially denied involvement but later confessed to the murders. He was sentenced to life in prison without the possibility of parole. The case continues to be a source of fascination and discussion for true crime enthusiasts.",
-      "angle": "",
-      "years": "2018",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/watts-family-murders.jpg",
-      "episode_slug": "watts-family-murders",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "jonbenet-ramsey-the-facts-96-22",
-      "title": "JonBenét Ramsey",
-      "summary": "JonBenét Patricia Ramsey was murdered. That is the only certain thing about this case after 26 years. There is key evidence in this case, as well as more theories than there are people involved. I took weeks of research and broke it down into a two-part segment where I go over all the facts known in the case today, as well as some key suspects. I try to stay away from the theories that have little to no factual basis. Listen to the facts of the case and form your own opinion. Visit CrimeTimeSnacks.com to stay even more involved and join an ever-growing true crime community. -@CrimeTimeSnacks",
-      "angle": "",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/jonbenet-ramsey-the-facts-96-22-part-1.jpg",
-      "episode_slug": "jonbenet-ramsey-the-facts-96-22-part-1",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "title": "JonBenét Ramsey Americas Child Beauty Queen",
-      "summary": "In Boulder, Colorado, just a day after Christmas in 1996, JonBenét Ramsey, a six-year-old child pageant star, was found dead in her basement. She had been beaten and strangled. That was hours after her parents, John and Patsy, reported her missing, and hours after her mom found a ransom note on a staircase in the house. Nobody has ever been convicted in this case, even 26 years later. This is the lead-in to a two-part special where we go back to Christmas 1996 and look again at all the facts in this case.",
-      "angle": "",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/jonbenet-ramsey-americas-child-beauty-queen.jpg",
-      "episode_slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "moscow-idaho-the-plea",
-      "title": "Murders in Moscow: The Plea",
-      "summary": "A follow-up to the 2025 episode on the King Road murders: the capital case against Bryan Kohberger, the June 2025 plea agreement, the July 2025 guilty plea to all five counts and the four consecutive life sentences, the released case files, and the July 2026 motion to withdraw the plea, which the court has not ruled on.",
-      "angle": "DO NOT RETELL THE MURDERS. This is a follow-up for listeners who already heard the 2025 episode. Chapter 1 and ONLY chapter 1 recaps November 13 2022 in a few sentences: the King Road house, Ethan Chapin, Madison Mogen, Xana Kernodle, Kaylee Goncalves, the two surviving roommates, the knife-sheath DNA, the arrest. Chapters 2 through 12 cover ONLY what happened after the arrest and must not revisit the night of the murders: the capital case and the death-penalty filing, the defence motions and the DNA and cell-site fights, the June 30 2025 plea agreement, the July 2 2025 guilty plea to all five counts with appeals waived, the victim impact statements, the July 23 2025 sentencing to four consecutive life terms plus ten years, the gag order and released case files, and the July 2026 motion to withdraw the plea claiming ineffective counsel and coercion. He pleaded guilty and is serving life; he has moved to withdraw that plea and the court has not ruled.",
-      "years": "2022-2025",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/murders-in-moscow-the-plea.jpg",
-      "episode_slug": "murders-in-moscow-the-plea",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "kohberger-trial",
-      "title": "Bryan Kohberger: The Case File",
-      "summary": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
-      "angle": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
-      "years": "2022-2025",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg",
-      "episode_slug": "bryan-kohberger-and-the-moscow-idaho-murders",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "golden-state-killer",
-      "title": "The Golden State Killer",
-      "summary": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
-      "angle": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
-      "years": "1974-2020",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-golden-state-killer.jpg",
-      "episode_slug": "the-golden-state-killer",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "delphi-the-appeal",
-      "title": "Delphi: The Appeal",
-      "summary": "A follow-up to the 2022 episode: the October 2022 arrest of Richard Allen, the 2024 trial, the November 2024 conviction and 130-year sentence, and the appeal argued before the Indiana Court of Appeals in September 2026. On December 18, 2026, the court overturned his convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
-      "angle": "A follow-up to the 2022 episode, for listeners who already know the case. Spend ONE short chapter recapping February 13 2017, the Monon High Bridge, Abby Williams, Libby German and the phone recording. Everything after that is what has happened SINCE: the October 2022 arrest of Richard Allen, the 2024 trial, the prison statements the defence attributed to psychosis, the November 2024 conviction, the 130-year sentence, and the appeal argued before the Indiana Court of Appeals on September 21 2026. He is convicted and appealing; say so, and do not treat the appeal as proof either way.",
-      "years": "2017-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/delphi-update-the-richard-allen-appeal.jpg",
-      "episode_slug": "delphi-update-the-richard-allen-appeal",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "yingying-zhang",
-      "title": "Yingying Zhang",
-      "summary": "Yingying Zhang, a visiting scholar from China at the University of Illinois, was recorded by a street camera getting into a black Saturn Astra on Goodwin Avenue in Urbana on June 9, 2017, and was never seen again. The FBI search, the 2019 federal trial in which Brendt Christensen was convicted of her kidnapping and death and sentenced to life in prison, and a family still without her remains.",
-      "angle": "Yingying Zhang, a visiting scholar from China at the University of Illinois, was recorded by a street camera getting into a black Saturn Astra on Goodwin Avenue in Urbana on June 9, 2017, and was never seen again. The FBI search, the 2019 federal trial in which Brendt Christensen was convicted of her kidnapping and death and sentenced to life in prison, and a family still without her remains.",
-      "years": "2017-2019",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "long-island-serial-killer",
-      "title": "The Gilgo Beach Murders",
-      "summary": "A decade of remains along Ocean Parkway, the 2023 arrest of Rex Heuermann, and where the charges stand.",
-      "angle": "A decade of remains along Ocean Parkway, the 2023 arrest of Rex Heuermann, and where the charges stand.",
-      "years": "2010-2026",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/gilgo-beach-eight-names.jpg",
-      "episode_slug": "gilgo-beach-eight-names",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "chris-watts-confession",
-      "title": "Chris Watts: The Interrogation",
-      "summary": "What the released interview footage and the discovery documents show about how the confession unfolded.",
-      "angle": "What the released interview footage and the discovery documents show about how the confession unfolded.",
-      "years": "2018",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-interrogation-of-chris-watts.jpg",
-      "episode_slug": "the-interrogation-of-chris-watts",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "delphi-richard-allen",
-      "title": "Delphi: The Bridge Guy",
-      "summary": "The Snapchat video, the unspent round, and the November 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German, which the Indiana Court of Appeals overturned on December 18, 2026, ordering a new trial.",
-      "angle": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
-      "years": "2017-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-delphi-murders.jpg",
-      "episode_slug": "the-delphi-murders",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "elisa-lam",
-      "title": "Elisa Lam and the Cecil Hotel",
-      "summary": "The elevator footage, what the coroner actually concluded, and how the internet built a case that was never there.",
-      "angle": "The elevator footage, what the coroner actually concluded, and how the internet built a case that was never there.",
-      "years": "2013",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/elisa-lam-and-the-cecil-hotel.jpg",
-      "episode_slug": "elisa-lam-and-the-cecil-hotel",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
     },
     {
       "slug": "alex-murdaugh",
@@ -390,194 +33,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "btk-dennis-rader",
-      "title": "BTK: The Floppy Disk",
-      "summary": "How a metadata slip on a church computer ended thirty years of letters from Dennis Rader.",
-      "angle": "How a metadata slip on a church computer ended thirty years of letters from Dennis Rader.",
-      "years": "1974-2005",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-btk-floppy-disk.jpg",
-      "episode_slug": "the-btk-floppy-disk",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "samantha-koenig",
-      "title": "Samantha Koenig",
-      "summary": "Samantha Koenig, 18, was abducted from the Common Grounds coffee stand on Tudor Road in Anchorage, Alaska, on February 1, 2012. Israel Keyes was indicted in her kidnapping and murder, described it and other killings, among them Bill and Lorraine Currier in Vermont in 2011, in recorded interviews the FBI later released, and died in jail in December 2012 before he could be tried.",
-      "angle": "Samantha Koenig, 18, was abducted from the Common Grounds coffee stand on Tudor Road in Anchorage, Alaska, on February 1, 2012. Israel Keyes was indicted in her kidnapping and murder, described it and other killings, among them Bill and Lorraine Currier in Vermont in 2011, in recorded interviews the FBI later released, and died in jail in December 2012 before he could be tried.",
-      "years": "2012",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "jo-ann-and-adrienne-bain",
-      "title": "Jo Ann and Adrienne Bain",
-      "summary": "On April 27, 2012, Jo Ann Bain, 31, and her three daughters were reported missing from Whiteville, Tennessee. On May 4 the bodies of Jo Ann and her eldest daughter, Adrienne, 14, were found in Guntown, Mississippi; the FBI added Adam Mayes to its Ten Most Wanted list and released store camera footage of him. On May 10, 2012, the two younger girls were found alive, and Mayes died.",
-      "angle": "On April 27, 2012, Jo Ann Bain, 31, and her three daughters were reported missing from Whiteville, Tennessee. On May 4 the bodies of Jo Ann and her eldest daughter, Adrienne, 14, were found in Guntown, Mississippi; the FBI added Adam Mayes to its Ten Most Wanted list and released store camera footage of him. On May 10, 2012, the two younger girls were found alive, and Mayes died.",
-      "years": "2012",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "brian-laundrie-notebook",
-      "title": "The Laundrie Notebook",
-      "summary": "What the FBI released about the notebook found in the Carlton Reserve and how it closed the Petito case.",
-      "angle": "What the FBI released about the notebook found in the Carlton Reserve and how it closed the Petito case.",
-      "years": "2021-2022",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "kendrick-johnson",
-      "title": "Kendrick Johnson",
-      "summary": "The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.",
-      "angle": "The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.",
-      "years": "2013-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "",
-      "episode_slug": "",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "zodiac-killer",
-      "title": "The Zodiac Killer",
-      "summary": "The confirmed attacks, the ciphers that were solved and the ones that were not, and why the case is still open.",
-      "angle": "The confirmed attacks, the ciphers that were solved and the ones that were not, and why the case is still open.",
-      "years": "1968-1969",
-      "status": "cold",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-zodiac-ciphers.jpg",
-      "episode_slug": "the-zodiac-ciphers",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "lori-vallow",
-      "title": "Lori Vallow Daybell",
-      "summary": "The missing-children timeline in Rexburg, the doomsday beliefs entered into evidence, and the 2023 conviction.",
-      "angle": "The missing-children timeline in Rexburg, the doomsday beliefs entered into evidence, and the 2023 conviction.",
-      "years": "2019-2023",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-doomsday-mom.jpg",
-      "episode_slug": "the-doomsday-mom",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "scott-peterson",
-      "title": "Scott Peterson",
-      "summary": "The Christmas Eve disappearance of Laci Peterson, the Berkeley Marina, and what the LA Innocence Project is now arguing.",
-      "angle": "The Christmas Eve disappearance of Laci Peterson, the Berkeley Marina, and what the LA Innocence Project is now arguing.",
-      "years": "2002-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-disappearance-of-laci-peterson.jpg",
-      "episode_slug": "the-disappearance-of-laci-peterson",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "casey-anthony",
-      "title": "Casey Anthony",
-      "summary": "Thirty-one days, the chloroform searches, and why the jury acquitted in 2011.",
-      "angle": "Thirty-one days, the chloroform searches, and why the jury acquitted in 2011.",
-      "years": "2008-2011",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/caylee-anthony.jpg",
-      "episode_slug": "caylee-anthony",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "gabby-petito",
-      "title": "Gabby Petito",
-      "summary": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
-      "angle": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
-      "years": "2021",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-disappearance-of-gabby-petito.jpg",
-      "episode_slug": "the-disappearance-of-gabby-petito",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
-    },
-    {
-      "slug": "adnan-syed",
-      "title": "Adnan Syed",
-      "summary": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
-      "angle": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
-      "years": "1999-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-trial-and-appeals-of-adnan-syed.jpg",
-      "episode_slug": "the-trial-and-appeals-of-adnan-syed",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
     },
     {
       "slug": "amanda-knox",
@@ -594,24 +50,381 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
     },
     {
-      "slug": "murders-in-moscow",
-      "title": "Murders in Moscow",
-      "summary": "In this gripping episode of Crime Time Snacks , we delve into the harrowing case of the Idaho student murders that rocked the nation. On November 13, 2022, four University of Idaho students — Ethan Chapin, Madison Mogen, Xana Kernodle, and Kaylee Goncalves — were tragically murdered in their off-campus rental home in Moscow, Idaho. This episode unpacks the chilling events, the ongoing investigation, and the complexities surrounding the case.",
+      "slug": "brian-laundrie-notebook",
+      "title": "The Laundrie Notebook",
+      "summary": "What the FBI released about the notebook found in the Carlton Reserve and how it closed the Petito case.",
+      "angle": "What the FBI released about the notebook found in the Carlton Reserve and how it closed the Petito case.",
+      "years": "2021-2022",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "btk-dennis-rader",
+      "title": "BTK: The Floppy Disk",
+      "summary": "How a metadata slip on a church computer ended thirty years of letters from Dennis Rader.",
+      "angle": "How a metadata slip on a church computer ended thirty years of letters from Dennis Rader.",
+      "years": "1974-2005",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-btk-floppy-disk.jpg",
+      "episode_slug": "the-btk-floppy-disk",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "casey-anthony",
+      "title": "Casey Anthony",
+      "summary": "Thirty-one days, the chloroform searches, and why the jury acquitted in 2011.",
+      "angle": "Thirty-one days, the chloroform searches, and why the jury acquitted in 2011.",
+      "years": "2008-2011",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/caylee-anthony.jpg",
+      "episode_slug": "caylee-anthony",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "chris-watts-confession",
+      "title": "Chris Watts: The Interrogation",
+      "summary": "What the released interview footage and the discovery documents show about how the confession unfolded.",
+      "angle": "What the released interview footage and the discovery documents show about how the confession unfolded.",
+      "years": "2018",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-interrogation-of-chris-watts.jpg",
+      "episode_slug": "the-interrogation-of-chris-watts",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "delphi-richard-allen",
+      "title": "Delphi: The Bridge Guy",
+      "summary": "The Snapchat video, the unspent round, and the November 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German, which the Indiana Court of Appeals overturned on December 18, 2026, ordering a new trial.",
+      "angle": "The Snapchat video, the unspent round, and the 2024 conviction of Richard Allen for the murders of Abby Williams and Libby German.",
+      "years": "2017-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-delphi-murders.jpg",
+      "episode_slug": "the-delphi-murders",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "delphi-the-appeal",
+      "title": "Delphi: The Appeal",
+      "summary": "A follow-up to the 2022 episode: the October 2022 arrest of Richard Allen, the 2024 trial, the November 2024 conviction and 130-year sentence, and the appeal argued before the Indiana Court of Appeals in September 2026. On December 18, 2026, the court overturned his convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
+      "angle": "A follow-up to the 2022 episode, for listeners who already know the case. Spend ONE short chapter recapping February 13 2017, the Monon High Bridge, Abby Williams, Libby German and the phone recording. Everything after that is what has happened SINCE: the October 2022 arrest of Richard Allen, the 2024 trial, the prison statements the defence attributed to psychosis, the November 2024 conviction, the 130-year sentence, and the appeal argued before the Indiana Court of Appeals on September 21 2026. He is convicted and appealing; say so, and do not treat the appeal as proof either way.",
+      "years": "2017-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/delphi-update-the-richard-allen-appeal.jpg",
+      "episode_slug": "delphi-update-the-richard-allen-appeal",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-17T23:01:46.405034+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "dnd-mcstay-family",
+      "title": "The McStay Family",
+      "summary": "A family gone from Fallbrook, graves in the Mojave three years later, and the business partner convicted in 2019.",
+      "angle": "A family gone from Fallbrook, graves in the Mojave three years later, and the business partner convicted in 2019.",
+      "years": "2010-2019",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "elisa-lam",
+      "title": "Elisa Lam and the Cecil Hotel",
+      "summary": "The elevator footage, what the coroner actually concluded, and how the internet built a case that was never there.",
+      "angle": "The elevator footage, what the coroner actually concluded, and how the internet built a case that was never there.",
+      "years": "2013",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/elisa-lam-and-the-cecil-hotel.jpg",
+      "episode_slug": "elisa-lam-and-the-cecil-hotel",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "erik-and-lyle-the-menendez-brothers",
+      "title": "ERIK AND LYLE: The Menendez Brothers",
+      "summary": "The Menendez brothers, Lyle and Erik, have been in prison for over 35 years. They were convicted in 1996 for the 1989 murders of their parents and sentenced to life in prison without the possibility of parole. This is their story.",
       "angle": "",
+      "years": "1989-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/erik-and-lyle-the-menendez-brothers.jpg",
+      "episode_slug": "erik-and-lyle-the-menendez-brothers",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "gabby-petito",
+      "title": "Gabby Petito",
+      "summary": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
+      "angle": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
+      "years": "2021",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-disappearance-of-gabby-petito.jpg",
+      "episode_slug": "the-disappearance-of-gabby-petito",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "golden-state-killer",
+      "title": "The Golden State Killer",
+      "summary": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
+      "angle": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
+      "years": "1974-2020",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-golden-state-killer.jpg",
+      "episode_slug": "the-golden-state-killer",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "jo-ann-and-adrienne-bain",
+      "title": "Jo Ann and Adrienne Bain",
+      "summary": "On April 27, 2012, Jo Ann Bain, 31, and her three daughters were reported missing from Whiteville, Tennessee. On May 4 the bodies of Jo Ann and her eldest daughter, Adrienne, 14, were found in Guntown, Mississippi; the FBI added Adam Mayes to its Ten Most Wanted list and released store camera footage of him. On May 10, 2012, the two younger girls were found alive, and Mayes died.",
+      "angle": "On April 27, 2012, Jo Ann Bain, 31, and her three daughters were reported missing from Whiteville, Tennessee. On May 4 the bodies of Jo Ann and her eldest daughter, Adrienne, 14, were found in Guntown, Mississippi; the FBI added Adam Mayes to its Ten Most Wanted list and released store camera footage of him. On May 10, 2012, the two younger girls were found alive, and Mayes died.",
+      "years": "2012",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-12-21T07:40:38.530251+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "title": "JonBenét Ramsey Americas Child Beauty Queen",
+      "summary": "In Boulder, Colorado, just a day after Christmas in 1996, JonBenét Ramsey, a six-year-old child pageant star, was found dead in her basement. She had been beaten and strangled. That was hours after her parents, John and Patsy, reported her missing, and hours after her mom found a ransom note on a staircase in the house. Nobody has ever been convicted in this case, even 26 years later. This is the lead-in to a two-part special where we go back to Christmas 1996 and look again at all the facts in this case.",
+      "angle": "",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/jonbenet-ramsey-americas-child-beauty-queen.jpg",
+      "episode_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "jonbenet-ramsey-dna",
+      "title": "JonBenet Ramsey: The DNA",
+      "summary": "What the touch DNA tested in 2008 did and did not prove, and why Boulder reopened testing in 2023.",
+      "angle": "What the touch DNA tested in 2008 did and did not prove, and why Boulder reopened testing in 2023.",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-touch-dna-of-jonbenet.jpg",
+      "episode_slug": "the-touch-dna-of-jonbenet",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "jonbenet-ramsey-the-facts-96-22",
+      "title": "JonBenét Ramsey",
+      "summary": "JonBenét Patricia Ramsey was murdered. That is the only certain thing about this case after 26 years. There is key evidence in this case, as well as more theories than there are people involved. I took weeks of research and broke it down into a two-part segment where I go over all the facts known in the case today, as well as some key suspects. I try to stay away from the theories that have little to no factual basis. Listen to the facts of the case and form your own opinion. Visit CrimeTimeSnacks.com to stay even more involved and join an ever-growing true crime community. -@CrimeTimeSnacks",
+      "angle": "",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/jonbenet-ramsey-the-facts-96-22-part-1.jpg",
+      "episode_slug": "jonbenet-ramsey-the-facts-96-22-part-1",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "jonbenet-thirty-years",
+      "title": "JonBenet Ramsey: Thirty Years",
+      "summary": "Thirty years after December 26, 1996: the 2008 touch-DNA testing and the exoneration letter, the grand jury documents, Boulder Police's annual updates, and the department's December 2025 statement that it had conducted new interviews and re-tested evidence with current DNA technology. Nobody has ever been charged.",
+      "angle": "A follow-up to the 2022 episodes, timed to the thirtieth anniversary in December 2026. ONE short chapter recapping December 26 1996, the ransom note, the 5:52 a.m. call and the discovery in the basement. The rest is the thirty years since and what has moved recently: the 2008 touch-DNA testing and the exoneration letter, the grand jury documents, Boulder Police's annual updates, and the department's December 2025 statement that it had conducted new interviews and re-tested evidence with current DNA technology. Nobody has ever been charged; name no suspects.",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/jonbenet-ramsey-thirty-years.jpg",
+      "episode_slug": "jonbenet-ramsey-thirty-years",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-17T23:01:46.405034+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "kendrick-johnson",
+      "title": "Kendrick Johnson",
+      "summary": "The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.",
+      "angle": "The gym mat in Valdosta, two autopsies with different findings, and the case that was reopened and closed again.",
+      "years": "2013-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "kohberger-trial",
+      "title": "Bryan Kohberger: The Case File",
+      "summary": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
+      "angle": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
       "years": "2022-2025",
       "status": "convicted",
       "category": "case",
       "next_date": null,
       "next_label": "",
-      "image": "/images/episodes/murders-in-moscow.jpg",
-      "episode_slug": "murders-in-moscow",
+      "image": "/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg",
+      "episode_slug": "bryan-kohberger-and-the-moscow-idaho-murders",
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "long-island-serial-killer",
+      "title": "The Gilgo Beach Murders",
+      "summary": "A decade of remains along Ocean Parkway, the 2023 arrest of Rex Heuermann, and where the charges stand.",
+      "angle": "A decade of remains along Ocean Parkway, the 2023 arrest of Rex Heuermann, and where the charges stand.",
+      "years": "2010-2026",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/gilgo-beach-eight-names.jpg",
+      "episode_slug": "gilgo-beach-eight-names",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "lori-vallow",
+      "title": "Lori Vallow Daybell",
+      "summary": "The missing-children timeline in Rexburg, the doomsday beliefs entered into evidence, and the 2023 conviction.",
+      "angle": "The missing-children timeline in Rexburg, the doomsday beliefs entered into evidence, and the 2023 conviction.",
+      "years": "2019-2023",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-doomsday-mom.jpg",
+      "episode_slug": "the-doomsday-mom",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "madeleine-mccann",
+      "title": "Madeleine McCann",
+      "summary": "The Praia da Luz apartment, the timeline of the checks, and the 2020 German suspect.",
+      "angle": "The Praia da Luz apartment, the timeline of the checks, and the 2020 German suspect.",
+      "years": "2007-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "maura-murray",
+      "title": "Maura Murray",
+      "summary": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
+      "angle": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
+      "years": "2004-present",
+      "status": "cold",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-disappearance-of-maura-murray.jpg",
+      "episode_slug": "the-disappearance-of-maura-murray",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
     },
     {
       "slug": "menendez-the-parole-years",
@@ -628,7 +441,194 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T06:17:31.186004+00:00"
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "moscow-idaho-the-plea",
+      "title": "Murders in Moscow: The Plea",
+      "summary": "A follow-up to the 2025 episode on the King Road murders: the capital case against Bryan Kohberger, the June 2025 plea agreement, the July 2025 guilty plea to all five counts and the four consecutive life sentences, the released case files, and the July 2026 motion to withdraw the plea, which the court has not ruled on.",
+      "angle": "DO NOT RETELL THE MURDERS. This is a follow-up for listeners who already heard the 2025 episode. Chapter 1 and ONLY chapter 1 recaps November 13 2022 in a few sentences: the King Road house, Ethan Chapin, Madison Mogen, Xana Kernodle, Kaylee Goncalves, the two surviving roommates, the knife-sheath DNA, the arrest. Chapters 2 through 12 cover ONLY what happened after the arrest and must not revisit the night of the murders: the capital case and the death-penalty filing, the defence motions and the DNA and cell-site fights, the June 30 2025 plea agreement, the July 2 2025 guilty plea to all five counts with appeals waived, the victim impact statements, the July 23 2025 sentencing to four consecutive life terms plus ten years, the gag order and released case files, and the July 2026 motion to withdraw the plea claiming ineffective counsel and coercion. He pleaded guilty and is serving life; he has moved to withdraw that plea and the court has not ruled.",
+      "years": "2022-2025",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/murders-in-moscow-the-plea.jpg",
+      "episode_slug": "murders-in-moscow-the-plea",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-17T23:01:46.405034+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "murders-in-moscow",
+      "title": "Murders in Moscow",
+      "summary": "In this gripping episode of Crime Time Snacks , we delve into the harrowing case of the Idaho student murders that rocked the nation. On November 13, 2022, four University of Idaho students — Ethan Chapin, Madison Mogen, Xana Kernodle, and Kaylee Goncalves — were tragically murdered in their off-campus rental home in Moscow, Idaho. This episode unpacks the chilling events, the ongoing investigation, and the complexities surrounding the case.",
+      "angle": "",
+      "years": "2022-2025",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/murders-in-moscow.jpg",
+      "episode_slug": "murders-in-moscow",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "samantha-koenig",
+      "title": "Samantha Koenig",
+      "summary": "Samantha Koenig, 18, was abducted from the Common Grounds coffee stand on Tudor Road in Anchorage, Alaska, on February 1, 2012. Israel Keyes was indicted in her kidnapping and murder, described it and other killings, among them Bill and Lorraine Currier in Vermont in 2011, in recorded interviews the FBI later released, and died in jail in December 2012 before he could be tried.",
+      "angle": "Samantha Koenig, 18, was abducted from the Common Grounds coffee stand on Tudor Road in Anchorage, Alaska, on February 1, 2012. Israel Keyes was indicted in her kidnapping and murder, described it and other killings, among them Bill and Lorraine Currier in Vermont in 2011, in recorded interviews the FBI later released, and died in jail in December 2012 before he could be tried.",
+      "years": "2012",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-12-21T07:40:38.530251+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "scott-peterson",
+      "title": "Scott Peterson",
+      "summary": "The Christmas Eve disappearance of Laci Peterson, the Berkeley Marina, and what the LA Innocence Project is now arguing.",
+      "angle": "The Christmas Eve disappearance of Laci Peterson, the Berkeley Marina, and what the LA Innocence Project is now arguing.",
+      "years": "2002-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-disappearance-of-laci-peterson.jpg",
+      "episode_slug": "the-disappearance-of-laci-peterson",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "steven-avery",
+      "title": "Steven Avery",
+      "summary": "Eighteen years for a rape he did not commit, then the Teresa Halbach murder conviction that Making a Murderer put on trial.",
+      "angle": "Eighteen years for a rape he did not commit, then the Teresa Halbach murder conviction that Making a Murderer put on trial.",
+      "years": "1985-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/teresa-halbach.jpg",
+      "episode_slug": "teresa-halbach",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "ted-bundy-escape",
+      "title": "Ted Bundy: The Two Escapes",
+      "summary": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
+      "angle": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
+      "years": "1977-1978",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/ted-bundy-and-the-murder-of-kimberly-leach.jpg",
+      "episode_slug": "ted-bundy-and-the-murder-of-kimberly-leach",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "the-delphi-murder-case-2017",
+      "title": "The Delphi Murder Case 2017",
+      "summary": "Abby Williams, 13, and Libby German, 14, disappeared from the Monon High Bridge Trail in Delphi, Indiana, on February 13, 2017, and were found dead the next day. Richard Allen was arrested in October 2022 and convicted of both murders in November 2024. On December 18, 2026, the Indiana Court of Appeals overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
+      "angle": "",
+      "years": "2017-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/crimetimesnacks-the-delphi-murder-case-2017.jpg",
+      "episode_slug": "crimetimesnacks-the-delphi-murder-case-2017",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "tylenol-murders",
+      "title": "The Tylenol Murders",
+      "summary": "Seven deaths in Chicago in 1982, the case that invented tamper-proof packaging, and why nobody has been convicted.",
+      "angle": "Seven deaths in Chicago in 1982, the case that invented tamper-proof packaging, and why nobody has been convicted.",
+      "years": "1982",
+      "status": "cold",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "watts-family-murders",
+      "title": "Watts Family Murders",
+      "summary": "The Watts family murders occurred in August 2018 in Frederick, Colorado. Chris Watts, the father, killed his pregnant wife, Shanann, and their two young daughters, Bella and Celeste. The crime gained significant media attention due to its horrific nature and the subsequent investigation. Watts initially denied involvement but later confessed to the murders. He was sentenced to life in prison without the possibility of parole. The case continues to be a source of fascination and discussion for true crime enthusiasts.",
+      "angle": "",
+      "years": "2018",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/watts-family-murders.jpg",
+      "episode_slug": "watts-family-murders",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "yingying-zhang",
+      "title": "Yingying Zhang",
+      "summary": "Yingying Zhang, a visiting scholar from China at the University of Illinois, was recorded by a street camera getting into a black Saturn Astra on Goodwin Avenue in Urbana on June 9, 2017, and was never seen again. The FBI search, the 2019 federal trial in which Brendt Christensen was convicted of her kidnapping and death and sentenced to life in prison, and a family still without her remains.",
+      "angle": "Yingying Zhang, a visiting scholar from China at the University of Illinois, was recorded by a street camera getting into a black Saturn Astra on Goodwin Avenue in Urbana on June 9, 2017, and was never seen again. The FBI search, the 2019 federal trial in which Brendt Christensen was convicted of her kidnapping and death and sentenced to life in prison, and a family still without her remains.",
+      "years": "2017-2019",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "",
+      "episode_slug": "",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-12-21T07:40:38.530251+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
+    },
+    {
+      "slug": "zodiac-killer",
+      "title": "The Zodiac Killer",
+      "summary": "The confirmed attacks, the ciphers that were solved and the ones that were not, and why the case is still open.",
+      "angle": "The confirmed attacks, the ciphers that were solved and the ones that were not, and why the case is still open.",
+      "years": "1968-1969",
+      "status": "cold",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-zodiac-ciphers.jpg",
+      "episode_slug": "the-zodiac-ciphers",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T09:13:30.054792+00:00"
     },
     {
       "slug": "the-menendez-brothers-parole-years",
@@ -837,12 +837,12 @@
   ],
   "updates": [
     {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-12-21",
-      "title": "Curtis Eddie Smith dies ahead of Murdaugh retrial",
-      "summary": "Attorneys announced that Curtis Edward \"Eddie\" Smith, charged in connection with Alex Murdaugh's 2021 roadside shooting, has died. The announcement comes ahead of Murdaugh's scheduled double murder retrial in April 2027.",
-      "url": "https://wjcl.com/article/eddie-smith-dies-murdaugh-roadside-shooting/74773865",
-      "source": "WJCL"
+      "case_slug": "the-delphi-murder-case-2017",
+      "happened_on": "2026-12-23",
+      "title": "Victim's family speaks out after Richard Allen's convictions are overturned",
+      "summary": "Liberty German's family expressed deep disappointment after an appeals court overturned Richard Allen's murder convictions in a 2-1 decision ordering a new trial. Allen will remain in custody pending the new trial.",
+      "url": "https://www.cbsnews.com/chicago/news/delphi-murder-liberty-german-richard-allen-overturned-conviction/",
+      "source": "CBS Chicago"
     },
     {
       "case_slug": "jonbenet-thirty-years",
@@ -877,12 +877,52 @@
       "source": "Yahoo"
     },
     {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-12-18",
-      "title": "Indiana State Police issue statement following reversal of Richard Allen's conviction",
-      "summary": "Indiana State Police released a statement reaffirming their commitment to support prosecutors and law enforcement partners following the appellate court's decision to overturn Richard Allen's double murder convictions.",
-      "url": "https://wsbt.com/news/local/indiana-state-police-weigh-in-on-ruling-in-delphi-double-murder-families-overturned-conviction-caroll-county-prosecutors-office-local-state-federal-law-enforcement-justice-crime",
-      "source": "WSBT"
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-12-21",
+      "title": "Curtis Eddie Smith dies ahead of Murdaugh retrial",
+      "summary": "Attorneys announced that Curtis Edward \"Eddie\" Smith, charged in connection with Alex Murdaugh's 2021 roadside shooting, has died. The announcement comes ahead of Murdaugh's scheduled double murder retrial in April 2027.",
+      "url": "https://wjcl.com/article/eddie-smith-dies-murdaugh-roadside-shooting/74773865",
+      "source": "WJCL"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-21",
+      "title": "Alex Murdaugh associate Curtis Eddie Smith dies at 66",
+      "summary": "Attorneys confirmed that Curtis \"Eddie\" Smith died on the evening of December 21, 2026, at age 66. Smith was deeply tied to the Murdaugh investigation following the 2021 roadside shooting and subsequent financial crime probes.",
+      "url": "https://fitsnews.com/2026/12/21/murdaugh-saga-curtis-eddie-smith-has-died",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-21",
+      "title": "Key figure in Murdaugh roadside shooting Curtis Eddie Smith dies at 66",
+      "summary": "Curtis \"Cousin Eddie\" Smith died on December 21, 2026, at age 66, his attorneys announced. Smith had faced multiple charges alongside Alex Murdaugh stemming from a 2021 assisted-suicide and insurance fraud scheme.",
+      "url": "https://www.yahoo.com/news/us/articles/man-center-alex-murdaugh-bizarre-170535879.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-21",
+      "title": "Curtis Eddie Smith dies at 66 in Charleston hospital",
+      "summary": "Curtis Eddie Smith died of a lingering illness at age 66 in an intensive care unit in Charleston, his attorney announced. Smith had pleaded not guilty to unresolved charges of money laundering and drug trafficking involving Alex Murdaugh.",
+      "url": "https://www.yahoo.com/news/us/articles/murdaugh-relative-dies-66-charges-132730799.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-dna",
+      "happened_on": "2026-12-21",
+      "title": "Ramsey family issues statement on 30th anniversary expressing hope in forensic science",
+      "summary": "Ahead of the 30th anniversary of JonBenét Ramsey's murder, her family released a statement sharing their continued fight for justice. They cited advances in forensic science as reason to believe justice remains within reach.",
+      "url": "https://thetab.com/2026/12/22/ramsey-family-release-new-statement-about-fresh-evidence-that-could-solve-jonbenet-case",
+      "source": "The Tab"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-dna",
+      "happened_on": "2026-12-21",
+      "title": "JonBenét Ramsey's family condemns decades of false accusations in new statement",
+      "summary": "Ahead of the 30th anniversary of JonBenét Ramsey's death, her family issued a statement condemning decades of false accusations against them. They reaffirmed their faith, facts, and ongoing fight for justice.",
+      "url": "https://yahoo.com/news/us/articles/jonben-t-ramsey-family-slams-211256347.html",
+      "source": "Yahoo News"
     },
     {
       "case_slug": "delphi-richard-allen",
@@ -917,12 +957,28 @@
       "source": "NBC Chicago"
     },
     {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-12-18",
+      "title": "Indiana State Police issue statement following reversal of Richard Allen's conviction",
+      "summary": "Indiana State Police released a statement reaffirming their commitment to support prosecutors and law enforcement partners following the appellate court's decision to overturn Richard Allen's double murder convictions.",
+      "url": "https://wsbt.com/news/local/indiana-state-police-weigh-in-on-ruling-in-delphi-double-murder-families-overturned-conviction-caroll-county-prosecutors-office-local-state-federal-law-enforcement-justice-crime",
+      "source": "WSBT"
+    },
+    {
       "case_slug": "the-delphi-murder-case-2017",
       "happened_on": "2026-12-18",
       "title": "Indiana appeals court throws out Richard Allen's Delphi convictions and bars confessions",
       "summary": "An Indiana appeals court overturned Richard Allen's convictions in the Delphi murders and barred his prison confessions from being used at a retrial over a dissent by Judge Robert Altice.",
       "url": "https://wisconsinrightnow.com/delphi-murders-convictions-tossed",
       "source": "Wisconsin Right Now"
+    },
+    {
+      "case_slug": "gabby-petito",
+      "happened_on": "2026-12-16",
+      "title": "Utah Supreme Court hears oral arguments in Petito family wrongful death appeal",
+      "summary": "The Utah Supreme Court heard oral arguments in the appeal filed by Gabby Petito's parents against the Moab City Police Department. The family's attorney argued that the state constitution's wrongful death clause allows claims against municipalities and that governmental immunity provisions are unconstitutional in this case.",
+      "url": "https://audioscrape.com/podcast/true-crime-squad/episode/gabby-petito-case-live-50-million-wrongful-death-appeal-utah-supreme-court-54872",
+      "source": "Audioscrape"
     },
     {
       "case_slug": "steven-avery",
@@ -933,12 +989,12 @@
       "source": "FOX 11 News"
     },
     {
-      "case_slug": "gabby-petito",
-      "happened_on": "2026-12-16",
-      "title": "Utah Supreme Court hears oral arguments in Petito family wrongful death appeal",
-      "summary": "The Utah Supreme Court heard oral arguments in the appeal filed by Gabby Petito's parents against the Moab City Police Department. The family's attorney argued that the state constitution's wrongful death clause allows claims against municipalities and that governmental immunity provisions are unconstitutional in this case.",
-      "url": "https://audioscrape.com/podcast/true-crime-squad/episode/gabby-petito-case-live-50-million-wrongful-death-appeal-utah-supreme-court-54872",
-      "source": "Audioscrape"
+      "case_slug": "steven-avery",
+      "happened_on": "2026-12-11",
+      "title": "Dassey asserts innocence at Wisconsin commutation hearing",
+      "summary": "Brendan Dassey told the Wisconsin Commutation Advisory Board he is innocent and asked for a commutation of his life sentence in the murder of Teresa Halbach. Family and friends of Halbach spoke in opposition, urging Gov. Tony Evers to deny the request.",
+      "url": "https://www.wjfw.com/news/regional/dassey-claims-innocence-in-death-of-teresa-halbach-family-friends-oppose-his-commutation/article_48906415-c768-5686-a3d2-8b87734b3cfd.html",
+      "source": "WJFW"
     },
     {
       "case_slug": "steven-avery",
@@ -957,14 +1013,6 @@
       "source": "FITSNews"
     },
     {
-      "case_slug": "steven-avery",
-      "happened_on": "2026-12-11",
-      "title": "Dassey asserts innocence at Wisconsin commutation hearing",
-      "summary": "Brendan Dassey told the Wisconsin Commutation Advisory Board he is innocent and asked for a commutation of his life sentence in the murder of Teresa Halbach. Family and friends of Halbach spoke in opposition, urging Gov. Tony Evers to deny the request.",
-      "url": "https://www.wjfw.com/news/regional/dassey-claims-innocence-in-death-of-teresa-halbach-family-friends-oppose-his-commutation/article_48906415-c768-5686-a3d2-8b87734b3cfd.html",
-      "source": "WJFW"
-    },
-    {
       "case_slug": "amanda-knox",
       "happened_on": "2026-12-10",
       "title": "Rudy Guede arrested after public altercation and issued four-year expulsion order",
@@ -975,50 +1023,26 @@
     {
       "case_slug": "jonbenet-ramsey-dna",
       "happened_on": "2026-12-10",
-      "title": "Netflix premieres miniseries as Boulder police retest evidence with modern DNA methods",
-      "summary": "Netflix released its six-episode miniseries 'The Murder of JonBenét Ramsey' on December 10, 2026, amid ongoing efforts by Boulder police and prosecutors to retest physical evidence using advanced forensic DNA technology.",
-      "url": "https://www.clarin.com/us-news/who-killed-jonbenet-ramsey-inside-the-unsolved-1996-murder-and-new-dna-push-as-netflix-drama-debuts_0_FMhj3OWVst.html",
-      "source": "Clarin"
+      "title": "Netflix premieres limited series The Murder of JonBenet Ramsey",
+      "summary": "Netflix is premiering the limited dramatization series \"The Murder of JonBenét Ramsey\" on December 10, 2026. Boulder police and prosecutors also recently addressed the ongoing, cautious process of retesting the complex, 30-year-old DNA evidence using genetic genealogy.",
+      "url": "https://www.tvinsider.com/1307989/jonbenet-ramsey-series-netflix-dna-dr-phil/",
+      "source": "TV Insider"
     },
     {
-      "case_slug": "steven-avery",
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
       "happened_on": "2026-12-10",
-      "title": "Steven Avery and Brendan Dassey request commutation of life sentences from Gov. Tony Evers",
-      "summary": "Steven Avery and his nephew Brendan Dassey have asked Wisconsin Gov. Tony Evers to commute their life sentences following recent sentence reductions in the state.",
-      "url": "https://milwaukeenns.org/2026/12/10/wisconsin-steven-avery-saga-brendan-dassey-commutation-hearing-making-a-murderer-teresa-halbach",
-      "source": "Milwaukee Neighborhood News Service"
-    },
-    {
-      "case_slug": "gabby-petito",
-      "happened_on": "2026-12-10",
-      "title": "Gabby Petito's parents appeal dismissed police lawsuit before Utah Supreme Court",
-      "summary": "Gabby Petito's parents petitioned the Utah Supreme Court to revive their dismissed lawsuit against the Moab Police Department over governmental immunity. During oral arguments, justices appeared skeptical about overturning immunity protections for the police.",
-      "url": "https://boston25news.com/news/trending/gabby-petitos-parents-petition-utah-supreme-court-allow-lawsuit-against-police-go-forward/5DTOEMZQONCMNNFK3LRAXJAKNI",
-      "source": "Boston 25 News"
+      "title": "Netflix premieres limited series The Murder of JonBenét Ramsey",
+      "summary": "Netflix is set to premiere its new limited dramatization series, 'The Murder of JonBenét Ramsey', on December 10, 2026.",
+      "url": "https://www.tvinsider.com/1307989/jonbenet-ramsey-series-netflix-dna-dr-phil/",
+      "source": "TV Insider"
     },
     {
       "case_slug": "kohberger-trial",
       "happened_on": "2026-12-10",
-      "title": "Judge Hippler refuses recusal in Bryan Kohberger case",
-      "summary": "Judge Steven Hippler denied Kohberger's motion to disqualify him, citing a duty to sit and hear assigned cases. The judge also granted the defense team additional time to submit an amended petition.",
-      "url": "https://newsbreak.com/true-crime-news-560766/5067354381896-idaho-4-case-judge-hippler-will-not-disqualify-himself-amid-bryan-kohberger-s-bid-to-retract-guilty-plea",
-      "source": "NewsBreak"
-    },
-    {
-      "case_slug": "kohberger-trial",
-      "happened_on": "2026-12-10",
-      "title": "Judge rejects motion to step down from Bryan Kohberger post-conviction case",
-      "summary": "Judge Steven Hippler denied a defense motion seeking his disqualification over alleged bias stemming from past sentencing remarks. Kohberger appeared virtually during his first court appearance since his July 2025 sentencing.",
-      "url": "https://yahoo.com/news/us/articles/bryan-kohberger-loses-bid-remove-204153778.html",
-      "source": "Yahoo News"
-    },
-    {
-      "case_slug": "moscow-idaho-the-plea",
-      "happened_on": "2026-12-10",
-      "title": "Kohberger appears at hearing seeking to withdraw guilty plea and recuse judge",
-      "summary": "Bryan Kohberger appeared via video in an Ada County court as his defense argued to disqualify Judge Steven Hippler and withdraw his 2025 guilty plea for the University of Idaho student murders. The defense claimed the plea was coerced and alleged judicial bias.",
-      "url": "https://idahopress.com/news/local/kohberger-challenges-guilty-plea-as-judge-stays-on-case/article_725ff278-fc43-4dd0-8a13-bad023b5f498.html",
-      "source": "Idaho Press"
+      "title": "Judge denies motion to disqualify himself in Kohberger post-conviction case",
+      "summary": "Judge Steven Hippler denied a defense motion seeking his recusal from Bryan Kohberger's post-conviction proceedings to withdraw his guilty plea. The defense had argued the judge's previous sentencing remarks showed bias.",
+      "url": "https://abc7ny.com/post/convicted-idaho-killer-bryan-kohberger-appear-court-seeking-judges-removal-he-tries-withdraw-guilty-plea/20141064",
+      "source": "ABC7 New York"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1031,42 +1055,10 @@
     {
       "case_slug": "kohberger-trial",
       "happened_on": "2026-12-10",
-      "title": "Judge denies motion to disqualify himself in Kohberger post-conviction case",
-      "summary": "Judge Steven Hippler denied a defense motion seeking his recusal from Bryan Kohberger's post-conviction proceedings to withdraw his guilty plea. The defense had argued the judge's previous sentencing remarks showed bias.",
-      "url": "https://abc7ny.com/post/convicted-idaho-killer-bryan-kohberger-appear-court-seeking-judges-removal-he-tries-withdraw-guilty-plea/20141064",
-      "source": "ABC7 New York"
-    },
-    {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-12-10",
-      "title": "Netflix premieres limited series The Murder of JonBenét Ramsey",
-      "summary": "Netflix is set to premiere its new limited dramatization series, 'The Murder of JonBenét Ramsey', on December 10, 2026.",
-      "url": "https://www.tvinsider.com/1307989/jonbenet-ramsey-series-netflix-dna-dr-phil/",
-      "source": "TV Insider"
-    },
-    {
-      "case_slug": "jonbenet-ramsey-dna",
-      "happened_on": "2026-12-10",
-      "title": "Netflix premieres limited series The Murder of JonBenet Ramsey",
-      "summary": "Netflix is premiering the limited dramatization series \"The Murder of JonBenét Ramsey\" on December 10, 2026. Boulder police and prosecutors also recently addressed the ongoing, cautious process of retesting the complex, 30-year-old DNA evidence using genetic genealogy.",
-      "url": "https://www.tvinsider.com/1307989/jonbenet-ramsey-series-netflix-dna-dr-phil/",
-      "source": "TV Insider"
-    },
-    {
-      "case_slug": "murders-in-moscow",
-      "happened_on": "2026-12-10",
-      "title": "Judge refuses to recuse himself from Kohberger plea withdrawal case",
-      "summary": "Judge Steven Hippler denied Bryan Kohberger's motion seeking his recusal over allegations of bias in post-conviction proceedings. The judge granted defense counsel until the end of April to file an amended petition to withdraw Kohberger's guilty plea.",
-      "url": "https://newsbreak.com/the-independent-517119/5061050771143-judge-won-t-disqualify-himself-in-kohberger-s-bid-to-withdraw-guilty-plea-to-college-murders",
-      "source": "NewsBreak"
-    },
-    {
-      "case_slug": "murders-in-moscow",
-      "happened_on": "2026-12-10",
-      "title": "Judge denies motion to recuse in Kohberger plea withdrawal bid",
-      "summary": "Ada County Judge Steven Hippler denied a motion by Bryan Kohberger's defense requesting he disqualify himself from hearing Kohberger's bid to withdraw his guilty plea. The judge indicated an evidentiary hearing on the petition could take place in early 2028.",
-      "url": "https://idahopress.com/news/local/kohberger-challenges-guilty-plea-as-judge-stays-on-case/article_725ff278-fc43-4dd0-8a13-bad023b5f498.html",
-      "source": "Idaho Press"
+      "title": "Judge refuses to recuse himself from Kohberger plea withdrawal bid",
+      "summary": "Judge Steven Hippler declined to disqualify himself from Bryan Kohberger's post-conviction relief case, citing a duty to sit. Defense counsel had claimed bias based on the judge's sentencing comments calling Kohberger a coward.",
+      "url": "https://spokesman.com/stories/2026/dec/10/kohberger-judge-chooses-not-to-recuse-himself-from",
+      "source": "The Spokesman-Review"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1077,12 +1069,68 @@
       "source": "Fox News Digital"
     },
     {
+      "case_slug": "murders-in-moscow",
+      "happened_on": "2026-12-10",
+      "title": "Judge denies motion to recuse in Kohberger plea withdrawal bid",
+      "summary": "Ada County Judge Steven Hippler denied a motion by Bryan Kohberger's defense requesting he disqualify himself from hearing Kohberger's bid to withdraw his guilty plea. The judge indicated an evidentiary hearing on the petition could take place in early 2028.",
+      "url": "https://idahopress.com/news/local/kohberger-challenges-guilty-plea-as-judge-stays-on-case/article_725ff278-fc43-4dd0-8a13-bad023b5f498.html",
+      "source": "Idaho Press"
+    },
+    {
+      "case_slug": "murders-in-moscow",
+      "happened_on": "2026-12-10",
+      "title": "Judge refuses to recuse himself from Kohberger plea withdrawal case",
+      "summary": "Judge Steven Hippler denied Bryan Kohberger's motion seeking his recusal over allegations of bias in post-conviction proceedings. The judge granted defense counsel until the end of April to file an amended petition to withdraw Kohberger's guilty plea.",
+      "url": "https://newsbreak.com/the-independent-517119/5061050771143-judge-won-t-disqualify-himself-in-kohberger-s-bid-to-withdraw-guilty-plea-to-college-murders",
+      "source": "NewsBreak"
+    },
+    {
+      "case_slug": "moscow-idaho-the-plea",
+      "happened_on": "2026-12-10",
+      "title": "Kohberger appears at hearing seeking to withdraw guilty plea and recuse judge",
+      "summary": "Bryan Kohberger appeared via video in an Ada County court as his defense argued to disqualify Judge Steven Hippler and withdraw his 2025 guilty plea for the University of Idaho student murders. The defense claimed the plea was coerced and alleged judicial bias.",
+      "url": "https://idahopress.com/news/local/kohberger-challenges-guilty-plea-as-judge-stays-on-case/article_725ff278-fc43-4dd0-8a13-bad023b5f498.html",
+      "source": "Idaho Press"
+    },
+    {
       "case_slug": "kohberger-trial",
       "happened_on": "2026-12-10",
-      "title": "Judge refuses to recuse himself from Kohberger plea withdrawal bid",
-      "summary": "Judge Steven Hippler declined to disqualify himself from Bryan Kohberger's post-conviction relief case, citing a duty to sit. Defense counsel had claimed bias based on the judge's sentencing comments calling Kohberger a coward.",
-      "url": "https://spokesman.com/stories/2026/dec/10/kohberger-judge-chooses-not-to-recuse-himself-from",
-      "source": "The Spokesman-Review"
+      "title": "Judge rejects motion to step down from Bryan Kohberger post-conviction case",
+      "summary": "Judge Steven Hippler denied a defense motion seeking his disqualification over alleged bias stemming from past sentencing remarks. Kohberger appeared virtually during his first court appearance since his July 2025 sentencing.",
+      "url": "https://yahoo.com/news/us/articles/bryan-kohberger-loses-bid-remove-204153778.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "kohberger-trial",
+      "happened_on": "2026-12-10",
+      "title": "Judge Hippler refuses recusal in Bryan Kohberger case",
+      "summary": "Judge Steven Hippler denied Kohberger's motion to disqualify him, citing a duty to sit and hear assigned cases. The judge also granted the defense team additional time to submit an amended petition.",
+      "url": "https://newsbreak.com/true-crime-news-560766/5067354381896-idaho-4-case-judge-hippler-will-not-disqualify-himself-amid-bryan-kohberger-s-bid-to-retract-guilty-plea",
+      "source": "NewsBreak"
+    },
+    {
+      "case_slug": "gabby-petito",
+      "happened_on": "2026-12-10",
+      "title": "Gabby Petito's parents appeal dismissed police lawsuit before Utah Supreme Court",
+      "summary": "Gabby Petito's parents petitioned the Utah Supreme Court to revive their dismissed lawsuit against the Moab Police Department over governmental immunity. During oral arguments, justices appeared skeptical about overturning immunity protections for the police.",
+      "url": "https://boston25news.com/news/trending/gabby-petitos-parents-petition-utah-supreme-court-allow-lawsuit-against-police-go-forward/5DTOEMZQONCMNNFK3LRAXJAKNI",
+      "source": "Boston 25 News"
+    },
+    {
+      "case_slug": "steven-avery",
+      "happened_on": "2026-12-10",
+      "title": "Steven Avery and Brendan Dassey request commutation of life sentences from Gov. Tony Evers",
+      "summary": "Steven Avery and his nephew Brendan Dassey have asked Wisconsin Gov. Tony Evers to commute their life sentences following recent sentence reductions in the state.",
+      "url": "https://milwaukeenns.org/2026/12/10/wisconsin-steven-avery-saga-brendan-dassey-commutation-hearing-making-a-murderer-teresa-halbach",
+      "source": "Milwaukee Neighborhood News Service"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-dna",
+      "happened_on": "2026-12-10",
+      "title": "Netflix premieres miniseries as Boulder police retest evidence with modern DNA methods",
+      "summary": "Netflix released its six-episode miniseries 'The Murder of JonBenét Ramsey' on December 10, 2026, amid ongoing efforts by Boulder police and prosecutors to retest physical evidence using advanced forensic DNA technology.",
+      "url": "https://www.clarin.com/us-news/who-killed-jonbenet-ramsey-inside-the-unsolved-1996-murder-and-new-dna-push-as-netflix-drama-debuts_0_FMhj3OWVst.html",
+      "source": "Clarin"
     },
     {
       "case_slug": "brian-laundrie-notebook",
@@ -1093,12 +1141,12 @@
       "source": "Newsday"
     },
     {
-      "case_slug": "kohberger-trial",
+      "case_slug": "gabby-petito",
       "happened_on": "2026-12-09",
-      "title": "Bryan Kohberger moves to disqualify Judge Steven Hippler",
-      "summary": "Attorneys for Bryan Kohberger filed a motion seeking to disqualify Ada County Judge Steven Hippler from his post-conviction relief case. The motion argues that Hippler's prior rulings directly impact the constitutional issues raised in the post-conviction proceedings.",
-      "url": "https://wisevoter.com/world/us/2026/12/09/kohberger-attorneys-seek-disqualify-judge-hippler",
-      "source": "Wisevoter"
+      "title": "Utah Supreme Court hears Petito family bid to revive $50M police lawsuit",
+      "summary": "The Utah Supreme Court heard arguments on whether to revive a $50 million wrongful death lawsuit against Moab police filed by Gabby Petito's parents. The justices are reviewing whether state immunity laws unconstitutionally shield the department from liability.",
+      "url": "https://tldrdailynews.com/news/nation/legal/utah-supreme-court-to-hear-petito-familys-bid-to-revive-dollar50m-police-suit-vuxel9tx7u",
+      "source": "TLDR Daily News"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1109,12 +1157,12 @@
       "source": "CBS2 News"
     },
     {
-      "case_slug": "gabby-petito",
+      "case_slug": "kohberger-trial",
       "happened_on": "2026-12-09",
-      "title": "Utah Supreme Court hears Petito family bid to revive $50M police lawsuit",
-      "summary": "The Utah Supreme Court heard arguments on whether to revive a $50 million wrongful death lawsuit against Moab police filed by Gabby Petito's parents. The justices are reviewing whether state immunity laws unconstitutionally shield the department from liability.",
-      "url": "https://tldrdailynews.com/news/nation/legal/utah-supreme-court-to-hear-petito-familys-bid-to-revive-dollar50m-police-suit-vuxel9tx7u",
-      "source": "TLDR Daily News"
+      "title": "Bryan Kohberger moves to disqualify Judge Steven Hippler",
+      "summary": "Attorneys for Bryan Kohberger filed a motion seeking to disqualify Ada County Judge Steven Hippler from his post-conviction relief case. The motion argues that Hippler's prior rulings directly impact the constitutional issues raised in the post-conviction proceedings.",
+      "url": "https://wisevoter.com/world/us/2026/12/09/kohberger-attorneys-seek-disqualify-judge-hippler",
+      "source": "Wisevoter"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1133,18 +1181,18 @@
       "source": "The Daily Beast"
     },
     {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-12-04",
-      "title": "Judge denies Murdaugh's bid to reconsider dismissal of indictments",
-      "summary": "Judge Debra McCaslin denied Alex Murdaugh's motion to reconsider an earlier decision rejecting the dismissal of his murder indictments, as well as his request for an evidentiary hearing. The judge reaffirmed that evidence presented to the grand jury regarding a T-shirt and ammunition did not improperly influence the indictment.",
-      "url": "https://abcnews4.com/news/local/judge-denies-murdaughs-bid-to-reconsider-dismissal-of-indictments",
-      "source": "ABC News 4"
-    },
-    {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-12-04",
       "title": "Judge denies Murdaugh motion to reconsider indictment dismissal",
       "summary": "South Carolina Judge Debra McCaslin denied Alex Murdaugh's request to reconsider an earlier decision rejecting his motion to dismiss indictments, as well as his request for an evidentiary hearing. The judge reaffirmed that grand jury evidence regarding a T-shirt and ammunition did not substantially influence the decision to indict.",
+      "url": "https://abcnews4.com/news/local/judge-denies-murdaughs-bid-to-reconsider-dismissal-of-indictments",
+      "source": "ABC News 4"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-04",
+      "title": "Judge denies Murdaugh's bid to reconsider dismissal of indictments",
+      "summary": "Judge Debra McCaslin denied Alex Murdaugh's motion to reconsider an earlier decision rejecting the dismissal of his murder indictments, as well as his request for an evidentiary hearing. The judge reaffirmed that evidence presented to the grand jury regarding a T-shirt and ammunition did not improperly influence the indictment.",
       "url": "https://abcnews4.com/news/local/judge-denies-murdaughs-bid-to-reconsider-dismissal-of-indictments",
       "source": "ABC News 4"
     },
@@ -1197,19 +1245,19 @@
       "source": "The Hype Magazine"
     },
     {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-11-24",
-      "title": "Trailer released for Netflix series 'The Murder of JonBenét Ramsey'",
-      "summary": "A trailer has been released for the Netflix limited series 'The Murder of JonBenét Ramsey', starring Melissa McCarthy and Clive Owen as Patsy and John Ramsey.",
-      "url": "https://ctvnews.ca/calgary/article/trailer-released-for-calgary-filmed-the-murder-of-jonbenet-ramsey",
-      "source": "CTV News Calgary"
-    },
-    {
       "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
       "happened_on": "2026-11-24",
       "title": "Trailer released for miniseries The Murder of JonBenét Ramsey",
       "summary": "A trailer has been released for the upcoming Netflix miniseries \"The Murder of JonBenét Ramsey,\" starring Melissa McCarthy and Clive Owen as Patsy and John Ramsey.",
       "url": "https://www.ctvnews.ca/calgary/article/trailer-released-for-calgary-filmed-the-murder-of-jonbenet-ramsey/",
+      "source": "CTV News Calgary"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
+      "happened_on": "2026-11-24",
+      "title": "Trailer released for Netflix series 'The Murder of JonBenét Ramsey'",
+      "summary": "A trailer has been released for the Netflix limited series 'The Murder of JonBenét Ramsey', starring Melissa McCarthy and Clive Owen as Patsy and John Ramsey.",
+      "url": "https://ctvnews.ca/calgary/article/trailer-released-for-calgary-filmed-the-murder-of-jonbenet-ramsey",
       "source": "CTV News Calgary"
     },
     {
@@ -1229,20 +1277,20 @@
       "source": "Breitbart"
     },
     {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-17",
-      "title": "Judge orders redacted release of Murdaugh trial juror records",
-      "summary": "Judge Debra McCaslin ordered the release of redacted transcripts and investigative materials concerning the removal of Juror 785 from Alex Murdaugh's murder trial. She also modified a protective order to permit the release of materials investigating allegations of improper jury contact by former clerk Becky Hill, setting a November 30 deadline for redactions.",
-      "url": "https://www.walb.com/2026/11/17/alex-murdaugh-juror-records-be-released-with-redactions-judge-orders/",
-      "source": "WRDW/WAGT"
-    },
-    {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-11-17",
       "title": "Judge orders release of redacted records on Murdaugh juror removal and tampering probe",
       "summary": "Judge Debra R. McCaslin signed an order requiring the release of redacted transcripts and investigative materials regarding Juror 785's removal and jury tampering allegations against former clerk Becky Hill. The state was given until November 30 to complete the redactions to protect jurors' identities.",
       "url": "https://abcnews4.com/news/local/judge-orders-release-of-redacted-records-tied-to-murdaugh-jury-investigations",
       "source": "ABC News 4"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-17",
+      "title": "Judge orders redacted release of Murdaugh trial juror records",
+      "summary": "Judge Debra McCaslin ordered the release of redacted transcripts and investigative materials concerning the removal of Juror 785 from Alex Murdaugh's murder trial. She also modified a protective order to permit the release of materials investigating allegations of improper jury contact by former clerk Becky Hill, setting a November 30 deadline for redactions.",
+      "url": "https://www.walb.com/2026/11/17/alex-murdaugh-juror-records-be-released-with-redactions-judge-orders/",
+      "source": "WRDW/WAGT"
     },
     {
       "case_slug": "steven-avery",
@@ -1255,90 +1303,10 @@
     {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-11-13",
-      "title": "Judge weighs dismissing Murdaugh murder indictments ahead of retrial",
-      "summary": "Following a two-hour hearing, Circuit Judge Debra McCaslin took under advisement the defense's request to dismiss Murdaugh's four indictments, promising a written ruling within a week. Murdaugh's defense argued the original grand jury was misled by inaccurate testimony regarding blood spatter evidence.",
-      "url": "https://tag24.com/en/justice/murder/judge-weighs-tossing-alex-murdaugh-s-murder-indictments-before-april-2027-retrial-3549394",
-      "source": "TAG24"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Pretrial evidentiary hearing held in Alex Murdaugh murder retrial",
-      "summary": "Judge Debra McCaslin held a pretrial hearing in Lexington County addressing defense challenges regarding ballistics, DNA evidence, and alleged false testimony presented to the grand jury. Murdaugh's retrial remains scheduled to begin April 5, 2027, in Sumter County.",
-      "url": "https://yahoo.com/news/us/articles/watch-live-alex-murdaugh-evidentiary-145856561.html",
-      "source": "WSAV"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-11-13",
-      "title": "Judge to rule next week on motion to dismiss Murdaugh indictments",
-      "summary": "South Carolina Judge Debra R. McCaslin stated she will rule next week on whether to dismiss Alex Murdaugh's murder indictments following a hearing regarding alleged false evidence presented to the grand jury.",
-      "url": "https://abajournal.com/web/article/judge-expected-to-rule-on-alex-murdaugh-murder-retrial-next-week",
-      "source": "ABA Journal"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-11-13",
-      "title": "Judge Debra McCaslin holds pretrial evidentiary hearing in Murdaugh case",
-      "summary": "A pretrial hearing addressing DNA evidence, ballistics testing, discovery disputes, and challenges to grand jury testimony was held ahead of Alex Murdaugh's scheduled April 2027 retrial.",
-      "url": "https://yahoo.com/news/us/articles/watch-live-alex-murdaugh-evidentiary-145856561.html",
-      "source": "WSAV"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-11-13",
-      "title": "Judge takes motion to dismiss Murdaugh indictments under advisement",
-      "summary": "Judge Debra McCaslin heard arguments on Alex Murdaugh's motion to throw out his murder indictments over alleged false grand jury testimony regarding blood spatter and ammunition, stating she will issue a written order next week.",
-      "url": "https://fitsnews.com/2026/11/13/murdaugh-live-feed-dismiss-indictments",
-      "source": "FITSNews"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-11-13",
-      "title": "Alex Murdaugh seeks dismissal of murder charges at hearing",
-      "summary": "Alex Murdaugh's defense team argued in a South Carolina hearing that his murder charges should be dismissed following his overturned convictions, alleging the lead investigator lied to the grand jury.",
-      "url": "https://www.nbcnews.com/video/alex-murdaugh-seeks-dismissal-of-murder-case-says-agent-lied-to-grand-jury-273454149936",
-      "source": "NBC News"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge hears Murdaugh defense bid to dismiss murder indictments",
-      "summary": "Attorneys for Alex Murdaugh argued in court that original murder indictments should be dismissed because an investigator allegedly misled the grand jury about blood spatter evidence on his shirt. Judge Debra McCaslin took the arguments under advisement and stated she would issue a ruling at a later date.",
-      "url": "https://radaronline.com/p/alex-murdaugh-judge-toss-murder-indictment-convicted-killer-new-trial",
-      "source": "RadarOnline"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-11-13",
       "title": "Judge holds hearing on motion to dismiss Alex Murdaugh murder indictments",
       "summary": "State Judge Debra McCaslin held a hearing regarding defense arguments to dismiss double murder indictments against Alex Murdaugh over alleged flawed grand jury testimony. Judge McCaslin stated she will issue a written order on the matter by the following Friday.",
       "url": "https://yahoo.com/news/us/articles/could-murdaugh-murder-indictments-tossed-215605116.html",
       "source": "Yahoo News"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge takes Murdaugh indictment dismissal request under advisement after hearing",
-      "summary": "Circuit Judge Debra McCaslin held a pretrial hearing on Alex Murdaugh's motion to dismiss four indictments over alleged misleading grand jury evidence regarding his shirt and ammunition. McCaslin took the motion under advisement and stated she will issue a written decision.",
-      "url": "https://wistv.com/2026/11/13/murdaugh-appear-court-defense-seeks-dismissal-murder-indictments",
-      "source": "WIS"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge hears arguments on motion to toss Alex Murdaugh indictments",
-      "summary": "At a pretrial hearing in Lexington County, Alex Murdaugh's attorneys urged the court to throw out his murder indictments based on alleged false grand jury testimony by the lead investigator. Judge Debra McCaslin stated she would issue a written decision within days after questioning prosecutors about their readiness for the April 5 retrial date.",
-      "url": "https://lexingtonchronicle.com/stories/judge-weighs-dismissal-of-murdaugh-charges,199564",
-      "source": "Lexington County Chronicle"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-13",
-      "title": "Judge considers motion to dismiss Alex Murdaugh's murder indictments",
-      "summary": "During a pretrial hearing, Alex Murdaugh's defense attorneys argued that the lead investigator lied to the grand jury and requested that his murder indictment be dismissed without prejudice. Circuit Judge Debra McCaslin did not immediately rule but indicated she would issue a written order by November 20.",
-      "url": "https://www.usmagazine.com/crime-news/news/alex-murdaugh-says-investigator-lied-about-evidence-in-trial/",
-      "source": "Us Weekly"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1351,10 +1319,10 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-11-13",
-      "title": "Judge to rule on Murdaugh indictment dismissal motion following hearing",
-      "summary": "Judge Debra R. McCaslin announced she will rule next week on whether to dismiss Alex Murdaugh's murder indictments following a hearing on defense claims that false evidence was presented to the grand jury. The arguments addressed testimony concerning firearms and alleged blood spatter on Murdaugh's shirt.",
-      "url": "https://abajournal.com/web/article/judge-expected-to-rule-on-alex-murdaugh-murder-retrial-next-week",
-      "source": "ABA Journal"
+      "title": "Judge hears Murdaugh defense bid to dismiss murder indictments",
+      "summary": "Attorneys for Alex Murdaugh argued in court that original murder indictments should be dismissed because an investigator allegedly misled the grand jury about blood spatter evidence on his shirt. Judge Debra McCaslin took the arguments under advisement and stated she would issue a ruling at a later date.",
+      "url": "https://radaronline.com/p/alex-murdaugh-judge-toss-murder-indictment-convicted-killer-new-trial",
+      "source": "RadarOnline"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1363,6 +1331,86 @@
       "summary": "Circuit Court Judge Debra McCaslin heard arguments on Alex Murdaugh's motion to dismiss his murder indictments over alleged false testimony given to the grand jury regarding blood spatter and ammunition. The judge took the matter under advisement and indicated she would try to issue a written order by November 20.",
       "url": "https://www.fitsnews.com/2026/11/14/murdaugh-judge-indictment-challenge/",
       "source": "FITSNews"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Judge to rule on Murdaugh indictment dismissal motion following hearing",
+      "summary": "Judge Debra R. McCaslin announced she will rule next week on whether to dismiss Alex Murdaugh's murder indictments following a hearing on defense claims that false evidence was presented to the grand jury. The arguments addressed testimony concerning firearms and alleged blood spatter on Murdaugh's shirt.",
+      "url": "https://abajournal.com/web/article/judge-expected-to-rule-on-alex-murdaugh-murder-retrial-next-week",
+      "source": "ABA Journal"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-11-13",
+      "title": "Alex Murdaugh seeks dismissal of murder charges at hearing",
+      "summary": "Alex Murdaugh's defense team argued in a South Carolina hearing that his murder charges should be dismissed following his overturned convictions, alleging the lead investigator lied to the grand jury.",
+      "url": "https://www.nbcnews.com/video/alex-murdaugh-seeks-dismissal-of-murder-case-says-agent-lied-to-grand-jury-273454149936",
+      "source": "NBC News"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-11-13",
+      "title": "Judge takes motion to dismiss Murdaugh indictments under advisement",
+      "summary": "Judge Debra McCaslin heard arguments on Alex Murdaugh's motion to throw out his murder indictments over alleged false grand jury testimony regarding blood spatter and ammunition, stating she will issue a written order next week.",
+      "url": "https://fitsnews.com/2026/11/13/murdaugh-live-feed-dismiss-indictments",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-11-13",
+      "title": "Judge Debra McCaslin holds pretrial evidentiary hearing in Murdaugh case",
+      "summary": "A pretrial hearing addressing DNA evidence, ballistics testing, discovery disputes, and challenges to grand jury testimony was held ahead of Alex Murdaugh's scheduled April 2027 retrial.",
+      "url": "https://yahoo.com/news/us/articles/watch-live-alex-murdaugh-evidentiary-145856561.html",
+      "source": "WSAV"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-11-13",
+      "title": "Judge to rule next week on motion to dismiss Murdaugh indictments",
+      "summary": "South Carolina Judge Debra R. McCaslin stated she will rule next week on whether to dismiss Alex Murdaugh's murder indictments following a hearing regarding alleged false evidence presented to the grand jury.",
+      "url": "https://abajournal.com/web/article/judge-expected-to-rule-on-alex-murdaugh-murder-retrial-next-week",
+      "source": "ABA Journal"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Pretrial evidentiary hearing held in Alex Murdaugh murder retrial",
+      "summary": "Judge Debra McCaslin held a pretrial hearing in Lexington County addressing defense challenges regarding ballistics, DNA evidence, and alleged false testimony presented to the grand jury. Murdaugh's retrial remains scheduled to begin April 5, 2027, in Sumter County.",
+      "url": "https://yahoo.com/news/us/articles/watch-live-alex-murdaugh-evidentiary-145856561.html",
+      "source": "WSAV"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-11-13",
+      "title": "Judge weighs dismissing Murdaugh murder indictments ahead of retrial",
+      "summary": "Following a two-hour hearing, Circuit Judge Debra McCaslin took under advisement the defense's request to dismiss Murdaugh's four indictments, promising a written ruling within a week. Murdaugh's defense argued the original grand jury was misled by inaccurate testimony regarding blood spatter evidence.",
+      "url": "https://tag24.com/en/justice/murder/judge-weighs-tossing-alex-murdaugh-s-murder-indictments-before-april-2027-retrial-3549394",
+      "source": "TAG24"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Judge considers motion to dismiss Alex Murdaugh's murder indictments",
+      "summary": "During a pretrial hearing, Alex Murdaugh's defense attorneys argued that the lead investigator lied to the grand jury and requested that his murder indictment be dismissed without prejudice. Circuit Judge Debra McCaslin did not immediately rule but indicated she would issue a written order by November 20.",
+      "url": "https://www.usmagazine.com/crime-news/news/alex-murdaugh-says-investigator-lied-about-evidence-in-trial/",
+      "source": "Us Weekly"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Judge hears arguments on motion to toss Alex Murdaugh indictments",
+      "summary": "At a pretrial hearing in Lexington County, Alex Murdaugh's attorneys urged the court to throw out his murder indictments based on alleged false grand jury testimony by the lead investigator. Judge Debra McCaslin stated she would issue a written decision within days after questioning prosecutors about their readiness for the April 5 retrial date.",
+      "url": "https://lexingtonchronicle.com/stories/judge-weighs-dismissal-of-murdaugh-charges,199564",
+      "source": "Lexington County Chronicle"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-13",
+      "title": "Judge takes Murdaugh indictment dismissal request under advisement after hearing",
+      "summary": "Circuit Judge Debra McCaslin held a pretrial hearing on Alex Murdaugh's motion to dismiss four indictments over alleged misleading grand jury evidence regarding his shirt and ammunition. McCaslin took the motion under advisement and stated she will issue a written decision.",
+      "url": "https://wistv.com/2026/11/13/murdaugh-appear-court-defense-seeks-dismissal-murder-indictments",
+      "source": "WIS"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1405,6 +1453,14 @@
       "source": "The Independent"
     },
     {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-11-04",
+      "title": "Alex Murdaugh's lawyers seek dismissal of murder indictments ahead of retrial",
+      "summary": "Attorneys for Alex Murdaugh filed a motion seeking to dismiss the 2022 murder indictments ahead of his scheduled April 5 retrial, alleging they were obtained using fabricated blood spatter evidence. Prosecutors plan to respond formally before a hearing set for November 13.",
+      "url": "https://yahoo.com/news/us/articles/citing-alleged-false-evidence-murdaugh-100000972.html",
+      "source": "Yahoo News"
+    },
+    {
       "case_slug": "jonbenet-thirty-years",
       "happened_on": "2026-11-04",
       "title": "ABC sets premiere date for new Diane Sawyer \"20/20\" documentary on JonBenét Ramsey",
@@ -1413,10 +1469,18 @@
       "source": "What's On Disney Plus"
     },
     {
-      "case_slug": "long-island-serial-killer",
+      "case_slug": "the-doomsday-mom",
       "happened_on": "2026-11-04",
-      "title": "Judge denies motion to dismiss murder charges against Andrew Dykes in Tanya Jackson case",
-      "summary": "Nassau County State Supreme Court Justice Tammy Robbins refused to dismiss the second-degree murder case against Andrew Dykes for the 1997 killing and dismemberment of Tanya Jackson, a victim formerly known as 'Peaches' in the Gilgo Beach investigation. The judge also ruled that Dykes' statements could be permitted at trial and granted a pretrial hearing on whether alleged prior bad acts can be admitted.",
+      "title": "Lori Vallow appeals triple-murder convictions to Idaho Supreme Court",
+      "summary": "Lori Vallow is appealing her triple-murder convictions to the Idaho Supreme Court, alleging violations of her constitutional rights including trial delays, denied counsel, and biased juror selection.",
+      "url": "https://radio.foxnews.com/2026/11/04/doomsday-mom-lori-vallow-appeals-triple-life-sentence-true-crime-minute",
+      "source": "FOX News Radio"
+    },
+    {
+      "case_slug": "gilgo-beach-eight-names",
+      "happened_on": "2026-11-04",
+      "title": "Judge refuses to dismiss murder case against Andrew Dykes in Tanya Jackson killing",
+      "summary": "State Supreme Court Justice Tammy Robbins denied a motion to dismiss the murder case against Andrew Dykes, accused of killing Tanya Jackson, previously known as Gilgo Beach Victim No. 3. The judge ruled that Dykes' statements could be allowed at trial and scheduled a pretrial hearing on alleged prior bad acts.",
       "url": "https://newsday.com/long-island/crime/gilgo-beach-killings/peaches-tanya-jackson-gilgo-beach-victim-no-3-andrew-dykes-rgs46m9n",
       "source": "Newsday"
     },
@@ -1429,34 +1493,42 @@
       "source": "What's On Disney Plus"
     },
     {
-      "case_slug": "gilgo-beach-eight-names",
+      "case_slug": "long-island-serial-killer",
       "happened_on": "2026-11-04",
-      "title": "Judge refuses to dismiss murder case against Andrew Dykes in Tanya Jackson killing",
-      "summary": "State Supreme Court Justice Tammy Robbins denied a motion to dismiss the murder case against Andrew Dykes, accused of killing Tanya Jackson, previously known as Gilgo Beach Victim No. 3. The judge ruled that Dykes' statements could be allowed at trial and scheduled a pretrial hearing on alleged prior bad acts.",
+      "title": "Judge denies motion to dismiss murder charges against Andrew Dykes in Tanya Jackson case",
+      "summary": "Nassau County State Supreme Court Justice Tammy Robbins refused to dismiss the second-degree murder case against Andrew Dykes for the 1997 killing and dismemberment of Tanya Jackson, a victim formerly known as 'Peaches' in the Gilgo Beach investigation. The judge also ruled that Dykes' statements could be permitted at trial and granted a pretrial hearing on whether alleged prior bad acts can be admitted.",
       "url": "https://newsday.com/long-island/crime/gilgo-beach-killings/peaches-tanya-jackson-gilgo-beach-victim-no-3-andrew-dykes-rgs46m9n",
       "source": "Newsday"
-    },
-    {
-      "case_slug": "the-doomsday-mom",
-      "happened_on": "2026-11-04",
-      "title": "Lori Vallow appeals triple-murder convictions to Idaho Supreme Court",
-      "summary": "Lori Vallow is appealing her triple-murder convictions to the Idaho Supreme Court, alleging violations of her constitutional rights including trial delays, denied counsel, and biased juror selection.",
-      "url": "https://radio.foxnews.com/2026/11/04/doomsday-mom-lori-vallow-appeals-triple-life-sentence-true-crime-minute",
-      "source": "FOX News Radio"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-11-04",
-      "title": "Alex Murdaugh's lawyers seek dismissal of murder indictments ahead of retrial",
-      "summary": "Attorneys for Alex Murdaugh filed a motion seeking to dismiss the 2022 murder indictments ahead of his scheduled April 5 retrial, alleging they were obtained using fabricated blood spatter evidence. Prosecutors plan to respond formally before a hearing set for November 13.",
-      "url": "https://yahoo.com/news/us/articles/citing-alleged-false-evidence-murdaugh-100000972.html",
-      "source": "Yahoo News"
     },
     {
       "case_slug": "kohberger-trial",
       "happened_on": "2026-11-02",
       "title": "Defense seeks judge's disqualification in Bryan Kohberger plea withdrawal bid",
       "summary": "Bryan Kohberger's defense is asking Judge Steven Hippler to disqualify himself from hearing Kohberger's petition to withdraw his guilty plea. A hearing on the matter is reportedly set for December 10, with an amended petition due by January 13, 2027.",
+      "url": "https://tag24.com/en/justice/murder/bryan-kohberger-judge-should-recuse-himself-from-appeal-former-fbi-agent-says-3545079",
+      "source": "TAG24"
+    },
+    {
+      "case_slug": "the-doomsday-mom",
+      "happened_on": "2026-11-02",
+      "title": "Idaho Supreme Court hears Lori Vallow Daybell appeal seeking new trial",
+      "summary": "Lori Vallow Daybell's attorney appeared before the Idaho Supreme Court to appeal her murder convictions and request a new trial. The court heard arguments regarding speedy trial rights and evidence from Arizona shootings, taking the matter under advisement without an immediate ruling.",
+      "url": "https://yahoo.com/news/us/articles/doomsday-mom-lori-vallow-daybell-211902029.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "lori-vallow",
+      "happened_on": "2026-11-02",
+      "title": "Idaho Supreme Court schedules hearing for Lori Vallow Daybell appeal",
+      "summary": "The Idaho Supreme Court scheduled oral arguments on Lori Vallow Daybell's appeal of her murder convictions. Her defense argues she was denied a speedy trial and the counsel of her choice.",
+      "url": "https://abcnews.com/US/wireStory/court-hears-lori-vallow-daybells-appeal-idaho-killings-137762150",
+      "source": "ABC News"
+    },
+    {
+      "case_slug": "murders-in-moscow",
+      "happened_on": "2026-11-02",
+      "title": "Defense asks judge to recuse himself from Kohberger post-conviction relief petition",
+      "summary": "Bryan Kohberger's public defender has asked Judge Steven Hippler to disqualify himself from hearing the petition to withdraw Kohberger's guilty plea. A hearing regarding the recusal issue has reportedly been scheduled for December 10.",
       "url": "https://tag24.com/en/justice/murder/bryan-kohberger-judge-should-recuse-himself-from-appeal-former-fbi-agent-says-3545079",
       "source": "TAG24"
     },
@@ -1469,28 +1541,12 @@
       "source": "KMVT"
     },
     {
-      "case_slug": "lori-vallow",
-      "happened_on": "2026-11-02",
-      "title": "Idaho Supreme Court schedules hearing for Lori Vallow Daybell appeal",
-      "summary": "The Idaho Supreme Court scheduled oral arguments on Lori Vallow Daybell's appeal of her murder convictions. Her defense argues she was denied a speedy trial and the counsel of her choice.",
-      "url": "https://abcnews.com/US/wireStory/court-hears-lori-vallow-daybells-appeal-idaho-killings-137762150",
-      "source": "ABC News"
-    },
-    {
-      "case_slug": "the-doomsday-mom",
-      "happened_on": "2026-11-02",
-      "title": "Idaho Supreme Court hears Lori Vallow Daybell appeal seeking new trial",
-      "summary": "Lori Vallow Daybell's attorney appeared before the Idaho Supreme Court to appeal her murder convictions and request a new trial. The court heard arguments regarding speedy trial rights and evidence from Arizona shootings, taking the matter under advisement without an immediate ruling.",
-      "url": "https://yahoo.com/news/us/articles/doomsday-mom-lori-vallow-daybell-211902029.html",
-      "source": "Yahoo News"
-    },
-    {
-      "case_slug": "murders-in-moscow",
-      "happened_on": "2026-11-02",
-      "title": "Defense asks judge to recuse himself from Kohberger post-conviction relief petition",
-      "summary": "Bryan Kohberger's public defender has asked Judge Steven Hippler to disqualify himself from hearing the petition to withdraw Kohberger's guilty plea. A hearing regarding the recusal issue has reportedly been scheduled for December 10.",
-      "url": "https://tag24.com/en/justice/murder/bryan-kohberger-judge-should-recuse-himself-from-appeal-former-fbi-agent-says-3545079",
-      "source": "TAG24"
+      "case_slug": "madeleine-mccann",
+      "happened_on": "2026-10-30",
+      "title": "Appeals court ends 24/7 police monitoring of Christian Brueckner",
+      "summary": "The Schleswig-Holstein Higher Regional Court dismissed a police appeal against ending round-the-clock surveillance on Christian Brueckner. The ruling takes effect from midnight on October 30, though he must still wear an electronic tag.",
+      "url": "https://britbrief.co.uk/crime/police/maddie-suspect-brueckner-freed-from-247-police-watch.html",
+      "source": "Brit Brief"
     },
     {
       "case_slug": "madeleine-mccann",
@@ -1499,14 +1555,6 @@
       "summary": "A regional appeals court rejected a police appeal to extend continuous surveillance on Christian Brueckner following a revised risk assessment. The court maintained that other supervision measures, including an ankle monitor, will remain in effect.",
       "url": "https://cp24.com/news/world/2026/10/30/german-court-orders-end-to-police-surveillance-of-maddie-suspect",
       "source": "CP24"
-    },
-    {
-      "case_slug": "madeleine-mccann",
-      "happened_on": "2026-10-30",
-      "title": "Appeals court ends 24/7 police monitoring of Christian Brueckner",
-      "summary": "The Schleswig-Holstein Higher Regional Court dismissed a police appeal against ending round-the-clock surveillance on Christian Brueckner. The ruling takes effect from midnight on October 30, though he must still wear an electronic tag.",
-      "url": "https://britbrief.co.uk/crime/police/maddie-suspect-brueckner-freed-from-247-police-watch.html",
-      "source": "Brit Brief"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1557,14 +1605,6 @@
       "source": "WCBD"
     },
     {
-      "case_slug": "jonbenet-ramsey-dna",
-      "happened_on": "2026-10-22",
-      "title": "Boulder authorities issue investigative update on JonBenét Ramsey homicide",
-      "summary": "The Boulder Police Department and District Attorney's Office released an update reaffirming the investigation remains active. Officials noted ongoing discussions with private labs regarding advanced testing and genetic genealogy on limited DNA samples.",
-      "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
-      "source": "ar.newcarsz.com"
-    },
-    {
       "case_slug": "jonbenet-thirty-years",
       "happened_on": "2026-10-22",
       "title": "Boulder authorities issue update on JonBenét Ramsey homicide investigation",
@@ -1577,6 +1617,14 @@
       "happened_on": "2026-10-22",
       "title": "Boulder authorities issue update reaffirming active JonBenét Ramsey homicide probe",
       "summary": "The Boulder Police Department and Boulder County District Attorney's Office released an update confirming the homicide investigation remains active. Officials noted ongoing discussions with laboratories regarding DNA testing and genetic genealogy, as well as planned consultations with the Colorado Cold Case Review Team.",
+      "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
+      "source": "ar.newcarsz.com"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-dna",
+      "happened_on": "2026-10-22",
+      "title": "Boulder authorities issue investigative update on JonBenét Ramsey homicide",
+      "summary": "The Boulder Police Department and District Attorney's Office released an update reaffirming the investigation remains active. Officials noted ongoing discussions with private labs regarding advanced testing and genetic genealogy on limited DNA samples.",
       "url": "https://ar.newcarsz.com/boulder-authorities-reaffirm-commitment-to-solving-jonbenet-ramsey-homicide-as-investigation-continues",
       "source": "ar.newcarsz.com"
     },
@@ -1597,28 +1645,20 @@
       "source": "Yahoo News"
     },
     {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-10-17",
-      "title": "Indiana Court of Appeals to hear arguments in Richard Allen appeal",
-      "summary": "Richard Allen is seeking to overturn his convictions and 130-year sentence, arguing confessions were made during a psychological crisis and the defense was improperly blocked from presenting a third-party theory. The Indiana Court of Appeals is scheduled to hear one hour of oral arguments.",
-      "url": "https://the-independent.com/news/world/americas/crime/richard-allen-delphi-murders-appeal-b3053410.html",
-      "source": "The Independent"
-    },
-    {
-      "case_slug": "madeleine-mccann",
-      "happened_on": "2026-10-17",
-      "title": "German federal court sets January appeal date in Christian Brueckner acquittal",
-      "summary": "Germany's highest criminal court announced that prosecutors' appeal to overturn Christian Brueckner's acquittal on four sex charges will be heard in Leipzig on January 11. Two victims have also lodged appeals against the October 2024 verdict.",
-      "url": "https://britbrief.co.uk/crime/prosecution/maddie-suspect-brueckner-could-face-new-rape-trial.html",
-      "source": "Brit Brief"
-    },
-    {
       "case_slug": "murders-in-moscow",
       "happened_on": "2026-10-17",
       "title": "Bryan Kohberger's hearing canceled as court sets new deadline to appeal plea",
       "summary": "A court docket filing established a new deadline of January 13, 2027, for Bryan Kohberger to file an amended petition seeking a new trial. A scheduled hearing was canceled as Kohberger seeks to withdraw his guilty plea and disqualify Judge Steven Hippler.",
       "url": "https://dailymail.com/crime-desk/article-16208833/bryan-kohberger-hearing-canceled-idaho-murders.html",
       "source": "Daily Mail Online"
+    },
+    {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-10-17",
+      "title": "Indiana Court of Appeals to hear arguments in Richard Allen appeal",
+      "summary": "Richard Allen is seeking to overturn his convictions and 130-year sentence, arguing confessions were made during a psychological crisis and the defense was improperly blocked from presenting a third-party theory. The Indiana Court of Appeals is scheduled to hear one hour of oral arguments.",
+      "url": "https://the-independent.com/news/world/americas/crime/richard-allen-delphi-murders-appeal-b3053410.html",
+      "source": "The Independent"
     },
     {
       "case_slug": "the-delphi-murder-case-2017",
@@ -1629,12 +1669,12 @@
       "source": "The Independent"
     },
     {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-16",
-      "title": "Judge Debra McCaslin oversees evidentiary hearing in Alex Murdaugh retrial",
-      "summary": "At an evidentiary hearing on October 16, 2026, Judge Debra McCaslin reprimanded both the defense and prosecution, warning against turning the retrial into a circus. The defense secured approval for new testing on unknown male DNA found under Maggie Murdaugh's fingernails and on her phone.",
-      "url": "https://weartv.com/criminally-obsessed/alex-murdaugh-dick-harpootlian-judge-debra-mccaslin-anne-emerson-charlie-condren",
-      "source": "WEAR-TV"
+      "case_slug": "madeleine-mccann",
+      "happened_on": "2026-10-17",
+      "title": "German federal court sets January appeal date in Christian Brueckner acquittal",
+      "summary": "Germany's highest criminal court announced that prosecutors' appeal to overturn Christian Brueckner's acquittal on four sex charges will be heard in Leipzig on January 11. Two victims have also lodged appeals against the October 2024 verdict.",
+      "url": "https://britbrief.co.uk/crime/prosecution/maddie-suspect-brueckner-could-face-new-rape-trial.html",
+      "source": "Brit Brief"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -1741,6 +1781,14 @@
       "source": "Yahoo"
     },
     {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-16",
+      "title": "Judge Debra McCaslin oversees evidentiary hearing in Alex Murdaugh retrial",
+      "summary": "At an evidentiary hearing on October 16, 2026, Judge Debra McCaslin reprimanded both the defense and prosecution, warning against turning the retrial into a circus. The defense secured approval for new testing on unknown male DNA found under Maggie Murdaugh's fingernails and on her phone.",
+      "url": "https://weartv.com/criminally-obsessed/alex-murdaugh-dick-harpootlian-judge-debra-mccaslin-anne-emerson-charlie-condren",
+      "source": "WEAR-TV"
+    },
+    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-16",
       "title": "Judge Debra McCaslin rules on DNA testing at Murdaugh retrial hearing",
@@ -1797,6 +1845,14 @@
       "source": "KTUL"
     },
     {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-15",
+      "title": "Alex Murdaugh asks Fourth Circuit to revive jury tampering civil suit",
+      "summary": "Alex Murdaugh asked the Fourth Circuit on Thursday to revive his lawsuit accusing a court clerk of interfering in his murder trial. He argued the tampering destroyed the value of his $600,000 legal defense.",
+      "url": "https://www.law360.com/personal-injury-medical-malpractice/articles/2538528",
+      "source": "Law360"
+    },
+    {
       "case_slug": "kohberger-trial",
       "happened_on": "2026-10-15",
       "title": "Judge vacates Bryan Kohberger hearing and sets revised deadlines",
@@ -1805,12 +1861,12 @@
       "source": "RadarOnline"
     },
     {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-15",
-      "title": "Alex Murdaugh asks Fourth Circuit to revive jury tampering civil suit",
-      "summary": "Alex Murdaugh asked the Fourth Circuit on Thursday to revive his lawsuit accusing a court clerk of interfering in his murder trial. He argued the tampering destroyed the value of his $600,000 legal defense.",
-      "url": "https://www.law360.com/personal-injury-medical-malpractice/articles/2538528",
-      "source": "Law360"
+      "case_slug": "moscow-idaho-the-plea",
+      "happened_on": "2026-10-14",
+      "title": "Bryan Kohberger court hearings vacated amid bid for new trial",
+      "summary": "A court hearing scheduled for Thursday in Bryan Kohberger's post-conviction relief bid was vacated, as was another scheduled for June. Kohberger is seeking to vacate his guilty plea and disqualify Judge Steven Hippler, alleging judicial bias and ineffective counsel.",
+      "url": "https://ktul.com/news/nation-world/bryan-kohbergers-court-hearing-vacated-amid-bid-for-new-trial-after-murder-conviction-kill-homicide-university-of-iowa-college-students-stabbed-to-death-penalty-execution-capital-punishment-true-crime",
+      "source": "KBOI"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1829,20 +1885,20 @@
       "source": "True Crime Today Podcast"
     },
     {
-      "case_slug": "moscow-idaho-the-plea",
-      "happened_on": "2026-10-14",
-      "title": "Bryan Kohberger court hearings vacated amid bid for new trial",
-      "summary": "A court hearing scheduled for Thursday in Bryan Kohberger's post-conviction relief bid was vacated, as was another scheduled for June. Kohberger is seeking to vacate his guilty plea and disqualify Judge Steven Hippler, alleging judicial bias and ineffective counsel.",
-      "url": "https://ktul.com/news/nation-world/bryan-kohbergers-court-hearing-vacated-amid-bid-for-new-trial-after-murder-conviction-kill-homicide-university-of-iowa-college-students-stabbed-to-death-penalty-execution-capital-punishment-true-crime",
-      "source": "KBOI"
-    },
-    {
       "case_slug": "erik-and-lyle-the-menendez-brothers",
       "happened_on": "2026-10-13",
       "title": "Parole hearings set for Lyle and Erik Menendez in February 2027",
       "summary": "Parole hearings for the Menendez brothers have been tentatively scheduled, with Lyle's set for February 23, 2027, and Erik's set for the following day. The brothers will participate from their San Diego County prison, while the Los Angeles County District Attorney's office plans to oppose their release.",
       "url": "https://yahoo.com/news/us/articles/parole-hearings-menendez-brothers-set-053615864.html",
       "source": "Yahoo"
+    },
+    {
+      "case_slug": "kohberger-trial",
+      "happened_on": "2026-10-13",
+      "title": "Bryan Kohberger post-conviction hearings vacated",
+      "summary": "A hearing scheduled for October 15, 2026, as well as another scheduled for June, have been vacated in Bryan Kohberger's post-conviction challenge. Kohberger is seeking a new judge and a retrial after pleading guilty to avoid the death penalty.",
+      "url": "https://idahonews.com/news/local/kohbergers-thursday-hearing-vacated",
+      "source": "CBS2 News"
     },
     {
       "case_slug": "kohberger-trial",
@@ -1854,10 +1910,10 @@
     },
     {
       "case_slug": "kohberger-trial",
-      "happened_on": "2026-10-13",
-      "title": "Bryan Kohberger post-conviction hearings vacated",
-      "summary": "A hearing scheduled for October 15, 2026, as well as another scheduled for June, have been vacated in Bryan Kohberger's post-conviction challenge. Kohberger is seeking a new judge and a retrial after pleading guilty to avoid the death penalty.",
-      "url": "https://idahonews.com/news/local/kohbergers-thursday-hearing-vacated",
+      "happened_on": "2026-10-12",
+      "title": "Hearing scheduled on Kohberger's motion to remove judge",
+      "summary": "The court scheduled a hearing for Thursday, October 15, to address Bryan Kohberger's motion to disqualify Judge Steven Hippler and move his post-conviction proceedings back to Latah County. Kohberger is seeking to withdraw his guilty plea claiming ineffective assistance of counsel.",
+      "url": "https://idahonews.com/news/local/bryan-kohberger-seeks-new-judge-in-post-conviction-hearing",
       "source": "CBS2 News"
     },
     {
@@ -1867,14 +1923,6 @@
       "summary": "Nassau County prosecutors filed court papers revealing their motive theory that Andrew Dykes killed Tanya Jackson after she tried to break up his marriage. The filing opposed Dykes' motion to dismiss the second-degree murder indictment.",
       "url": "https://newsday.com/long-island/crime/gilgo-beach-killings/peaches-gilgo-beach-killings-andrew-dykes-indictment-btrhx47g",
       "source": "Newsday"
-    },
-    {
-      "case_slug": "kohberger-trial",
-      "happened_on": "2026-10-12",
-      "title": "Hearing scheduled on Kohberger's motion to remove judge",
-      "summary": "The court scheduled a hearing for Thursday, October 15, to address Bryan Kohberger's motion to disqualify Judge Steven Hippler and move his post-conviction proceedings back to Latah County. Kohberger is seeking to withdraw his guilty plea claiming ineffective assistance of counsel.",
-      "url": "https://idahonews.com/news/local/bryan-kohberger-seeks-new-judge-in-post-conviction-hearing",
-      "source": "CBS2 News"
     },
     {
       "case_slug": "menendez-the-parole-years",
@@ -1911,26 +1959,18 @@
     {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-10-08",
-      "title": "State responds to defense evidence requests in Murdaugh retrial",
-      "summary": "Prosecutors submitted court filings challenging the defense's proposed DNA testing, agreeing to supply original crime scene scans, and citing grand jury secrecy regarding the missing murder weapons. A hearing on the matters is scheduled for October 16.",
-      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
-      "source": "Yahoo News"
-    },
-    {
-      "case_slug": "gilgo-beach-eight-names",
-      "happened_on": "2026-10-08",
-      "title": "Suffolk DA urges NY lawmakers to embrace advanced DNA technology in Albany hearing",
-      "summary": "Suffolk County DA Ray Tierney testified at an Albany hearing advocating for advanced DNA technology used in Rex Heuermann's conviction. He and a victim's sister urged lawmakers to support next-generation sequencing in New York forensic labs.",
-      "url": "https://abc7ny.com/post/gilgo-beach-murders-case-highlights-push-advanced-dna-technology/19925456/",
-      "source": "ABC7 New York"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-08",
       "title": "Prosecutors file responses on evidence disputes ahead of Murdaugh retrial",
       "summary": "South Carolina prosecutors filed responses to defense demands regarding DNA testing, crime scene scans, and potential grand jury records concerning the missing murder weapons. The filings were submitted ahead of an October 16 hearing before Judge Debra McCaslin.",
       "url": "https://fitsnews.com/2026/10/08/murdaugh-retrial-secrecy-science-and-a-flood-of-filings",
       "source": "FITSNews"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-08",
+      "title": "State responds to defense evidence requests in Murdaugh retrial",
+      "summary": "Prosecutors submitted court filings challenging the defense's proposed DNA testing, agreeing to supply original crime scene scans, and citing grand jury secrecy regarding the missing murder weapons. A hearing on the matters is scheduled for October 16.",
+      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
+      "source": "Yahoo News"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -1943,34 +1983,26 @@
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-08",
-      "title": "South Carolina prosecutors file responses to Murdaugh evidence demands",
-      "summary": "State prosecutors filed responses challenging proposed independent DNA testing of Maggie Murdaugh's fingernails and declined to confirm or deny a grand jury probe into missing weapons. The filings were submitted ahead of an October 16 hearing before Judge Debra R. McCaslin.",
-      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
-      "source": "Yahoo"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-08",
       "title": "Prosecutors oppose Murdaugh defense evidence motions ahead of retrial",
       "summary": "The South Carolina Attorney General's Office filed motions opposing defense requests to compel DNA and ballistics evidence. Judge Debra McCaslin scheduled an October 16 hearing to address the discovery disputes ahead of the April 2027 retrial.",
       "url": "https://yahoo.com/news/us/articles/alex-murdaugh-retrial-state-opposes-120239152.html",
       "source": "Yahoo"
     },
     {
-      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "happened_on": "2026-10-06",
-      "title": "Netflix announces release date for JonBenét Ramsey limited series",
-      "summary": "Netflix's upcoming series 'The Murder of JonBenét Ramsey' starring Melissa McCarthy as Patsy Ramsey is scheduled to premiere on December 10.",
-      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix/",
-      "source": "RadarOnline"
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-08",
+      "title": "South Carolina prosecutors file responses to Murdaugh evidence demands",
+      "summary": "State prosecutors filed responses challenging proposed independent DNA testing of Maggie Murdaugh's fingernails and declined to confirm or deny a grand jury probe into missing weapons. The filings were submitted ahead of an October 16 hearing before Judge Debra R. McCaslin.",
+      "url": "https://yahoo.com/news/us/articles/state-responds-murdaugh-evidence-disputes-175754855.html",
+      "source": "Yahoo"
     },
     {
-      "case_slug": "jonbenet-ramsey-dna",
-      "happened_on": "2026-10-06",
-      "title": "Netflix Announces December 10 Premiere for The Murder of JonBenet Ramsey",
-      "summary": "Netflix released a first-look image and scheduled the premiere of its scripted limited series 'The Murder of JonBenét Ramsey' for December 10. The series stars Melissa McCarthy as Patsy Ramsey and Clive Owen as John Ramsey.",
-      "url": "https://www.thewrap.com/media-platforms/tv/the-murder-of-jonbenet-ramsey-netflix-release-date-melissa-mccarthy-first-look/",
-      "source": "TheWrap"
+      "case_slug": "gilgo-beach-eight-names",
+      "happened_on": "2026-10-08",
+      "title": "Suffolk DA urges NY lawmakers to embrace advanced DNA technology in Albany hearing",
+      "summary": "Suffolk County DA Ray Tierney testified at an Albany hearing advocating for advanced DNA technology used in Rex Heuermann's conviction. He and a victim's sister urged lawmakers to support next-generation sequencing in New York forensic labs.",
+      "url": "https://abc7ny.com/post/gilgo-beach-murders-case-highlights-push-advanced-dna-technology/19925456/",
+      "source": "ABC7 New York"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -1979,14 +2011,6 @@
       "summary": "South Carolina prosecutors filed a response accusing Alex Murdaugh's defense of 'brazen falsehoods' in their motion seeking raw cellphone extraction files. The state maintained that the requested digital evidence had already been provided to the defense multiple times prior to the original trial.",
       "url": "https://fitsnews.com/2026/10/06/murdaugh-retrial",
       "source": "FITSNews"
-    },
-    {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-10-06",
-      "title": "Netflix announces release date for JonBenét Ramsey series starring Melissa McCarthy",
-      "summary": "Netflix is reexamining the case in 'The Murder of JonBenét Ramsey', scheduled for release on December 10, with actress Melissa McCarthy portraying Patsy Ramsey.",
-      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix",
-      "source": "RadarOnline"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -2029,6 +2053,30 @@
       "source": "Yahoo News"
     },
     {
+      "case_slug": "jonbenet-ramsey-dna",
+      "happened_on": "2026-10-06",
+      "title": "Netflix Announces December 10 Premiere for The Murder of JonBenet Ramsey",
+      "summary": "Netflix released a first-look image and scheduled the premiere of its scripted limited series 'The Murder of JonBenét Ramsey' for December 10. The series stars Melissa McCarthy as Patsy Ramsey and Clive Owen as John Ramsey.",
+      "url": "https://www.thewrap.com/media-platforms/tv/the-murder-of-jonbenet-ramsey-netflix-release-date-melissa-mccarthy-first-look/",
+      "source": "TheWrap"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
+      "happened_on": "2026-10-06",
+      "title": "Netflix announces release date for JonBenét Ramsey series starring Melissa McCarthy",
+      "summary": "Netflix is reexamining the case in 'The Murder of JonBenét Ramsey', scheduled for release on December 10, with actress Melissa McCarthy portraying Patsy Ramsey.",
+      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix",
+      "source": "RadarOnline"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "happened_on": "2026-10-06",
+      "title": "Netflix announces release date for JonBenét Ramsey limited series",
+      "summary": "Netflix's upcoming series 'The Murder of JonBenét Ramsey' starring Melissa McCarthy as Patsy Ramsey is scheduled to premiere on December 10.",
+      "url": "https://radaronline.com/p/melissa-mccarthy-jonbenet-ramsey-killer-gut-verdict-netflix/",
+      "source": "RadarOnline"
+    },
+    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-10-05",
       "title": "South Carolina prosecutors urge judge to deny Murdaugh cellphone data request",
@@ -2045,28 +2093,12 @@
       "source": "WIS"
     },
     {
-      "case_slug": "alex-murdaugh",
+      "case_slug": "golden-state-killer",
       "happened_on": "2026-10-02",
-      "title": "Judge schedules urgent evidentiary hearing in Alex Murdaugh case",
-      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address unresolved defense requests for DNA, ballistics, and digital evidence ahead of Alex Murdaugh's retrial.",
-      "url": "https://foxcarolina.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
-      "source": "FOX Carolina"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-10-02",
-      "title": "Judge sets urgent evidentiary hearing in Murdaugh retrial for October 16",
-      "summary": "Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 after defense attorneys raised unanswered requests for evidence analysis. The judge ordered the state to submit its response by noon on October 8.",
-      "url": "https://live5news.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
-      "source": "Live 5 News"
-    },
-    {
-      "case_slug": "the-murdaugh-family-murders",
-      "happened_on": "2026-10-02",
-      "title": "Hearing set for October 16 on Murdaugh defense motions",
-      "summary": "Circuit Court Judge Debra McCaslin scheduled a defense motions hearing and status conference for October 16, 2026, to address disputes over alleged withheld discovery. The proceeding follows multiple defense motions filed in September seeking cellphone extractions, DNA, ballistics, and scene data.",
-      "url": "https://yahoo.com/news/us/articles/judge-sets-alex-murdaugh-hearing-170321644.html",
-      "source": "Yahoo News"
+      "title": "Ex-fiancée of Golden State Killer gives first media interview",
+      "summary": "Bonnie Ueltzen gave her first media interview in the docuseries \"The Golden State Killer: Unmasking A Monster,\" recounting an incident where Joseph DeAngelo appeared outside her home with a gun after she broke off their engagement. She expressed regret over never reporting the confrontation to police.",
+      "url": "https://www.dailymail.com/crime-desk/article-16179135/Golden-State-Killer-ex-fiancee-interview-reveal-moment-foreshadow-crime-spree.html",
+      "source": "Daily Mail"
     },
     {
       "case_slug": "the-murdaugh-family-murders",
@@ -2079,18 +2111,34 @@
     {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-10-02",
+      "title": "Hearing set for October 16 on Murdaugh defense motions",
+      "summary": "Circuit Court Judge Debra McCaslin scheduled a defense motions hearing and status conference for October 16, 2026, to address disputes over alleged withheld discovery. The proceeding follows multiple defense motions filed in September seeking cellphone extractions, DNA, ballistics, and scene data.",
+      "url": "https://yahoo.com/news/us/articles/judge-sets-alex-murdaugh-hearing-170321644.html",
+      "source": "Yahoo News"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-02",
+      "title": "Judge sets urgent evidentiary hearing in Murdaugh retrial for October 16",
+      "summary": "Judge Debra McCaslin scheduled an in-person evidentiary hearing for October 16 after defense attorneys raised unanswered requests for evidence analysis. The judge ordered the state to submit its response by noon on October 8.",
+      "url": "https://live5news.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
+      "source": "Live 5 News"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-10-02",
+      "title": "Judge schedules urgent evidentiary hearing in Alex Murdaugh case",
+      "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address unresolved defense requests for DNA, ballistics, and digital evidence ahead of Alex Murdaugh's retrial.",
+      "url": "https://foxcarolina.com/2026/10/02/murdaugh-trial-judge-calls-urgent-evidentiary-hearing-following-defenses-letter",
+      "source": "FOX Carolina"
+    },
+    {
+      "case_slug": "the-murdaugh-family-murders",
+      "happened_on": "2026-10-02",
       "title": "Hearing scheduled on DNA and ballistics evidence in Alex Murdaugh retrial",
       "summary": "Judge Debra McCaslin scheduled an in-person hearing for October 16, 2026, to address evidentiary disputes including DNA, cellphone data, and ballistics in Alex Murdaugh's retrial. A subsequent hearing for remaining motions was also set for November 13, 2026.",
       "url": "https://abcnews4.com/news/local/hearing-on-dna-ballistics-evidence-in-murdaugh-case-scheduled-for-oct-16-alex-murdaugh-crime-retrial-defense-prosecution-landmark-case-on-the-lawyer-accused-of-murdering-family-and-federal-financial-crimes",
       "source": "ABC News 4"
-    },
-    {
-      "case_slug": "golden-state-killer",
-      "happened_on": "2026-10-02",
-      "title": "Ex-fiancée of Golden State Killer gives first media interview",
-      "summary": "Bonnie Ueltzen gave her first media interview in the docuseries \"The Golden State Killer: Unmasking A Monster,\" recounting an incident where Joseph DeAngelo appeared outside her home with a gun after she broke off their engagement. She expressed regret over never reporting the confrontation to police.",
-      "url": "https://www.dailymail.com/crime-desk/article-16179135/Golden-State-Killer-ex-fiancee-interview-reveal-moment-foreshadow-crime-spree.html",
-      "source": "Daily Mail"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -2117,19 +2165,19 @@
       "source": "FITSNews"
     },
     {
-      "case_slug": "kohberger-trial",
-      "happened_on": "2026-09-25",
-      "title": "Bryan Kohberger's lawyer argues he struggled to comprehend rulings before plea",
-      "summary": "An affidavit filed by attorney Gregory Rauch claims Bryan Kohberger struggled to understand court rulings and was pressured by prior counsel to enter a guilty plea.",
-      "url": "https://radaronline.com/p/idaho-4-killer-bryan-kohberger-lawyer-struggled-comprehend-court-appeals-guilty-plea",
-      "source": "RadarOnline"
-    },
-    {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-09-25",
       "title": "Yemassee police chief denies Murdaugh murder scene cover-up allegations",
       "summary": "Yemassee Police Chief Greg Alexander denied allegations of being involved in covering up the Murdaugh murder scene or possessing the unrecovered murder weapons amid reports of an ongoing state grand jury probe.",
       "url": "https://radaronline.com/p/murdaugh-murders-coverup-police-chief-denied-tampering-crime-scene-retrial",
+      "source": "RadarOnline"
+    },
+    {
+      "case_slug": "kohberger-trial",
+      "happened_on": "2026-09-25",
+      "title": "Bryan Kohberger's lawyer argues he struggled to comprehend rulings before plea",
+      "summary": "An affidavit filed by attorney Gregory Rauch claims Bryan Kohberger struggled to understand court rulings and was pressured by prior counsel to enter a guilty plea.",
+      "url": "https://radaronline.com/p/idaho-4-killer-bryan-kohberger-lawyer-struggled-comprehend-court-appeals-guilty-plea",
       "source": "RadarOnline"
     },
     {
@@ -2141,20 +2189,20 @@
       "source": "930 WFMD"
     },
     {
-      "case_slug": "delphi-the-appeal",
-      "happened_on": "2026-09-23",
-      "title": "Court holds appeal hearing for Richard Allen in Delphi murders case",
-      "summary": "An appeal hearing was held for convicted Delphi murderer Richard Allen as he seeks a new trial to overturn his conviction. Allen, serving a 130-year sentence, argued issues surrounding his confessions and whether he received a fair trial.",
-      "url": "https://foxbaltimore.com/criminally-obsessed/richard-allen-appeal-court-insider-reveals-defense-tactics-and-victim-family-reaction",
-      "source": "WBFF Fox 45 Baltimore"
-    },
-    {
       "case_slug": "delphi-richard-allen",
       "happened_on": "2026-09-23",
       "title": "Indiana court holds appeal hearing in Richard Allen's Delphi murders case",
       "summary": "Journalist Susan Hendricks attended Richard Allen's appeal hearing concerning his 130-year prison sentence. Defense attorneys argued for a new trial, citing Allen's alleged psychosis and written confessions.",
       "url": "https://foxbaltimore.com/criminally-obsessed/richard-allen-appeal-court-insider-reveals-defense-tactics-and-victim-family-reaction",
       "source": "FOX Baltimore"
+    },
+    {
+      "case_slug": "delphi-the-appeal",
+      "happened_on": "2026-09-23",
+      "title": "Court holds appeal hearing for Richard Allen in Delphi murders case",
+      "summary": "An appeal hearing was held for convicted Delphi murderer Richard Allen as he seeks a new trial to overturn his conviction. Allen, serving a 130-year sentence, argued issues surrounding his confessions and whether he received a fair trial.",
+      "url": "https://foxbaltimore.com/criminally-obsessed/richard-allen-appeal-court-insider-reveals-defense-tactics-and-victim-family-reaction",
+      "source": "WBFF Fox 45 Baltimore"
     },
     {
       "case_slug": "delphi-the-appeal",
@@ -2173,10 +2221,10 @@
       "source": "FOX News Radio"
     },
     {
-      "case_slug": "menendez-the-parole-years",
+      "case_slug": "erik-and-lyle-the-menendez-brothers",
       "happened_on": "2026-09-22",
-      "title": "Parole board moves up Menendez brothers' hearings to early 2027",
-      "summary": "The California Board of Parole Hearings agreed to move up Erik and Lyle Menendez's next parole suitability reviews to early 2027 instead of August 2028.",
+      "title": "California parole board moves up Menendez brothers' parole hearings to early 2027",
+      "summary": "The California Board of Parole Hearings agreed to advance Erik and Lyle Menendez's next parole-suitability reviews to early 2027 under Proposition 9. Lyle's hearing has been tentatively scheduled for February 23, 2027, and Erik's for February 24.",
       "url": "https://hoodline.com/2026/09/menendez-brothers-get-earlier-parole-hearing-but-board-flags-ongoing-risk",
       "source": "Hoodline"
     },
@@ -2189,6 +2237,14 @@
       "source": "Hoodline"
     },
     {
+      "case_slug": "menendez-the-parole-years",
+      "happened_on": "2026-09-22",
+      "title": "Parole board moves up Menendez brothers' hearings to early 2027",
+      "summary": "The California Board of Parole Hearings agreed to move up Erik and Lyle Menendez's next parole suitability reviews to early 2027 instead of August 2028.",
+      "url": "https://hoodline.com/2026/09/menendez-brothers-get-earlier-parole-hearing-but-board-flags-ongoing-risk",
+      "source": "Hoodline"
+    },
+    {
       "case_slug": "erik-and-lyle-the-menendez-brothers",
       "happened_on": "2026-09-22",
       "title": "Parole hearings for Erik and Lyle Menendez moved up to February 2027",
@@ -2197,28 +2253,28 @@
       "source": "bamfuzzle.com"
     },
     {
-      "case_slug": "erik-and-lyle-the-menendez-brothers",
-      "happened_on": "2026-09-22",
-      "title": "California parole board moves up Menendez brothers' parole hearings to early 2027",
-      "summary": "The California Board of Parole Hearings agreed to advance Erik and Lyle Menendez's next parole-suitability reviews to early 2027 under Proposition 9. Lyle's hearing has been tentatively scheduled for February 23, 2027, and Erik's for February 24.",
-      "url": "https://hoodline.com/2026/09/menendez-brothers-get-earlier-parole-hearing-but-board-flags-ongoing-risk",
-      "source": "Hoodline"
+      "case_slug": "delphi-the-appeal",
+      "happened_on": "2026-09-21",
+      "title": "Indiana Court of Appeals hears oral arguments in Richard Allen appeal",
+      "summary": "A three-judge panel of the Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction. Allen's defense argued that evidence pointing to other suspects was suppressed and that his mental state during his confessions while in solitary confinement was not fully presented to jurors.",
+      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904/",
+      "source": "ABC7 Chicago"
     },
     {
       "case_slug": "delphi-the-appeal",
       "happened_on": "2026-09-21",
-      "title": "Appeals court takes Richard Allen's Delphi murder conviction appeal under advisement",
-      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding Allen's convictions. The court took the arguments under advisement and will issue a written opinion later.",
-      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
-      "source": "WLFI"
+      "title": "Indiana appellate judges question state over Richard Allen's pretrial confinement",
+      "summary": "The Indiana Court of Appeals heard oral arguments on Richard Allen's appeal seeking a new trial. Allen's defense argued his pretrial solitary confinement drove him into psychosis to extract confessions, leading appellate judges to question the state's treatment of Allen prior to trial.",
+      "url": "https://www.21alivenews.com/2026/09/21/delphi-murders-appeal-judge-tells-state-you-protected-him-into-psychosis-richard-allen-seeks-new-trial/",
+      "source": "21Alive News"
     },
     {
-      "case_slug": "the-delphi-murder-case-2017",
+      "case_slug": "delphi-richard-allen",
       "happened_on": "2026-09-21",
-      "title": "Indiana appellate court hears oral arguments in Richard Allen appeal",
-      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction for the Delphi killings. His defense argued that evidence of alternative suspects was improperly excluded and details of his mental state during confessions were suppressed.",
-      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
-      "source": "ABC7 Chicago"
+      "title": "Indiana appellate judges hear oral arguments in Richard Allen's Delphi murders appeal",
+      "summary": "A three-judge panel of the Indiana Court of Appeals heard arguments regarding whether Richard Allen received a fair trial in the 2017 Delphi murders. Allen's defense challenged the admissibility of his confessions and search evidence, while the state defended his conviction.",
+      "url": "https://wndu.com/2026/09/21/indiana-court-hears-appeal-richard-allen-delphi-murders-case",
+      "source": "WNDU"
     },
     {
       "case_slug": "the-delphi-murder-case-2017",
@@ -2237,10 +2293,34 @@
       "source": "Front Page Detectives"
     },
     {
+      "case_slug": "delphi-the-appeal",
+      "happened_on": "2026-09-21",
+      "title": "Appeals court takes Richard Allen's Delphi murder conviction appeal under advisement",
+      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding Allen's convictions. The court took the arguments under advisement and will issue a written opinion later.",
+      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
+      "source": "WLFI"
+    },
+    {
       "case_slug": "delphi-richard-allen",
       "happened_on": "2026-09-21",
       "title": "Indiana Court of Appeals hears oral arguments in Richard Allen's appeal",
       "summary": "The Indiana Court of Appeals heard oral arguments on whether Richard Allen received a fair trial in his 2024 double murder conviction. Defense attorneys argued that third-party suspect evidence was improperly suppressed and that Allen's confessions were influenced by psychosis.",
+      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
+      "source": "ABC7 Chicago"
+    },
+    {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-09-21",
+      "title": "Appellate judges take Richard Allen's conviction appeal under advisement",
+      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding whether Allen's murder convictions should be overturned. The court took the arguments under advisement and will issue a written opinion at a later date.",
+      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
+      "source": "WLFI"
+    },
+    {
+      "case_slug": "the-delphi-murder-case-2017",
+      "happened_on": "2026-09-21",
+      "title": "Indiana appellate court hears oral arguments in Richard Allen appeal",
+      "summary": "The Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction for the Delphi killings. His defense argued that evidence of alternative suspects was improperly excluded and details of his mental state during confessions were suppressed.",
       "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904",
       "source": "ABC7 Chicago"
     },
@@ -2261,38 +2341,6 @@
       "source": "Yahoo Style Canada"
     },
     {
-      "case_slug": "delphi-the-appeal",
-      "happened_on": "2026-09-21",
-      "title": "Indiana appellate judges question state over Richard Allen's pretrial confinement",
-      "summary": "The Indiana Court of Appeals heard oral arguments on Richard Allen's appeal seeking a new trial. Allen's defense argued his pretrial solitary confinement drove him into psychosis to extract confessions, leading appellate judges to question the state's treatment of Allen prior to trial.",
-      "url": "https://www.21alivenews.com/2026/09/21/delphi-murders-appeal-judge-tells-state-you-protected-him-into-psychosis-richard-allen-seeks-new-trial/",
-      "source": "21Alive News"
-    },
-    {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-09-21",
-      "title": "Appellate judges take Richard Allen's conviction appeal under advisement",
-      "summary": "Attorneys for Richard Allen and the State of Indiana presented oral arguments before an appellate court panel regarding whether Allen's murder convictions should be overturned. The court took the arguments under advisement and will issue a written opinion at a later date.",
-      "url": "https://wlfi.com/2026/09/21/delphi-murders-appeal-defense-state-clash-over-confessions-excluded-evidence",
-      "source": "WLFI"
-    },
-    {
-      "case_slug": "delphi-the-appeal",
-      "happened_on": "2026-09-21",
-      "title": "Indiana Court of Appeals hears oral arguments in Richard Allen appeal",
-      "summary": "A three-judge panel of the Indiana Court of Appeals heard oral arguments regarding whether Richard Allen received a fair trial in his 2024 murder conviction. Allen's defense argued that evidence pointing to other suspects was suppressed and that his mental state during his confessions while in solitary confinement was not fully presented to jurors.",
-      "url": "https://abc7chicago.com/post/richard-allen-case-indiana-court-hears-appeal-convicted-delphi-killings-abigail-williams-liberty-german-2017/19854904/",
-      "source": "ABC7 Chicago"
-    },
-    {
-      "case_slug": "delphi-richard-allen",
-      "happened_on": "2026-09-21",
-      "title": "Indiana appellate judges hear oral arguments in Richard Allen's Delphi murders appeal",
-      "summary": "A three-judge panel of the Indiana Court of Appeals heard arguments regarding whether Richard Allen received a fair trial in the 2017 Delphi murders. Allen's defense challenged the admissibility of his confessions and search evidence, while the state defended his conviction.",
-      "url": "https://wndu.com/2026/09/21/indiana-court-hears-appeal-richard-allen-delphi-murders-case",
-      "source": "WNDU"
-    },
-    {
       "case_slug": "moscow-idaho-the-plea",
       "happened_on": "2026-09-19",
       "title": "Bryan Kohberger files motion to withdraw guilty plea",
@@ -2309,30 +2357,6 @@
       "source": "CrimeTimeSnacks"
     },
     {
-      "case_slug": "lori-vallow",
-      "happened_on": "2026-09-18",
-      "title": "Idaho Supreme Court sets oral arguments on Lori Vallow Daybell appeal",
-      "summary": "The Idaho Supreme Court is scheduled to hear oral arguments on Lori Vallow Daybell's appeal on November 2. Her appeal centers on the claim that her hired attorney was unconstitutionally removed over a conflict of interest.",
-      "url": "https://truecrimetodaypod.com/lori-vallow-believes-this-happens-after-her-appeal",
-      "source": "True Crime Today Podcast"
-    },
-    {
-      "case_slug": "alex-murdaugh",
-      "happened_on": "2026-09-18",
-      "title": "Alex Murdaugh defense files motion to compel forensic evidence for retrial",
-      "summary": "Attorneys for Alex Murdaugh filed a motion to compel prosecutors to turn over critical forensic evidence, including DNA files, ballistics records, and 3D crime scene scan data, ahead of his scheduled April 2027 retrial.",
-      "url": "https://foxcarolina.com/2026/09/18/murdaugh-defense-team-asks-judge-intervene-over-alleged-withheld-evidence-ahead-murder-retrial",
-      "source": "FOX Carolina"
-    },
-    {
-      "case_slug": "menendez-the-parole-years",
-      "happened_on": "2026-09-18",
-      "title": "Menendez brothers' next parole hearings tentatively set for February 2027",
-      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's next hearing for February 23, 2027, and Erik Menendez's for February 24, 2027, advancing their dates under Proposition 9.",
-      "url": "https://www.nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572/",
-      "source": "NBC Los Angeles"
-    },
-    {
       "case_slug": "the-murdaugh-family-murders",
       "happened_on": "2026-09-18",
       "title": "Murdaugh defense files motion to compel DNA, ballistics, and scan data",
@@ -2341,12 +2365,20 @@
       "source": "ABC NEWS 4 STAFF"
     },
     {
-      "case_slug": "kohberger-trial",
+      "case_slug": "lori-vallow",
       "happened_on": "2026-09-18",
-      "title": "Hearing scheduled for October 15 on motion to remove Judge Hippler in Kohberger case",
-      "summary": "Bryan Kohberger is scheduled to return to court on October 15 for a hearing regarding his legal team's efforts to disqualify Judge Steven Hippler from his post-conviction proceedings.",
-      "url": "https://ar.newcarsz.com/%F0%9F%9A%A8-bryan-kohberger-heading-back-to-court-sooner-than-expected-new-hearing-set-for-october-15",
-      "source": "ar.newcarsz.com"
+      "title": "Idaho Supreme Court sets oral arguments on Lori Vallow Daybell appeal",
+      "summary": "The Idaho Supreme Court is scheduled to hear oral arguments on Lori Vallow Daybell's appeal on November 2. Her appeal centers on the claim that her hired attorney was unconstitutionally removed over a conflict of interest.",
+      "url": "https://truecrimetodaypod.com/lori-vallow-believes-this-happens-after-her-appeal",
+      "source": "True Crime Today Podcast"
+    },
+    {
+      "case_slug": "erik-and-lyle-the-menendez-brothers",
+      "happened_on": "2026-09-18",
+      "title": "Menendez brothers' next parole hearings scheduled for February 2027",
+      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's parole hearing for February 23, 2027, and Erik Menendez's hearing for February 24, 2027, moving up their hearings under Proposition 9.",
+      "url": "https://nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572",
+      "source": "NBC Los Angeles"
     },
     {
       "case_slug": "the-menendez-brothers-parole-years",
@@ -2357,12 +2389,28 @@
       "source": "NBC Los Angeles"
     },
     {
-      "case_slug": "erik-and-lyle-the-menendez-brothers",
+      "case_slug": "kohberger-trial",
       "happened_on": "2026-09-18",
-      "title": "Menendez brothers' next parole hearings scheduled for February 2027",
-      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's parole hearing for February 23, 2027, and Erik Menendez's hearing for February 24, 2027, moving up their hearings under Proposition 9.",
-      "url": "https://nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572",
+      "title": "Hearing scheduled for October 15 on motion to remove Judge Hippler in Kohberger case",
+      "summary": "Bryan Kohberger is scheduled to return to court on October 15 for a hearing regarding his legal team's efforts to disqualify Judge Steven Hippler from his post-conviction proceedings.",
+      "url": "https://ar.newcarsz.com/%F0%9F%9A%A8-bryan-kohberger-heading-back-to-court-sooner-than-expected-new-hearing-set-for-october-15",
+      "source": "ar.newcarsz.com"
+    },
+    {
+      "case_slug": "menendez-the-parole-years",
+      "happened_on": "2026-09-18",
+      "title": "Menendez brothers' next parole hearings tentatively set for February 2027",
+      "summary": "The California Board of Parole tentatively scheduled Lyle Menendez's next hearing for February 23, 2027, and Erik Menendez's for February 24, 2027, advancing their dates under Proposition 9.",
+      "url": "https://www.nbclosangeles.com/news/local/menendez-brothers-next-parole-hearings-february-2027/3944572/",
       "source": "NBC Los Angeles"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-09-18",
+      "title": "Alex Murdaugh defense files motion to compel forensic evidence for retrial",
+      "summary": "Attorneys for Alex Murdaugh filed a motion to compel prosecutors to turn over critical forensic evidence, including DNA files, ballistics records, and 3D crime scene scan data, ahead of his scheduled April 2027 retrial.",
+      "url": "https://foxcarolina.com/2026/09/18/murdaugh-defense-team-asks-judge-intervene-over-alleged-withheld-evidence-ahead-murder-retrial",
+      "source": "FOX Carolina"
     },
     {
       "case_slug": "alex-murdaugh",
@@ -2397,14 +2445,6 @@
       "source": "Variety"
     },
     {
-      "case_slug": "jonbenet-thirty-years",
-      "happened_on": "2026-09-15",
-      "title": "Netflix announces premiere date for The Murder of JonBenét Ramsey",
-      "summary": "Netflix released a first-look photo and announced that the limited series 'The Murder of JonBenét Ramsey,' starring Melissa McCarthy and Clive Owen, will premiere on December 10.",
-      "url": "https://radaronline.com/p/jonbenet-ramsey-netflix-series-first-look-melissa-mccarthy-clive-owen",
-      "source": "RadarOnline"
-    },
-    {
       "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
       "happened_on": "2026-09-15",
       "title": "Netflix sets December 10 release date for 'The Murder of JonBenét Ramsey'",
@@ -2413,12 +2453,12 @@
       "source": "RadarOnline"
     },
     {
-      "case_slug": "long-island-serial-killer",
-      "happened_on": "2026-09-13",
-      "title": "Rex Heuermann disciplined after drugs found under his prison bed",
-      "summary": "Rex Heuermann was placed in an isolated cellblock and had privileges restricted after officers at Clinton Correctional Facility found synthetic marijuana hidden under his bed. A disciplinary hearing concluded on August 18 following the discovery.",
-      "url": "https://www.dailymail.com/crime-desk/article-16127403/gilgo-beach-killer-rex-heuermann-drugs-prison-eight-women.html",
-      "source": "Daily Mail"
+      "case_slug": "jonbenet-thirty-years",
+      "happened_on": "2026-09-15",
+      "title": "Netflix announces premiere date for The Murder of JonBenét Ramsey",
+      "summary": "Netflix released a first-look photo and announced that the limited series 'The Murder of JonBenét Ramsey,' starring Melissa McCarthy and Clive Owen, will premiere on December 10.",
+      "url": "https://radaronline.com/p/jonbenet-ramsey-netflix-series-first-look-melissa-mccarthy-clive-owen",
+      "source": "RadarOnline"
     },
     {
       "case_slug": "long-island-serial-killer",
@@ -2427,6 +2467,14 @@
       "summary": "Convicted Gilgo Beach serial killer Rex Heuermann was disciplined at Clinton Correctional Facility after guards discovered paper soaked in synthetic marijuana in his cell. Heuermann was moved to an isolated cellblock and temporarily had his mail privileges suspended.",
       "url": "https://www.yahoo.com/news/us/articles/gilgo-beach-serial-killer-caught-182348246.html",
       "source": "Yahoo News"
+    },
+    {
+      "case_slug": "long-island-serial-killer",
+      "happened_on": "2026-09-13",
+      "title": "Rex Heuermann disciplined after drugs found under his prison bed",
+      "summary": "Rex Heuermann was placed in an isolated cellblock and had privileges restricted after officers at Clinton Correctional Facility found synthetic marijuana hidden under his bed. A disciplinary hearing concluded on August 18 following the discovery.",
+      "url": "https://www.dailymail.com/crime-desk/article-16127403/gilgo-beach-killer-rex-heuermann-drugs-prison-eight-women.html",
+      "source": "Daily Mail"
     },
     {
       "case_slug": "gabby-petito",
@@ -2453,6 +2501,14 @@
       "source": "Global News"
     },
     {
+      "case_slug": "jonbenet-ramsey-the-facts-96-22",
+      "happened_on": "2026-09-08",
+      "title": "Former CBI DNA analyst Yvonne Woods sentenced to 10 years in prison",
+      "summary": "Former Colorado Bureau of Investigation DNA analyst Yvonne 'Missy' Woods was sentenced to 10 years in prison after pleading guilty to tampering with evidence in over 1,000 cases. Her conviction has prompted renewed scrutiny of DNA evidence handled during the JonBenét Ramsey investigation.",
+      "url": "https://www.yahoo.com/news/us/articles/dna-analyst-linked-jonbenet-ramsey-185445005.html",
+      "source": "Yahoo"
+    },
+    {
       "case_slug": "menendez-the-parole-years",
       "happened_on": "2026-09-08",
       "title": "Parole board advances Menendez brothers' parole hearing to March 2027",
@@ -2467,14 +2523,6 @@
       "summary": "Judge Debra McCaslin signed an order ruling that Alex Murdaugh's double-murder retrial will take place in Sumter County. The retrial is scheduled to begin on April 5, 2027.",
       "url": "https://www.theitem.com/stories/alex-murdaugh-murder-retrial-set-for-april-2027-in-sumter,447001",
       "source": "The Sumter Item"
-    },
-    {
-      "case_slug": "jonbenet-ramsey-the-facts-96-22",
-      "happened_on": "2026-09-08",
-      "title": "Former CBI DNA analyst Yvonne Woods sentenced to 10 years in prison",
-      "summary": "Former Colorado Bureau of Investigation DNA analyst Yvonne 'Missy' Woods was sentenced to 10 years in prison after pleading guilty to tampering with evidence in over 1,000 cases. Her conviction has prompted renewed scrutiny of DNA evidence handled during the JonBenét Ramsey investigation.",
-      "url": "https://www.yahoo.com/news/us/articles/dna-analyst-linked-jonbenet-ramsey-185445005.html",
-      "source": "Yahoo"
     },
     {
       "case_slug": "the-menendez-brothers-parole-years",
