@@ -697,3 +697,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 631. [auto 2026-12-22] Published blog post from research notes: "The Murders of Laci and Conner Peterson" (1673 words, 6 sources)
 632. [auto 2026-12-22] Published new quiz: "The Caylee Anthony Case File" (5 questions)
 633. [auto 2026-12-23] Published podcast episode from the studio: "Teresa Halbach" (00:27:44)
+634. [auto 2026-12-23] Published podcast episode from the studio: "Teresa Halbach" (00:28:03)

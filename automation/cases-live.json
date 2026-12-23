@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-23T04:10:17.481Z",
+  "fetched": "2026-12-23T06:13:57.241Z",
   "cases": [
     {
       "slug": "jonbenet-ramsey-dna",
@@ -16,41 +16,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "maura-murray",
-      "title": "Maura Murray",
-      "summary": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
-      "angle": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
-      "years": "2004-present",
-      "status": "cold",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-disappearance-of-maura-murray.jpg",
-      "episode_slug": "the-disappearance-of-maura-murray",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "kohberger-trial",
-      "title": "Bryan Kohberger: The Case File",
-      "summary": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
-      "angle": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
-      "years": "2022-2025",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg",
-      "episode_slug": "bryan-kohberger-and-the-moscow-idaho-murders",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "steven-avery",
@@ -67,7 +33,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "madeleine-mccann",
@@ -84,7 +50,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "tylenol-murders",
@@ -101,7 +67,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "dnd-mcstay-family",
@@ -118,143 +84,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "ted-bundy-escape",
-      "title": "Ted Bundy: The Two Escapes",
-      "summary": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
-      "angle": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
-      "years": "1977-1978",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/ted-bundy-and-the-murder-of-kimberly-leach.jpg",
-      "episode_slug": "ted-bundy-and-the-murder-of-kimberly-leach",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "menendez-the-parole-years",
-      "title": "Erik and Lyle: The Parole Years",
-      "summary": "A follow-up to the 2024 episode: the habeas petition and new-evidence claims, the May 2025 resentencing to 50 years to life that made Erik and Lyle Menendez eligible for parole, the August 2025 hearings that denied both brothers for three years, and the board's September 2026 decision to advance the next hearing to March 2027.",
-      "angle": "A follow-up to the 2024 episode, for listeners who already know the case. ONE short chapter recapping August 20 1989, the killings of Jose and Kitty Menendez, the two trials and the 1996 conviction and life-without-parole sentence. The rest is what has happened since: the habeas petition and the new evidence claims, the May 2025 resentencing to 50 years to life that made them parole eligible, the August 2025 parole hearings that denied both brothers for three years, and the board's September 2026 decision to advance the next hearing to March 2027.",
-      "years": "1989-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-menendez-brothers-parole-years.jpg",
-      "episode_slug": "the-menendez-brothers-parole-years",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "erik-and-lyle-the-menendez-brothers",
-      "title": "ERIK AND LYLE: The Menendez Brothers",
-      "summary": "The Menendez brothers, Lyle and Erik, have been in prison for over 35 years. They were convicted in 1996 for the 1989 murders of their parents and sentenced to life in prison without the possibility of parole. This is their story.",
-      "angle": "",
-      "years": "1989-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/erik-and-lyle-the-menendez-brothers.jpg",
-      "episode_slug": "erik-and-lyle-the-menendez-brothers",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "the-delphi-murder-case-2017",
-      "title": "The Delphi Murder Case 2017",
-      "summary": "Abby Williams, 13, and Libby German, 14, disappeared from the Monon High Bridge Trail in Delphi, Indiana, on February 13, 2017, and were found dead the next day. Richard Allen was arrested in October 2022 and convicted of both murders in November 2024. On December 18, 2026, the Indiana Court of Appeals overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
-      "angle": "",
-      "years": "2017-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/crimetimesnacks-the-delphi-murder-case-2017.jpg",
-      "episode_slug": "crimetimesnacks-the-delphi-murder-case-2017",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "watts-family-murders",
-      "title": "Watts Family Murders",
-      "summary": "The Watts family murders occurred in August 2018 in Frederick, Colorado. Chris Watts, the father, killed his pregnant wife, Shanann, and their two young daughters, Bella and Celeste. The crime gained significant media attention due to its horrific nature and the subsequent investigation. Watts initially denied involvement but later confessed to the murders. He was sentenced to life in prison without the possibility of parole. The case continues to be a source of fascination and discussion for true crime enthusiasts.",
-      "angle": "",
-      "years": "2018",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/watts-family-murders.jpg",
-      "episode_slug": "watts-family-murders",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "jonbenet-ramsey-the-facts-96-22",
-      "title": "JonBenét Ramsey",
-      "summary": "JonBenét Patricia Ramsey was murdered. That is the only certain thing about this case after 26 years. There is key evidence in this case, as well as more theories than there are people involved. I took weeks of research and broke it down into a two-part segment where I go over all the facts known in the case today, as well as some key suspects. I try to stay away from the theories that have little to no factual basis. Listen to the facts of the case and form your own opinion. Visit CrimeTimeSnacks.com to stay even more involved and join an ever-growing true crime community. -@CrimeTimeSnacks",
-      "angle": "",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/jonbenet-ramsey-the-facts-96-22-part-1.jpg",
-      "episode_slug": "jonbenet-ramsey-the-facts-96-22-part-1",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "title": "JonBenét Ramsey Americas Child Beauty Queen",
-      "summary": "In Boulder, Colorado, just a day after Christmas in 1996, JonBenét Ramsey, a six-year-old child pageant star, was found dead in her basement. She had been beaten and strangled. That was hours after her parents, John and Patsy, reported her missing, and hours after her mom found a ransom note on a staircase in the house. Nobody has ever been convicted in this case, even 26 years later. This is the lead-in to a two-part special where we go back to Christmas 1996 and look again at all the facts in this case.",
-      "angle": "",
-      "years": "1996-present",
-      "status": "open",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/jonbenet-ramsey-americas-child-beauty-queen.jpg",
-      "episode_slug": "jonbenet-ramsey-americas-child-beauty-queen",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "moscow-idaho-the-plea",
-      "title": "Murders in Moscow: The Plea",
-      "summary": "A follow-up to the 2025 episode on the King Road murders: the capital case against Bryan Kohberger, the June 2025 plea agreement, the July 2025 guilty plea to all five counts and the four consecutive life sentences, the released case files, and the July 2026 motion to withdraw the plea, which the court has not ruled on.",
-      "angle": "DO NOT RETELL THE MURDERS. This is a follow-up for listeners who already heard the 2025 episode. Chapter 1 and ONLY chapter 1 recaps November 13 2022 in a few sentences: the King Road house, Ethan Chapin, Madison Mogen, Xana Kernodle, Kaylee Goncalves, the two surviving roommates, the knife-sheath DNA, the arrest. Chapters 2 through 12 cover ONLY what happened after the arrest and must not revisit the night of the murders: the capital case and the death-penalty filing, the defence motions and the DNA and cell-site fights, the June 30 2025 plea agreement, the July 2 2025 guilty plea to all five counts with appeals waived, the victim impact statements, the July 23 2025 sentencing to four consecutive life terms plus ten years, the gag order and released case files, and the July 2026 motion to withdraw the plea claiming ineffective counsel and coercion. He pleaded guilty and is serving life; he has moved to withdraw that plea and the court has not ruled.",
-      "years": "2022-2025",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/murders-in-moscow-the-plea.jpg",
-      "episode_slug": "murders-in-moscow-the-plea",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "jonbenet-thirty-years",
@@ -271,24 +101,160 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
-      "slug": "golden-state-killer",
-      "title": "The Golden State Killer",
-      "summary": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
-      "angle": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
-      "years": "1974-2020",
+      "slug": "erik-and-lyle-the-menendez-brothers",
+      "title": "ERIK AND LYLE: The Menendez Brothers",
+      "summary": "The Menendez brothers, Lyle and Erik, have been in prison for over 35 years. They were convicted in 1996 for the 1989 murders of their parents and sentenced to life in prison without the possibility of parole. This is their story.",
+      "angle": "",
+      "years": "1989-present",
       "status": "convicted",
       "category": "case",
       "next_date": null,
       "next_label": "",
-      "image": "/images/episodes/the-golden-state-killer.jpg",
-      "episode_slug": "the-golden-state-killer",
+      "image": "/images/episodes/erik-and-lyle-the-menendez-brothers.jpg",
+      "episode_slug": "erik-and-lyle-the-menendez-brothers",
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "the-delphi-murder-case-2017",
+      "title": "The Delphi Murder Case 2017",
+      "summary": "Abby Williams, 13, and Libby German, 14, disappeared from the Monon High Bridge Trail in Delphi, Indiana, on February 13, 2017, and were found dead the next day. Richard Allen was arrested in October 2022 and convicted of both murders in November 2024. On December 18, 2026, the Indiana Court of Appeals overturned the convictions, two to one, and ordered a new trial at which the state may not use his confessions. He is presumed innocent unless a jury at a new trial convicts him.",
+      "angle": "",
+      "years": "2017-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/crimetimesnacks-the-delphi-murder-case-2017.jpg",
+      "episode_slug": "crimetimesnacks-the-delphi-murder-case-2017",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "ted-bundy-escape",
+      "title": "Ted Bundy: The Two Escapes",
+      "summary": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
+      "angle": "The courthouse window in Aspen, the ceiling in Glenwood Springs, and the Florida murders that followed.",
+      "years": "1977-1978",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/ted-bundy-and-the-murder-of-kimberly-leach.jpg",
+      "episode_slug": "ted-bundy-and-the-murder-of-kimberly-leach",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "watts-family-murders",
+      "title": "Watts Family Murders",
+      "summary": "The Watts family murders occurred in August 2018 in Frederick, Colorado. Chris Watts, the father, killed his pregnant wife, Shanann, and their two young daughters, Bella and Celeste. The crime gained significant media attention due to its horrific nature and the subsequent investigation. Watts initially denied involvement but later confessed to the murders. He was sentenced to life in prison without the possibility of parole. The case continues to be a source of fascination and discussion for true crime enthusiasts.",
+      "angle": "",
+      "years": "2018",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/watts-family-murders.jpg",
+      "episode_slug": "watts-family-murders",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "jonbenet-ramsey-the-facts-96-22",
+      "title": "JonBenét Ramsey",
+      "summary": "JonBenét Patricia Ramsey was murdered. That is the only certain thing about this case after 26 years. There is key evidence in this case, as well as more theories than there are people involved. I took weeks of research and broke it down into a two-part segment where I go over all the facts known in the case today, as well as some key suspects. I try to stay away from the theories that have little to no factual basis. Listen to the facts of the case and form your own opinion. Visit CrimeTimeSnacks.com to stay even more involved and join an ever-growing true crime community. -@CrimeTimeSnacks",
+      "angle": "",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/jonbenet-ramsey-the-facts-96-22-part-1.jpg",
+      "episode_slug": "jonbenet-ramsey-the-facts-96-22-part-1",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "title": "JonBenét Ramsey Americas Child Beauty Queen",
+      "summary": "In Boulder, Colorado, just a day after Christmas in 1996, JonBenét Ramsey, a six-year-old child pageant star, was found dead in her basement. She had been beaten and strangled. That was hours after her parents, John and Patsy, reported her missing, and hours after her mom found a ransom note on a staircase in the house. Nobody has ever been convicted in this case, even 26 years later. This is the lead-in to a two-part special where we go back to Christmas 1996 and look again at all the facts in this case.",
+      "angle": "",
+      "years": "1996-present",
+      "status": "open",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/jonbenet-ramsey-americas-child-beauty-queen.jpg",
+      "episode_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "moscow-idaho-the-plea",
+      "title": "Murders in Moscow: The Plea",
+      "summary": "A follow-up to the 2025 episode on the King Road murders: the capital case against Bryan Kohberger, the June 2025 plea agreement, the July 2025 guilty plea to all five counts and the four consecutive life sentences, the released case files, and the July 2026 motion to withdraw the plea, which the court has not ruled on.",
+      "angle": "DO NOT RETELL THE MURDERS. This is a follow-up for listeners who already heard the 2025 episode. Chapter 1 and ONLY chapter 1 recaps November 13 2022 in a few sentences: the King Road house, Ethan Chapin, Madison Mogen, Xana Kernodle, Kaylee Goncalves, the two surviving roommates, the knife-sheath DNA, the arrest. Chapters 2 through 12 cover ONLY what happened after the arrest and must not revisit the night of the murders: the capital case and the death-penalty filing, the defence motions and the DNA and cell-site fights, the June 30 2025 plea agreement, the July 2 2025 guilty plea to all five counts with appeals waived, the victim impact statements, the July 23 2025 sentencing to four consecutive life terms plus ten years, the gag order and released case files, and the July 2026 motion to withdraw the plea claiming ineffective counsel and coercion. He pleaded guilty and is serving life; he has moved to withdraw that plea and the court has not ruled.",
+      "years": "2022-2025",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/murders-in-moscow-the-plea.jpg",
+      "episode_slug": "murders-in-moscow-the-plea",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-17T23:01:46.405034+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "maura-murray",
+      "title": "Maura Murray",
+      "summary": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
+      "angle": "A crashed car on Route 112 in New Hampshire, a disappearance in under ten minutes, and twenty years of no answers.",
+      "years": "2004-present",
+      "status": "cold",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-disappearance-of-maura-murray.jpg",
+      "episode_slug": "the-disappearance-of-maura-murray",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "kohberger-trial",
+      "title": "Bryan Kohberger: The Case File",
+      "summary": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
+      "angle": "The knife sheath DNA, the white Elantra, and the plea that closed the Idaho student murders case.",
+      "years": "2022-2025",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/bryan-kohberger-and-the-moscow-idaho-murders.jpg",
+      "episode_slug": "bryan-kohberger-and-the-moscow-idaho-murders",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "delphi-the-appeal",
@@ -305,7 +271,24 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-17T23:01:46.405034+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "golden-state-killer",
+      "title": "The Golden State Killer",
+      "summary": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
+      "angle": "How forensic genealogy ended a forty-year hunt for Joseph DeAngelo, and what the 2020 plea hearing put on the record.",
+      "years": "1974-2020",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-golden-state-killer.jpg",
+      "episode_slug": "the-golden-state-killer",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "yingying-zhang",
@@ -322,7 +305,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "long-island-serial-killer",
@@ -339,7 +322,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "chris-watts-confession",
@@ -356,7 +339,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "delphi-richard-allen",
@@ -373,7 +356,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "elisa-lam",
@@ -390,7 +373,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "alex-murdaugh",
@@ -407,7 +390,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "btk-dennis-rader",
@@ -424,7 +407,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "samantha-koenig",
@@ -441,7 +424,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "jo-ann-and-adrienne-bain",
@@ -458,7 +441,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-12-21T07:40:38.530251+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "brian-laundrie-notebook",
@@ -475,7 +458,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "kendrick-johnson",
@@ -492,7 +475,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "zodiac-killer",
@@ -509,7 +492,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "lori-vallow",
@@ -526,7 +509,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "scott-peterson",
@@ -543,7 +526,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "casey-anthony",
@@ -560,58 +543,7 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "gabby-petito",
-      "title": "Gabby Petito",
-      "summary": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
-      "angle": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
-      "years": "2021",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-disappearance-of-gabby-petito.jpg",
-      "episode_slug": "the-disappearance-of-gabby-petito",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "adnan-syed",
-      "title": "Adnan Syed",
-      "summary": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
-      "angle": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
-      "years": "1999-present",
-      "status": "convicted",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/the-trial-and-appeals-of-adnan-syed.jpg",
-      "episode_slug": "the-trial-and-appeals-of-adnan-syed",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
-    },
-    {
-      "slug": "amanda-knox",
-      "title": "Amanda Knox",
-      "summary": "The Meredith Kercher case in Perugia, two convictions, two acquittals, and the 2015 final ruling.",
-      "angle": "The Meredith Kercher case in Perugia, two convictions, two acquittals, and the 2015 final ruling.",
-      "years": "2007-2015",
-      "status": "closed",
-      "category": "case",
-      "next_date": null,
-      "next_label": "",
-      "image": "/images/episodes/amanda-knox-and-the-murder-of-meredith-kercher.jpg",
-      "episode_slug": "amanda-knox-and-the-murder-of-meredith-kercher",
-      "sources": [],
-      "featured": false,
-      "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "murders-in-moscow",
@@ -628,7 +560,75 @@
       "sources": [],
       "featured": false,
       "created_at": "2026-09-05T23:28:46.665401+00:00",
-      "updated_at": "2026-12-23T04:10:06.426261+00:00"
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "gabby-petito",
+      "title": "Gabby Petito",
+      "summary": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
+      "angle": "The van-life timeline, the Moab traffic stop body-cam footage, and how the case reshaped how police handle domestic calls.",
+      "years": "2021",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-disappearance-of-gabby-petito.jpg",
+      "episode_slug": "the-disappearance-of-gabby-petito",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "adnan-syed",
+      "title": "Adnan Syed",
+      "summary": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
+      "angle": "The Hae Min Lee case, the cell tower evidence, the 2022 release and the 2023 reinstated conviction.",
+      "years": "1999-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-trial-and-appeals-of-adnan-syed.jpg",
+      "episode_slug": "the-trial-and-appeals-of-adnan-syed",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "amanda-knox",
+      "title": "Amanda Knox",
+      "summary": "The Meredith Kercher case in Perugia, two convictions, two acquittals, and the 2015 final ruling.",
+      "angle": "The Meredith Kercher case in Perugia, two convictions, two acquittals, and the 2015 final ruling.",
+      "years": "2007-2015",
+      "status": "closed",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/amanda-knox-and-the-murder-of-meredith-kercher.jpg",
+      "episode_slug": "amanda-knox-and-the-murder-of-meredith-kercher",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-05T23:28:46.665401+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
+    },
+    {
+      "slug": "menendez-the-parole-years",
+      "title": "Erik and Lyle: The Parole Years",
+      "summary": "A follow-up to the 2024 episode: the habeas petition and new-evidence claims, the May 2025 resentencing to 50 years to life that made Erik and Lyle Menendez eligible for parole, the August 2025 hearings that denied both brothers for three years, and the board's September 2026 decision to advance the next hearing to March 2027.",
+      "angle": "A follow-up to the 2024 episode, for listeners who already know the case. ONE short chapter recapping August 20 1989, the killings of Jose and Kitty Menendez, the two trials and the 1996 conviction and life-without-parole sentence. The rest is what has happened since: the habeas petition and the new evidence claims, the May 2025 resentencing to 50 years to life that made them parole eligible, the August 2025 parole hearings that denied both brothers for three years, and the board's September 2026 decision to advance the next hearing to March 2027.",
+      "years": "1989-present",
+      "status": "convicted",
+      "category": "case",
+      "next_date": null,
+      "next_label": "",
+      "image": "/images/episodes/the-menendez-brothers-parole-years.jpg",
+      "episode_slug": "the-menendez-brothers-parole-years",
+      "sources": [],
+      "featured": false,
+      "created_at": "2026-09-17T23:01:46.405034+00:00",
+      "updated_at": "2026-12-23T06:13:49.900531+00:00"
     },
     {
       "slug": "the-menendez-brothers-parole-years",
