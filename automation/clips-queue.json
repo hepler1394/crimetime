@@ -36,32 +36,42 @@
     {
       "date": "2026-12-16",
       "at": "2026-12-17T00:00:00Z",
-      "status": "queued",
-      "draft": "2026-09-19-jonbenet-ramsey-thirty-years",
-      "key": "reel",
-      "path": "2026-09-19-jonbenet-ramsey-thirty-years/reel-real",
-      "format": "episode",
-      "case": "jonbenet-ramsey-the-facts-96-22",
-      "caseSlug": "jonbenet-thirty-years",
-      "hook": "In early 1997, the Boulder County District Attorney's office brought a veteran homicide detective named Lou Smit out of retirement to look at the case fresh.",
-      "coverKind": "aerial",
-      "coverStyle": "top",
-      "centre": null
+      "status": "posted",
+      "draft": "2026-10-19-the-disappearance-of-maura-murray",
+      "key": "moment",
+      "path": "2026-10-19-the-disappearance-of-maura-murray/clip-v1/out",
+      "format": "moment",
+      "case": "maura-murray",
+      "caseSlug": "maura-murray",
+      "hook": "A college student crashed her car on a snowy New Hampshire road and vanished without a trace before police arrived.",
+      "replaced": {
+        "draft": "2026-09-19-jonbenet-ramsey-thirty-years",
+        "key": "reel",
+        "why": "Cory approved the Maura Murray clip for today (2026-12-16); clips made before posting was paused do not go out without his say"
+      },
+      "tiktok": "https://www.tiktok.com/@crimetimesnacks/video/7720091235259649293",
+      "markedAt": "2026-12-17T02:20:51.260Z",
+      "instagram": "https://www.instagram.com/crimetimesnacks/reel/DhCFxt8JxXW/"
     },
     {
       "date": "2026-12-17",
       "at": "2026-12-18T00:00:00Z",
-      "status": "queued",
+      "status": "posted",
       "draft": "2026-09-07-the-disappearance-of-gabby-petito",
-      "key": "update-461",
-      "path": "2026-09-07-the-disappearance-of-gabby-petito/clips/update-461",
-      "format": "update",
+      "key": "moment",
+      "path": "2026-09-07-the-disappearance-of-gabby-petito/clip-v1/out",
+      "format": "moment",
       "case": "gabby-petito",
       "caseSlug": "gabby-petito",
-      "hook": "The Utah Supreme Court heard arguments...",
-      "coverKind": "document",
-      "coverStyle": "bottom",
-      "centre": "sha:f9e16c1c100d2c53"
+      "hook": "Gabby Petito was 22. On August 12, 2021, after a 9-1-1 call in Moab, Utah, officers stopped the van she and her fiancé were traveling in.",
+      "replaced": {
+        "draft": "2026-09-07-the-disappearance-of-gabby-petito",
+        "key": "update-461",
+        "why": "Cory approved the Petito one-moment clip on 2026-12-17 (\"Post it now\"); one clip per case, so the update clip does not go out"
+      },
+      "tiktok": "https://www.tiktok.com/@crimetimesnacks/video/7720459826395876622",
+      "instagram": "https://www.instagram.com/crimetimesnacks/reel/DhEpZd_hURV/",
+      "markedAt": "2026-12-18T02:10:39.846Z"
     },
     {
       "date": "2026-12-18",
@@ -72,7 +82,7 @@
     {
       "date": "2026-12-19",
       "at": "2026-12-20T00:00:00Z",
-      "status": "queued",
+      "status": "held",
       "draft": "2026-09-19-murders-in-moscow-the-plea",
       "key": "clock-doc1",
       "path": "2026-09-19-murders-in-moscow-the-plea/clips/clock-doc1",
@@ -82,43 +92,40 @@
       "hook": "Moscow Police Captain Roger Lanier publicly stated that tracking down...",
       "coverKind": "document",
       "coverStyle": "bottom",
-      "centre": "sha:18c9c3db3da8180e"
+      "centre": "sha:18c9c3db3da8180e",
+      "held": "The Idaho Four: Madison, Kaylee, Xana and Ethan: correction (\"The episode was titled \"Bryan Kohberger and the Moscow, Idaho Murders\", putting \") on 2026-12-17 is a completed change in where the accused stands; held until the episode is corrected and the clip rebuilt",
+      "staleHold": true
     },
     {
       "date": "2026-12-20",
       "at": "2026-12-21T00:00:00Z",
-      "status": "queued",
-      "draft": "2026-09-07-the-disappearance-of-gabby-petito",
-      "key": "reel",
-      "path": "2026-09-07-the-disappearance-of-gabby-petito/reel-real",
-      "format": "episode",
-      "case": "gabby-petito",
-      "caseSlug": "gabby-petito",
-      "hook": "Before they drove off together, she climbed into the driver's seat, moved over into the passenger's seat so he could drive, and asked him, \"Why do you have to be so mean?\"",
-      "coverKind": "footage",
-      "coverStyle": "bottom",
-      "centre": null
+      "status": "skipped",
+      "reason": "one clip per case: the Petito one-moment clip went out on 2026-12-17"
     },
     {
       "date": "2026-12-21",
       "at": "2026-12-22T00:00:00Z",
-      "status": "queued",
-      "draft": "2026-10-26-the-disappearance-of-laci-peterson",
-      "key": "clock-doc1",
-      "path": "2026-10-26-the-disappearance-of-laci-peterson/clips/clock-doc1",
-      "format": "clock",
-      "case": "the-disappearance-of-laci-peterson",
-      "caseSlug": "scott-peterson",
-      "hook": "Laci took a part-time job working as a substitute teacher.",
-      "coverKind": "document",
-      "coverStyle": "bottom",
-      "centre": "sha:46db62c90847fd5d"
+      "status": "held",
+      "draft": "2026-12-07-the-delphi-murders",
+      "key": "moment",
+      "path": "2026-12-07-the-delphi-murders/clip-v3/out",
+      "format": "moment",
+      "case": "the-delphi-murder-case-2017",
+      "caseSlug": "the-delphi-murder-case-2017",
+      "hook": "Libby German was fourteen. Her friend Abby Williams was thirteen. Libby's phone recorded a man on the bridge behind them.",
+      "replaced": {
+        "draft": "2026-10-26-the-disappearance-of-laci-peterson",
+        "key": "clock-doc1",
+        "why": "Cory approved the Delphi one-moment clip on 2026-12-20 (\"Queue it\"); the Laci clock clip was made before posting was paused and the gate refuses it (built before the episode audio was last audited)"
+      },
+      "centre": null,
+      "held": "it did not go out: the daily posting task has been off since 2026-12-15. Replaced by clip-v4, the same story with a new opening"
     },
     {
       "date": "2026-12-22",
       "at": "2026-12-23T00:00:00Z",
       "status": "skipped",
-      "reason": "nothing in the pool fits the rotation rules that day"
+      "reason": "old-style reel: it opens on a page of text (opening rule, 2026-12-22)"
     },
     {
       "date": "2026-12-23",
@@ -130,7 +137,7 @@
       "date": "2026-12-24",
       "at": "2026-12-25T00:00:00Z",
       "status": "skipped",
-      "reason": "nothing in the pool fits the rotation rules that day"
+      "reason": "old-style reel: it opens on a map (opening rule, 2026-12-22)"
     },
     {
       "date": "2026-12-25",
@@ -149,8 +156,50 @@
       "at": "2026-12-28T00:00:00Z",
       "status": "skipped",
       "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2026-12-28",
+      "at": "2026-12-29T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2026-12-29",
+      "at": "2026-12-30T00:00:00Z",
+      "status": "skipped",
+      "reason": "old-style reel: it opens on a title card and a map, and the Petito clip already went out on 2026-12-17"
+    },
+    {
+      "date": "2026-12-30",
+      "at": "2026-12-31T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2026-12-31",
+      "at": "2027-01-01T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2027-01-01",
+      "at": "2027-01-02T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2027-01-02",
+      "at": "2027-01-03T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
+    },
+    {
+      "date": "2027-01-03",
+      "at": "2027-01-04T00:00:00Z",
+      "status": "skipped",
+      "reason": "nothing in the pool fits the rotation rules that day"
     }
   ],
-  "planned": "2026-12-15T00:14:05.418Z",
+  "planned": "2026-12-21T18:46:58.914Z",
   "notes": []
 }

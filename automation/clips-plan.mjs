@@ -15,6 +15,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { canonicalSlug } from "./case-canon.mjs";
 import { clipReady, reelReady, reelRulesWhy, setOf } from "./reel-real/gate.mjs";
+import { openingWhyIn } from "./reel-real/opening.mjs";
 import { CONVICTED, NOT_A_VERDICT } from "./reel-real/formats/twostories.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -22,6 +23,10 @@ export const QUEUE_FILE = join(here, "clips-queue.json");
 export const VIEWS_FILE = join(here, "clips-views.json");
 export const DRAFTS_DIR = join(here, "studio", "drafts");
 export const DAYS = 14;
+// The days a clip goes out: Tuesday and Friday (0 is Sunday), since 2026-12-22. Of the accounts checked that
+// day the ones posting about ten times a month had the highest typical views, and the ones posting daily or
+// more the lowest; two a week is also what can be made to the standard. Fewer good ones, never a filler.
+export const POST_DAYS = [2, 5];
 const SERIES_DAYS = [0, 2, 4]; // Monday, Wednesday, Friday as offsets from the Monday
 const HISTORY_DAYS = 7; // skipped and held days kept so the rules see the week behind today
 
@@ -154,7 +159,8 @@ function newestSeries(pool) {
 // posted, scheduled or held are never touched; a queued slot stays as it is; a skipped day is tried again.
 // pool items: { draft, key, format, caseSlug, publishDate, index?, of?, part?, coverKind, coverStyle, centre, path }.
 // opts.stale: Map or Set of canonical case slugs whose queued clips are held first.
-export function planSlots(queue, pool, { today, views = {}, stale = null, days = DAYS } = {}) {
+// opts.postDays: the weekdays a clip may be given (0 is Sunday); null is every day. A series keeps its own days.
+export function planSlots(queue, pool, { today, views = {}, stale = null, days = DAYS, postDays = null } = {}) {
   let q = clone(queue || emptyQueue());
   // Posted slots are never trimmed: the file is the permanent record of what posted and its centre.
   q.slots = (q.slots || []).filter((s) => s.status === "posted" || s.date >= addDays(today, -HISTORY_DAYS));
@@ -195,6 +201,7 @@ export function planSlots(queue, pool, { today, views = {}, stale = null, days =
 
   for (const w of win) {
     if (!isOpen(w.date)) continue;
+    if (postDays && !postDays.includes(new Date(`${w.date}T00:00:00Z`).getUTCDay())) { by.set(w.date, { date: w.date, at: w.at, status: "skipped", reason: "not a posting day" }); continue; }
     const prev = by.get(addDays(w.date, -1)), next = by.get(addDays(w.date, 1));
     const around = [prev, next].filter(taken);
     const all = slots();
@@ -354,7 +361,7 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
     episodes.push({ id, slug: ep.slug, title: ep.title, caseSlug: ep.caseSlug, publishDate: ep.publishDate, audioAudit: ep.audioAudit });
     const base = { draft: id, caseSlug: ep.caseSlug, publishDate: ep.publishDate };
     for (const c of ep.clips || []) {
-      if (c.postedTikTok || c.posted?.tiktok || !clipReady(dir, ep, c).ok) continue;
+      if (c.postedTikTok || c.posted?.tiktok || !clipReady(dir, ep, c).ok || openingWhyIn(join(dir, c.dir))) continue;
       const set = setOf(c);
       let sources = null;
       if (c.centre) { try { sources = JSON.parse(readFileSync(join(dir, c.dir, "sources.json"), "utf8")); } catch { sources = null; } }
@@ -363,7 +370,7 @@ export function buildPool(draftsDir = DRAFTS_DIR, { today, posted = [] } = {}) {
     }
     const R = ep.reelReal;
     if (R && !R.postedTikTok && !R.posted?.tiktok && !posted.includes(id)) {
-      const why = reelRulesWhy(ep) || (() => { const g = reelReady(dir, ep); return g.ok ? null : g.reason; })();
+      const why = reelRulesWhy(ep) || (() => { const g = reelReady(dir, ep); return g.ok ? openingWhyIn(join(dir, "reel-real")) : g.reason; })();
       if (!why) pool.push({ ...base, key: "reel", format: "episode", path: `${id}/reel-real`, hook: R.hook, coverKind: R.coverInfo?.kind || null, coverStyle: R.coverInfo?.style || null, centre: R.centre || null, builtAt: R.builtAt });
       else if (R.status === "built") excluded.push({ id, title: ep.title || id, reason: why });
     }
@@ -380,7 +387,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(here, f), "utf8")); } catch { return d; } };
   const { pool, episodes, excluded } = buildPool(DRAFTS_DIR, { today, posted: readPosted() });
   const stale = staleReasons(readJson("cases-live.json", {}).updates, readJson("corrections.json", {}).corrections, episodes);
-  const q = planSlots(readQueue(), pool, { today, views: readViews(), stale });
+  const q = planSlots(readQueue(), pool, { today, views: readViews(), stale, postDays: POST_DAYS });
   const win = q.slots.filter((s) => s.date >= today);
   if (args.includes("--json")) console.log(JSON.stringify({ today, pool: pool.length, stale: Object.fromEntries(stale), notes: q.notes, excluded, slots: win }, null, 2));
   else {

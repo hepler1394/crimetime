@@ -402,6 +402,13 @@ its retold scenes without regenerating the list. `--repeats` now rebuilds the
 list itself, and `--facts` does it after the fact. It rewrites no words, so it is
 the one mode that is safe on a draft that has already been voiced and audited.
 
+`--repeats` also reads every paragraph it cut against what comes before it (`script-orphans.mjs`, 2026-12-22). The
+cut had taken the sentence that introduced Teresa Halbach out of her own episode and left "she was there to
+photograph a minivan" with nobody named, "another juror" with no first one, and a ruling in the wrong year; neither gate
+can see that, because every claim was still in the notes. A sentence left pointing at nothing is mended from the
+paragraph's own original wording, or the original goes back whole. `node automation/script-orphans.mjs <draft-id>`
+scans a finished script and changes nothing.
+
 ### Why a provider is retried before the next one is tried
 
 `--facts` is one provider call per chapter, thirteen of them for a twenty-minute
@@ -897,8 +904,9 @@ from before 2026-12-09 with no `reelReal` record still posts its trailer.
 
 ## Short clips (nine formats, one a day)
 
-Since 2026-12-14 the weekly reel is one of nine short-video formats, and one clip goes out a day
-at 18:00 Central on TikTok and Instagram. Spec:
+Since 2026-12-14 the weekly reel is one of nine short-video formats. Clips are planned for Tuesday and
+Friday at 18:00 Central on TikTok and Instagram (one a day until 2026-12-22; `POST_DAYS` in
+`clips-plan.mjs`). Spec:
 `docs/superpowers/specs/2026-12-13-short-video-formats-design.md`. Every clip is 1080x1920 at
 30 fps, -14 LUFS with a true peak under -1 dB (the mix is mastered in measured passes by
 `reel-real/loudness.mjs` with a limiter at -2 dBTP; a mix that would need more than 20 dB of gain is refused
@@ -1005,6 +1013,19 @@ reel only when `reelReal.rules` is 2, which `episode-reel-real.mjs` records sinc
 caption rule; an older one is left out with "built before blur-by-default and the caption rule; rebuild
 with episode-reel-real.mjs" and listed in the Monday message. A clip is never posted that has not passed
 since it was built; a repaired or re-voiced episode makes its old clips fail until they are rebuilt.
+
+**The opening** (`reel-real/opening.mjs`, 2026-12-22). The rotation takes no clip, and no weekly reel, unless
+one large line is on screen from the first frame for a second and a half, everything shown in the first five
+seconds is footage or a photograph (no document, map or title card), and no page of text is held longer than
+five seconds. `clips-plan.mjs` leaves out one that breaks it and `clips-post.mjs today` calls it not ready, with
+the reason. It reads `hook` and `shots` in the clip's `work/timeline.json`; a clip built by hand writes them as
+`{ text, from, to }` and `{ kind, from, to }`. The weekly builder gives its first five seconds to the released video when the
+episode has one. Why: TikTok's own numbers that day had most viewers leaving at 0:02 of the Petito clip, the
+frame where her face cut to a page that stayed up for seven seconds (3.2% finished it; the Maura Murray clip,
+her face for 5.5 seconds under one plain sentence, 8.6%). Of ten big accounts checked, every top video opened
+on a face or real footage with a large line over it, and every reel this builder had made opened on a page, a
+map or a title card. Agency photos are small: fill the width and put the photo's own blur behind it, never a
+small picture in a black frame. A released recording opens on its strongest second, and plays whole in its place later.
 
 **The queue** (`clips-queue.json`, `clips-views.json`, `clips-plan.mjs`). The queue holds the next 14
 days of slots, `queued`, `scheduled`, `posted`, `held` or `skipped`. Posted slots are never trimmed:

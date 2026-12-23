@@ -20,6 +20,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { QUEUE_FILE, VIEWS_FILE, DRAFTS_DIR, readQueue, writeQueue, readJsonFile, chicagoToday } from "./clips-plan.mjs";
 import { clipReady, reelReady, reelRulesWhy } from "./reel-real/gate.mjs";
+import { openingWhyIn } from "./reel-real/opening.mjs";
 import { clipRef, refLine } from "./reel-real/shows.mjs";
 
 const RETRY_DAYS = 7;
@@ -62,6 +63,9 @@ function resolveClip(slot, draftsDir) {
   if (rules) return none(rules);
   const r = reel ? reelReady(dir, ep) : clipReady(dir, ep, clip);
   if (!r.ok) return none(r.reason);
+  // Its opening: a line on the first frame, and a picture rather than a page or a map (opening.mjs).
+  const opens = openingWhyIn(join(dir, reel ? "reel-real" : clip.dir));
+  if (opens) return none(opens);
   let caption = null;
   try { caption = readFileSync(join(dir, reel ? "reel-real" : clip.dir, "caption.txt"), "utf8"); } catch { return none("the clip has no caption.txt"); }
   if (!caption.includes(refLine(ref))) caption = `${caption.trimEnd()}\n\n${refLine(ref)}\n`;

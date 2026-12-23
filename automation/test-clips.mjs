@@ -19,6 +19,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { uploadBitrateK, defaultPicture } from "./reel-real/build.mjs";
 import { clipReady } from "./reel-real/gate.mjs";
+import { openingWhy, openingWhyIn, footageFirst } from "./reel-real/opening.mjs";
+
+// The opening a clip must have to go out (reel-real/opening.mjs), written beside a fixture's video.
+const GOOD_OPENING = { hook: { text: "One plain line", from: 0, to: 2.4 }, shots: [{ kind: "footage", from: 0, to: 2.4 }, { kind: "photo", from: 2.4, to: 6 }, { kind: "doc", from: 6, to: 9 }] };
+function writeOpening(dir, tl = GOOD_OPENING) {
+  mkdirSync(join(dir, "work"), { recursive: true });
+  writeFileSync(join(dir, "work", "timeline.json"), JSON.stringify(tl));
+}
 
 test("uploadBitrateK keeps a 60 s clip under 10 MB", () => {
   assert.ok((uploadBitrateK(60) + 128) * 60 / 8 / 1024 < 9.5);
@@ -165,7 +173,8 @@ test("every published episode has a kicker that fits the line", async () => {
   const kick = JSON.parse(readFileSync(new URL("./clip-kickers.json", import.meta.url), "utf8"));
   const live = JSON.parse(readFileSync(new URL("./studio-episodes.json", import.meta.url), "utf8")).episodes;
   for (const e of live) {
-    const k = kick[e.slug];
+    // With no entry the clip carries the episode's title (kickerOf), so a new episode never fails here for want of one.
+    const k = kick[e.slug] || e.title;
     assert.ok(k, `no kicker for ${e.slug}`);
     assert.ok(k.length <= 60, `${e.slug}: "${k}" is ${k.length} characters`);
   }
@@ -1096,6 +1105,7 @@ test("a reel whose episode is listed as posted is not in the pool", () => {
   for (const id of ["e-new", "e-posted", "e-flag"]) {
     mkdirSync(join(dir, id, "reel-real"), { recursive: true });
     writeFileSync(join(dir, id, "reel-real", "reel.mp4"), "x");
+    writeOpening(join(dir, id, "reel-real"));
     const R = { status: "built", rules: 2, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-flag" ? { postedTikTok: "2026-12-10" } : {}) };
     writeFileSync(join(dir, id, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", reelReal: R }));
   }
@@ -1110,6 +1120,7 @@ test("task 17 item 7: a reel or clip that carries only posted.tiktok is posted: 
   for (const id of ["e-new", "e-old"]) {
     mkdirSync(join(dir, id, "reel-real"), { recursive: true });
     writeFileSync(join(dir, id, "reel-real", "reel.mp4"), "x");
+    writeOpening(join(dir, id, "reel-real"));
     const R = { status: "built", rules: 2, reel: "reel-real/reel.mp4", upload: "reel-real/reel-upload.mp4", cover: "reel-real/cover.jpg", coverInfo: { kind: "map", style: "bottom" }, audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true }, ...(id === "e-old" ? { posted: { tiktok: { account: "crimetimesnacks", at: "2026-12-13T20:00:00Z", aiLabel: true } } } : {}) };
     writeFileSync(join(dir, id, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", reelReal: R }));
   }
@@ -1431,6 +1442,7 @@ function postFixture() {
     const F = reel ? ["reel.mp4", "reel-upload.mp4"] : ["clip.mp4", "clip-upload.mp4"];
     writeFileSync(join(dir, F[0]), "x"); writeFileSync(join(dir, F[1]), "x"); writeFileSync(join(dir, "cover.jpg"), "x");
     writeFileSync(join(dir, "caption.txt"), `caption of ${id}/${key}\n`);
+    writeOpening(dir);
     const rec = { status: "built", builtAt: "2026-12-01T00:00:00Z", cover: `${rel}/cover.jpg`, ...(audited ? { audit: { at: new Date(Date.now() + 5000).toISOString(), clean: true } } : {}) };
     const ep = { id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01" };
     if (reel) ep.reelReal = { ...rec, rules: 2, reel: `${rel}/reel.mp4`, upload: `${rel}/reel-upload.mp4` };
@@ -3179,6 +3191,7 @@ function reelDraft82(root, id, R = {}, ep = {}) {
   const file = join(dir, "reel-real", "reel.mp4");
   writeFileSync(file, "x");
   writeFileSync(join(dir, "reel-real", "caption.txt"), `caption of ${id}\n`);
+  writeOpening(join(dir, "reel-real"));
   const t = new Date("2026-12-12T06:00:00Z");
   utimesSync(file, t, t);
   writeFileSync(join(dir, "episode.json"), JSON.stringify({ id, slug: id, title: id, caseSlug: `c-${id}`, publishDate: "2026-12-01", ...ep,
@@ -3918,4 +3931,53 @@ test("a line break in spoken text is a hard piece boundary, the same in tts_clon
   const py = spawnSync("python", ["-I", "-c", "import json,sys,importlib.util as u;s=u.spec_from_file_location('t',sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m);print(json.dumps([m.chunk(t) for t in json.loads(sys.stdin.buffer.read().decode('utf-8'))]))", join(import.meta.dirname, "studio", "tts_clone.py")], { input: JSON.stringify([p74, split, "One.\n\n  Two."]), encoding: "utf8" });
   if (py.status !== 0) { assert.fail(`python could not load tts_clone.py: ${(py.stderr || "").slice(-300)}`); }
   assert.deepEqual(JSON.parse(py.stdout), [chunk(p74), got, chunk("One.\n\n  Two.")]);
+});
+
+// ---- the opening rule (reel-real/opening.mjs), 2026-12-22 ---------------------------------------------
+
+test("the opening rule passes a clip that opens on a picture under a line, in either timeline's shape", () => {
+  assert.equal(openingWhy(GOOD_OPENING), null);
+  assert.equal(openingWhy({ hook: { text: "x", from: 0, to: 3.6 }, shots: [{ type: "footage", kind: "footage", a: 0, dur: 5 }, { type: "map", kind: "aerial", a: 5, dur: 3 }, { type: "end", a: 8, dur: 2 }] }), null);
+});
+
+test("the opening rule refuses what lost the viewers", () => {
+  const hook = GOOD_OPENING.hook;
+  // Petito, 2026-12-17: her face for two seconds, then a page of the report for more than seven.
+  assert.match(openingWhy({ hook, shots: [{ kind: "footage", from: 0, to: 2 }, { kind: "doc", from: 2, to: 9.4 }] }), /a document at 2\.0 s/);
+  // Every automatic reel up to 2026-12-22 opened on one of these.
+  for (const [k, name] of [["doc", /a document at 0\.0 s/], ["map", /a map at 0\.0 s/], ["title", /a title card at 0\.0 s/]]) assert.match(openingWhy({ hook, shots: [{ type: k, a: 0, dur: 2.5 }, { type: "footage", a: 2.5, dur: 9 }] }), name);
+  assert.match(openingWhy({ hook, shots: [{ kind: "photo", from: 0, to: 6 }, { kind: "doc", from: 6, to: 13 }] }), /holds a page of text for 7\.0 s/);
+  assert.match(openingWhy({ shots: GOOD_OPENING.shots }), /nothing is written on its first frame/);
+  assert.match(openingWhy({ hook: { text: "x", from: 1, to: 4 }, shots: GOOD_OPENING.shots }), /has to be up by/);
+  assert.match(openingWhy({ hook, shots: [{ id: "old", from: 0, to: 3 }] }), /before the opening rule/);
+  assert.match(openingWhy(null), /before the opening rule/);
+  assert.match(openingWhyIn(join(tmpdir(), "no-such-clip")), /no timeline/);
+});
+
+test("the weekly builder gives its first seconds to the released video when there is one", () => {
+  const plan = [{ type: "doc", a: 0, dur: 2.5, item: "l1" }, { type: "map", a: 2.5, dur: 2.5, item: "l1" }, { type: "doc", a: 5, dur: 3, item: "l2" }];
+  const out = footageFirst(plan, "fbi1");
+  assert.deepEqual(out.map((s) => s.type), ["footage", "footage", "doc"]);
+  assert.deepEqual(out.map((s) => [s.a, s.dur, s.item]), plan.map((s) => [s.a, s.dur, s.item]), "the times and lines do not move");
+  assert.equal(footageFirst(plan, undefined), plan, "no video, no change: the rule then keeps it out");
+  const items = [{ id: "l1", kind: "voice", at: 0.08, dur: 7, cand: { docs: [{ doc: "d1", page: 1, from: 0, to: 4 }], footage: [], places: ["p1"] } }];
+  const built = defaultPicture(items, { material: { documents: [{ id: "d1" }], footage: [{ id: "fbi1", kind: "video" }] }, places: [{ id: "p1" }], endAt: 7.3 });
+  assert.equal(openingWhy({ hook: GOOD_OPENING.hook, shots: built }), null);
+});
+
+test("a clip whose opening breaks the rule is neither planned nor posted", () => {
+  const f = postFixture();
+  writeOpening(join(f.drafts, "e-ok", "clips", "tape"), { hook: GOOD_OPENING.hook, shots: [{ kind: "doc", from: 0, to: 4 }] });
+  assert.ok(!buildPool(f.drafts, { today: "2026-12-14" }).pool.some((c) => c.draft === "e-ok"));
+  const r = todaysItems({ slots: [f.slot("2026-12-14", "e-ok", "tape")] }, { today: "2026-12-14", draftsDir: f.drafts });
+  assert.equal(r[0].ready, false);
+  assert.match(r[0].reason, /a document at 0\.0 s/);
+  rmSync(f.root, { recursive: true, force: true });
+});
+
+test("postDays keeps clips to the posting days and leaves the rest skipped", () => {
+  const pool = [0, 1, 2, 3].map((i) => ({ draft: `d${i}`, key: "moment", format: "moment", caseSlug: `c${i}`, publishDate: "2026-11-01", coverKind: null, coverStyle: null, path: `p${i}`, centre: null }));
+  const q = planSlots({ slots: [] }, pool, { today: "2026-12-22", postDays: [2, 5] }); // a Tuesday
+  assert.deepEqual(q.slots.filter((s) => s.status === "queued").map((s) => s.date), ["2026-12-22", "2026-12-25", "2026-12-29", "2027-01-01"]);
+  assert.equal(q.slots.find((s) => s.date === "2026-12-23").reason, "not a posting day");
 });

@@ -18,7 +18,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { canonicalSlug } from "./case-canon.mjs";
 import { busyWith as idleBusyWith } from "./reel-real/idle.mjs";
-import { DAYS, DRAFTS_DIR, QUEUE_FILE, buildPool, chicagoToday, planSlots, readPosted, readQueue, readViews, slotsFrom, staleReasons, writeQueue } from "./clips-plan.mjs";
+import { DAYS, DRAFTS_DIR, POST_DAYS, QUEUE_FILE, buildPool, chicagoToday, planSlots, readPosted, readQueue, readViews, slotsFrom, staleReasons, writeQueue } from "./clips-plan.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const MAX_BUILDS = 20;       // attempts in one run, so a run that holds everything still ends
@@ -123,7 +123,7 @@ export async function buildWeek({ today, say = console.log, notify = null, newEp
   const read = readPool || (() => defaultRead(today));
   const stale = (episodes) => (readStale || defaultStale)(episodes);
   const viewsOf = views || readViews();
-  const plan = (queue, { pool, episodes }) => planSlots(queue, pool, { today, views: viewsOf, stale: stale(episodes) });
+  const plan = (queue, { pool, episodes }) => planSlots(queue, pool, { today, views: viewsOf, stale: stale(episodes), postDays: POST_DAYS });
   const built = [], held = [], skipped = [];
   const existing = readQueue(queueFile); // a queue that cannot be read stops the run before anything is built
 

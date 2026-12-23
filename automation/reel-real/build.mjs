@@ -13,6 +13,7 @@ import { PW } from "./places.mjs";
 import { makeCover, coverSources, coverDocs } from "./cover.mjs";
 import { makeShotCtx, renderShot, ff, enc, frames, FPS } from "./shots.mjs";
 import { clipFiles } from "./gate.mjs";
+import { footageFirst } from "./opening.mjs";
 import { master } from "./loudness.mjs";
 import { muteFilter } from "./recording-captions.mjs";
 
@@ -199,7 +200,8 @@ export function defaultPicture(items, ctx) {
       vis.push(shot);
     }
   });
-  return vis;
+  // The first seconds belong to the released video when there is one (opening.mjs).
+  return footageFirst(vis, video?.id);
 }
 
 /**
@@ -379,7 +381,7 @@ export async function build({ draftDir, ep, items, material, places, hookText, p
   const cover = await makeCover({ reelDir: REEL, work: WORK, frames: frameSrc, hook: coverHook, prev: prevCovers, say,
     lines: items.filter((it) => it.kind === "voice").map((it) => it.text),
     sources: { ...coverSources({ documents: coverDocs(material.documents, frameSrc.document), footage: material.footage, place: primaryPlace }), ...(cf?.credit ? { footage: cf.credit } : {}) } });
-  const timeline = { total: TOTAL, endAt, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start ?? null, srcEnd: it.end ?? null, text: it.text || it.quote || null, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null, src: it.kind === "camera" ? it.src : null })),
+  const timeline = { total: TOTAL, endAt, hook: overlay.hook ? { text: overlay.hook.text, from: overlay.hook.a, to: overlay.hook.b } : null, items: items.map((it) => ({ id: it.id, kind: it.kind, at: it.at, dur: it.dur, srcStart: it.start ?? null, srcEnd: it.end ?? null, text: it.text || it.quote || null, firstWord: it.words?.[0]?.s ?? null, lastWord: it.words?.length ? it.words[it.words.length - 1].e : null, footageId: it.footageId || null, src: it.kind === "camera" ? it.src : null })),
     shots: vis.map(({ type, kind, a, dur, item }) => ({ type, kind, a, dur, item })) };
   await writeFile(join(WORK, "timeline.json"), JSON.stringify(timeline, null, 2));
   const mb = async (f) => +((await stat(f)).size / 1048576).toFixed(2);
