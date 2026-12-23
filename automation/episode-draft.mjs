@@ -25,6 +25,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { chat, loadConfig } from "./llm.mjs";
 import { OPENER, OUTRO, enforceShowFormat, pickTheme } from "./episode-format.mjs";
+import { LATEST } from "./studio/research-filter.mjs";
 import { summaryOf } from "./shell.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -107,7 +108,10 @@ function retrieve(query, budget = CHUNK_BUDGET, always = []) {
   return picked.sort((a, b) => a - b).map((i) => `### ${chunks[i].heading}\n${chunks[i].text}`).join("\n\n");
 }
 const leadIdx = chunks.findIndex((c) => /: Lead$/.test(c.heading));
-const overview = chunks.slice(0, Math.max(1, leadIdx + 1)).concat(chunks.slice(leadIdx + 1, leadIdx + 4)).map((c) => `### ${c.heading}\n${c.text}`).join("\n\n").slice(0, cloudFirst ? 20000 : 6500);
+// The case page's newest events: the planner has to see them, and so does whoever writes the last chapter.
+const latestIdx = chunks.flatMap((c, i) => (c.heading.startsWith(LATEST) ? [i] : [])).slice(0, 2);
+const asNotes = (list) => list.map((c) => `### ${c.heading}\n${c.text}`).join("\n\n");
+const overview = [asNotes(chunks.slice(0, Math.max(1, leadIdx + 1)).concat(chunks.slice(leadIdx + 1, leadIdx + 4))).slice(0, cloudFirst ? 20000 : 6500), asNotes(latestIdx.map((i) => chunks[i]).slice(0, cloudFirst ? 2 : 1))].filter(Boolean).join("\n\n");
 
 /* ------------------------------------------------------- llm helpers */
 async function ask(system, user, label, role = null) {
@@ -177,7 +181,7 @@ for (let i = 0; i < outline.chapters.length; i++) {
   const ch = outline.chapters[i];
   const first = i === 0, last = i === outline.chapters.length - 1, reaction = i === outline.chapters.length - 2;
   const query = `${ch.title} ${(ch.beats || []).join(" ")} ${kase.title}`;
-  const notes = retrieve(query, CHUNK_BUDGET, first && leadIdx > -1 ? [leadIdx] : []) || overview.slice(0, CHUNK_BUDGET);
+  const notes = retrieve(query, CHUNK_BUDGET, first && leadIdx > -1 ? [leadIdx] : last ? latestIdx : []) || overview.slice(0, CHUNK_BUDGET);
   // The whole script so far, not its last two paragraphs. Chapters are written one call at a
   // time and retrieve overlapping notes; shown only the tail, the writer told the Watts welfare
   // check four times and the confession twice, and contradicted itself between tellings. A

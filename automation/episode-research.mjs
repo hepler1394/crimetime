@@ -12,6 +12,8 @@
 //   2. DuckDuckGo results for "<case> case": the top pages are fetched and their
 //      article text extracted (paragraphs only, scripts and menus stripped), so
 //      "where it stands now" comes from actual reporting, not a snippet.
+//   3. This site's own case page: its approved updates (cases-live.json), so an
+//      episode never stops at a filing whose hearing is already on the case page.
 // Writes research.md (what the writer reads, chunked by heading) and
 // research.json (sources) into automation/studio/research/<case-slug>/ and, with
 // --draft, into the draft. The draft step retrieves the chunks that match each
@@ -20,7 +22,8 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { articleIsAboutCase } from "./studio/research-filter.mjs";
+import { articleIsAboutCase, latestSection } from "./studio/research-filter.mjs";
+import { groupOf, mergeUpdates } from "./case-canon.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const RESEARCH = join(__dirname, "studio", "research");
@@ -131,6 +134,15 @@ try {
 } catch (e) { say(`  search failed: ${e.message}`); }
 
 if (!sources.length) die("sources", "No sources could be fetched. Offline? The draft step still runs, but with nothing to ground on.");
+
+// 3. The site's own case file, under every slug the case has. After the check above: it adds to research, it is not research alone.
+try {
+  const slugs = new Set(groupOf(kase.slug));
+  const { updates = [] } = JSON.parse(await readFile(join(__dirname, "cases-live.json"), "utf8"));
+  const latest = latestSection(mergeUpdates(updates.filter((u) => slugs.has(u.case_slug))));
+  if (latest) { sections.push({ ...latest, url: "" }); say(`  case page: ${latest.body.split("\n\n").length - 1} approved updates`); }
+  else say("  case page: no approved updates for this case");
+} catch (e) { say(`  case page: not read (${e.message})`); }
 
 const md = [
   `# Research notes: ${kase.title}`,

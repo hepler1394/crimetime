@@ -9,7 +9,7 @@
 // The fixture titles and extracts below are the real ones that search returns.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { articleIsAboutCase, caseTokens } from "./studio/research-filter.mjs";
+import { articleIsAboutCase, caseTokens, latestSection, LATEST } from "./studio/research-filter.mjs";
 
 const about = (caseName, title, extract = "") => articleIsAboutCase(caseName, title, extract);
 
@@ -66,4 +66,15 @@ test("never takes an index page, however often it mentions the case", () => {
   assert.equal(about("Murders in Moscow", "List of unsolved murders (2000-present)", many), false);
   assert.equal(about("Chris Watts", "List of murdered American children", "watts ".repeat(40)), false);
   assert.equal(about("Delphi", "Timeline of the Delphi murders", "delphi"), false);
+});
+
+test("the case page's own updates reach the notes, newest first", () => {
+  // The Halbach episode published 11 days after a hearing that was already on the case page.
+  const u = (happened_on, title, extra = {}) => ({ happened_on, title, summary: `${title}, in full.`, source: "WSAW", ...extra });
+  const s = latestSection([u("2026-09-30", "Dassey applies"), u("2026-12-11", "Dassey appears before the board"), u("2019-01-02", "Too old to be news"), u("2027-01-04", "Has not happened"), u("", "No date")], new Date("2026-12-22T12:00:00Z"));
+  assert.ok(s.heading.startsWith(LATEST));
+  assert.ok(s.body.includes("December 11, 2026: Dassey appears before the board."));
+  assert.ok(s.body.indexOf("December 11") < s.body.indexOf("September 30"));
+  assert.ok(!/Too old|Has not happened|No date/.test(s.body));
+  assert.equal(latestSection([]), null);
 });

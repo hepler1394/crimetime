@@ -123,7 +123,7 @@ pages say the wording may contain minor errors.
 
 | Stage | Script | What it makes |
 |---|---|---|
-| 0 Research | `episode-research.mjs` | `research.md` + `research.json`: full Wikipedia article(s) split by section, plus the article text of the top four coverage pages. No keys. |
+| 0 Research | `episode-research.mjs` | `research.md` + `research.json`: full Wikipedia article(s) split by section, plus the article text of the top four coverage pages, plus the case page's own approved updates from the last two years (`latestSection`, 2026-12-22: the Halbach episode stopped at Dassey's September application when his December 11 hearing was already on the site). The planner and the last chapter always see those. No keys. |
 | 1 Script | `episode-draft.mjs` | `episode.json`: title, hook, show notes, the script in chapters, fact list, caption. Outline pass, then one write pass and one fact-check pass per chapter, each fed only the research chunks that match the chapter (keyword retrieval), so the model's 8k context never overflows. |
 | both | `episode-new.mjs` | Research then script, what the New button and the weekly job run. |
 | 2 Voice | `episode-voice.mjs` | `episode.mp3` (-16 LUFS, theme mixed), `voice.wav` (dry), `transcript.json` (the script, timed to the render). Engines: `clone` (Chatterbox + `voice/cory-reference.wav`), `edge` (edge-tts), or `--from <file>` for a recording. |

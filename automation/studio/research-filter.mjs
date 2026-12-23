@@ -35,3 +35,21 @@ export function articleIsAboutCase(caseName, title, extract = "") {
   // common first name is exactly the false positive this guards against.
   return toks.some((w) => (x.match(new RegExp(`\\b${w}\\b`, "g")) || []).length >= 5);
 }
+
+// The case page's own approved updates, as one section of the notes.
+//
+// The Teresa Halbach episode went out on 2026-12-22 saying Brendan Dassey had applied for a commutation in
+// September and stopping there. His December 11 hearing had been on this site's page for the case for eleven
+// days: the research step read Wikipedia and a web search and never its own case file. Every one of these has
+// been through update-gate.mjs against its article. Newest first, the last two years, one line each.
+export const LATEST = "Latest developments";
+export function latestSection(updates, today = new Date(), { max = 14, days = 730 } = {}) {
+  const since = new Date(today.getTime() - days * 864e5).toISOString().slice(0, 10), now = today.toISOString().slice(0, 10);
+  const day = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+  const rows = (updates || [])
+    .filter((u) => u && /^\d{4}-\d{2}-\d{2}/.test(u.happened_on || "") && u.title && u.happened_on.slice(0, 10) >= since && u.happened_on.slice(0, 10) <= now)
+    .sort((a, b) => b.happened_on.localeCompare(a.happened_on)).slice(0, max)
+    .map((u) => `${day(u.happened_on.slice(0, 10))}: ${u.title.replace(/[.\s]+$/, "")}. ${(u.summary || "").trim()}${u.source ? ` (${u.source})` : ""}`.trim());
+  if (!rows.length) return null;
+  return { heading: `${LATEST} in the case, newest first`, body: [`These are the most recent events on record as of ${day(now)}. Where an older note above says the case stands somewhere else, these are later.`, ...rows].join("\n\n") };
+}
