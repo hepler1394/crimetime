@@ -157,6 +157,11 @@ repo, push to main deploys) plus the automation that runs the show. Read
   transcriber's "2 .13pm" for 2:13 p.m. still agree. Money with cents and ".22-caliber" are left as written. The
   "dollars" a transcriber's "$" stands for is not a word the clone said when the script has none: Bradley held three good
   takes of "he'd lost 5.1 million", heard "$5 .1 million" (2026-12-16).
+- The repetition cut cleans up after itself (2026-12-23). `episode-revise.mjs --repeats` mends sentences left pointing at
+  nothing (`script-orphans.mjs`) and removes runs of stranded lines from a scene already told (`script-leftovers.mjs`).
+  Both came from reading all 25 live scripts start to finish, after neither gate had seen either fault: every claim in
+  them was in the notes and every word was voiced correctly. Before a paragraph is cut by hand, check that each fact in
+  it is told somewhere else.
 - The weekly job asks the fact gate again once the audio is clean and publishes on that verdict,
   never on the one from before the render (2026-12-02: Petito was voiced for hours on a stale hold).
 - The weekly reel is real material or nothing (2026-12-09, Cory: "Yes, every episode"). `episode-reel-real.mjs`

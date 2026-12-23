@@ -409,6 +409,12 @@ can see that, because every claim was still in the notes. A sentence left pointi
 paragraph's own original wording, or the original goes back whole. `node automation/script-orphans.mjs <draft-id>`
 scans a finished script and changes nothing.
 
+It also looks for runs of paragraphs that are what the cut left of a scene already told (`script-leftovers.mjs`,
+2026-12-23). Every line in such a run is true and points at something introduced earlier, so the orphan check passes it,
+but together they retell a scene in pieces: Maura Murray had seventeen in a row. Two separate reads must name a
+paragraph before it counts. A run that tells nothing new is dropped; one that holds a fact told only there is replaced by
+one plain paragraph carrying it. `node automation/script-leftovers.mjs <draft-id>` reports and changes nothing.
+
 ### Why a provider is retried before the next one is tried
 
 `--facts` is one provider call per chapter, thirteen of them for a twenty-minute

@@ -27,6 +27,7 @@ import { dirname, join } from "node:path";
 import { chat, loadConfig } from "./llm.mjs";
 import { findRepeats } from "./script-repeats.mjs";
 import { mendOrphans } from "./script-orphans.mjs";
+import { dropLeftovers } from "./script-leftovers.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -229,6 +230,12 @@ if (args.includes("--repeats")) {
   const mended = await mendOrphans({ script, originals, cfg, say });
   if (mended.length) say(`${mended.length} cut paragraph(s) pointed at something no longer introduced; put right.`);
 
+  // The cut works a sentence at a time, so a retold scene can come out as a run of stranded lines instead of
+  // going (Maura Murray, found live 2026-12-23). A run that is only that goes too. Extra, never a reason to
+  // lose the edit above: a checker that fails here leaves the script as the cut made it.
+  let leftovers = [];
+  try { leftovers = await dropLeftovers({ script, cfg, say }); } catch (e) { say(`Leftovers check skipped: ${e.message}`); }
+
   // Empty paragraphs come out, and the chapter marks move with them.
   for (let pi = script.length - 1; pi >= 0; pi--) {
     if (String(script[pi]).trim()) continue;
@@ -259,7 +266,7 @@ if (args.includes("--repeats")) {
     factsToVerify: facts, factsChecked: [], factsHeld: [], factCheck: { checked: facts.length, unsupported: stillBad }, factsListedBy: listedBy() });
   await writeFile(epPath, JSON.stringify(freshR, null, 2) + "\n", "utf8");
   await rm(join(dir, "repeats-pending.json"), { force: true });
-  out({ ok: true, id, words, revised: touched, mended: mended.map((m) => m.pi), share: +after.share.toFixed(3), verdict: after.verdict,
+  out({ ok: true, id, words, revised: touched, mended: mended.map((m) => m.pi), leftovers: leftovers.map(({ from, to, dropped }) => ({ from, to, dropped })), share: +after.share.toFixed(3), verdict: after.verdict,
     was: +before.share.toFixed(3), wordsBefore: ep.scriptWords,
     claims: facts.length, unsupported: stillBad,
     message: `Cut the repetition in ${id}: ${touched} paragraph(s) edited, ${(before.share * 100).toFixed(1)}% -> ${(after.share * 100).toFixed(1)}% (${after.verdict}). ${ep.scriptWords} -> ${words} words. Fact list rebuilt against the edited script: ${facts.length} claims, ${stillBad} unsupported.` });
