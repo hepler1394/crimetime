@@ -1022,9 +1022,9 @@ the reason. It reads `hook` and `shots` in the clip's `work/timeline.json`; a cl
 `{ text, from, to }` and `{ kind, from, to }`. The weekly builder gives its first five seconds to the released video when the
 episode has one. Why: TikTok's own numbers that day had most viewers leaving at 0:02 of the Petito clip, the
 frame where her face cut to a page that stayed up for seven seconds (3.2% finished it; the Maura Murray clip,
-her face for 5.5 seconds under one plain sentence, 8.6%). Of ten big accounts checked, every top video opened
-on a face or real footage with a large line over it, and every reel this builder had made opened on a page, a
-map or a title card. Agency photos are small: fill the width and put the photo's own blur behind it, never a
+her face for 5.5 seconds under one plain sentence, 8.6%). The openings looked at on four
+big accounts all had a face or real footage with a large line over it, and every reel this builder had made
+opened on a page, a map or a title card. The cause of the drop is a reading of two small clips, not a test. Agency photos are small: fill the width and put the photo's own blur behind it, never a
 small picture in a black frame. A released recording opens on its strongest second, and plays whole in its place later.
 
 **The queue** (`clips-queue.json`, `clips-views.json`, `clips-plan.mjs`). The queue holds the next 14
