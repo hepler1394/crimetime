@@ -713,3 +713,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 647. [auto 2026-12-24] Published podcast episode from the studio: "The One Who Talked: The Murders of Paul and Paris Bradley" (00:22:02)
 648. [auto 2026-12-24] Published podcast episode from the studio: "Caylee Anthony" (00:26:20)
 649. [auto 2026-12-24] Published podcast episode from the studio: "Teresa Halbach" (00:27:03)
+650. [auto 2026-12-24] Published podcast episode from the studio: "The BTK Floppy Disk" (00:27:31)
