@@ -2,6 +2,20 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2026-12-24",
+      "where": "Episode: Elisa Lam and the Cecil Hotel",
+      "url": "/episodes/elisa-lam-and-the-cecil-hotel.html",
+      "wrong": "The search of the hotel and the lawsuit were told twice. The episode also said a blood analysis told \"the true story\", but the autopsy report says there was too little blood to measure her medication, and it described the hotel's change of name as something that followed her death. It was already known as the Stay on Main when she checked in.",
+      "fixed": "Sixteen repeated paragraphs were removed and six were rewritten and re-voiced. Both claims are gone, and the episode now explains that the hotel was also known at the time as the Stay on Main. It is more than three and a half minutes shorter."
+    },
+    {
+      "date": "2026-12-24",
+      "where": "Episode: The Miami Apartment Stabbing",
+      "url": "/episodes/the-miami-apartment-stabbing.html",
+      "wrong": "The episode referred to \"that same Aspen video\" and \"that last civil order\" when neither had been described, and began its account of the day without giving the date.",
+      "fixed": "Four paragraphs were rewritten and re-voiced. The episode now gives the date, April 3, 2022, and says what the Aspen video shows and that each side said it proved its own case."
+    },
+    {
       "date": "2026-12-23",
       "where": "Episode: The Delphi Murders",
       "url": "/episodes/the-delphi-murders.html",
