@@ -705,3 +705,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 639. [auto 2026-12-23] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:29:24)
 640. [auto 2026-12-24] Published podcast episode from the studio: "The Delphi Murders" (00:21:56)
 641. [auto 2026-12-24] Published podcast episode from the studio: "The Disappearance of Laci Peterson" (00:24:13)
+642. [auto 2026-12-24] Published podcast episode from the studio: "Ted Bundy and the Murder of Kimberly Leach" (00:26:38)
