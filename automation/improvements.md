@@ -709,3 +709,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 643. [auto 2026-12-24] Published podcast episode from the studio: "Amanda Knox and the Murder of Meredith Kercher" (00:25:04)
 644. [auto 2026-12-24] Published podcast episode from the studio: "The Disappearance of Maura Murray" (00:21:03)
 645. [auto 2026-12-24] Published podcast episode from the studio: "The Idaho Four: Madison, Kaylee, Xana and Ethan" (00:23:36)
+646. [auto 2026-12-24] Published podcast episode from the studio: "The Murdaugh Family Murders" (00:29:02)
