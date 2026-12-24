@@ -1608,7 +1608,7 @@ test("clips-post.mjs today exits 2 when nothing is ready, and its prompt file ho
   assert.equal(r.status, 2);
   assert.equal(JSON.parse(r.stdout).slots[0].ready, false);
   const prompt = readFileSyncP(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
-  for (const must of [/episode-clip\.mjs --updates/, /clips-post\.mjs today/, /crimetimesnacks/, /passport\/web\/account\/info/, /AI-generated content/, /instagram-profiles/, /never switch/i, /switch back/i, /37423818383/, /Video published/, /post list/i, /clips-post\.mjs mark/, /clips-post\.mjs views/, /Monday/, /never post .*not mark/i, /no emojis/i, /minimized|visible/i]) assert.match(prompt, must);
+  for (const must of [/`format` is `moment`/, /do not run `episode-clip\.mjs --updates`/, /clips-post\.mjs today/, /crimetimesnacks/, /passport\/web\/account\/info/, /AI-generated content/, /instagram-profiles/, /never switch/i, /switch back/i, /37423818383/, /Video published/, /post list/i, /clips-post\.mjs mark/, /clips-post\.mjs views/, /Monday/, /never post .*not mark/i, /no emojis/i, /minimized|visible/i]) assert.match(prompt, must);
   assert.doesNotMatch(prompt, /[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/u);
   rmSync(f.root, { recursive: true, force: true });
 });
@@ -3734,7 +3734,7 @@ test("R82 ledger 230: a slot that cannot be posted is reported once: mark --noti
 
 test("R82 I9 and ledger 230: the docs say what exists, and the posting prompt says how to stop", () => {
   const prompt = readR82(join(import.meta.dirname, "cron", "clips-post-task.md"), "utf8");
-  for (const must of [/`data\.username`/, /failed:<reason>/, /Exit 1 means .*stop/s, /Exit 4 means .*carry on/s, /--notified/, /`notified`\s+is false/, /`ref`/, /never match on the first line/, /--force/]) assert.match(prompt, must);
+  for (const must of [/`data\.username`/, /failed:<reason>/, /Exit 1 means .*stop/s, /--notified/, /`notified`\s+is false/, /`ref`/, /never match on the first line/, /--force/]) assert.match(prompt, must);
   const studio = readR82(join(import.meta.dirname, "STUDIO.md"), "utf8").replace(/\r\n/g, "\n");
   const section = studio.slice(studio.indexOf("## Short clips"), studio.indexOf("## The trailer reel"));
   for (const must of [/What exists \(2026-12-14\)/, /no route/, /ROUTE_LANDS/, /reelReal\.rules` is 2/, /built after the episode's audio was last\s+audited/, /exit 4/i, /created at merge/, /work\/timeline\.json/, /two or three parts/, /`data\.username`/]) assert.match(section, must);

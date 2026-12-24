@@ -1058,9 +1058,12 @@ once a week, at most 20 builds a run. The clip step never changes the job's exit
 
 **The daily task.** A Claude desktop scheduled task on mainpc at 17:30 Central, owned by that task alone
 (`cron/README.md`); its prompt is committed as `automation/cron/clips-post-task.md` and the task itself
-is created at merge. It builds any approved update (`episode-clip.mjs --updates`; exit 4 means a render
-or audit is running, and it carries on), asks `node automation/clips-post.mjs today --json` what is
-due, posts through Chrome, and writes the result back with `clips-post.mjs mark`.
+is created at merge. It was off from 2026-12-15 and is on again since 2026-12-24 at Cory's yes, for clips
+built by hand to the one-moment standard only (`format` `moment`): it builds nothing, and it leaves any
+other format in the queue alone. It asks `node automation/clips-post.mjs today --json` what is due, posts
+through Chrome, and writes the result back with `clips-post.mjs mark`. A hand-built clip goes into its
+slot as `scheduled`, which the planner never moves. (`episode-clip.mjs --updates` still builds update
+clips when run by hand; exit 4 means a render or audit is running.)
 
 - `today` lists a slot from the last 7 days whose post failed (only the platforms still owed) before
   today's, each with `ready` from the gate, `upload`, `cover`, `caption`, `aiLabel`, `ref` and

@@ -3,6 +3,83 @@
   "corrections": [
     {
       "date": "2026-12-23",
+      "where": "Episode: The Delphi Murders",
+      "url": "/episodes/the-delphi-murders.html",
+      "wrong": "Several scenes were told twice, including the families' search, the state police press conferences and the 2019 sketch. It also said the case \"went completely cold\", and that an officer wrote Richard Allen's name wrong on the tip sheet \"for reasons that remain unclear\". Our research supports neither.",
+      "fixed": "Twenty-four repeated paragraphs were removed and four were rewritten and re-voiced. The two unsupported phrases are gone. The episode is about three and a half minutes shorter."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The Disappearance of Laci Peterson",
+      "url": "/episodes/the-disappearance-of-laci-peterson.html",
+      "wrong": "Several scenes were told twice, including Scott Peterson's college years, the couple's early marriage and his arrest, and some of the repeated passages referred to people and events that had not been introduced.",
+      "fixed": "Thirty-four repeated paragraphs were removed, including the one re-voiced earlier the same day, because the arrest is described elsewhere in the episode. Five were rewritten and re-voiced: how Scott met Amber Frey in November 2002, the reported sighting in Longview, Washington, the coroner's testimony, and what a detective saw in his truck on Christmas Eve. The episode is about five minutes shorter."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: Ted Bundy and the Murder of Kimberly Leach",
+      "url": "/episodes/ted-bundy-and-the-murder-of-kimberly-leach.html",
+      "wrong": "The attacks at the Chi Omega sorority house were described without saying who was killed there. Margaret Bowman was never named. Several of the 1974 and 1975 disappearances were told twice, and some of the repeated passages did not name the victim.",
+      "fixed": "Eleven repeated paragraphs were removed and four were rewritten and re-voiced. The episode now names Margaret Bowman and Lisa Levy, who were killed, and says that Karen Chandler, Kathy Kleiner and Cheryl Thomas survived. It also says that Bundy later confessed to killing Lynette Culver and that Susan Curtis's body was never found."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: Amanda Knox and the Murder of Meredith Kercher",
+      "url": "/episodes/amanda-knox-and-the-murder-of-meredith-kercher.html",
+      "wrong": "The episode introduced Rudy Guede but never said that he was convicted of the murder in a separate trial, and it left out who was arrested on November 6, 2007. Its account of the final 2015 ruling did not give the court's reasons.",
+      "fixed": "Three paragraphs were rewritten and re-voiced. The episode now covers the three arrests, Patrick Lumumba's alibi and release, Guede's conviction in October 2008 and his sentence, and both 2009 convictions. It says that Italy's Supreme Court of Cassation definitively acquitted Amanda Knox and Raffaele Sollecito on March 27, 2015, and gives the court's reasons."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The Disappearance of Maura Murray",
+      "url": "/episodes/the-disappearance-of-maura-murray.html",
+      "wrong": "The days before the disappearance were told twice. The episode also placed the 2006 and 2008 private searches after the case moved to the state's cold case unit.",
+      "fixed": "Twenty repeated paragraphs were removed, including the one re-voiced earlier the same day, because the car shopping and the dorm party are described elsewhere in the episode. Two were rewritten and re-voiced, and the private searches are now placed before the transfer. The episode is about two minutes shorter."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The Idaho Four: Madison, Kaylee, Xana and Ethan",
+      "url": "/episodes/bryan-kohberger-and-the-moscow-idaho-murders.html",
+      "wrong": "The episode had the two surviving roommates start calling the others only after they locked themselves in a bedroom, which was after 4:26 a.m. The police record puts the calls between 4:21 and 4:31. Several lines repeated what had just been said.",
+      "fixed": "Three paragraphs were rewritten and re-voiced and sixteen short repeated ones were removed. The calls are now given only as the record has them."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The Murdaugh Family Murders",
+      "url": "/episodes/the-murdaugh-family-murders.html",
+      "wrong": "The episode did not say that Curtis Edward Smith, who was charged over the roadside shooting of Alex Murdaugh, had died. His attorneys announced his death on December 21, 2026. A few passages about Murdaugh's first account to investigators were told twice.",
+      "fixed": "The paragraph about Smith now says that his case never went to trial and that he has died. The paragraph on the July 2022 indictment was rewritten and re-voiced, and six repeated paragraphs were removed."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The One Who Talked: The Murders of Paul and Paris Bradley",
+      "url": "/episodes/the-one-who-talked-paul-and-paris-bradley.html",
+      "wrong": "Two passages used \"they\" and \"those charges\" without saying who or whose.",
+      "fixed": "Three paragraphs were rewritten and re-voiced and one repeated line was removed. The episode now says that Paul and Paris were the ones held on Wadena Avenue, and that the dismissed charges were those against Quentin Palmer, who was never convicted of anything in this case."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: Caylee Anthony",
+      "url": "/episodes/caylee-anthony.html",
+      "wrong": "The episode said the car Casey Anthony had been driving turned up abandoned thirty days after she drove away.",
+      "fixed": "The paragraph was rewritten and re-voiced. The car was found abandoned in an Orlando parking lot in June 2008, and the towing company contacted Cindy Anthony on July 15."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: Teresa Halbach",
+      "url": "/episodes/teresa-halbach.html",
+      "wrong": "The Supreme Court's 2018 refusal to hear Brendan Dassey's case was told twice.",
+      "fixed": "Six repeated paragraphs were removed. The episode is about a minute shorter. Nothing else changed."
+    },
+    {
+      "date": "2026-12-23",
+      "where": "Episode: The BTK Floppy Disk",
+      "url": "/episodes/the-btk-floppy-disk.html",
+      "wrong": "One paragraph repeated the DNA account in a way that contradicted what the episode had already said.",
+      "fixed": "The paragraph was removed. The rest of the recording did not change."
+    },
+    {
+      "date": "2026-12-23",
       "where": "Episode: Teresa Halbach",
       "url": "/episodes/teresa-halbach.html",
       "wrong": "The episode, published the night before, said Steven Avery was charged with kidnapping and sexual assault on November 11, 2005, and that Brendan Dassey's lawyers filed his federal habeas petition in December 2015. It also left out the December 11, 2026 hearing on Dassey's request for a shorter sentence.",

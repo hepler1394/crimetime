@@ -142,8 +142,16 @@
     {
       "date": "2026-12-25",
       "at": "2026-12-26T00:00:00Z",
-      "status": "skipped",
-      "reason": "nothing in the pool fits the rotation rules that day"
+      "status": "scheduled",
+      "draft": "2026-12-07-the-delphi-murders",
+      "key": "moment",
+      "path": "2026-12-07-the-delphi-murders/clip-v4/out",
+      "format": "moment",
+      "case": "the-delphi-murder-case-2017",
+      "caseSlug": "the-delphi-murder-case-2017",
+      "hook": "Libby German, 14, recorded this on her phone.",
+      "centre": null,
+      "approved": "Cory, 2026-12-23: \"Yes, turn it on\", to turning clip posting back on starting with the Delphi clip on Friday"
     },
     {
       "date": "2026-12-26",

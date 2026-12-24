@@ -10,6 +10,9 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 
 ## Rules that hold for every step
 
+- Post only an item whose `format` is `moment`: a clip built by hand to the standard of the Petito clip Cory
+  approved on 2026-12-17. Every other format is built automatically, and those are the clips he rejected on
+  2026-12-15. An item of another format is left alone: not posted, not marked, nobody told.
 - Never post a clip that `clips-post.mjs today` did not mark `ready`. The gate (`clipReady`,
   `reelReady`) is the only rule; do not work around it, rebuild a clip by hand, or pick another file.
 - TikTok: the Chrome profile holds two accounts. The active handle must be `crimetimesnacks`. If it is
@@ -35,11 +38,8 @@ To tell Cory something (one plain line, no emojis), run from the repo root:
 
 ## Steps
 
-1. Case updates. Run `node automation/episode-clip.mjs --updates`. It builds a clip for each eligible
-   approved update, and builds nothing when none are eligible. Do not run it twice, and do not start
-   another render yourself. Exit 4 means a clone render or audit is running (the PC is busy): build
-   nothing more and carry on to step 2; the updates wait for the next run. Any other failure or a hold:
-   carry on; a held clip is not in the queue.
+1. Build nothing. Case-update clips are off since 2026-12-24 (they are automatic, and would go out on any
+   day, unwatched): do not run `episode-clip.mjs --updates`, and do not start any render yourself.
 2. Today's list. Run `node automation/clips-post.mjs today --json`. It lists, first, any slot from the
    last 7 days whose Instagram (or TikTok) post failed, with only the platforms still owed in
    `platforms`, then today's slot with both.
