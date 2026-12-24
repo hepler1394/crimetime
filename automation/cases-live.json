@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-24T06:07:24.407Z",
+  "fetched": "2026-12-24T06:29:13.703Z",
   "cases": [
     {
       "slug": "adnan-syed",
@@ -836,6 +836,14 @@
     }
   ],
   "updates": [
+    {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-12-24",
+      "title": "Victim's family speaks out after Richard Allen's Delphi murder convictions overturned",
+      "summary": "The family of murder victim Liberty German released a statement expressing deep disappointment after the Indiana Court of Appeals overturned Richard Allen's convictions and ordered a new trial. The family stated that the procedural reversal does not change their belief that Allen is responsible.",
+      "url": "https://www.cbsnews.com/chicago/news/delphi-murder-liberty-german-richard-allen-overturned-conviction/",
+      "source": "CBS Chicago"
+    },
     {
       "case_slug": "the-delphi-murder-case-2017",
       "happened_on": "2026-12-23",
