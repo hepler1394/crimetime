@@ -8,7 +8,7 @@
     <title>CrimeTimeSnacks • A True Crime Podcast</title>
     <link>https://www.crimetimesnacks.com/</link>
     <atom:link href="https://www.crimetimesnacks.com/feed.xml" rel="self" type="application/rss+xml" />
-    <lastBuildDate>Thu, 24 Dec 2026 05:11:34 GMT</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 05:12:12 GMT</lastBuildDate>
     <language>en</language>
     <copyright>&#169; 2026 Cory</copyright>
     <description>CrimeTimeSnacks is a true crime podcast about the cases people argue about, built from the public record: court filings, released case files and years of reporting. Each episode lays out the facts, the theories and the evidence, says what is still unknown, and leaves the conclusion to you.</description>
@@ -114,7 +114,7 @@
       <itunes:duration>00:22:02</itunes:duration>
       <itunes:episode>27</itunes:episode>
       <itunes:episodeType>full</itunes:episodeType>
-      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-one-who-talked-paul-and-paris-bradley-r2.mp3" length="21155189" type="audio/mpeg" />
+      <enclosure url="https://op3.dev/e/www.crimetimesnacks.com/audio/the-one-who-talked-paul-and-paris-bradley-r3.mp3" length="21158114" type="audio/mpeg" />
       <itunes:image href="https://www.crimetimesnacks.com/images/episodes/the-one-who-talked-paul-and-paris-bradley.jpg" />
       <podcast:transcript url="https://www.crimetimesnacks.com/transcripts/the-one-who-talked-paul-and-paris-bradley.vtt" type="text/vtt" language="en" />
       <itunes:explicit>false</itunes:explicit>
