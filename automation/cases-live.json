@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-24T18:55:48.867Z",
+  "fetched": "2026-12-25T06:32:03.655Z",
   "cases": [
     {
       "slug": "adnan-syed",
@@ -931,6 +931,22 @@
       "summary": "Ahead of the 30th anniversary of JonBenét Ramsey's death, her family issued a statement condemning decades of false accusations against them. They reaffirmed their faith, facts, and ongoing fight for justice.",
       "url": "https://yahoo.com/news/us/articles/jonben-t-ramsey-family-slams-211256347.html",
       "source": "Yahoo News"
+    },
+    {
+      "case_slug": "delphi-richard-allen",
+      "happened_on": "2026-12-21",
+      "title": "Appeals court overturns Richard Allen conviction and orders new trial",
+      "summary": "An Indiana appeals court ruled 2-1 to overturn Richard Allen's murder conviction and 130-year sentence in the Delphi killings. The court ordered a new trial, citing involuntary confessions obtained during solitary confinement, restrictions on alternative suspects, and the exclusion of a defense firearms expert.",
+      "url": "https://radio.foxnews.com/2026/12/21/delphi-conviction-overturned-new-trial-ordered-fox-true-crime-minute",
+      "source": "FOX News Radio"
+    },
+    {
+      "case_slug": "jonbenet-ramsey-americas-child-beauty-queen",
+      "happened_on": "2026-12-21",
+      "title": "Ramsey family releases statement ahead of 30th anniversary",
+      "summary": "The family of JonBenét Ramsey released a statement expressing hope that advancements in forensic science could help solve the murder. They also thanked the Boulder police chief and district attorney for their renewed investigative efforts.",
+      "url": "https://thetab.com/2026/12/22/ramsey-family-release-new-statement-about-fresh-evidence-that-could-solve-jonbenet-case",
+      "source": "The Tab"
     },
     {
       "case_slug": "delphi-richard-allen",
