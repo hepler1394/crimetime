@@ -717,3 +717,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 651. [auto 2026-12-24] Published podcast episode from the studio: "Elisa Lam and the Cecil Hotel" (00:20:40)
 652. [auto 2026-12-24] Published podcast episode from the studio: "The Miami Apartment Stabbing" (00:21:15)
 653. [auto 2026-12-24] Published podcast episode from the studio: "The Miami Apartment Stabbing" (00:21:15)
+654. [auto 2026-12-25] Published blog post from research notes: "How courts handle polygraph results and why they are distrusted" (1323 words, 6 sources)
+655. [auto 2026-12-25] Published new quiz: "Teresa Halbach: The Evidence" (5 questions)

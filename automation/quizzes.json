@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-22T15:01:42.513Z"
+    "updated": "2026-12-25T15:01:55.015Z"
   },
   "quizzes": [
+    {
+      "slug": "teresa-halbach-the-evidence",
+      "title": "Teresa Halbach: The Evidence",
+      "tag": "Episode Case",
+      "description": "You know the documentary version. Let's look at what the trial transcripts and case files actually document.",
+      "created": "2026-12-25",
+      "sourceTopic": "Teresa Halbach",
+      "questions": [
+        {
+          "q": "What freelance assignment brought Teresa Halbach to the Avery property on October 31, 2005?",
+          "options": [
+            "Photographing a vehicle for AutoTrader magazine",
+            "Appraising an estate for an auction house",
+            "Delivering legal documents for a local firm",
+            "Taking real estate photos for a listing"
+          ],
+          "answer": 0,
+          "explain": "Teresa worked as a freelance photographer for AutoTrader. She had visited the salvage yard multiple times before to photograph vehicles for private sellers."
+        },
+        {
+          "q": "Who reported Teresa Halbach missing on November 3, 2005?",
+          "options": [
+            "Her employer at AutoTrader",
+            "Her mother, Karen Halbach",
+            "Her roommate, Scott Bloedorn",
+            "The Manitowoc County Sheriff's Office"
+          ],
+          "answer": 1,
+          "explain": "Her mother called police after Teresa's employer reached out to say she had not shown up for work or returned calls for days."
+        },
+        {
+          "q": "Where was Teresa Halbach's Toyota RAV4 discovered on November 5, 2005?",
+          "options": [
+            "Parked in an abandoned quarry nearby",
+            "Hidden inside an enclosed pole barn",
+            "On the Avery Auto Salvage property, partially concealed",
+            "Submerged in a retention pond in Two Rivers"
+          ],
+          "answer": 2,
+          "explain": "Volunteer searcher Pamela Sturm located the vehicle among roughly 4,000 cars on the salvage lot, partially covered with branches and car parts."
+        },
+        {
+          "q": "Which item belonging to Teresa was recovered inside Steven Avery's bedroom during the search?",
+          "options": [
+            "Her digital camera",
+            "Her driver's license",
+            "Her vehicle key on a lanyard",
+            "Her mobile phone"
+          ],
+          "answer": 2,
+          "explain": "Investigators discovered the sub-key to Teresa's Toyota RAV4 on the floor of Avery's bedroom several days into the property search."
+        },
+        {
+          "q": "What forensic identification method conclusively linked the charred bone fragments found in the burn pit to Teresa Halbach?",
+          "options": [
+            "Standard nuclear DNA profiling",
+            "Mitochondrial DNA testing by the FBI",
+            "Dental record comparisons",
+            "Forensic facial reconstruction"
+          ],
+          "answer": 1,
+          "explain": "Because the remains were severely burned, standard nuclear DNA was largely degraded. The FBI laboratory used mitochondrial DNA to confirm a maternal match."
+        }
+      ]
+    },
     {
       "slug": "the-caylee-anthony-case-file",
       "title": "The Caylee Anthony Case File",

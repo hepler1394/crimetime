@@ -5,6 +5,80 @@
   },
   "posts": [
     {
+      "slug": "how-courts-handle-polygraph-results-and-why-they-are-distrus",
+      "title": "How courts handle polygraph results and why they are distrusted",
+      "date": "2026-12-25",
+      "category": "court",
+      "categoryLabel": "Court",
+      "image": "images/logo.png",
+      "author": "Cory",
+      "featured": false,
+      "excerpt": "A polygraph records physiological responses during questioning, but its accuracy is widely disputed and courts across the United States restrict its use.",
+      "body": [
+        "A polygraph machine does not directly observe a lie. It measures the physiological stress a subject endures in a number of measures while giving statements or answering questions. Spikes in these stress indicators are purported to reveal lying. The relationship between a physical response and deception is disputed, and a person's reaction can be affected by factors other than whether a statement is true.",
+        "The accuracy of this method is widely disputed. In several well-known cases, application of the technique has been shown to have given incorrect results. The unreliability of polygraph results is the basis of the exclusion of such evaluations as admissible evidence in many courts. The technique is generally perceived to be an example of pseudoscience.",
+        "Despite this, polygraphs remain in use in many areas, primarily as a method for eliciting confessions or employment screening. People often assume polygraph results are either always banned in court or always allowed. Neither is true in the United States. There is no single national rule. The applicable rule depends on the court, jurisdiction, and the purpose for which the result is offered.",
+        "## The search for deception",
+        "It is asserted that the capacity to lie is a talent human beings possess universally. Studies have shown that humans begin lying at a mere age of 6 months, through crying and laughing, to gain attention. A recent study found that composing a lie takes longer than telling the truth. Thus, the time taken to answer a question may be used as a method of lie detection. Instant answers with a lie may be proof of a prepared lie.",
+        "People in many cultures believe that deception can be detected by observing nonverbal behaviors, such as not making eye contact, fidgeting, stuttering, or smiling. A 2019 review of research on deception and its detection through nonverbal behavior concludes that people tend to overestimate both the reliability of nonverbal behavior as an indicator of deception, and their ability to make accurate judgements about deception based on nonverbal behavior.",
+        "This desire to accurately detect a lie led to the development of the polygraph. However, a report that says a person passed should not be treated as conclusive proof that every statement was true. The instrument records physiological responses during questioning, and an examiner interprets those responses. It cannot guarantee the truthfulness of a statement.",
+        "## The Supreme Court and military courts",
+        "The key case regarding polygraph admissibility is United States v. Scheffer, decided by the Supreme Court on March 31, 1998. An Air Force airman had been convicted at a court-martial. The military judge excluded his polygraph evidence under Military Rule of Evidence 707.",
+        "Military Rule of Evidence 707 bars polygraph results, an examiner's opinion, and any reference to taking or offering a polygraph in court-martial proceedings. The Supreme Court held that the military's categorical rule did not unconstitutionally prevent the accused from presenting a defense in that case.",
+        "The Court discussed concerns about reliability and the role of the factfinder. Its holding concerned the military rule before it. It did not establish a universal constitutional ban on polygraph evidence in every state and federal court. Different courts and rules can reach different admissibility decisions.",
+        "## Federal rules and divided circuits",
+        "No single federal rule exists regarding polygraphs. Some circuits leave admission to the trial judge. The Fourth Circuit generally bars results at trial, as seen in United States v. Prince-Oyibo in 2003. The Eleventh Circuit allows results when both sides agree in advance, and in limited cases to support or challenge testimony, following United States v. Piccinonna in 1989.",
+        "In federal court, Rule 702 requires the proponent of expert testimony to show that it is more likely than not to meet specified conditions. This includes reliable principles and methods, and reliable application to the case. A judge assesses whether proposed expert evidence meets the rule and would help the factfinder.",
+        "Federal Rule 403 also allows a judge to exclude relevant evidence when its probative value is substantially outweighed by risks such as unfair prejudice, confusion, misleading the jury, or wasting time. For a disputed polygraph, a court may consider whether a trial would become focused on the test's methods and limitations rather than the underlying events.",
+        "## State courts and exceptions",
+        "State courts apply their own rules and precedents. In 18 states, a judge may accept the result if both sides agree beforehand. In most others, it stays out of a criminal trial. A party's agreement to a test does not automatically guarantee that a judge will admit the result.",
+        "The purpose, qualifications, procedures, and applicable precedent must be assessed in the particular court. Even where it is potentially admissible, the opposing party may challenge its reliability or argue that it would mislead the factfinder.",
+        "New Mexico handles the issue differently. Its rules of evidence let a judge admit a polygraph result without the agreement of both sides. New Mexico Rule 11-707 allows a qualified examiner to give an opinion on truthfulness, but only if strict conditions are met by the examiner and the test.",
+        "## Investigations and employment screening",
+        "Polygraphs are used constantly in criminal investigations. An investigative tool and evidence admitted at trial serve different functions. Investigators may use information to decide what to examine next, while a trial court applies rules governing what the jury may hear. Use during an investigation does not establish that the test result will be admitted or that it is accurate.",
+        "Polygraphs are also used for employment screening. Most private employers cannot use them. The federal Employee Polygraph Protection Act covers most private companies in every state and forbids the practice. Where a state has a stricter law, the stricter one applies.",
+        "Police and government employers are usually exempt from this act. As of December 2026, polygraphs remain a tool for specific government screenings and probation supervision, even as courts continue to restrict their presence in front of a jury.",
+        "## The nature of deception in testimony",
+        "A lie is an assertion that is believed to be false, typically used with the intention of deceiving or misleading someone. Lies can be interpreted as deliberately false statements or misleading statements. A half-truth or partial truth is a deceptive statement that includes some element of truth, especially if the intent is to deceive, evade, blame, or misrepresent the truth.",
+        "Lying by omission occurs when an important fact is left out in order to foster a misconception. It includes the failure to correct pre-existing misconceptions. An omission is when a person tells most of the truth, but leaves out a few key facts that completely obscures the truth.",
+        "Confabulation is fabricated information given because the speaker misremembers or has false memories. It is technically not a lie, since the speaker neither knows he is incorrect nor intends to deceive others. These complexities make relying on a machine that measures physiological stress difficult when assessing the accuracy of complex human testimony.",
+        "## Perjury and the role of the factfinder",
+        "The legal system relies on sworn testimony and cross-examination rather than machines. Perjury is the act of lying or making verifiably false statements on a material matter under oath or affirmation in court, or in any of various sworn statements in writing.",
+        "Perjury is a crime because the witness has sworn to tell the truth. For the credibility of the court to remain intact, witness testimony must be relied on as truthful. Depending on the context, a person who communicates a lie may be subject to social, legal, religious, or criminal sanctions.",
+        "The discovery of a lie may discredit other statements by the same speaker, thereby staining that speaker's reputation. In a court of law, this can negatively affect the legal standing of the speaker. A person asked to take a test should understand the setting, the applicable law, and the potential consequences before deciding how to respond.",
+        "The factfinder's task is to assess evidence under the court's instructions, not to accept a machine's label as a final verdict. The useful question is not simply whether a machine is called a lie detector, but which court is involved, what rule governs, and why the result is offered. Read the applicable rules for your jurisdiction. Talk to a lawyer."
+      ],
+      "sourceTopic": "How polygraph results are used and why courts distrust them",
+      "caseSlug": null,
+      "relatedCases": [],
+      "sources": [
+        {
+          "title": "Holocaust denial",
+          "url": "https://en.wikipedia.org/wiki/Holocaust_denial"
+        },
+        {
+          "title": "Lie",
+          "url": "https://en.wikipedia.org/wiki/Lie"
+        },
+        {
+          "title": "Polygraph Admissibility in Court: State-by-State Guide 2026",
+          "url": "https://liedetectortest.com/legal/polygraph-admissibility-in-court-state-by-state-guide-2026"
+        },
+        {
+          "title": "Why Are Polygraph Results Inadmissible in Court? - Lie Detector Test",
+          "url": "https://liedetectortest.com/attorney-criminal-defense-testing/why-are-polygraph-results-inadmissible-in-court"
+        },
+        {
+          "title": "Are polygraph results admissible in US courts? - Axeligence",
+          "url": "https://axeligence.com/polygraph-admissibility-in-united-states-courts/"
+        },
+        {
+          "title": "Why Courts Do Not Use Lie Detectors - The Legal Guide",
+          "url": "https://thelegalguide.org/why-courts-do-not-use-lie-detectors/"
+        }
+      ]
+    },
+    {
       "slug": "the-murders-of-laci-and-conner-peterson",
       "title": "The Murders of Laci and Conner Peterson",
       "date": "2026-12-22",

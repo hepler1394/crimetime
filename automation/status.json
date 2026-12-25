@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-25T06:32:03.940Z",
-  "improvementsShipped": 653,
+  "generated": "2026-12-25T15:02:04.272Z",
+  "improvementsShipped": 655,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,14 +11,14 @@
   },
   "counts": {
     "episodes": 31,
-    "posts": 41,
+    "posts": 42,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 37,
-    "quizQuestions": 185,
+    "quizzes": 38,
+    "quizQuestions": 190,
     "fbiCases": 150,
     "videos": 1,
-    "topicsQueued": 106,
+    "topicsQueued": 105,
     "topicsTotal": 126
   },
   "latest": {
@@ -27,28 +27,28 @@
       "date": "2026-12-23"
     },
     "post": {
-      "title": "The Murders of Laci and Conner Peterson",
-      "date": "2026-12-22"
+      "title": "How courts handle polygraph results and why they are distrusted",
+      "date": "2026-12-25"
     },
     "quiz": {
-      "title": "The Caylee Anthony Case File",
-      "created": "2026-12-22"
+      "title": "Teresa Halbach: The Evidence",
+      "created": "2026-12-25"
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-25T06:24:43.143Z",
-    "blogJson": "2026-12-25T06:24:39.568Z",
+    "episodesJson": "2026-12-25T15:00:08.712Z",
+    "blogJson": "2026-12-25T15:01:34.675Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-22T15:01:42.513Z",
-    "fbiJson": "2026-12-25T06:24:43.498Z",
-    "css": "2026-12-25T06:24:39.643Z"
+    "quizzesJson": "2026-12-25T15:01:55.015Z",
+    "fbiJson": "2026-12-25T15:00:09.385Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
-    "How polygraph results are used and why courts distrust them",
     "The role of a grand jury, explained",
     "How investigators reconstruct a timeline of events",
     "Why false confessions happen",
     "How trace evidence like fibers and soil solves cases",
-    "The difference between a person of interest and a suspect"
+    "The difference between a person of interest and a suspect",
+    "How DNA was first used to solve a crime"
   ]
 }
