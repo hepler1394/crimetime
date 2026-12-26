@@ -110,3 +110,27 @@ test("vercel.json sends every folded slug to its page and leaves real pages and 
   // No surviving page is itself redirected away.
   for (const s of SUBJECTS) assert.equal(first(`/cases/${s.slug}.html`), undefined);
 });
+
+
+test("same-day grant and denial remain separate, genuinely repeated reports keep their links", () => {
+  const u = (case_slug, title, url, source, happened_on = "2026-12-15") => ({ case_slug, title, url, source, happened_on, summary: "" });
+  const denied = u("alex-murdaugh", "Court denies application for rehearing", "https://fictional-a.example/denied", "A");
+  const granted = u("the-murdaugh-family-murders", "Court grants application for rehearing", "https://fictional-b.example/granted", "B");
+  const genuine = u("alex-murdaugh", "Court granted application for rehearing", "https://fictional-c.example/granted", "C");
+  const videoTwin = u("the-murdaugh-family-murders", "Court grants application for rehearing", "https://www.fictional-b.example/video/granted?utm=1", "B");
+  const later = u("alex-murdaugh", "Court grants application for rehearing", "https://fictional-d.example/later", "D", "2026-12-20");
+  for (const first of [[denied, granted], [granted, denied]]) {
+    const merged = mergeUpdates([...first, genuine, videoTwin, later]);
+    assert.equal(merged.length, 3);
+    assert.ok(merged.some((x) => x.url === denied.url && x.also.length === 0));
+    const positive = merged.find((x) => x.url === granted.url);
+    assert.deepEqual(positive.also.map((x) => x.url), [genuine.url]);
+    assert.ok(merged.some((x) => x.url === later.url));
+  }
+});
+
+test("video and article URL aliases are one entry even with different report dates", () => {
+  const older = { case_slug: "alex-murdaugh", happened_on: "2026-12-14", title: "Court issues ruling", url: "https://fictional.example/news/x", source: "A" };
+  const newer = { ...older, case_slug: "the-murdaugh-family-murders", happened_on: "2026-12-15", url: "https://www.fictional.example/video/news/x?ref=share" };
+  assert.equal(mergeUpdates([older, newer]).length, 1);
+});

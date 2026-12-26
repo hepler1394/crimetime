@@ -50,10 +50,22 @@ export const subjectTitle = (slug) => CANON.get(slug)?.title || "";
 // [alias, canonical] for every slug that is not its own page: the redirects.
 export const aliasPairs = () => SUBJECTS.flatMap((s) => s.aliases.map((a) => [a, s.slug]));
 
-const normUrl = (u) => String(u || "").trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\/+$/, "").toLowerCase();
+const normUrl = (u) => String(u || "").trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\/video\//g, "/").replace(/\/+$/, "").toLowerCase();
 const STOP = new Set("a an and the of in on at to for from with by as is are was were be after ahead before over into his her their its s".split(" "));
 const words = (t) => new Set(String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w)));
 const overlap = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)); };
+
+// Similar headlines can report opposite rulings rather than the same event. Only use
+// explicit opposed outcome verbs as a veto, never as proof of a duplicate on their own.
+const OUTCOMES = [
+  [/\bgrant(?:s|ed|ing)?\b/i, /\bden(?:y|ies|ied|ying)\b/i],
+  [/\bapprov(?:e|es|ed|ing)\b/i, /\breject(?:s|ed|ing)?\b/i],
+  [/\b(?:uphold(?:s|ing)?|upheld|affirm(?:s|ed|ing)?)\b/i, /\b(?:revers(?:e|es|ed|ing)|overturn(?:s|ed|ing)?)\b/i],
+];
+const opposingOutcomes = (a, b) => OUTCOMES.some(([positive, negative]) => {
+  const ap = positive.test(a), an = negative.test(a), bp = positive.test(b), bn = negative.test(b);
+  return ((ap && bn) || (an && bp)) && (ap !== bp || an !== bn);
+});
 
 // The approved updates of several rows as one timeline, newest first.
 //  - The same article filed under two rows is one update.
@@ -70,7 +82,7 @@ export function mergeUpdates(updates) {
     const key = normUrl(u.url);
     if (key && seenUrl.has(key)) continue;
     const w = words(u.title);
-    const twin = out.find((o) => o.happened_on === u.happened_on && overlap(w, o._w) >= 0.75);
+    const twin = out.find((o) => o.happened_on === u.happened_on && !opposingOutcomes(u.title, o.title) && overlap(w, o._w) >= 0.75);
     if (twin) {
       if (key) { seenUrl.set(key, twin); twin.also.push({ url: u.url, source: u.source || "" }); }
       continue;
