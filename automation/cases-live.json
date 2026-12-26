@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-25T18:49:55.400Z",
+  "fetched": "2026-12-26T06:18:16.482Z",
   "cases": [
     {
       "slug": "adnan-syed",
@@ -836,6 +836,14 @@
     }
   ],
   "updates": [
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-26",
+      "title": "Potential key witness in Alex Murdaugh murder case dies ahead of retrial",
+      "summary": "A potential key witness in the Alex Murdaugh murder case has died ahead of his scheduled April retrial.",
+      "url": "https://yahoo.com/news/videos/twist-alex-murdaugh-case-ahead-144109324.html",
+      "source": "Yahoo News"
+    },
     {
       "case_slug": "delphi-richard-allen",
       "happened_on": "2026-12-24",
