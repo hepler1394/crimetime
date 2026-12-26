@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { SUBJECTS, canonicalSlug, groupOf, aliasPairs, subjectTitle, mergeUpdates, canonicalCases } from "./case-canon.mjs";
+import { digestEmail } from "./community/lib.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const row = (slug, extra = {}) => ({ slug, title: slug, summary: "", status: "open", years: "", episode_slug: "", image: "", ...extra });
@@ -129,8 +130,67 @@ test("same-day grant and denial remain separate, genuinely repeated reports keep
   }
 });
 
-test("video and article URL aliases are one entry even with different report dates", () => {
+test("video and article aliases corroborate only the same dated event", () => {
   const older = { case_slug: "alex-murdaugh", happened_on: "2026-12-14", title: "Court issues ruling", url: "https://fictional.example/news/x", source: "A" };
-  const newer = { ...older, case_slug: "the-murdaugh-family-murders", happened_on: "2026-12-15", url: "https://www.fictional.example/video/news/x?ref=share" };
-  assert.equal(mergeUpdates([older, newer]).length, 1);
+  const alias = { ...older, case_slug: "the-murdaugh-family-murders", url: "https://www.fictional.example/video/news/x?ref=share" };
+  assert.equal(mergeUpdates([older, alias]).length, 1);
+  assert.equal(mergeUpdates([older, { ...alias, happened_on: "2026-12-15" }]).length, 2);
+});
+
+
+const fictitiousUpdate = (title, url, extra = {}) => ({ case_slug: "fictitious-rivera", title, url, source: "Fixture", happened_on: "2026-12-15", summary: "", ...extra });
+
+test("different motion objects, negations and changed future dates stay distinct in both input orders", () => {
+  const pairs = [
+    ["Court grants Rivera motion to suppress phone records", "Court grants Rivera motion to suppress bank records"],
+    ["Court grants application for rehearing", "Court does not grant application for rehearing"],
+    ["Court sets Rivera appeal hearing for January 12", "Court sets Rivera appeal hearing for January 19"],
+    ["Rivera accuses Banks of mishandling records", "Banks accuses Rivera of mishandling records"],
+  ];
+  for (const [a, b] of pairs) {
+    const one = fictitiousUpdate(a, "https://fixture.example/a");
+    const two = fictitiousUpdate(b, "https://fixture.example/video/a");
+    for (const order of [[one, two], [two, one]]) {
+      const actual = mergeUpdates(order);
+      assert.deepEqual(new Set(actual.map((u) => u.title)), new Set([a, b]));
+      assert.deepEqual(new Set(actual.map((u) => u.url)), new Set([one.url, two.url]));
+      assert.equal(actual.flatMap((u) => u.also).length, 0);
+    }
+    // Different sources, not just the same publisher's aliases.
+    assert.equal(mergeUpdates([one, { ...two, url: "https://independent.example/b" }]).length, 2);
+  }
+});
+
+test("same title cannot turn conflicting source summaries into corroboration", () => {
+  const one = fictitiousUpdate("Court grants Rivera motion", "https://fixture.example/a", { summary: "The court granted a motion to suppress phone records." });
+  const two = fictitiousUpdate(one.title, "https://fixture.example/b", { summary: "The court granted a motion to suppress bank records." });
+  assert.equal(mergeUpdates([one, two]).length, 2);
+  assert.equal(mergeUpdates([one, { ...two, summary: one.summary }]).length, 1);
+});
+
+test("generic title context cannot bridge incompatible case descriptions", () => {
+  const generic = fictitiousUpdate("Court grants motion", "https://fixture.example/generic");
+  const a = fictitiousUpdate("Court grants motion in Rivera trial", "https://fixture.example/a");
+  const b = fictitiousUpdate("Court grants motion in Banks trial", "https://fixture.example/b");
+  for (const order of [[generic, a, b], [generic, b, a], [a, generic, b], [a, b, generic], [b, generic, a], [b, a, generic]]) {
+    const groups = mergeUpdates(order);
+    assert.equal(groups.length, 2);
+    assert.ok(!groups.some((u) => {
+      const urls = [u.url, ...u.also.map((x) => x.url)];
+      return urls.includes(a.url) && urls.includes(b.url);
+    }));
+  }
+});
+
+test("merged timeline renders each distinct event and every corroborating source in mock digest HTML and text", () => {
+  const a = fictitiousUpdate("Court sets Rivera appeal hearing for January 12", "https://fixture.example/jan12");
+  const b = fictitiousUpdate("Court sets Rivera appeal hearing for January 19", "https://fixture.example/video/jan12");
+  const c = fictitiousUpdate(b.title, "https://independent.example/jan19", { also: [{ url: "https://third.example/jan19", source: "Third" }] });
+  const updates = mergeUpdates([a, b, c]);
+  assert.equal(updates.length, 2);
+  const mail = digestEmail({ groups: [{ slug: "fictitious-rivera", title: "Fictional Rivera case", updates }], unsubLink: "https://fixture.example/unsubscribe", manageLink: "https://fixture.example/manage" });
+  assert.equal(mail.subject, "2 updates on the cases you follow");
+  for (const content of [mail.html, mail.text]) {
+    for (const value of [a.title, b.title, a.url, b.url, c.url, "https://third.example/jan19"]) assert.ok(content.includes(value), value);
+  }
 });

@@ -225,6 +225,8 @@ export function newsletterEmail({ link }) {
 // groups: case updates for the cases this member follows. fresh: { episodes, posts } new on
 // the site, only for members on The Case File. Either may be empty, not both.
 export function digestEmail({ groups = [], fresh = { episodes: [], posts: [] }, unsubLink, manageLink }) {
+  const sources = (u) => [{ url: u.url, source: u.source }, ...(u.also || [])].filter((a) => a.url);
+  const label = (a) => { if (a.source) return a.source; try { return new URL(a.url).hostname; } catch { return a.url; } };
   const n = groups.reduce((a, g) => a + g.updates.length, 0);
   const cases = groups.map((g) => `
     ${h2(`<a href="${SITE()}/cases/${g.slug}.html" style="color:#f7f7f8;text-decoration:none">${esc(g.title)}</a>`)}
@@ -232,7 +234,7 @@ export function digestEmail({ groups = [], fresh = { episodes: [], posts: [] }, 
       <div style="color:#f4c20d;font:500 11px/1.4 Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase">${esc(u.happened_on)}</div>
       <div style="color:#f7f7f8;font-weight:600;font-size:15px;line-height:1.4">${esc(u.title)}</div>
       ${u.summary ? `<div style="color:#c9c9cf;font-size:14px;line-height:1.55">${esc(u.summary)}</div>` : ""}
-      ${u.url ? `<div style="font-size:12px"><a href="${esc(u.url)}" style="color:#a3a3ad">${esc(u.source || new URL(u.url).hostname)}</a></div>` : ""}
+      ${sources(u).map((a, i) => `<div style="font-size:12px">${i ? "Also reported by " : ""}<a href="${esc(a.url)}" style="color:#a3a3ad">${esc(label(a))}</a></div>`).join("")}
     </div>`).join("")}`).join("");
   const item = (x, label) => `<div style="margin:0 0 16px">
       <div style="color:#f4c20d;font:500 11px/1.4 Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase">${label}</div>
@@ -248,7 +250,7 @@ export function digestEmail({ groups = [], fresh = { episodes: [], posts: [] }, 
     : `The Case File: ${lead ? lead.title : "this week on CrimeTimeSnacks"}`;
   const text = [
     fresh.episodes.length + fresh.posts.length ? `NEW ON CRIMETIMESNACKS\n${[...fresh.episodes.map((e) => `  Episode: ${e.title}  ${e.url}`), ...fresh.posts.map((x) => `  Blog: ${x.title}  ${x.url}`)].join("\n")}` : "",
-    groups.map((g) => `${g.title}\n${g.updates.map((u) => `  ${u.happened_on}  ${u.title}${u.url ? `  ${u.url}` : ""}`).join("\n")}`).join("\n\n"),
+    groups.map((g) => `${g.title}\n${g.updates.map((u) => `  ${u.happened_on}  ${u.title}${sources(u).map((a) => `  ${a.url}`).join("")}`).join("\n")}`).join("\n\n"),
   ].filter(Boolean).join("\n\n");
   return {
     subject,

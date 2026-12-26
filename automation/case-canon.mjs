@@ -51,47 +51,63 @@ export const subjectTitle = (slug) => CANON.get(slug)?.title || "";
 export const aliasPairs = () => SUBJECTS.flatMap((s) => s.aliases.map((a) => [a, s.slug]));
 
 const normUrl = (u) => String(u || "").trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/[?#].*$/, "").replace(/\/video\//g, "/").replace(/\/+$/, "").toLowerCase();
-const STOP = new Set("a an and the of in on at to for from with by as is are was were be after ahead before over into his her their its s".split(" "));
-const words = (t) => new Set(String(t || "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").split(/\s+/).filter((w) => w.length > 1 && !STOP.has(w)));
-const overlap = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n / Math.max(1, Math.min(a.size, b.size)); };
 
-// Similar headlines can report opposite rulings rather than the same event. Only use
-// explicit opposed outcome verbs as a veto, never as proof of a duplicate on their own.
-const OUTCOMES = [
-  [/\bgrant(?:s|ed|ing)?\b/i, /\bden(?:y|ies|ied|ying)\b/i],
-  [/\bapprov(?:e|es|ed|ing)\b/i, /\breject(?:s|ed|ing)?\b/i],
-  [/\b(?:uphold(?:s|ing)?|upheld|affirm(?:s|ed|ing)?)\b/i, /\b(?:revers(?:e|es|ed|ing)|overturn(?:s|ed|ing)?)\b/i],
-];
-const opposingOutcomes = (a, b) => OUTCOMES.some(([positive, negative]) => {
-  const ap = positive.test(a), an = negative.test(a), bp = positive.test(b), bn = negative.test(b);
-  return ((ap && bn) || (an && bp)) && (ap !== bp || an !== bn);
-});
+// Keep word order, negation, objects, numbers and dates. Only normalize a small
+// set of editorial inflections and equivalent phrasing; a merely similar title
+// is not evidence that two reports describe the same event.
+const evidenceWords = (text) => String(text || "").toLowerCase()
+  .replace(/[‘’]/g, "'")
+  .replace(/\brelease of redacted\b/g, "redacted release of")
+  .replace(/\b(?:grants|granted|granting)\b/g, "grant")
+  .replace(/\b(?:denies|denied|denying)\b/g, "deny")
+  .replace(/\b(?:orders|ordered|ordering)\b/g, "order")
+  .match(/[\p{L}]+(?:'[\p{L}]+)*|\d+(?:[.,:/-]\d+)*/gu)?.join(" ") || "";
+
+// A matching headline may add the named case as context, e.g. "in Murdaugh
+// trial". Do not remove dates, subjects, actions, or distinct context from both.
+const withoutCaseContext = (title) => String(title || "").replace(
+  /\s+in\s+(?:the\s+)?(?:[A-Z][\p{L}'’-]+\s+){1,4}(?:trial|case|lawsuit|proceedings)[.!?]?$/u, "");
+
+function compatible(a, b) {
+  if (!a.happened_on || a.happened_on !== b.happened_on) return false;
+  const x = evidenceWords(a.title), y = evidenceWords(b.title);
+  if (!x || !y) return false;
+  const sameTitle = x === y || x === evidenceWords(withoutCaseContext(b.title)) || y === evidenceWords(withoutCaseContext(a.title));
+  // Similar or identical headlines can have different substance in the summaries.
+  // When that evidence disagrees (or only one report supplies it), keep both.
+  return sameTitle && evidenceWords(a.summary) === evidenceWords(b.summary);
+}
 
 // The approved updates of several rows as one timeline, newest first.
-//  - The same article filed under two rows is one update.
-//  - Two entries on the same day whose headlines say the same thing (three quarters of the
-//    shorter one's words) are one event reported twice: the first stays as the entry and
-//    the other's article is kept beside it under `also`, so every source that was read and
-//    approved is still on the page.
-// Nothing is rewritten and nothing approved is dropped without its link surviving.
+// Keep independently dated or incompatible updates even when their URLs are
+// identical or article/video aliases. Only merge corroborating updates, retaining
+// each distinct supporting source. Check every member, not just a generic headline
+// that happens to be first, so it cannot bridge two conflicting reports.
 export function mergeUpdates(updates) {
   const sorted = [...updates].sort((a, b) => String(b.happened_on).localeCompare(String(a.happened_on)));
   const out = [];
-  const seenUrl = new Map();
+  const carrySources = (entry, links) => {
+    const seen = new Set([entry.url, ...entry.also.map((a) => a.url)].map(normUrl));
+    for (const a of links) {
+      const key = normUrl(a.url);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      entry.also.push({ url: a.url, source: a.source || "" });
+    }
+  };
   for (const u of sorted) {
     const key = normUrl(u.url);
-    if (key && seenUrl.has(key)) continue;
-    const w = words(u.title);
-    const twin = out.find((o) => o.happened_on === u.happened_on && !opposingOutcomes(u.title, o.title) && overlap(w, o._w) >= 0.75);
+    const twin = key && out.find((o) => o._members.every((m) => compatible(u, m)));
     if (twin) {
-      if (key) { seenUrl.set(key, twin); twin.also.push({ url: u.url, source: u.source || "" }); }
+      twin._members.push(u);
+      carrySources(twin, [u, ...(u.also || [])]);
       continue;
     }
-    const entry = { ...u, also: [], _w: w };
-    if (key) seenUrl.set(key, entry);
+    const entry = { ...u, also: [], _members: [u] };
+    carrySources(entry, u.also || []);
     out.push(entry);
   }
-  return out.map(({ _w, ...u }) => u);
+  return out.map(({ _members, ...u }) => u);
 }
 
 // cases: rows of cts_cases. episodes: the episodes that are on the site (episodes.json), or
