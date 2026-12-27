@@ -2,7 +2,7 @@
 // The case update gate's deterministic checks, with the model check stubbed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gateUpdate, distinctive, missingFromArticle, findDuplicate, normUrl } from "./community/update-gate.mjs";
+import { gateUpdate, distinctive, missingFromArticle, findDuplicate, normUrl, modelCheck } from "./community/update-gate.mjs";
 
 const ARTICLE = `SALT LAKE CITY - The Utah Supreme Court on Tuesday postponed oral arguments in the wrongful death lawsuit that Gabby Petito's parents brought against the Moab City Police Department. The hearing had been scheduled for March 4. Attorneys for Joseph Petito and Nichole Schmidt said they were disappointed. `.repeat(3);
 const today = "2026-09-13";
@@ -88,4 +88,55 @@ test("numbers match on a word boundary: 19 is not found inside 2019", () => {
 
 test("normUrl ignores www, trailing slash and the /video/ segment", () => {
   assert.equal(normUrl("https://www.x.com/video/a/b/"), normUrl("https://x.com/a/b"));
+});
+
+const CLENNEY = "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi";
+const filler = " The clerk published the hearing date. The notice says that the hearing is not a decision on the merits and the parties are awaiting further proceedings.".repeat(4);
+const unrelated = "A Miami judge scheduled a hearing in the Morgan North case.";
+const related = "A Miami judge scheduled a hearing in the Courtney Clenney case.";
+const alias = "A Miami court set another hearing for Courtney Tailor in her pending case.";
+const makeUpdate = (summary) => ({case_slug: CLENNEY, title:"Court sets hearing", summary, happened_on:"2026-09-09", url:"https://example.invalid/court"});
+const confirms = (quote, caseLinked = true) => async () => ({supported:true,caseLinked,quote});
+test("same city and incident category cannot identify the Clenney case", async () => {
+  const r=await gateUpdate({update:makeUpdate(unrelated),articleText:unrelated+filler,today,check:confirms(unrelated)});
+  assert.equal(r.decision,"hold"); assert.match(r.note,/case participant/);
+});
+test("an incidental name from a related story does not carry an unrelated development", async () => {
+  const r=await gateUpdate({update:makeUpdate("Courtney Clenney and Morgan North are mentioned."),articleText:unrelated+filler+" Courtney Clenney is mentioned in related coverage. Morgan North is the subject of the hearing.",today,check:confirms(unrelated)});
+  assert.equal(r.decision,"hold"); assert.match(r.note,/quoted development/);
+});
+test("an expressly linked case-specific hearing qualifies", async () => {
+  const r=await gateUpdate({update:makeUpdate(related),articleText:related+filler,today,check:confirms(related)});
+  assert.equal(r.decision,"approve",r.note);
+});
+test("a reviewed known alias qualifies", async () => {
+  const r=await gateUpdate({update:makeUpdate(alias),articleText:alias+filler,today,check:confirms(alias)});
+  assert.equal(r.decision,"approve",r.note);
+});
+test("a model denying the case link cannot confirm it just because the quote contains a name", async () => {
+  const r=await gateUpdate({update:makeUpdate(related),articleText:related+filler,today,check:confirms(related,false)});
+  assert.equal(r.decision,"hold"); assert.match(r.note,/quoted development/);
+});
+test("a longer unrelated name cannot pass the exact participant check", async () => {
+  const q="A Miami judge scheduled a hearing for Courtney Clenneyman.";
+  const r=await gateUpdate({update:makeUpdate(q),articleText:q+filler,today,check:confirms(q)});
+  assert.equal(r.decision,"hold"); assert.match(r.note,/case participant/);
+});
+
+test("configured case holds when the model omitted case-link evidence", async () => {
+  const r=await gateUpdate({update:makeUpdate(related),articleText:related+filler,today,check:async()=>({supported:true,quote:related})});
+  assert.equal(r.decision,"hold");
+});
+test("model check receives explicit case identity in both watcher modes", async () => {
+  let system="",prompt="";
+  const check=modelCheck(async(s,p)=>{system=s;prompt=p;return {text:JSON.stringify({supported:true,caseLinked:true,quote:related})}}, {});
+  const result=await check(makeUpdate(related),related+filler);
+  assert.ok(result.caseLinked); assert.match(system,/caseLinked/); assert.match(prompt,/Verified participant names: Courtney Clenney, Christian Obumseli, Courtney Tailor/);
+});
+
+test("unconfigured cases keep the existing model prompt", async () => {
+  let system="",prompt="";
+  const check=modelCheck(async(s,p)=>{system=s;prompt=p;return {text:JSON.stringify({supported:true,quote:related})}}, {});
+  await check({...makeUpdate(related),case_slug:"another-case"},related+filler);
+  assert.ok(!/caseLinked/.test(system)); assert.match(prompt,/^UPDATE\nDate:/);
 });

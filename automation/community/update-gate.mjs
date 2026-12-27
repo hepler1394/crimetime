@@ -99,6 +99,20 @@ export function findDuplicate(update, existing) {
   return null;
 }
 
+/* ------------------------------------------------------ case identity */
+// Narrow, reviewed identity bindings. A case name/location/incident word is not a person.
+// Keep this registry explicit: a slug or article sidebar alone is not proof of a new event.
+// Only auto-approve these configured cases when the draft AND the exact supporting passage
+// identify a participant and the reviewer explicitly connects that development to the case.
+// Missing identity is held, not rejected; more cases need reviewed bindings before extending.
+const CASE_IDENTITIES = Object.freeze({
+  "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi": [
+    "Courtney Clenney", "Christian Obumseli", "Courtney Tailor"
+  ]
+});
+const caseIdentities = (slug) => Object.hasOwn(CASE_IDENTITIES, slug || "") ? CASE_IDENTITIES[slug] : [];
+const namesCase = (text, names) => names.some((name) => ` ${flat(text)} `.includes(` ${flat(name)} `));
+
 /* ------------------------------------------------------------- gate */
 const hold = (note) => ({ decision: "hold", note });
 
@@ -113,11 +127,18 @@ export async function gateUpdate({ update, articleText, existing = [], today, ch
   if (dup) return { decision: "reject", note: `duplicate of update ${dup.id ?? ""} "${String(dup.title).slice(0, 80)}"`.replace("update  ", "update ") };
   const missing = missingFromArticle(update, articleText);
   if (missing.length) return hold(`not in the article: ${missing.join(", ")}`);
+  const identities = caseIdentities(update.case_slug);
+  if (identities.length && !namesCase(`${update.title || ""} ${update.summary || ""}`, identities)) {
+    return hold("the draft does not identify a verified case participant");
+  }
   let verdict;
   try { verdict = await check(update, articleText); } catch (e) { return hold(`the article check did not run: ${e.message}`); }
   if (!verdict || verdict.supported !== true) return hold(`the article does not report this${verdict?.why ? `: ${String(verdict.why).slice(0, 200)}` : ""}`);
   const quote = flat(verdict.quote);
   if (quote.split(" ").length < 6 || !flat(articleText).includes(quote)) return hold("the sentence offered as support is not in the article");
+  if (identities.length && (verdict.caseLinked !== true || !namesCase(quote, identities))) {
+    return hold("the quoted development is not explicitly linked to a verified case participant");
+  }
   return { decision: "approve", note: `carried by the article: "${String(verdict.quote).replace(/\s+/g, " ").trim().slice(0, 300)}"` };
 }
 
@@ -125,10 +146,15 @@ export async function gateUpdate({ update, articleText, existing = [], today, ch
 const CHECK_SYSTEM = `You check one case update against the news article it cites, for a true crime case-tracking service that publishes these without a human reading them first. Judge ONLY from the ARTICLE text given, never from what you know about the case.
 Answer "supported": true only if the ARTICLE itself reports the development in the update (the event, who, and roughly when), and the summary says nothing the ARTICLE does not. A retrospective, an anniversary piece, or an article that only mentions the case in passing does not support a development.
 Output ONLY a JSON object: {"supported": boolean, "quote": string (one sentence copied EXACTLY, character for character, from the ARTICLE that states the development; empty if none), "why": string (one short sentence)}`;
+const CASE_CHECK_SYSTEM = `You check one case update against the news article it cites, for a true crime case-tracking service that publishes these without a human reading them first. Judge ONLY from the ARTICLE text given, never from what you know about the case.
+Answer "supported": true only if the ARTICLE itself reports the development in the update (the event, who, and roughly when), and the summary says nothing the ARTICLE does not. A retrospective, an anniversary piece, or an article that only mentions the case in passing does not support a development. If CASE IDENTITY is provided, set caseLinked true only when the quoted development itself explicitly concerns one of those identified people or their case-specific proceeding; mentions in navigation, related articles or an unrelated event do not establish a link. If there is no verified identity provided, caseLinked may be false.
+Output ONLY a JSON object: {"supported": boolean, "caseLinked": boolean, "quote": string (one sentence copied EXACTLY, character for character, from the ARTICLE that states the development; empty if none), "why": string (one short sentence)}`;
 export function modelCheck(chat, cfg) {
   return async (update, articleText) => {
-    const { text } = await chat(CHECK_SYSTEM,
-      `UPDATE\nDate: ${update.happened_on}\nTitle: ${update.title}\nSummary: ${update.summary}\n\nARTICLE\n${articleText.slice(0, 14000)}`,
+    const identities = caseIdentities(update.case_slug);
+    const context = identities.length ? `CASE IDENTITY\nCase slug: ${update.case_slug}\nVerified participant names: ${identities.join(", ")}\n\n` : "";
+    const { text } = await chat(identities.length ? CASE_CHECK_SYSTEM : CHECK_SYSTEM,
+      `${context}UPDATE\nDate: ${update.happened_on}\nTitle: ${update.title}\nSummary: ${update.summary}\n\nARTICLE\n${articleText.slice(0, 14000)}`,
       { ...cfg, jsonMode: true, timeoutMs: 120000 });
     return JSON.parse(text);
   };
