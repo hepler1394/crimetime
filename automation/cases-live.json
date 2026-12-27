@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-26T22:01:29.213Z",
+  "fetched": "2026-12-27T06:06:03.793Z",
   "cases": [
     {
       "slug": "adnan-syed",
@@ -845,6 +845,14 @@
       "source": "Yahoo News"
     },
     {
+      "case_slug": "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi",
+      "happened_on": "2026-12-26",
+      "title": "Teen charged in Miami-Dade stabbing that killed father and injured family",
+      "summary": "Sixteen-year-old Sienna Orsorio was arrested and charged with second-degree murder and two counts of attempted murder after allegedly stabbing her father to death and injuring her mother and sister following an argument over a cell phone.",
+      "url": "https://wsvn.com/news/local/miami-dade/teenager-kills-father-injures-mother-sibling-in-sw-miami-dade-stabbing/",
+      "source": "WSVN 7News"
+    },
+    {
       "case_slug": "delphi-richard-allen",
       "happened_on": "2026-12-24",
       "title": "Victim's family speaks out after Richard Allen's Delphi murder convictions overturned",
@@ -1041,6 +1049,14 @@
       "happened_on": "2026-12-11",
       "title": "South Carolina AG and SLED release text messages in Murdaugh juror controversy",
       "summary": "The South Carolina Attorney General's Office and SLED released records under a FOIA request containing text message exchanges between the lead prosecutor and private attorneys regarding the dismissal of a juror. The documents shed light on communications that occurred prior to the dismissal of the 'egg juror' during Alex Murdaugh's murder trial.",
+      "url": "https://fitsnews.com/2026/12/18/murdaugh-egg-juror-files-far-from-settled",
+      "source": "FITSNews"
+    },
+    {
+      "case_slug": "alex-murdaugh",
+      "happened_on": "2026-12-11",
+      "title": "State agencies release text exchanges concerning dismissed Murdaugh trial juror",
+      "summary": "The S.C. Attorney General's Office and SLED released FOIA records detailing text exchanges between lead prosecutor Creighton Waters and private attorneys during Alex Murdaugh's original murder trial. The communications concerned allegations that led to the dismissal of juror Myra Crosby.",
       "url": "https://fitsnews.com/2026/12/18/murdaugh-egg-juror-files-far-from-settled",
       "source": "FITSNews"
     },
@@ -2643,6 +2659,14 @@
       "summary": "A Utah judge dismissed the Petito family's $50 million wrongful death lawsuit against the Moab Police Department, citing the state's Governmental Immunity Act.",
       "url": "https://moabsunnews.com/2024/11/28/lawsuit-against-the-moab-police-in-petito-case-dismissed/",
       "source": "Moab Sun News"
+    },
+    {
+      "case_slug": "casey-anthony",
+      "happened_on": "2011-07-05",
+      "title": "Casey Anthony acquitted of murder charges",
+      "summary": "Casey Anthony was found not guilty of first-degree murder, aggravated manslaughter, and aggravated child abuse in the death of her two-year-old daughter Caylee.",
+      "url": "https://thetandd.com/news/article_b11153d6-a734-11e0-9a85-001cc4c03286.html",
+      "source": "The Times and Democrat"
     }
   ],
   "counts": {
