@@ -1,0 +1,13 @@
+# Digest event identity: isolated planning candidate
+
+Run `node --test automation/test-digest-event-plan.mjs`. This module is not imported by the live digest and does not read or write data, send email, or change the case timeline.
+
+## Integration contract
+
+- The existing member-confirmation, follow, unsubscribe, approval-window, recency, and newsletter rules stay authoritative. A future caller must select stable row IDs, exact content/version fields, and approved status. Store the reviewer-approved event ID, actual event date, actor, event kind, outcome, and source evidence separately from article/approval dates. An edited row invalidates its review. Do not derive identity from title overlap or a shared day alone.
+- Keep the new article and corroborating URLs in the case timeline even when a reviewed event was accepted for this member before. Unknown event identities remain distinct and must not silently disappear from the digest. The advisory `unresolved` output is not permission to hide them.
+- No existing per-member event history can be inferred from `last_digest_at`, total count, or any one received copy. Start tracking forward only. Use an outbox with idempotent provider submission and durable exact-event snapshots scoped to each member; mark provider-accepted only from a verified successful receipt, never dry run, failed or ambiguous result. Distinguish provider acceptance from actual delivery. An uncertain send must be reconciled before retry rather than re-mailing blindly.
+- Recheck membership immediately before submission. Design transactional reservation/acceptance recording with safe recovery for an accepted provider request followed by a failed database write. Avoid a cutoff that drops an event approved during concurrent generation. Do not activate a migration, message, or cron from this fixture.
+- Before release, test the real email HTML and text for counts, unique events, actual event dates and corroborating links as well as new website content. Exercise first-time and returning readers, multiple aliases, unknown/edited reviews, opt-out, no provider ID, failure/reconciliation, concurrent runners, and later distinct decisions. Use disposable fixtures only until an authorized migration and release process are available.
+
+The regression fixture is fictional, with two weekly batches: two reports of one reviewed court decision, then two recaps of that decision, two reports of a family statement with different stored dates, and one distinct police statement. A returning recipient with exact acceptance evidence gets two new developments; a new recipient gets three, not five. Results cannot prove audience-wide delivery or historical deduplication.
