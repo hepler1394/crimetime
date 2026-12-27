@@ -14,6 +14,7 @@ import { join, dirname, extname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { officialSource, republicationRestriction, kindOf } from "./allowlist.mjs";
 import { officialChannel } from "./channels.mjs";
+import { recordingRights } from "./recording-rights.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
@@ -161,9 +162,10 @@ async function printRelease(url, file, archived = null, html = null) {
 // "dnarelease.pdf" for BTK (2026-12-15), so the reel was held for a document that was never there.
 const looksPdf = (buf) => buf.subarray(0, 1024).includes("%PDF");
 const isPdfFile = (f) => { try { return looksPdf(readFileSync(f)); } catch { return false; } };
-async function download(url, file, cap, { pdf = false } = {}) {
+async function download(url, file, cap, { pdf = false, expectedUrl = null } = {}) {
   const r = await fetchHard(url, { headers: { "User-Agent": UA }, redirect: "follow", timeout: 300000 });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (expectedUrl && r.url !== expectedUrl) { try { await r.body?.cancel(); } catch { /* ignore */ } throw new Error("recording redirected to a different asset URL; review it separately"); }
   const len = Number(r.headers.get("content-length") || 0);
   if (len && len > cap) { try { await r.body?.cancel(); } catch { /* ignore */ } throw new Error(`too large (${(len / 1e6).toFixed(0)} MB)`); }
   const buf = Buffer.from(await r.arrayBuffer());
@@ -266,17 +268,38 @@ export async function discover({ draftDir, research, extra = [], library = null,
   // A court's index page for a case whose filings the research cites one by one.
   for (const s of [...seeds]) for (const [re, page] of CASE_INDEX) { const m = re.exec(s.url); if (m && !seeds.some((x) => x.url === page(m))) seeds.push({ url: page(m) }); }
   const refusedHosts = new Map();
+  const releasePages = new Map();
+  const restrictedRecordings = new Set();
+  const readRelease = async (url) => {
+    if (!releasePages.has(url)) releasePages.set(url, await get(url));
+    return releasePages.get(url);
+  };
+  const reviewedRecording = async (c) => {
+    const seed = extra.find((s) => s.url === c.url);
+    const result = await recordingRights(c, { seed, readPage: readRelease, mediaLinks: linksIn });
+    if (result.decision === "refuse") { restrictedRecordings.add(c.url); refused.push({ url: c.url, host: officialSource(c.url, c.via).host, why: result.why }); }
+    else if (result.decision !== "clear") notUsed.push({ what: c.url, why: result.why });
+    return result.decision === "clear" ? { ...c, rightsEvidence: result.evidence, via: result.evidence.pageUrl, page: result.evidence.pageUrl } : null;
+  };
+  // Check before queueing any known recording, even a direct seed or binary/archived result.
+  // This also prevents a second discovery path or a cached file from bypassing review.
+  const queueCandidate = async (c) => {
+    if (c.kind === "video" || c.kind === "audio") {
+      const reviewed = await reviewedRecording(c);
+      if (reviewed) cands.push(reviewed);
+    } else cands.push(c);
+  };
 
   for (const s of seeds) {
     const off = officialSource(s.url, s.via);
     if (!off.ok) { if (!refusedHosts.has(off.host)) refusedHosts.set(off.host, { url: s.url, host: off.host, why: off.reason }); continue; }
     const k = kindOf(s.url);
-    if (k || /\.zip($|\?)/i.test(s.url)) { cands.push({ url: s.url, kind: k || "archive", via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: s.archived || null }); continue; }
+    if (k || /\.zip($|\?)/i.test(s.url)) { await queueCandidate({ url: s.url, kind: k || "archive", via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: s.archived || null }); continue; }
     let pg;
-    try { pg = await get(s.url); } catch (e) { pg = { ok: false, status: e.name === "TimeoutError" ? "timeout" : e.message }; }
+    try { pg = await readRelease(s.url); } catch (e) { pg = { ok: false, status: e.name === "TimeoutError" ? "timeout" : e.message }; }
     if (pg.ok && pg.binary) {
       const k2 = kindOf(s.url, pg.ct);
-      if (k2) cands.push({ url: s.url, kind: k2, via: null, page: null, linkText: s.note || "", office: off.office });
+      if (k2) await queueCandidate({ url: s.url, kind: k2, via: null, page: null, linkText: s.note || "", office: off.office });
       continue;
     }
     let archived = null;
@@ -285,14 +308,20 @@ export async function discover({ draftDir, research, extra = [], library = null,
     // The live address refuses or is gone and the archive holds the file itself, not a page.
     if (archived?.binary) {
       const k2 = kindOf(s.url, archived.ct);
-      if (k2) { cands.push({ url: s.url, kind: k2, via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: archived.snapshot }); continue; }
+      if (k2) { await queueCandidate({ url: s.url, kind: k2, via: s.via || null, page: s.via || null, linkText: s.note || "", office: off.office, archivedHint: archived.snapshot }); continue; }
       notUsed.push({ what: s.url, why: `the archived copy is not a document or media file (${archived.ct})` }); continue;
     }
     if (!pg.ok || !pg.text) { notUsed.push({ what: s.url, why: `page did not load (${pg.status}) and ${archiveDown ? "the Internet Archive did not answer; run it again later" : "has no archived copy"}` }); continue; }
     const restriction = republicationRestriction(pg.text);
     const pageRec = { url: s.url, title: title(pg.text), office: off.office, archived: archived ? archived.snapshot : null, restriction };
     pages.push(pageRec);
-    if (restriction) { refused.push({ url: s.url, host: off.host, why: `the page restricts reuse: "${restriction}"` }); continue; }
+    if (restriction) {
+      refused.push({ url: s.url, host: off.host, why: `the page restricts reuse: "${restriction}"` });
+      for (const l of linksIn(pg.text, archived ? s.url : pg.url || s.url)) {
+        if (["video", "audio"].includes(kindOf(l.url))) restrictedRecordings.add(l.url);
+      }
+      continue;
+    }
     // An agency's own release page, named in material-add.json with "asDocument": printed as it
     // stands (the archived copy when the live page is gone) and used like any filing. Only pages
     // chosen by hand: a research page is an index, not the record.
@@ -302,7 +331,7 @@ export async function discover({ draftDir, research, extra = [], library = null,
       if (!kind) continue;
       const lo = officialSource(l.url, s.url);
       if (!lo.ok) { if (!refusedHosts.has(lo.host)) refusedHosts.set(lo.host, { url: l.url, host: lo.host, why: lo.reason }); continue; }
-      cands.push({ url: l.url, kind, via: s.url, page: s.url, pageTitle: pageRec.title, linkText: l.text, office: lo.office });
+      await queueCandidate({ url: l.url, kind, via: s.url, page: s.url, pageTitle: pageRec.title, linkText: l.text, office: lo.office });
     }
     await sleep(400);
   }
@@ -317,19 +346,27 @@ export async function discover({ draftDir, research, extra = [], library = null,
   for (const c of docs.filter((x) => !docOrder.includes(x)).slice(0, 5)) notUsed.push({ what: c.url, why: `one of ${docs.length} filings; ranked below the charging papers and sworn statements` });
   const order = [...cands.filter((c) => c.kind === "video" || c.kind === "audio"), ...docOrder];
   for (const c of order) {
+    if (restrictedRecordings.has(c.url) && (c.kind === "video" || c.kind === "audio")) {
+      notUsed.push({ what: c.url, why: "another discovered source page restricts this exact recording" }); continue;
+    }
     if (seen.has(c.url) || files.length >= MAX_FILES) continue;
     seen.add(c.url);
     const dl = directUrl(c.url);
     const name = slug(decodeURIComponent(new URL(c.url).pathname.split("/").pop() || c.linkText || "file"));
     let entry = cache[c.url];
     try {
+      if ((c.kind === "video" || c.kind === "audio") && entry && (JSON.stringify(entry.rightsEvidence) !== JSON.stringify(c.rightsEvidence) || entry.finalUrl !== dl)) {
+        notUsed.push({ what: c.url, why: "cached recording has no matching reviewed reuse evidence; inspect or refresh it explicitly" }); continue;
+      }
       if (!entry || !existsSync(join(SRC, entry.file)) || (c.kind === "document" && !isPdfFile(join(SRC, entry.file)))) {
         const ext = c.kind === "document" || c.kind === "release" ? ".pdf" : (extname(new URL(c.url).pathname).toLowerCase() || (c.kind === "archive" ? ".zip" : c.kind === "drive" ? ".bin" : ""));
         const file = `${name}-${createHash("sha1").update(c.url).digest("hex").slice(0, 6)}${ext}`;
         let got;
         if (c.kind === "release") got = await printRelease(c.printUrl, join(SRC, file), c.archived, c.html);
-        else try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6, { pdf: c.kind === "document" }); }
+        else try { got = await download(dl, join(SRC, file), CAP[c.kind === "drive" ? "archive" : c.kind] || 60e6, { pdf: c.kind === "document", expectedUrl: c.rightsEvidence ? dl : null }); }
         catch (e) {
+          // Do not silently switch a cleared recording to archived bytes. Review that asset separately.
+          if (c.kind === "video" || c.kind === "audio") throw e;
           // The address is gone; the Wayback Machine may hold the file itself.
           // A snapshot named in material-add.json first: the lookup only reads HTML.
           const snap = (c.archivedHint && /^https?:\/\/web\.archive\.org\/web\/\d+/.test(c.archivedHint) ? c.archivedHint : null) || (await wayback(c.url).catch(() => null))?.snapshot;
@@ -338,12 +375,22 @@ export async function discover({ draftDir, research, extra = [], library = null,
           got.archived = snap;
         }
         entry = { file, bytes: got.bytes, ct: got.ct, archived: got.archived || null, fetched: new Date().toISOString(), sha256: await sha256(join(SRC, file)) };
+        if (c.rightsEvidence) {
+          if (got.finalUrl !== dl) { notUsed.push({ what: c.url, why: "recording redirected to a different asset URL; review it separately" }); continue; }
+          entry.rightsEvidence = c.rightsEvidence;
+          entry.finalUrl = got.finalUrl;
+        }
         cache[c.url] = entry;
         await writeFile(cacheFile, JSON.stringify(cache, null, 1));
       }
     } catch (e) { notUsed.push({ what: c.url, why: `download failed: ${e.message}${archiveRefused ? "; the Internet Archive is refusing this client for now, so its copy could not be read; run it again later" : ""}` }); continue; }
     let kind = c.kind === "release" ? "document" : c.kind;
     if (kind === "drive") kind = /pdf/.test(entry.ct) ? "document" : /zip/.test(entry.ct) ? "archive" : /video/.test(entry.ct) ? "video" : /audio/.test(entry.ct) ? "audio" : null;
+    // A file host may disclose its media type only after retrieval. It is never eligible as
+    // recording footage merely because the document path accepted it.
+    if (kind === "video" || kind === "audio") {
+      if (!c.rightsEvidence) { notUsed.push({ what: c.url, why: "recording discovered in a generic file-host response; review exact media and reuse basis before selecting" }); continue; }
+    }
     if (!kind) { notUsed.push({ what: c.url, why: `not a document or media file (${entry.ct})` }); continue; }
     if (kind === "archive") {
       try {
