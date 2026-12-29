@@ -720,3 +720,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 654. [auto 2026-12-25] Published blog post from research notes: "How courts handle polygraph results and why they are distrusted" (1323 words, 6 sources)
 655. [auto 2026-12-25] Published new quiz: "Teresa Halbach: The Evidence" (5 questions)
 656. [auto 2026-12-29] Published podcast episode from the studio: "Yingying Zhang" (00:20:47)
+657. [auto 2026-12-29] Published blog post from research notes: "Adnan Syed and the Murder of Hae Min Lee" (1279 words, 6 sources)
+658. [auto 2026-12-29] Published new quiz: "The Yingying Zhang Case" (5 questions)

@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-25T15:01:55.015Z"
+    "updated": "2026-12-29T15:01:36.055Z"
   },
   "quizzes": [
+    {
+      "slug": "the-yingying-zhang-case",
+      "title": "The Yingying Zhang Case",
+      "tag": "Case File",
+      "description": "A visiting scholar vanished from a bus stop in broad daylight. Let's look at what the investigative record actually shows.",
+      "created": "2026-12-29",
+      "sourceTopic": "Yingying Zhang",
+      "questions": [
+        {
+          "q": "At which university was Yingying Zhang conducting research when she disappeared in June 2017?",
+          "options": [
+            "University of Chicago",
+            "University of Illinois Urbana-Champaign",
+            "Northwestern University",
+            "Purdue University"
+          ],
+          "answer": 1,
+          "explain": "Yingying was a visiting scholar in the Department of Natural Resources and Environmental Sciences at UIUC, studying crop photosynthesis."
+        },
+        {
+          "q": "What critical piece of evidence first led investigators to identify the vehicle involved?",
+          "options": [
+            "A toll booth photo",
+            "Campus security camera footage",
+            "A dashcam from a rideshare driver",
+            "An eyewitness license plate report"
+          ],
+          "answer": 1,
+          "explain": "Surveillance footage captured Yingying speaking to the driver of a black Saturn Astra at a bus stop before getting into the passenger seat."
+        },
+        {
+          "q": "How did federal investigators obtain the recordings where the perpetrator confessed details of the crime?",
+          "options": [
+            "A wiretapped phone call",
+            "A hidden listening device worn by his girlfriend",
+            "A jailhouse informant's wire",
+            "An undercover agent posing as a buyer"
+          ],
+          "answer": 1,
+          "explain": "Brendt Christensen's girlfriend cooperated with the FBI and wore a concealed recording device, capturing his confession during a campus memorial walk."
+        },
+        {
+          "q": "Why was this case tried in federal court rather than an Illinois state court?",
+          "options": [
+            "Illinois had abolished the death penalty",
+            "The crime involved international espionage",
+            "The kidnapping occurred across multiple state lines",
+            "The perpetrator used an instrument of interstate commerce"
+          ],
+          "answer": 3,
+          "explain": "Illinois abolished capital punishment in 2011, but federal prosecutors established jurisdiction because Christensen used a car and cell phone—instruments of interstate commerce—to commit the kidnapping resulting in death."
+        },
+        {
+          "q": "What was the ultimate sentence handed down to Brendt Christensen in July 2019?",
+          "options": [
+            "Life in prison without parole",
+            "The death penalty",
+            "40 years with eligibility for parole",
+            "Life in prison with possibility of parole after 25 years"
+          ],
+          "answer": 0,
+          "explain": "Federal death penalty cases require a unanimous jury for capital punishment. The jury could not reach a unanimous verdict, resulting in an automatic sentence of life without parole."
+        }
+      ]
+    },
     {
       "slug": "teresa-halbach-the-evidence",
       "title": "Teresa Halbach: The Evidence",
