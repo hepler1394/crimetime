@@ -142,7 +142,7 @@
     {
       "date": "2026-12-25",
       "at": "2026-12-26T00:00:00Z",
-      "status": "scheduled",
+      "status": "posted",
       "draft": "2026-12-07-the-delphi-murders",
       "key": "moment",
       "path": "2026-12-07-the-delphi-murders/clip-v4/out",
@@ -151,7 +151,10 @@
       "caseSlug": "the-delphi-murder-case-2017",
       "hook": "Libby German, 14, recorded this on her phone.",
       "centre": null,
-      "approved": "Cory, 2026-12-23: \"Yes, turn it on\", to turning clip posting back on starting with the Delphi clip on Friday"
+      "approved": "Cory, 2026-12-23: \"Yes, turn it on\", to turning clip posting back on starting with the Delphi clip on Friday",
+      "tiktok": "https://www.tiktok.com/@crimetimesnacks/video/7723389814413724942",
+      "markedAt": "2026-12-25T23:39:13.993Z",
+      "instagram": "https://www.instagram.com/crimetimesnacks/reel/DhY-gqNBt_r/"
     },
     {
       "date": "2026-12-26",
@@ -174,8 +177,15 @@
     {
       "date": "2026-12-29",
       "at": "2026-12-30T00:00:00Z",
-      "status": "skipped",
-      "reason": "old-style reel: it opens on a title card and a map, and the Petito clip already went out on 2026-12-17"
+      "status": "scheduled",
+      "draft": "2026-12-28-yingying-zhang",
+      "key": "moment",
+      "path": "2026-12-28-yingying-zhang/clip-v1/out",
+      "format": "moment",
+      "case": "yingying-zhang",
+      "caseSlug": "yingying-zhang",
+      "hook": "Yingying Zhang, 26, got into this car.",
+      "centre": null
     },
     {
       "date": "2026-12-30",
