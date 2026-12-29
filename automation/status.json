@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-28T22:41:19.798Z",
+  "generated": "2026-12-29T07:28:35.749Z",
   "improvementsShipped": 655,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
@@ -36,12 +36,12 @@
     }
   },
   "freshness": {
-    "episodesJson": "2026-12-28T22:40:57.445Z",
-    "blogJson": "2026-12-28T22:40:53.406Z",
+    "episodesJson": "2026-12-29T07:23:04.332Z",
+    "blogJson": "2026-12-29T07:23:00.476Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
     "quizzesJson": "2026-12-25T15:01:55.015Z",
-    "fbiJson": "2026-12-28T22:40:57.876Z",
-    "css": "2026-12-28T22:40:53.482Z"
+    "fbiJson": "2026-12-29T07:23:04.809Z",
+    "css": "2026-12-29T07:23:00.573Z"
   },
   "nextTopics": [
     "The role of a grand jury, explained",

@@ -1,5 +1,5 @@
 {
-  "fetched": "2026-12-28T22:41:19.516Z",
+  "fetched": "2026-12-29T07:28:35.433Z",
   "cases": [
     {
       "slug": "adnan-syed",
@@ -836,6 +836,14 @@
     }
   ],
   "updates": [
+    {
+      "case_slug": "kohberger-trial",
+      "happened_on": "2026-12-28",
+      "title": "Prime Video releases One Night in Idaho docuseries on Bryan Kohberger case",
+      "summary": "Prime Video premiered the three-episode season of One Night in Idaho featuring previously gagged investigators sharing details about the Bryan Kohberger case.",
+      "url": "https://particle.news/story/investigators-speak-out-as-prime-video-releases-one-night-in-idaho-season-2",
+      "source": "Particle"
+    },
     {
       "case_slug": "alex-murdaugh",
       "happened_on": "2026-12-26",
