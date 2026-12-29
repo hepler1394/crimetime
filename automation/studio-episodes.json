@@ -641,6 +641,32 @@
         "DNA exoneration"
       ],
       "caseSlug": "steven-avery"
+    },
+    {
+      "guid": "cts-studio-yingying-zhang",
+      "title": "Yingying Zhang",
+      "slug": "yingying-zhang",
+      "date": "2026-12-29",
+      "pubDate": "Tue, 29 Dec 2026 08:37:47 GMT",
+      "duration": "00:20:47",
+      "description": "Yingying Zhang, a 26-year-old visiting scholar from China, was recorded getting into a black Saturn Astra at a bus stop in Urbana, Illinois, on June 9, 2017. This episode follows the search for her, the eighteen cars police checked, the recordings that led to Brendt Christensen's arrest, his 2019 federal conviction and life sentence, and why her family still does not have her remains.",
+      "audio": "/audio/yingying-zhang.mp3",
+      "audioType": "audio/mpeg",
+      "audioBytes": 19952259,
+      "image": "/images/episodes/yingying-zhang.jpg",
+      "link": "",
+      "explicit": false,
+      "source": "studio",
+      "keywords": [
+        "Yingying Zhang",
+        "UIUC",
+        "Urbana",
+        "Brendt Christensen",
+        "FBI",
+        "missing scholar",
+        "Saturn Astra"
+      ],
+      "caseSlug": "yingying-zhang"
     }
   ]
 }
