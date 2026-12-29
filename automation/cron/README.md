@@ -11,6 +11,10 @@ schedule.
 | Episode draft | **This PC** — `cts-episode.ps1` | Mon 08:00 | Next case from `cases.json`: script, voice, art, Instagram kit, then a Telegram note. Publish stays a click in the studio (see `../STUDIO.md`) |
 | Clip posting | **The Claude desktop scheduled task on mainpc** — prompt `clips-post-task.md`; the task is created at merge and does not exist before it | Daily 17:30 Central | Posts the day's clip from `clips-queue.json` to TikTok and Instagram through Chrome (slot 18:00), records links with `clips-post.mjs mark`, refreshes view counts on Mondays. On since 2026-12-24 for clips built by hand (`format` `moment`) only; it builds nothing. Not a `schtasks` job, and nothing else on this PC or in CI posts clips (see `../STUDIO.md`, "Short clips") |
 
+`cts-episode.ps1` does its work in a hidden console of its own (2026-12-28), so closing the window the
+task opens no longer ends the episode. An unfinished render picks up where it stopped with
+`node automation/episode-weekly.mjs --draft <id>`.
+
 ## Every job waits for the network first
 
 A scheduled task fires at its minute whether or not the machine is on the network

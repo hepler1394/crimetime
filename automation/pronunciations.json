@@ -23,7 +23,11 @@
     "JonBenet": "JonBenét",
     "Rocklin": "Rocklinn",
     "Roseville": "Rosevill",
-    "Colleton": "Callton"
+    "Colleton": "Callton",
+    "Lifeng": "Leefung",
+    "Xiaolin": "Shaolin",
+    "Hou": "Hoe",
+    "Jiayan": "Jahyen"
   },
   "heard": {
     "_about": "What a transcriber writes for a respelled name said right, when that is neither the real spelling nor the respelling. Accepted by audio-compare.mjs for that name only.",
