@@ -177,7 +177,7 @@
     {
       "date": "2026-12-29",
       "at": "2026-12-30T00:00:00Z",
-      "status": "scheduled",
+      "status": "posted",
       "draft": "2026-12-28-yingying-zhang",
       "key": "moment",
       "path": "2026-12-28-yingying-zhang/clip-v1/out",
@@ -185,7 +185,10 @@
       "case": "yingying-zhang",
       "caseSlug": "yingying-zhang",
       "hook": "Yingying Zhang, 26, got into this car.",
-      "centre": null
+      "centre": null,
+      "tiktok": "https://www.tiktok.com/@crimetimesnacks/video/7724874172500806943",
+      "markedAt": "2026-12-29T23:39:47.026Z",
+      "instagram": "https://www.instagram.com/crimetimesnacks/reel/DhjRuovMxjv/"
     },
     {
       "date": "2026-12-30",
