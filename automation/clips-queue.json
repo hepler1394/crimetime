@@ -205,8 +205,15 @@
     {
       "date": "2027-01-01",
       "at": "2027-01-02T00:00:00Z",
-      "status": "skipped",
-      "reason": "nothing in the pool fits the rotation rules that day"
+      "status": "scheduled",
+      "draft": "2026-10-12-the-doomsday-mom",
+      "key": "moment",
+      "path": "2026-10-12-the-doomsday-mom/clip-v2/out",
+      "format": "moment",
+      "case": "lori-vallow",
+      "caseSlug": "lori-vallow",
+      "hook": "Tylee Ryan, 16. Her last known photo.",
+      "centre": null
     },
     {
       "date": "2027-01-02",
