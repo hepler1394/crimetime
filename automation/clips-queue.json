@@ -239,6 +239,19 @@
       "caseSlug": "elisa-lam",
       "hook": "Elisa Lam, 21. What the case file says.",
       "centre": null
+    },
+    {
+      "date": "2027-01-15",
+      "at": "2027-01-16T00:00:00Z",
+      "status": "scheduled",
+      "draft": "2026-09-05-the-golden-state-killer",
+      "key": "moment",
+      "path": "2026-09-05-the-golden-state-killer/clip-v1/out",
+      "format": "moment",
+      "case": "golden-state-killer",
+      "caseSlug": "golden-state-killer",
+      "hook": "Watch the wheelchair. The Golden State Killer, the day of his guilty plea.",
+      "centre": null
     }
   ],
   "planned": "2026-12-21T18:46:58.914Z",
