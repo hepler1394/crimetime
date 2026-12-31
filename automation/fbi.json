@@ -1,11 +1,26 @@
 {
   "meta": {
     "source": "FBI Wanted API (api.fbi.gov) — public data",
-    "totalOnFile": 1293,
+    "totalOnFile": 1294,
     "baked": 150,
-    "updated": "2026-12-30T19:42:49.046Z"
+    "updated": "2026-12-31T06:46:11.293Z"
   },
   "items": [
+    {
+      "uid": "269221eb64d64b1e83237d853155b974",
+      "title": "MILTON SIMON",
+      "kind": "wanted",
+      "image": "https://www.fbi.gov/wanted/additional/milton-simon/@@images/image/large",
+      "office": "New York",
+      "reward": "Reward up to $20,000 for information leading to the arrest and conviction of Milton Simon.",
+      "url": "https://www.fbi.gov/wanted/additional/milton-simon",
+      "status": "na",
+      "warning": "SHOULD BE CONSIDERED ARMED AND DANGEROUS",
+      "subjects": [
+        "Additional Violent Crimes"
+      ],
+      "publication": "2026-12-29T11:27:00"
+    },
     {
       "uid": "712c3469993e4eb8ad706b65082b37ef",
       "title": "SALOME FLORES APODACA",
@@ -2272,21 +2287,6 @@
         "Seeking Information"
       ],
       "publication": "2026-08-13T11:36:00"
-    },
-    {
-      "uid": "ffc971d4a49048bd891663a295da570f",
-      "title": "JIMMY DOLLISON - GARNETT, KANSAS",
-      "kind": "wanted",
-      "image": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/jimmy-dollison---garnett-kansas/@@images/image/large",
-      "office": "FBI",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/vicap/homicides-and-sexual-assaults/jimmy-dollison---garnett-kansas",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "ViCAP Homicides and Sexual Assaults"
-      ],
-      "publication": "2026-08-13T11:26:00"
     }
   ]
 }
