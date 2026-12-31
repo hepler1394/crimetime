@@ -3,9 +3,25 @@
     "source": "FBI Wanted API (api.fbi.gov) — public data",
     "totalOnFile": 1294,
     "baked": 150,
-    "updated": "2026-12-31T06:46:11.293Z"
+    "updated": "2026-12-31T19:59:18.447Z"
   },
   "items": [
+    {
+      "uid": "203b05f61b0c411788cf419bdd114426",
+      "title": "TEXAS ISLAMIC CENTER FIRES",
+      "kind": "victim",
+      "image": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires/@@images/image/large",
+      "office": "San Antonio",
+      "reward": "",
+      "url": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires",
+      "status": "na",
+      "warning": "",
+      "subjects": [
+        "Seeking Information",
+        "Case of the Week"
+      ],
+      "publication": "2026-12-09T08:57:00"
+    },
     {
       "uid": "269221eb64d64b1e83237d853155b974",
       "title": "MILTON SIMON",
@@ -125,22 +141,6 @@
         "Violent Crime - Murders"
       ],
       "publication": "2026-09-22T10:20:00"
-    },
-    {
-      "uid": "203b05f61b0c411788cf419bdd114426",
-      "title": "TEXAS ISLAMIC CENTER FIRES",
-      "kind": "victim",
-      "image": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires/@@images/image/large",
-      "office": "San Antonio",
-      "reward": "",
-      "url": "https://www.fbi.gov/wanted/seeking-info/texas-islamic-center-fires",
-      "status": "na",
-      "warning": "",
-      "subjects": [
-        "Seeking Information",
-        "Case of the Week"
-      ],
-      "publication": "2026-12-09T08:57:00"
     },
     {
       "uid": "72675fec4a6b4d3f996110cf4a62eb11",
