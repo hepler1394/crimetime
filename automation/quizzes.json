@@ -1,9 +1,74 @@
 {
   "meta": {
     "intro": "Built from the cases covered on the show — timelines, evidence, and the details most people miss. New quizzes drop automatically.",
-    "updated": "2026-12-29T15:01:36.055Z"
+    "updated": "2027-01-01T15:02:51.509Z"
   },
   "quizzes": [
+    {
+      "slug": "hae-min-lee-what-the-record-shows",
+      "title": "Hae Min Lee: What the Record Shows",
+      "tag": "Episode Case",
+      "description": "A 1999 Baltimore case, a 2014 podcast, and a legal fight still playing out. Let's unpack what the case file actually shows.",
+      "created": "2027-01-01",
+      "sourceTopic": "Adnan Syed and the Murder of Hae Min Lee",
+      "questions": [
+        {
+          "q": "On what date in 1999 was Hae Min Lee last seen, a Baltimore County high school senior who never came home?",
+          "options": [
+            "December 21, 1998",
+            "January 13, 1999",
+            "February 9, 1999",
+            "January 28, 1999"
+          ],
+          "answer": 1,
+          "explain": "It was January 13, 1999. February 9 is the date her body was found, about four weeks later. I see those two dates swapped a lot. Keep them straight and the timeline gets much easier to follow."
+        },
+        {
+          "q": "Hae Min Lee's body was found in a large public park in Baltimore. Which one?",
+          "options": [
+            "Patapsco Valley State Park",
+            "Druid Hill Park",
+            "Leakin Park",
+            "Loch Raven Reservoir"
+          ],
+          "answer": 2,
+          "explain": "Leakin Park, on the western side of Baltimore. That location matters because the prosecution's case leaned on it. Her school, Woodlawn High, was in neighboring Baltimore County, so the case crossed jurisdictions."
+        },
+        {
+          "q": "Adnan Syed was convicted in 2000. Which trial witness gave the account that was central to the state's case?",
+          "options": [
+            "Asia McClain",
+            "Jay Wilds",
+            "Cristina Gutierrez",
+            "Young Lee"
+          ],
+          "answer": 1,
+          "explain": "Jay Wilds. His account of that day was the backbone of the prosecution, and his statements to police changed between interviews. Asia McClain is the name people mix up with his. She's the classmate who later said she saw Syed in the library that afternoon."
+        },
+        {
+          "q": "Asia McClain wrote letters in 1999 about seeing Syed at a specific place in the afternoon. Where did she say it was?",
+          "options": [
+            "The public library",
+            "A Woodlawn High School hallway",
+            "A bus stop near the school",
+            "A Best Buy parking lot"
+          ],
+          "answer": 0,
+          "explain": "She said the library. She never testified at trial, and her account became a major piece of Syed's later appeals. What it's worth is something courts have weighed, and I'd encourage you to read the filings yourself."
+        },
+        {
+          "q": "In September 2022, a Baltimore judge vacated Adnan Syed's conviction. Which statement about what came next is accurate?",
+          "options": [
+            "The Supreme Court of the United States ordered a new trial",
+            "Prosecutors dropped the charges that October, and an appeals court later reinstated the conviction on procedural grounds",
+            "Syed was immediately retried and acquitted",
+            "The original verdict was restored within a week"
+          ],
+          "answer": 1,
+          "explain": "Prosecutors dropped the charges in October 2022 after new DNA testing. In 2023, Maryland's Appellate Court reinstated the conviction. It found the Lee family, including her brother Young Lee, hadn't been given proper notice to attend the vacatur hearing. That was a ruling about process, not a new verdict on the evidence. Read the file. Form your own conclusion."
+        }
+      ]
+    },
     {
       "slug": "the-yingying-zhang-case",
       "title": "The Yingying Zhang Case",

@@ -5,6 +5,80 @@
   },
   "posts": [
     {
+      "slug": "the-role-of-a-grand-jury-explained-through-2-murder-cases",
+      "title": "The Role of a Grand Jury, Explained Through 2 Murder Cases",
+      "date": "2027-01-01",
+      "category": "court",
+      "categoryLabel": "Court",
+      "image": "images/logo.png",
+      "author": "Cory",
+      "featured": false,
+      "excerpt": "How a grand jury decides whether to charge a crime, and how indictments shaped the Sylvia Likens and Vallow-Daybell murder cases.",
+      "body": [
+        "Four members of the Baniszewski family were arrested on suspicion of murder within hours of Sylvia Likens's death in October 1965. When the Marion County grand jury returned first-degree murder indictments on December 30, 1965, only 3 of those 4 family members were named.",
+        "That gap is a useful place to start if you want to understand what a grand jury does. An arrest is not a charge. A grand jury's vote is not a verdict. Each step in a criminal case asks a different question, and the grand jury's question is narrower than most people assume.",
+        "Here's how grand juries work, followed by 2 cases where they shaped what came next: the 1965 murder of Sylvia Likens in Indianapolis, and the Vallow-Daybell murders in Idaho and Arizona.",
+        "## What a grand jury actually decides",
+        "A grand jury is a panel of citizens called for service, the same way a trial jury is. The difference is the question they answer. A trial jury, also called a petit jury, decides whether a defendant is guilty beyond a reasonable doubt. A grand jury decides whether there is enough evidence to charge someone in the first place.",
+        "If the grand jurors conclude that probable cause exists, meaning the evidence shows the accused probably committed a crime, they issue an indictment. That's a formal accusation listing the charges. If they don't indict, no charges are filed at that time.",
+        "The numbers differ too. Grand juries generally have 15 to 23 members. Trial juries have 6 to 12. A trial jury must be unanimous to convict. A grand jury doesn't need to be unanimous to indict. Grand jurors also serve longer, often a full term of court lasting 6 to 18 months, though they might meet only a few days each month.",
+        "## When a grand jury is required",
+        "In federal court, serious charges go through a grand jury. The Fifth Amendment says no one is held to answer for a capital or otherwise infamous crime without a grand jury's presentment or indictment, with exceptions for certain military cases. Federal Rule 6 governs federal grand juries, and federal prosecutors must use one to bring felony charges.",
+        "States aren't required to use grand juries. Many do anyway in murder, capital and other serious felony cases. Where a grand jury isn't required, a prosecutor can typically choose between going to one or filing a criminal complaint on their own initiative.",
+        "## Inside the grand jury room",
+        "A grand jury proceeding is not a contest between two sides. The prosecutor presents evidence. Neither the suspect nor a defense attorney is present. The reasoning is that a suspect who becomes a defendant will get the chance to present evidence at trial.",
+        "Prosecutors can call witnesses, and suspects, to testify. A subpoenaed witness could be a target of the investigation without knowing it, and prosecutors don't have to warn them. Anything said in that room can be used later at trial. Witnesses can refuse to answer under the Fifth Amendment to avoid incriminating themselves, but they can't bring a lawyer in with them. They can ask to consult one before answering a question that might incriminate them.",
+        "The proceedings are also secret. That secrecy turns out to matter a great deal.",
+        "## A safeguard on paper, a tool in practice",
+        "Part of a grand jury's job is to act as a check on the prosecution and protect people from malicious or unfounded cases. Grand jurors have the right to question witnesses and investigate the allegations themselves.",
+        "In practice, the prosecutor's influence usually dominates, and grand juries frequently indict based on the evidence the prosecution presents. If a grand jury declines, the prosecutor can return to the same panel with more evidence, or take the same evidence to a different grand jury.",
+        "Compare that with a criminal complaint. There, the prosecutor has to persuade a judge at a public preliminary hearing, where the defense can cross-examine witnesses and see the evidence. That gives the defense a preview of the case. A grand jury gives the prosecutor the reverse: a chance to test witnesses and evidence in front of a jury without revealing any of it to the defense.",
+        "## Marion County, December 1965",
+        "Sylvia Likens was 16 when she died on October 26, 1965, in Indianapolis, after months of abuse in the home of her caregiver, Gertrude Baniszewski. Her autopsy documented more than 150 wounds. A statement from her younger sister, Jenny Likens, led police to arrest Gertrude, Paula, Stephanie and John Baniszewski Jr. within hours. Coy Hubbard and Richard Hobbs were arrested and charged the same day.",
+        "On December 30, 1965, the Marion County grand jury returned first-degree murder indictments against Gertrude, Paula, John Jr., Richard Hobbs and Coy Hubbard. All were charged with inflicting the fatal injuries to Sylvia Likens with premeditated malice.",
+        "Stephanie Baniszewski was not among them. Three weeks before the indictments, she had been released on a writ of habeas corpus bond after her attorney successfully argued that the state lacked sufficient evidence to support murder charges against her. She waived her immunity from potential prosecution and agreed to testify. Five other neighborhood children had been charged with causing injury to person and released to their parents under subpoena to appear as witnesses.",
+        "The indictment opened the door to a trial, nothing more. That trial began on April 18, 1966. In May 1966, all 5 defendants were convicted, and the jury found Gertrude Baniszewski guilty of first-degree murder after 8 hours of deliberation.",
+        "## Grand juries in 2 states: the Vallow-Daybell case",
+        "Tylee Ryan and J.J. Vallow were last seen in September 2019. Their remains were found on June 9, 2020, on property owned by Chad Daybell. Lori Vallow Daybell had been arrested months earlier, on February 20, 2020, on charges of desertion and nonsupport of her children. Chad was arrested after the discovery on a charge of obstruction or concealment of evidence.",
+        "The murder charges came later, through indictments. On May 25, 2021, Chad and Lori were indicted on charges of conspiracy to commit first-degree murder in the deaths of Tylee, J.J. and Chad's wife, Tammy Daybell, along with other charges. In June 2021, a grand jury in Maricopa County, Arizona, indicted Lori on 1 count of conspiracy to commit first-degree murder in the death of her husband, Charles Vallow. In 2022, a grand jury indicted her in connection with the attempt on Brandon Boudreaux's life.",
+        "The case file also shows the other side of prosecutorial choice. In July 2021, Maricopa County prosecutors decided not to prosecute Chad Daybell in connection with Charles Vallow's death, citing \"no reasonable likelihood of conviction.\" And Lori's brother, Alex Cox, whom authorities believe participated in the crimes, died on December 12, 2019, before he could be arrested. He was never charged.",
+        "## Where the cases stand",
+        "An indictment is an accusation. The trials that followed did what a grand jury can't: test the evidence with a defense in the room. As of April 2023, Lori Vallow Daybell was on trial in Boise, Idaho, where her lawyers called no witnesses and the prosecution called about 60. The record shows she was found guilty of all charges in the killings of Tylee, J.J. and Tammy and given multiple life sentences without the possibility of parole. Chad, tried separately, was found guilty of all charges and sentenced to death. Lori was later tried twice in Arizona, found guilty, and given 2 additional life sentences. Both Chad and Lori have appealed their sentencings.",
+        "So when you read that someone was indicted, you know what happened. A group of citizens heard one side of the evidence, in secret, and decided it was enough to proceed. Guilt gets decided somewhere else. Look at each step in the record and weigh it for what it is."
+      ],
+      "sourceTopic": "The role of a grand jury, explained",
+      "caseSlug": null,
+      "relatedCases": [
+        "lori-vallow"
+      ],
+      "sources": [
+        {
+          "title": "Murder of Sylvia Likens",
+          "url": "https://en.wikipedia.org/wiki/Murder_of_Sylvia_Likens"
+        },
+        {
+          "title": "Vallow-Daybell murders",
+          "url": "https://en.wikipedia.org/wiki/Vallow-Daybell_murders"
+        },
+        {
+          "title": "What Does a Grand Jury Do? - AllLaw",
+          "url": "https://www.alllaw.com/criminal-law/what-is-the-role-of-a-grand-jury.html"
+        },
+        {
+          "title": "Grand Jury: Definition and Role in a Federal Case",
+          "url": "https://www.criminal.law/glossary/grand-jury/"
+        },
+        {
+          "title": "What Is a Grand Jury? Investigations, Indictments, and Subpoenas",
+          "url": "https://uslawexplained.com/grand_jury"
+        },
+        {
+          "title": "What Is the Role of the Grand Jury in Federal Criminal Cases?",
+          "url": "https://www.federallawyers.com/what-is-the-role-of-the-grand-jury-in-federal-criminal-cases/"
+        }
+      ]
+    },
+    {
       "slug": "adnan-syed-and-the-murder-of-hae-min-lee",
       "title": "Adnan Syed and the Murder of Hae Min Lee",
       "date": "2026-12-29",

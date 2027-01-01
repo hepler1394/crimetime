@@ -6,7 +6,15 @@
     <atom:link href="https://www.crimetimesnacks.com/blog-feed.xml" rel="self" type="application/rss+xml"/>
     <description>True crime case updates, analysis, and the stories behind the headlines.</description>
     <language>en-us</language>
-    <lastBuildDate>Fri, 01 Jan 2027 07:17:59 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 15:03:00 GMT</lastBuildDate>
+    <item>
+      <title>The Role of a Grand Jury, Explained Through 2 Murder Cases</title>
+      <link>https://www.crimetimesnacks.com/blog-posts/the-role-of-a-grand-jury-explained-through-2-murder-cases.html</link>
+      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/the-role-of-a-grand-jury-explained-through-2-murder-cases.html</guid>
+      <category>Court</category>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+      <description>How a grand jury decides whether to charge a crime, and how indictments shaped the Sylvia Likens and Vallow-Daybell murder cases.</description>
+    </item>
     <item>
       <title>Adnan Syed and the Murder of Hae Min Lee</title>
       <link>https://www.crimetimesnacks.com/blog-posts/adnan-syed-and-the-murder-of-hae-min-lee.html</link>
@@ -238,14 +246,6 @@
       <category>Court</category>
       <pubDate>Tue, 08 Sep 2026 12:00:00 GMT</pubDate>
       <description>The Constitution requires proof beyond a reasonable doubt but no set definition of it. Here is what the Supreme Court and jury instructions say.</description>
-    </item>
-    <item>
-      <title>How Wrongful Convictions Happen and How They Get Undone</title>
-      <link>https://www.crimetimesnacks.com/blog-posts/when-the-case-file-gets-it-wrong.html</link>
-      <guid isPermaLink="true">https://www.crimetimesnacks.com/blog-posts/when-the-case-file-gets-it-wrong.html</guid>
-      <category>Court</category>
-      <pubDate>Tue, 25 Aug 2026 12:00:00 GMT</pubDate>
-      <description>What DNA exonerations and the National Registry of Exonerations show about eyewitness errors, false confessions and evidence that was withheld.</description>
     </item>
   </channel>
 </rss>

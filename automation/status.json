@@ -1,6 +1,6 @@
 {
-  "generated": "2027-01-01T07:18:00.785Z",
-  "improvementsShipped": 658,
+  "generated": "2027-01-01T15:03:01.696Z",
+  "improvementsShipped": 660,
   "schedule": {
     "cadence": "Twice a week — Tuesday & Friday (content run), feed sync every 6 hours",
     "content": [
@@ -11,14 +11,14 @@
   },
   "counts": {
     "episodes": 32,
-    "posts": 43,
+    "posts": 44,
     "merchDesigns": 34,
     "merchCollection": 0,
-    "quizzes": 39,
-    "quizQuestions": 195,
+    "quizzes": 40,
+    "quizQuestions": 200,
     "fbiCases": 150,
     "videos": 1,
-    "topicsQueued": 105,
+    "topicsQueued": 104,
     "topicsTotal": 126
   },
   "latest": {
@@ -27,28 +27,28 @@
       "date": "2026-12-29"
     },
     "post": {
-      "title": "Adnan Syed and the Murder of Hae Min Lee",
-      "date": "2026-12-29"
+      "title": "The Role of a Grand Jury, Explained Through 2 Murder Cases",
+      "date": "2027-01-01"
     },
     "quiz": {
-      "title": "The Yingying Zhang Case",
-      "created": "2026-12-29"
+      "title": "Hae Min Lee: What the Record Shows",
+      "created": "2027-01-01"
     }
   },
   "freshness": {
-    "episodesJson": "2027-01-01T07:12:52.246Z",
-    "blogJson": "2027-01-01T07:12:48.724Z",
+    "episodesJson": "2027-01-01T15:00:12.427Z",
+    "blogJson": "2027-01-01T15:02:09.149Z",
     "merchJson": "2026-09-22T14:02:22.646Z",
-    "quizzesJson": "2026-12-29T15:01:36.055Z",
-    "fbiJson": "2027-01-01T07:12:52.638Z",
-    "css": "2027-01-01T07:12:48.816Z"
+    "quizzesJson": "2027-01-01T15:02:51.509Z",
+    "fbiJson": "2027-01-01T15:00:13.100Z",
+    "css": "2026-11-28T20:33:54.394Z"
   },
   "nextTopics": [
-    "The role of a grand jury, explained",
     "How investigators reconstruct a timeline of events",
     "Why false confessions happen",
     "How trace evidence like fibers and soil solves cases",
     "The difference between a person of interest and a suspect",
-    "How DNA was first used to solve a crime"
+    "How DNA was first used to solve a crime",
+    "What happens at a preliminary hearing"
   ]
 }

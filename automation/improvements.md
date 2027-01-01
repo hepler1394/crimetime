@@ -722,3 +722,5 @@ with an [auto] tag — the counter on Mission Control reads this file.
 656. [auto 2026-12-29] Published podcast episode from the studio: "Yingying Zhang" (00:20:47)
 657. [auto 2026-12-29] Published blog post from research notes: "Adnan Syed and the Murder of Hae Min Lee" (1279 words, 6 sources)
 658. [auto 2026-12-29] Published new quiz: "The Yingying Zhang Case" (5 questions)
+659. [auto 2027-01-01] Published blog post from research notes: "The Role of a Grand Jury, Explained Through 2 Murder Cases" (1252 words, 6 sources)
+660. [auto 2027-01-01] Published new quiz: "Hae Min Lee: What the Record Shows" (5 questions)
