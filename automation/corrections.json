@@ -3,6 +3,20 @@
   "corrections": [
     {
       "date": "2027-01-02",
+      "where": "Episode: Caylee Anthony",
+      "url": "/episodes/caylee-anthony.html",
+      "wrong": "The episode said a software designer testified that someone in the Anthony home had searched for the word \"chloroform\" eighty-four times, and left it there. After the trial he said publicly that the number was wrong.",
+      "fixed": "One passage was re-voiced. It now says the number came from a bug in the designer's own program, and that the computer held only one search for chloroform."
+    },
+    {
+      "date": "2027-01-02",
+      "where": "Episode: The Menendez Brothers: The Parole Years",
+      "url": "/episodes/the-menendez-brothers-parole-years.html",
+      "wrong": "The episode said the brothers' next parole hearing was tentatively scheduled for March 2027, and gave their ages as fifty-eight and fifty-five.",
+      "fixed": "Four passages were re-voiced. The episode now gives the dates on the state's calendar, February 23, 2027, for Lyle Menendez and February 24 for Erik Menendez, and the ages they will be by then, fifty-nine and fifty-six. The show notes were changed to match."
+    },
+    {
+      "date": "2027-01-02",
       "where": "Blog: the Menendez brothers' resentencing",
       "url": "/blog-posts/menendez-brothers-resentencing-explained.html",
       "wrong": "The post said the brothers' next parole hearing was set for March 2027, the tentative date first reported in September 2026.",
