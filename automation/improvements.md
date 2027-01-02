@@ -726,3 +726,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 660. [auto 2027-01-01] Published new quiz: "Hae Min Lee: What the Record Shows" (5 questions)
 661. [auto 2027-01-02] Published podcast episode from the studio: "Caylee Anthony" (00:26:26)
 662. [auto 2027-01-02] Published podcast episode from the studio: "The Menendez Brothers: The Parole Years" (00:21:39)
+663. [auto 2027-01-02] Published podcast episode from the studio: "Hunting the Golden State Killer" (00:24:36)
