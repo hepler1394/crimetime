@@ -725,3 +725,4 @@ with an [auto] tag — the counter on Mission Control reads this file.
 659. [auto 2027-01-01] Published blog post from research notes: "The Role of a Grand Jury, Explained Through 2 Murder Cases" (1252 words, 6 sources)
 660. [auto 2027-01-01] Published new quiz: "Hae Min Lee: What the Record Shows" (5 questions)
 661. [auto 2027-01-02] Published podcast episode from the studio: "Caylee Anthony" (00:26:26)
+662. [auto 2027-01-02] Published podcast episode from the studio: "The Menendez Brothers: The Parole Years" (00:21:39)
