@@ -255,6 +255,32 @@
       "caseSlug": "golden-state-killer",
       "hook": "Watch the wheelchair. The Golden State Killer, the day of his guilty plea.",
       "centre": null
+    },
+    {
+      "date": "2027-01-22",
+      "at": "2027-01-23T00:00:00Z",
+      "status": "scheduled",
+      "draft": "2026-09-23-the-murdaugh-family-murders",
+      "key": "moment",
+      "path": "2026-09-23-the-murdaugh-family-murders/clip-v2/out",
+      "format": "moment",
+      "case": "the-murdaugh-family-murders",
+      "caseSlug": "alex-murdaugh",
+      "hook": "What a juror swore the court clerk told her at the Murdaugh trial.",
+      "centre": null
+    },
+    {
+      "date": "2027-01-29",
+      "at": "2027-01-30T00:00:00Z",
+      "status": "scheduled",
+      "draft": "2026-09-19-gilgo-beach-eight-names",
+      "key": "moment",
+      "path": "2026-09-19-gilgo-beach-eight-names/clip-v1/out",
+      "format": "moment",
+      "case": "gilgo-beach-eight-names",
+      "caseSlug": "long-island-serial-killer",
+      "hook": "Police were looking for one missing woman. They found four others.",
+      "centre": null
     }
   ],
   "planned": "2026-12-21T18:46:58.914Z",

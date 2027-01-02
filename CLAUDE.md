@@ -66,7 +66,9 @@ repo, push to main deploys) plus the automation that runs the show. Read
   `automation/community/update-gate.mjs`, run by `case-watch.mjs`: an update goes onto
   the case page and into the Sunday digest only when its article was read, every name
   and number in it is in that article, and the sentence the model quotes as support is
-  actually on the page. Held ones stay pending with the reason in `gate_note`, in the
+  actually on the page. A case whose title names nobody lists its people in `CASE_NAMES` there, and the update and
+  its article must each name one of them (2027-01-02: "The Miami Apartment Stabbing" had published an
+  unrelated Miami stabbing). Held ones stay pending with the reason in `gate_note`, in the
   studio's Community panel and in Cory's Telegram. Changed 2026-09-13 at Cory's
   instruction; the human queue never approved a single update. The digest only mails
   updates dated within 45 days.

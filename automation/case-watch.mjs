@@ -27,7 +27,7 @@ import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import { loadEnv } from "./community/env.mjs";
 import { sb } from "./community/lib.js";
-import { gateUpdate, modelCheck, normUrl } from "./community/update-gate.mjs";
+import { caseNames, gateUpdate, modelCheck, namesCase, normUrl } from "./community/update-gate.mjs";
 import { chat, loadConfig } from "./llm.mjs";
 import { notifyCory } from "./notify-cory.mjs";
 
@@ -120,7 +120,7 @@ const approvedOn = async (slug) => (await sb(`cts_case_updates?select=id,title,h
 
 // Run one draft through the gate and turn the verdict into the row's status fields.
 async function gate(update, articleText, existing, caseTitle) {
-  const g = await gateUpdate({ update, articleText, existing, today, check });
+  const g = await gateUpdate({ update, articleText, existing, today, check, names: caseNames(update.case_slug) });
   const status = g.decision === "approve" ? "approved" : g.decision === "reject" ? "rejected" : "pending";
   tally[g.decision === "approve" ? "approved" : g.decision === "reject" ? "rejected" : "held"]++;
   outcomes.push({ case: caseTitle, title: update.title, status, note: g.note });
@@ -164,7 +164,7 @@ if (pendingMode) {
     let items = [];
     // Brave allows one query a second on the plans Cory has used; DuckDuckGo gets more room.
     if (n) await pauseMs(BRAVE_KEY ? 1100 : 2500);
-    try { items = await search(`"${c.title.replace(/^The /, "")}" (trial OR sentenced OR verdict OR arrested OR charged OR appeal OR hearing OR ruling OR released) ${new Date().getFullYear()}`); }
+    try { items = await search(`"${caseNames(c.slug)[0] || c.title.replace(/^The /, "")}" (trial OR sentenced OR verdict OR arrested OR charged OR appeal OR hearing OR ruling OR released) ${new Date().getFullYear()}`); }
     catch (e) { unsearched.push(c.slug); searchErrors.add(e.message); if (!(e instanceof SearchRefused) || unsearched.length === 1) say(`  ${c.slug}: search failed ${e.message}`); continue; }
     if (!items.length) { say(`  ${c.slug}: no search results`); continue; }
     const have = new Set((await sb(`cts_case_updates?select=url&case_slug=eq.${c.slug}`)).map((r) => normUrl(r.url)));
@@ -175,8 +175,9 @@ if (pendingMode) {
     // Read each page. A page that loads but never names the case is dropped; one that will
     // not load (paywall, bot wall) is screened on its snippet, only if the snippet names the
     // case, and the gate then holds it because there is no article to check it against.
-    const terms = keyTerms(c);
-    const names = (s) => { const f = fold(s); return terms.some((t) => f.includes(t)); };
+    const terms = caseNames(c.slug).length ? caseNames(c.slug) : keyTerms(c);
+    const people = caseNames(c.slug);   // set when the title names nobody, so a place cannot carry a page
+    const names = (s) => { if (people.length) return namesCase(s, people); const f = fold(s); return terms.some((t) => f.includes(t)); };
     const fresh = [];
     for (const item of unseen) {
       let text = "";
@@ -193,7 +194,7 @@ if (pendingMode) {
     try {
       const { text } = await chat(
         `You screen news pages for a true crime case-tracking service. For each result decide if its TEXT reports a REAL, DATED development in the named case (court date set or held, ruling, verdict, sentence, arrest, new charge, plea, appeal filed or decided, release, death, major official statement, documentary or trial broadcast schedule). Retrospectives, listicles, recaps and unrelated cases are NOT developments. If the TEXT does not itself report the development, it is not relevant, whatever the headline says or whatever you know about the case. Today is ${today}. Output ONLY a JSON object: {"items": [{"i": number, "relevant": boolean, "happened_on": "YYYY-MM-DD" (the date of the development as the text gives it; today if the text gives none), "title": string (max 90 chars, plain sentence case, what happened), "summary": string (one or two sentences, only what the TEXT states), "source": string (publisher name)}]}`,
-        `CASE: ${c.title} (${c.years}, status ${c.status})\n\nRESULTS:\n${fresh.map((f, i) => `[${i}] ${f.title}\n${f.url}\nTEXT: ${f.text}`).join("\n\n")}`, cfg);
+        `CASE: ${c.title} (${c.years}, status ${c.status})${caseNames(c.slug).length ? `, about: ${caseNames(c.slug).join(", ")}` : ""}\n\nRESULTS:\n${fresh.map((f, i) => `[${i}] ${f.title}\n${f.url}\nTEXT: ${f.text}`).join("\n\n")}`, cfg);
       judged = JSON.parse(text).items || [];
     } catch (e) { say(`  ${c.slug}: screening failed ${e.message}`); continue; }
     const existing = await approvedOn(c.slug);

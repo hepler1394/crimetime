@@ -2,6 +2,13 @@
   "_README": "The public corrections log, rendered to /corrections.html by build-corrections.mjs. Newest first. Every entry is dated and says what was wrong, where, and what changed. Add one whenever a published episode, transcript, post or page is corrected; do not edit the record quietly.",
   "corrections": [
     {
+      "date": "2027-01-02",
+      "where": "Case page: The Miami Apartment Stabbing",
+      "url": "/cases/courtney-clenney-and-the-killing-of-christian-obumseli-in-mi.html",
+      "wrong": "From December 27 the page listed an update about a different case, a teenager charged in an unrelated stabbing in Miami-Dade County. It had nothing to do with Christian Obumseli or Courtney Clenney.",
+      "fixed": "The update was removed. An update on this case is now held unless both it and its article name someone in the case, and every other published update was checked for the same mistake. None had it."
+    },
+    {
       "date": "2026-12-24",
       "where": "Episode: Elisa Lam and the Cecil Hotel",
       "url": "/episodes/elisa-lam-and-the-cecil-hotel.html",

@@ -14,6 +14,8 @@
 //      its keep in episode-verify too), and every number in the title.
 //   5. A model reading the article says it reports this development, AND the sentence it
 //      quotes as support is actually in the article. The model's word alone is not enough.
+//   6. When the case's title names nobody ("The Miami Apartment Stabbing"), the update and the
+//      article each name somebody in the case.
 //
 // What it cannot catch: an article that is itself wrong, or a development the article
 // reports accurately but which a later article reverses. The case page shows each update
@@ -99,16 +101,35 @@ export function findDuplicate(update, existing) {
   return null;
 }
 
+/* ------------------------------------------------ is it this case? */
+// Some cases have a title that names nobody, so a page about other people can match it on a place or a
+// common word. On 2026-12-27 "The Miami Apartment Stabbing" took an unrelated Miami-Dade stabbing, and a
+// 16-year-old's name, onto Christian Obumseli's page. For these cases the update itself and the article
+// must each name somebody in the case. A case whose title is a person's name needs no entry.
+const CASE_NAMES = {
+  "courtney-clenney-and-the-killing-of-christian-obumseli-in-mi": ["clenney", "obumseli"],
+  "the-miami-apartment-stabbing": ["clenney", "obumseli"],
+  "murders-in-moscow": ["kohberger", "goncalves", "mogen", "kernodle", "chapin"],
+  "moscow-idaho-the-plea": ["kohberger", "goncalves", "mogen", "kernodle", "chapin"],
+  "the-murders-of-paul-and-paris-bradley": ["paris bradley", "paul bradley", "paul and paris bradley"],
+  "the-btk-floppy-disk": ["rader", "btk"],
+  "the-doomsday-mom": ["vallow", "daybell", "tylee ryan"],
+};
+const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+export const caseNames = (slug) => CASE_NAMES[slug] || [];
+export const namesCase = (text, names) => { const t = fold(text); return names.some((n) => new RegExp(`\\b${n}\\b`).test(t)); };
+
 /* ------------------------------------------------------------- gate */
 const hold = (note) => ({ decision: "hold", note });
 
 // update: { title, summary, happened_on, url }. articleText: the page as text ("" if it could
 // not be read). existing: approved updates on the same case. check(update, articleText) ->
 // { supported, quote, why }. today: "YYYY-MM-DD".
-export async function gateUpdate({ update, articleText, existing = [], today, check }) {
+export async function gateUpdate({ update, articleText, existing = [], today, check, names = [] }) {
   if (!articleText || articleText.length < 400) return hold("the article could not be read, so nothing in the update could be checked against it");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(update.happened_on || "")) return hold("the update has no date");
   if (update.happened_on > today) return hold(`dated ${update.happened_on}, which is in the future`);
+  if (names.length && !(namesCase(`${update.title} ${update.summary}`, names) && namesCase(articleText, names))) return hold(`it names nobody in this case (${names.join(", ")}), so it may be about somebody else`);
   const dup = findDuplicate(update, existing);
   if (dup) return { decision: "reject", note: `duplicate of update ${dup.id ?? ""} "${String(dup.title).slice(0, 80)}"`.replace("update  ", "update ") };
   const missing = missingFromArticle(update, articleText);

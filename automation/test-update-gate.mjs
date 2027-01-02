@@ -2,7 +2,7 @@
 // The case update gate's deterministic checks, with the model check stubbed.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gateUpdate, distinctive, missingFromArticle, findDuplicate, normUrl } from "./community/update-gate.mjs";
+import { gateUpdate, distinctive, missingFromArticle, findDuplicate, normUrl, caseNames, namesCase } from "./community/update-gate.mjs";
 
 const ARTICLE = `SALT LAKE CITY - The Utah Supreme Court on Tuesday postponed oral arguments in the wrongful death lawsuit that Gabby Petito's parents brought against the Moab City Police Department. The hearing had been scheduled for March 4. Attorneys for Joseph Petito and Nichole Schmidt said they were disappointed. `.repeat(3);
 const today = "2026-09-13";
@@ -88,4 +88,33 @@ test("numbers match on a word boundary: 19 is not found inside 2019", () => {
 
 test("normUrl ignores www, trailing slash and the /video/ segment", () => {
   assert.equal(normUrl("https://www.x.com/video/a/b/"), normUrl("https://x.com/a/b"));
+});
+
+// 2026-12-27: a teenager charged in an unrelated Miami-Dade stabbing went onto Christian Obumseli's page by itself.
+// The case's title is "The Miami Apartment Stabbing", so the word "Miami" let the page through.
+test("holds an update about other people when the case's title names nobody (the Miami stabbing)", async () => {
+  const article = `MIAMI-DADE - A teenager was arrested on Saturday and charged with second-degree murder after a stabbing inside a Miami-Dade home, police said. ${"Officers were called to the house shortly after noon. ".repeat(10)}`;
+  const update = { title: "Teen charged in Miami-Dade stabbing", summary: "A teenager was arrested and charged with second-degree murder.", happened_on: "2026-12-26" };
+  const check = async () => ({ supported: true, quote: "A teenager was arrested on Saturday and charged with second-degree murder after a stabbing inside a Miami-Dade home" });
+  for (const slug of ["courtney-clenney-and-the-killing-of-christian-obumseli-in-mi", "the-miami-apartment-stabbing"]) {
+    const r = await gateUpdate({ update, articleText: article, today: "2026-12-27", check, names: caseNames(slug) });
+    assert.equal(r.decision, "hold", slug);
+    assert.match(r.note, /names nobody in this case/);
+  }
+});
+
+test("a sidebar link to the case does not carry an update about somebody else", async () => {
+  const article = `MIAMI-DADE - A teenager was arrested on Saturday after a stabbing. ${"Officers were called to the house. ".repeat(14)} Related: Courtney Clenney trial date set.`;
+  const r = await gateUpdate({ update: { title: "Teen charged in stabbing", summary: "A teenager was arrested.", happened_on: "2026-12-26" }, articleText: article, today: "2026-12-27",
+    check: async () => ({ supported: true, quote: "A teenager was arrested on Saturday after a stabbing." }), names: caseNames("the-miami-apartment-stabbing") });
+  assert.equal(r.decision, "hold");
+});
+
+test("an update that names someone in the case still passes, accents and case aside", async () => {
+  assert.ok(namesCase("Judge sets trial date for COURTNEY CLENNEY", caseNames("the-miami-apartment-stabbing")));
+  assert.ok(namesCase("Kohberger appears at hearing", caseNames("moscow-idaho-the-plea")));
+  assert.ok(!namesCase("Fire breaks out near Moscow", caseNames("murders-in-moscow")));
+  assert.deepEqual(caseNames("gabby-petito"), []);   // the title already names the person, so nothing extra is asked
+  const r = await gateUpdate({ update: good, articleText: ARTICLE, today, check: supports, names: caseNames("gabby-petito") });
+  assert.equal(r.decision, "approve", r.note);
 });
