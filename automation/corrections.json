@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2027-01-02",
+      "where": "Blog: the Menendez brothers' resentencing",
+      "url": "/blog-posts/menendez-brothers-resentencing-explained.html",
+      "wrong": "The post said the brothers' next parole hearing was set for March 2027, the tentative date first reported in September 2026.",
+      "fixed": "It now gives the dates on the state's own calendar: February 23, 2027, for Lyle Menendez and February 24 for Erik Menendez. The calendar is linked in its sources."
+    },
+    {
+      "date": "2027-01-02",
       "where": "Case page: The Miami Apartment Stabbing",
       "url": "/cases/courtney-clenney-and-the-killing-of-christian-obumseli-in-mi.html",
       "wrong": "From December 27 the page listed an update about a different case, a teenager charged in an unrelated stabbing in Miami-Dade County. It had nothing to do with Christian Obumseli or Courtney Clenney.",
