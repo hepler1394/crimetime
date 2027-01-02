@@ -3,6 +3,13 @@
   "corrections": [
     {
       "date": "2027-01-02",
+      "where": "Episode: The Golden State Killer",
+      "url": "/episodes/the-golden-state-killer.html",
+      "wrong": "In the passage on the August 2020 sentencing, \"more than twelve life sentences\" was voiced so that \"life\" sounded like \"like\".",
+      "fixed": "The passage was voiced again. The words are the same."
+    },
+    {
+      "date": "2027-01-02",
       "where": "Episode: Caylee Anthony",
       "url": "/episodes/caylee-anthony.html",
       "wrong": "The episode said a software designer testified that someone in the Anthony home had searched for the word \"chloroform\" eighty-four times, and left it there. After the trial he said publicly that the number was wrong.",
